@@ -1,0 +1,187 @@
+<?php
+/**
+ * Everything Carp – BlockStrap child theme.
+ *
+ * - Site header (all pages) and homepage sections are server-rendered blocks (ukfd/*).
+ * - Homepage data (counts, recent venues, county/town lists, map points) comes live from
+ *   published gd_place posts; see inc/data.php for the definitions.
+ * - Small listing filters (?species=carp, ?ticket=day, ?town=Name) so homepage links open
+ *   real GeoDirectory result pages that match the counts.
+ */
+defined( 'ABSPATH' ) || exit;
+
+define( 'UKFD_VER', '1.5.17' );
+define( 'UKFD_DIR', get_stylesheet_directory() );
+define( 'UKFD_URI', get_stylesheet_directory_uri() );
+
+require_once UKFD_DIR . '/inc/data.php';
+require_once UKFD_DIR . '/inc/render.php';
+require_once UKFD_DIR . '/inc/filters.php';
+require_once UKFD_DIR . '/inc/seo.php';
+require_once UKFD_DIR . '/inc/sitemap.php';
+require_once UKFD_DIR . '/inc/listings.php';
+require_once UKFD_DIR . '/inc/notes.php';
+require_once UKFD_DIR . '/inc/venue.php';
+require_once UKFD_DIR . '/inc/booking.php';
+require_once UKFD_DIR . '/inc/account.php';
+require_once UKFD_DIR . '/inc/reports.php';
+require_once UKFD_DIR . '/inc/search.php';
+require_once UKFD_DIR . '/inc/favicon.php';
+
+/** Icon helper: inline SVG from inc/icons.php */
+function ukfd_icon( $name ) {
+	static $icons = null;
+	if ( null === $icons ) {
+		$icons = include UKFD_DIR . '/inc/icons.php';
+	}
+	return isset( $icons[ $name ] ) ? $icons[ $name ] : '';
+}
+
+/** Styles and scripts */
+add_action( 'wp_enqueue_scripts', function () {
+	wp_enqueue_style( 'ukfd', UKFD_URI . '/assets/css/ukfd.css', array(), filemtime( UKFD_DIR . '/assets/css/ukfd.css' ) );
+	wp_enqueue_script( 'ukfd', UKFD_URI . '/assets/js/ukfd.js', array(), filemtime( UKFD_DIR . '/assets/js/ukfd.js' ), array( 'strategy' => 'defer', 'in_footer' => true ) );
+	wp_localize_script( 'ukfd', 'UKFD', array(
+		'searchUrl' => ukfd_search_url(),
+		'pointsUrl' => rest_url( 'ukfd/v1/points' ),
+		'countUrl'  => rest_url( 'ukfd/v1/count' ),
+		'vendor'    => UKFD_URI . '/assets/vendor/',
+		'ver'       => UKFD_VER,
+	) );
+}, 20 );
+
+/** Preload the two fonts and, on the homepage, the hero image */
+add_action( 'wp_head', function () {
+	if ( wp_script_is( 'ukfd-listings', 'enqueued' ) ) {
+		// listings.js (deferred) hides the no-JS "Apply" button; flag JS before first paint so the filter pills don't shift (CLS)
+		echo "<script>document.documentElement.classList.add('uf-js')</script>\n";
+	}
+	foreach ( array( 'nunito-400-900.woff2', 'baloo2-800.woff2' ) as $f ) {
+		printf( '<link rel="preload" href="%s" as="font" type="font/woff2" crossorigin>' . "\n", esc_url( UKFD_URI . '/assets/fonts/' . $f ) );
+	}
+	if ( is_front_page() ) {
+		$u = UKFD_URI . '/assets/img/';
+		printf( '<link rel="preload" as="image" media="(max-width: 760px)" imagesrcset="%1$shero-m-480.webp 480w, %1$shero-m-800.webp 800w" imagesizes="100vw" fetchpriority="high">' . "\n", esc_url( $u ) );
+		printf( '<link rel="preload" as="image" media="(min-width: 761px)" imagesrcset="%1$shero-day-960.webp 960w, %1$shero-day-1280.webp 1280w" imagesizes="max(108vw, 1382px)" fetchpriority="high">' . "\n", esc_url( $u ) );
+	}
+}, 2 );
+
+/** Server-rendered blocks (header, footer, homepage sections) */
+add_action( 'init', function () {
+	$blocks = array(
+		'site-header' => 'ukfd_render_header',
+		'site-footer' => 'ukfd_render_footer',
+		'home-hero'   => 'ukfd_render_home_hero',
+		'home-types'  => 'ukfd_render_home_types',
+		'home-map'    => 'ukfd_render_home_map',
+		'home-night'  => 'ukfd_render_home_night',
+		'home-recent' => 'ukfd_render_home_recent',
+		'home-places' => 'ukfd_render_home_places',
+		'listings'    => 'ukfd_render_listings',
+		'venue'       => 'ukfd_render_venue',
+	);
+	foreach ( $blocks as $name => $cb ) {
+		register_block_type( 'ukfd/' . $name, array(
+			'render_callback' => function () use ( $cb ) { return call_user_func( $cb ); },
+			'supports'        => array( 'html' => false ),
+		) );
+	}
+} );
+
+/** Editor: show the server-rendered output instead of "unsupported block" */
+add_action( 'enqueue_block_editor_assets', function () {
+	wp_enqueue_script( 'ukfd-editor', UKFD_URI . '/assets/js/editor.js', array( 'wp-blocks', 'wp-element', 'wp-server-side-render' ), UKFD_VER, true );
+} );
+
+/** REST: all venue map points (cached) */
+add_action( 'rest_api_init', function () {
+	register_rest_route( 'ukfd/v1', '/points', array(
+		'methods'             => 'GET',
+		'permission_callback' => '__return_true',
+		'callback'            => function ( $req ) {
+			// Same filters as the listing pages (?species, ticket, night, fac[], type, town, county), plus term, lat/lon/dist.
+			$r = new WP_REST_Response( ukfd_map_points_filtered( $req ) );
+			$r->header( 'Cache-Control', 'public, max-age=3600' );
+			return $r;
+		},
+	) );
+	register_rest_route( 'ukfd/v1', '/count', array(
+		'methods'             => 'GET',
+		'permission_callback' => '__return_true',
+		'callback'            => function ( $req ) {
+			$r = new WP_REST_Response( array( 'n' => ukfd_filtered_count( $req ) ) );
+			$r->header( 'Cache-Control', 'public, max-age=600' );
+			return $r;
+		},
+	) );
+} );
+
+/** Clear cached homepage data when a venue changes */
+foreach ( array( 'save_post_gd_place', 'deleted_post', 'trashed_post', 'untrashed_post' ) as $hook ) {
+	add_action( $hook, 'ukfd_flush_cache' );
+}
+
+/** Hide the empty "Uncategorized" venue category on the front end */
+add_filter( 'get_terms_args', function ( $args, $taxonomies ) {
+	static $busy = false;
+	if ( $busy || is_admin() || ! in_array( 'gd_placecategory', (array) $taxonomies, true ) ) {
+		return $args;
+	}
+	$busy = true; // get_term_by() runs get_terms() again; avoid recursion
+	$u    = get_term_by( 'slug', 'uncategorized', 'gd_placecategory' );
+	$busy = false;
+	if ( $u && empty( $args['include'] ) ) {
+		$ex              = $args['exclude'] ?? array();
+		$ex              = is_array( $ex ) ? $ex : wp_parse_id_list( $ex );
+		$args['exclude'] = array_merge( $ex, array( (int) $u->term_id ) );
+	}
+	return $args;
+}, 10, 2 );
+
+/**
+ * Front-end trimming (review fixes, v1.4.0):
+ * - Font Awesome CDN stylesheet is not loaded on the front end; the few GeoDirectory icons it drew
+ *   (review stars, clock, spinner, ellipsis, info) are inline-SVG CSS masks in ukfd.css (self-hosted subset).
+ * - WordPress emoji script/styles removed (the site uses no emoji images).
+ * - jquery-migrate dropped on the front end (GeoDirectory and Bootstrap scripts run without it; checked in headless Chrome).
+ */
+add_action( 'wp_enqueue_scripts', function () {
+	wp_dequeue_style( 'font-awesome' );
+	wp_deregister_style( 'font-awesome' );
+}, 9999 );
+add_action( 'wp_print_styles', function () {
+	if ( ! is_admin() ) {
+		wp_dequeue_style( 'font-awesome' );
+	}
+}, 9999 );
+add_filter( 'wp_resource_hints', function ( $urls, $type ) {
+	if ( 'dns-prefetch' === $type && ! is_admin() ) {
+		$urls = array_values( array_filter( $urls, function ( $u ) { return false === strpos( is_array( $u ) ? ( $u['href'] ?? '' ) : $u, 'fontawesome' ); } ) );
+	}
+	return $urls;
+}, 10, 2 );
+add_action( 'init', function () {
+	remove_action( 'wp_head', 'print_emoji_detection_script', 7 );
+	remove_action( 'wp_print_styles', 'print_emoji_styles' );
+	remove_action( 'admin_print_scripts', 'print_emoji_detection_script' );
+	remove_action( 'admin_print_styles', 'print_emoji_styles' );
+	remove_filter( 'the_content_feed', 'wp_staticize_emoji' );
+	remove_filter( 'comment_text_rss', 'wp_staticize_emoji' );
+	remove_filter( 'wp_mail', 'wp_staticize_emoji_for_email' );
+	remove_action( 'wp_enqueue_scripts', 'wp_enqueue_emoji_styles' );
+	add_filter( 'emoji_svg_url', '__return_false' );
+} );
+add_action( 'wp_default_scripts', function ( $scripts ) {
+	if ( ! is_admin() && isset( $scripts->registered['jquery'] ) ) {
+		$scripts->registered['jquery']->deps = array_diff( $scripts->registered['jquery']->deps, array( 'jquery-migrate' ) );
+	}
+} );
+
+/** Sentence case for GeoDirectory's review headings/buttons (plugin strings, changed on output only). */
+add_filter( 'gettext', function ( $t, $text, $domain ) {
+	if ( is_admin() || 'geodirectory' !== $domain ) {
+		return $t;
+	}
+	$map = array( 'Leave a Review.' => 'Leave a review', 'Leave a Reply' => 'Leave a reply', 'Post Review' => 'Post review', 'Leave a Review' => 'Leave a review' );
+	return $map[ $text ] ?? $t;
+}, 10, 3 );

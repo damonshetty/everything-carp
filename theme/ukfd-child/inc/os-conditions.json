@@ -1,0 +1,1270 @@
+{
+ "108": {
+  "spectators|Spectators|51ba1a4f6cef": {
+   "h": "51ba1a4f6cef",
+   "how": "main",
+   "keep_note": false,
+   "label": "Spectators",
+   "short": "fee £2"
+  }
+ },
+ "126": {
+  "bivvies|BBQs|d1d611c443d0": {
+   "h": "d1d611c443d0",
+   "how": "pattern",
+   "keep_note": true,
+   "label": "BBQs",
+   "short": "off the ground"
+  }
+ },
+ "135": {
+  "bivvies|Bivvies|33eb5c3a7c7d": {
+   "h": "33eb5c3a7c7d",
+   "how": "main",
+   "keep_note": false,
+   "label": "Bivvies",
+   "short": "in the bivvy pegs provided"
+  }
+ },
+ "136": {
+  "bivvies|Bivvies|33eb5c3a7c7d": {
+   "h": "33eb5c3a7c7d",
+   "how": "main",
+   "keep_note": false,
+   "label": "Bivvies",
+   "short": "in the bivvy pegs provided"
+  }
+ },
+ "137": {
+  "bivvies|Bivvies|4d79dcb96d50": {
+   "h": "4d79dcb96d50",
+   "how": "main6",
+   "keep_note": false,
+   "label": "Bivvies",
+   "short": "if the path is kept clear"
+  }
+ },
+ "138": {
+  "bivvies|Bivvies|4d79dcb96d50": {
+   "h": "4d79dcb96d50",
+   "how": "main6",
+   "keep_note": false,
+   "label": "Bivvies",
+   "short": "if the path is kept clear"
+  }
+ },
+ "139": {
+  "bivvies|Bivvies|4d79dcb96d50": {
+   "h": "4d79dcb96d50",
+   "how": "main6",
+   "keep_note": false,
+   "label": "Bivvies",
+   "short": "if the path is kept clear"
+  }
+ },
+ "162": {
+  "bivvies|Bivvies|945fc6385af1": {
+   "h": "945fc6385af1",
+   "how": "main",
+   "keep_note": true,
+   "label": "Bivvies",
+   "short": "carp bivvies only"
+  }
+ },
+ "178": {
+  "spectators|Spectators|db9fe5ec9679": {
+   "h": "db9fe5ec9679",
+   "how": "main",
+   "keep_note": false,
+   "label": "Spectators",
+   "short": "fee £5.00"
+  }
+ },
+ "179": {
+  "bivvies|BBQs|2e9792a28995": {
+   "h": "2e9792a28995",
+   "how": "main",
+   "keep_note": false,
+   "label": "BBQs",
+   "short": "off the ground"
+  },
+  "bivvies|Bivvies|0ee7c0e47717": {
+   "h": "0ee7c0e47717",
+   "how": "paren",
+   "keep_note": false,
+   "label": "Bivvies",
+   "short": "no tents"
+  }
+ },
+ "180": {
+  "bivvies|Bivvies|4b74ca0d57d2": {
+   "h": "4b74ca0d57d2",
+   "how": "main",
+   "keep_note": false,
+   "label": "Bivvies",
+   "short": "fishing bivvies and brollies only"
+  }
+ },
+ "189": {
+  "bivvies|Bivvies|a93ff2c8a406": {
+   "h": "a93ff2c8a406",
+   "how": "main",
+   "keep_note": true,
+   "label": "Bivvies",
+   "short": "anglers' bivvies permitted"
+  }
+ },
+ "190": {
+  "bivvies|BBQs|433827deeab7": {
+   "h": "433827deeab7",
+   "how": "main",
+   "keep_note": false,
+   "label": "BBQs",
+   "short": "off the floor, no disposables"
+  },
+  "bivvies|Bivvies|a6c4a280b9df": {
+   "h": "a6c4a280b9df",
+   "how": "paren",
+   "keep_note": true,
+   "label": "Bivvies",
+   "short": "no camping tents"
+  }
+ },
+ "191": {
+  "spectators|Spectators|e9dee2fa5812": {
+   "h": "e9dee2fa5812",
+   "how": "main",
+   "keep_note": false,
+   "label": "Spectators",
+   "short": "fee £3 per visit"
+  }
+ },
+ "192": {
+  "bivvies|BBQs|0ea010c22d71": {
+   "h": "0ea010c22d71",
+   "how": "main",
+   "keep_note": false,
+   "label": "BBQs",
+   "short": "kept off the ground"
+  }
+ },
+ "196": {
+  "bivvies|Bivvies|b76c68ae4bb1": {
+   "h": "b76c68ae4bb1",
+   "how": "main",
+   "keep_note": true,
+   "label": "Bivvies",
+   "short": "only for night fishing"
+  }
+ },
+ "208": {
+  "spectators|Spectators|5fd099e74598": {
+   "h": "5fd099e74598",
+   "how": "main",
+   "keep_note": false,
+   "label": "Spectators",
+   "short": "no non-fishing junior spectators"
+  }
+ },
+ "209": {
+  "bivvies|BBQs|64be42da9704": {
+   "h": "64be42da9704",
+   "how": "main",
+   "keep_note": false,
+   "label": "BBQs",
+   "short": "allowed"
+  }
+ },
+ "221": {
+  "bivvies|BBQs|789b8d412ac1": {
+   "h": "789b8d412ac1",
+   "how": "main",
+   "keep_note": false,
+   "label": "BBQs",
+   "short": "only for campers"
+  }
+ },
+ "236": {
+  "bivvies|Bivvies|abd117513e44": {
+   "h": "abd117513e44",
+   "how": "cond",
+   "keep_note": true,
+   "label": "Bivvies",
+   "short": "one bivvy per designated swim"
+  }
+ },
+ "238": {
+  "bivvies|BBQs|321e26d81605": {
+   "h": "321e26d81605",
+   "how": "main",
+   "keep_note": false,
+   "label": "BBQs",
+   "short": "no disposable BBQs"
+  }
+ },
+ "239": {
+  "bivvies|Bivvies|6c2f73cc88be": {
+   "h": "6c2f73cc88be",
+   "how": "paren",
+   "keep_note": true,
+   "label": "Bivvies",
+   "short": "no tents"
+  }
+ },
+ "262": {
+  "bivvies|BBQs|bc1873a45a67": {
+   "h": "bc1873a45a67",
+   "how": "main",
+   "keep_note": false,
+   "label": "BBQs",
+   "short": "permitted"
+  }
+ },
+ "278": {
+  "bivvies|Bivvies|d6c3f09b3fe0": {
+   "h": "d6c3f09b3fe0",
+   "how": "main",
+   "keep_note": false,
+   "label": "Bivvies",
+   "short": "'fishing style' bivvies only"
+  }
+ },
+ "299": {
+  "bivvies|BBQs|ca72ec3a33ef": {
+   "h": "ca72ec3a33ef",
+   "how": "main",
+   "keep_note": false,
+   "label": "BBQs",
+   "short": "raised BBQs permitted"
+  },
+  "bivvies|Bivvies|6c2f73cc88be": {
+   "h": "6c2f73cc88be",
+   "how": "paren",
+   "keep_note": true,
+   "label": "Bivvies",
+   "short": "no tents"
+  }
+ },
+ "302": {
+  "bivvies|BBQs|b1554e199dd5": {
+   "h": "b1554e199dd5",
+   "how": "main",
+   "keep_note": true,
+   "label": "BBQs",
+   "short": "no unsupported BBQs"
+  }
+ },
+ "303": {
+  "bivvies|BBQs|c7029b5bcda1": {
+   "h": "c7029b5bcda1",
+   "how": "main",
+   "keep_note": true,
+   "label": "BBQs",
+   "short": "no BBQs without prior permission"
+  }
+ },
+ "316": {
+  "spectators|Spectators|dbb3a21b066e": {
+   "h": "dbb3a21b066e",
+   "how": "main",
+   "keep_note": false,
+   "label": "Spectators",
+   "short": "fee £12.50"
+  }
+ },
+ "322": {
+  "bivvies|BBQs|d648adc8bd49": {
+   "h": "d648adc8bd49",
+   "how": "main",
+   "keep_note": true,
+   "label": "BBQs",
+   "short": "raised off the ground"
+  },
+  "spectators|Spectators|b8163b071838": {
+   "h": "b8163b071838",
+   "how": "main",
+   "keep_note": false,
+   "label": "Spectators",
+   "short": "fee £10.00"
+  }
+ },
+ "326": {
+  "bivvies|BBQs|a72d88b5fe3e": {
+   "h": "a72d88b5fe3e",
+   "how": "main",
+   "keep_note": false,
+   "label": "BBQs",
+   "short": "raised off the ground"
+  }
+ },
+ "327": {
+  "spectators|Spectators|bcd29bb27f85": {
+   "h": "bcd29bb27f85",
+   "how": "main",
+   "keep_note": true,
+   "label": "Spectators",
+   "short": "fee £5"
+  }
+ },
+ "329": {
+  "bivvies|BBQs|a804e0941344": {
+   "h": "a804e0941344",
+   "how": "main",
+   "keep_note": false,
+   "label": "BBQs",
+   "short": "off the ground only"
+  }
+ },
+ "330": {
+  "bivvies|BBQs|98f15786b13e": {
+   "h": "98f15786b13e",
+   "how": "pattern",
+   "keep_note": true,
+   "label": "BBQs",
+   "short": "off the ground"
+  }
+ },
+ "331": {
+  "bivvies|BBQs|e78207b24a3b": {
+   "h": "e78207b24a3b",
+   "how": "main",
+   "keep_note": true,
+   "label": "BBQs",
+   "short": "no unsupported BBQs"
+  },
+  "bivvies|Bivvies|816f6f678409": {
+   "h": "816f6f678409",
+   "how": "main",
+   "keep_note": false,
+   "label": "Bivvies",
+   "short": "and small tents allowed"
+  }
+ },
+ "332": {
+  "bivvies|BBQs|93fdc91ce16f": {
+   "h": "93fdc91ce16f",
+   "how": "main",
+   "keep_note": false,
+   "label": "BBQs",
+   "short": "off the ground"
+  }
+ },
+ "334": {
+  "spectators|Spectators|a0172b8f08d7": {
+   "h": "a0172b8f08d7",
+   "how": "main6",
+   "keep_note": false,
+   "label": "Spectators",
+   "short": "fee: 50% of the angler's ticket"
+  }
+ },
+ "341": {
+  "bivvies|BBQs|e78207b24a3b": {
+   "h": "e78207b24a3b",
+   "how": "main",
+   "keep_note": true,
+   "label": "BBQs",
+   "short": "no unsupported BBQs"
+  }
+ },
+ "342": {
+  "bivvies|BBQs|e78207b24a3b": {
+   "h": "e78207b24a3b",
+   "how": "main",
+   "keep_note": true,
+   "label": "BBQs",
+   "short": "no unsupported BBQs"
+  }
+ },
+ "351": {
+  "bivvies|Bivvies|65e4a370dac3": {
+   "h": "65e4a370dac3",
+   "how": "pattern",
+   "keep_note": true,
+   "label": "Bivvies",
+   "short": "only when night fishing is booked"
+  }
+ },
+ "359": {
+  "bivvies|BBQs|32b3798ede9d": {
+   "h": "32b3798ede9d",
+   "how": "main",
+   "keep_note": false,
+   "label": "BBQs",
+   "short": "allowed with conditions"
+  }
+ },
+ "365": {
+  "spectators|Spectators|813c5ff9c34d": {
+   "h": "813c5ff9c34d",
+   "how": "main",
+   "keep_note": false,
+   "label": "Spectators",
+   "short": "one free spectator"
+  }
+ },
+ "367": {
+  "access|Disabled access|884d56758a05": {
+   "h": "884d56758a05",
+   "how": "cond",
+   "keep_note": true,
+   "label": "Disabled access",
+   "short": "two designated swims"
+  }
+ },
+ "376": {
+  "bivvies|Bivvies|7e014cdf8976": {
+   "h": "7e014cdf8976",
+   "how": "main",
+   "keep_note": false,
+   "label": "Bivvies",
+   "short": "welcome"
+  }
+ },
+ "381": {
+  "access|Disabled access|27137cc30339": {
+   "h": "27137cc30339",
+   "how": "cond",
+   "keep_note": true,
+   "label": "Disabled access",
+   "short": "one disabled platform"
+  }
+ },
+ "387": {
+  "bivvies|BBQs|13e69e5411a5": {
+   "h": "13e69e5411a5",
+   "how": "main",
+   "keep_note": false,
+   "label": "BBQs",
+   "short": "raised off the ground"
+  }
+ },
+ "395": {
+  "bivvies|BBQs|93fdc91ce16f": {
+   "h": "93fdc91ce16f",
+   "how": "main",
+   "keep_note": false,
+   "label": "BBQs",
+   "short": "off the ground"
+  }
+ },
+ "396": {
+  "bivvies|BBQs|13e69e5411a5": {
+   "h": "13e69e5411a5",
+   "how": "main",
+   "keep_note": false,
+   "label": "BBQs",
+   "short": "raised off the ground"
+  }
+ },
+ "397": {
+  "bivvies|BBQs|1a315f3cb73e": {
+   "h": "1a315f3cb73e",
+   "how": "main",
+   "keep_note": false,
+   "label": "BBQs",
+   "short": "no BBQs on the grass"
+  }
+ },
+ "409": {
+  "spectators|Spectators|fa946e27e8a5": {
+   "h": "fa946e27e8a5",
+   "how": "main",
+   "keep_note": true,
+   "label": "Spectators",
+   "short": "only with a paying angler"
+  }
+ },
+ "416": {
+  "access|Wheelchair access|cbbf498ebdb9": {
+   "h": "cbbf498ebdb9",
+   "how": "cond",
+   "keep_note": true,
+   "label": "Wheelchair access",
+   "short": "some pegs"
+  }
+ },
+ "420": {
+  "bivvies|BBQs|4b4035c2913c": {
+   "h": "4b4035c2913c",
+   "how": "cut",
+   "keep_note": true,
+   "label": "BBQs",
+   "short": "raised BBQs"
+  }
+ },
+ "424": {
+  "bivvies|BBQs|b1554e199dd5": {
+   "h": "b1554e199dd5",
+   "how": "main",
+   "keep_note": true,
+   "label": "BBQs",
+   "short": "no unsupported BBQs"
+  }
+ },
+ "440": {
+  "access|Disabled access|d9cf60ed5bab": {
+   "h": "d9cf60ed5bab",
+   "how": "main",
+   "keep_note": true,
+   "label": "Disabled access",
+   "short": "accessible pegs"
+  }
+ },
+ "456": {
+  "bivvies|BBQs|28b7b610cc17": {
+   "h": "28b7b610cc17",
+   "how": "pattern",
+   "keep_note": true,
+   "label": "BBQs",
+   "short": "kept off the grass"
+  }
+ },
+ "46": {
+  "bivvies|BBQs|13e69e5411a5": {
+   "h": "13e69e5411a5",
+   "how": "main",
+   "keep_note": false,
+   "label": "BBQs",
+   "short": "raised off the ground"
+  }
+ },
+ "464": {
+  "bivvies|Bivvies|99ae28910326": {
+   "h": "99ae28910326",
+   "how": "cut",
+   "keep_note": true,
+   "label": "Bivvies",
+   "short": "single bivvy or brolly"
+  }
+ },
+ "47": {
+  "bivvies|BBQs|4ceb4b4c9237": {
+   "h": "4ceb4b4c9237",
+   "how": "main",
+   "keep_note": false,
+   "label": "BBQs",
+   "short": "disposable BBQs permitted"
+  },
+  "spectators|Spectators|b5b85bcac712": {
+   "h": "b5b85bcac712",
+   "how": "main",
+   "keep_note": true,
+   "label": "Spectators",
+   "short": "one free non-fishing spectator"
+  }
+ },
+ "472": {
+  "bivvies|Bivvies|6c2f73cc88be": {
+   "h": "6c2f73cc88be",
+   "how": "paren",
+   "keep_note": true,
+   "label": "Bivvies",
+   "short": "no tents"
+  }
+ },
+ "48": {
+  "bivvies|BBQs|8755ffbbfbcd": {
+   "h": "8755ffbbfbcd",
+   "how": "main",
+   "keep_note": true,
+   "label": "BBQs",
+   "short": "off the ground"
+  },
+  "spectators|Spectators|3864e985fd69": {
+   "h": "3864e985fd69",
+   "how": "main",
+   "keep_note": true,
+   "label": "Spectators",
+   "short": "fee £10"
+  }
+ },
+ "493": {
+  "bivvies|BBQs|a72d88b5fe3e": {
+   "h": "a72d88b5fe3e",
+   "how": "main",
+   "keep_note": false,
+   "label": "BBQs",
+   "short": "raised off the ground"
+  },
+  "bivvies|Bivvies|cfe2b4768ea2": {
+   "h": "cfe2b4768ea2",
+   "how": "main",
+   "keep_note": false,
+   "label": "Bivvies",
+   "short": "tents and bivvies allowed"
+  }
+ },
+ "496": {
+  "bivvies|Bivvies|5c2a8aa8380f": {
+   "h": "5c2a8aa8380f",
+   "how": "main",
+   "keep_note": true,
+   "label": "Bivvies",
+   "short": "2-man bivvies only"
+  },
+  "spectators|Spectators|4c37a592617a": {
+   "h": "4c37a592617a",
+   "how": "paren",
+   "keep_note": true,
+   "label": "Spectators",
+   "short": "one per angler; extras £5"
+  }
+ },
+ "498": {
+  "bivvies|BBQs|13c4a71bcc7a": {
+   "h": "13c4a71bcc7a",
+   "how": "paren",
+   "keep_note": false,
+   "label": "BBQs",
+   "short": "no disposables"
+  },
+  "spectators|Spectators|db9fe5ec9679": {
+   "h": "db9fe5ec9679",
+   "how": "main",
+   "keep_note": false,
+   "label": "Spectators",
+   "short": "fee £5.00"
+  }
+ },
+ "499": {
+  "bivvies|BBQs|486ef38c5a8b": {
+   "h": "486ef38c5a8b",
+   "how": "main",
+   "keep_note": false,
+   "label": "BBQs",
+   "short": "may be used"
+  }
+ },
+ "533": {
+  "access|Wheelchair access|5d2b6298704a": {
+   "h": "5d2b6298704a",
+   "how": "cond",
+   "keep_note": true,
+   "label": "Wheelchair access",
+   "short": "two wheelchair swims"
+  }
+ },
+ "541": {
+  "spectators|Spectators|71438467fa71": {
+   "h": "71438467fa71",
+   "how": "main",
+   "keep_note": true,
+   "label": "Spectators",
+   "short": "fee £2"
+  }
+ },
+ "542": {
+  "bivvies|BBQs|429a198bc348": {
+   "h": "429a198bc348",
+   "how": "cut",
+   "keep_note": true,
+   "label": "BBQs",
+   "short": "brick BBQs provided"
+  },
+  "spectators|Spectators|0ad1e02c849d": {
+   "h": "0ad1e02c849d",
+   "how": "cond",
+   "keep_note": true,
+   "label": "Spectators",
+   "short": "one guest per angler"
+  }
+ },
+ "561": {
+  "spectators|Spectators|20dbb8b8caeb": {
+   "h": "20dbb8b8caeb",
+   "how": "main",
+   "keep_note": true,
+   "label": "Spectators",
+   "short": "fee £3"
+  }
+ },
+ "563": {
+  "access|Wheelchair access|89f90e80999e": {
+   "h": "89f90e80999e",
+   "how": "cond",
+   "keep_note": true,
+   "label": "Wheelchair access",
+   "short": "two wheelchair-accessible swims"
+  },
+  "bivvies|Bivvies|a20cdb045acf": {
+   "h": "a20cdb045acf",
+   "how": "main",
+   "keep_note": false,
+   "label": "Bivvies",
+   "short": "drab-coloured bivvies and brollies permitted"
+  }
+ },
+ "568": {
+  "bivvies|BBQs|604e901c2aae": {
+   "h": "604e901c2aae",
+   "how": "main",
+   "keep_note": false,
+   "label": "BBQs",
+   "short": "welcome if off the ground"
+  }
+ },
+ "57": {
+  "bivvies|Bivvies|6c68e1190d2f": {
+   "h": "6c68e1190d2f",
+   "how": "main",
+   "keep_note": false,
+   "label": "Bivvies",
+   "short": "allowed"
+  }
+ },
+ "579": {
+  "bivvies|Bivvies|474150e6da24": {
+   "h": "474150e6da24",
+   "how": "main6",
+   "keep_note": true,
+   "label": "Bivvies",
+   "short": "angling bivvies, shelters and brollies only"
+  }
+ },
+ "580": {
+  "bivvies|Bivvies|474150e6da24": {
+   "h": "474150e6da24",
+   "how": "main6",
+   "keep_note": true,
+   "label": "Bivvies",
+   "short": "angling bivvies, shelters and brollies only"
+  }
+ },
+ "583": {
+  "bivvies|BBQs|a2661d10bde5": {
+   "h": "a2661d10bde5",
+   "how": "main",
+   "keep_note": true,
+   "label": "BBQs",
+   "short": "no BBQs on the grass"
+  }
+ },
+ "584": {
+  "spectators|Spectators|abbdcb24ea1c": {
+   "h": "abbdcb24ea1c",
+   "how": "main",
+   "keep_note": true,
+   "label": "Spectators",
+   "short": "night spectators £20"
+  }
+ },
+ "585": {
+  "bivvies|Bivvies|bf6ab86f599e": {
+   "h": "bf6ab86f599e",
+   "how": "main",
+   "keep_note": false,
+   "label": "Bivvies",
+   "short": "single-person bivvies only unless agreed"
+  }
+ },
+ "586": {
+  "bivvies|BBQs|d2c5d87a96e2": {
+   "h": "d2c5d87a96e2",
+   "how": "main",
+   "keep_note": false,
+   "label": "BBQs",
+   "short": "must be off the ground"
+  }
+ },
+ "59": {
+  "access|Wheelchair access|889a7327da4f": {
+   "h": "889a7327da4f",
+   "how": "cond",
+   "keep_note": true,
+   "label": "Wheelchair access",
+   "short": "two Horse Shoe pegs"
+  }
+ },
+ "590": {
+  "bivvies|BBQs|94ccb2b0136d": {
+   "h": "94ccb2b0136d",
+   "how": "pattern",
+   "keep_note": false,
+   "label": "BBQs",
+   "short": "raised clear of the grass"
+  }
+ },
+ "593": {
+  "bivvies|BBQs|e78207b24a3b": {
+   "h": "e78207b24a3b",
+   "how": "main",
+   "keep_note": true,
+   "label": "BBQs",
+   "short": "no unsupported BBQs"
+  }
+ },
+ "599": {
+  "bivvies|BBQs|321e26d81605": {
+   "h": "321e26d81605",
+   "how": "main",
+   "keep_note": false,
+   "label": "BBQs",
+   "short": "no disposable BBQs"
+  },
+  "bivvies|BBQs|878fb67db31c": {
+   "h": "878fb67db31c",
+   "how": "main",
+   "keep_note": true,
+   "label": "BBQs",
+   "short": "no BBQs without asking staff"
+  }
+ },
+ "602": {
+  "bivvies|BBQs|36f4f55a6952": {
+   "h": "36f4f55a6952",
+   "how": "main",
+   "keep_note": false,
+   "label": "BBQs",
+   "short": "off-the-ground BBQs allowed"
+  }
+ },
+ "606": {
+  "bivvies|BBQs|eed4707393c8": {
+   "h": "eed4707393c8",
+   "how": "main",
+   "keep_note": false,
+   "label": "BBQs",
+   "short": "small BBQs allowed"
+  }
+ },
+ "612": {
+  "spectators|Spectators|3d7ab549614d": {
+   "h": "3d7ab549614d",
+   "how": "main",
+   "keep_note": true,
+   "label": "Spectators",
+   "short": "fee £4"
+  }
+ },
+ "614": {
+  "bivvies|BBQs|2e9792a28995": {
+   "h": "2e9792a28995",
+   "how": "main",
+   "keep_note": false,
+   "label": "BBQs",
+   "short": "off the ground"
+  },
+  "bivvies|Bivvies|816f6f678409": {
+   "h": "816f6f678409",
+   "how": "main",
+   "keep_note": false,
+   "label": "Bivvies",
+   "short": "and small tents allowed"
+  }
+ },
+ "615": {
+  "bivvies|BBQs|e001f6c4e1f8": {
+   "h": "e001f6c4e1f8",
+   "how": "main",
+   "keep_note": true,
+   "label": "BBQs",
+   "short": "raised off the ground"
+  },
+  "bivvies|Bivvies|dc4ccaf6268d": {
+   "h": "dc4ccaf6268d",
+   "how": "main",
+   "keep_note": false,
+   "label": "Bivvies",
+   "short": "or small tents near swims"
+  }
+ },
+ "62": {
+  "bivvies|BBQs|bdf7a3652bca": {
+   "h": "bdf7a3652bca",
+   "how": "main",
+   "keep_note": true,
+   "label": "BBQs",
+   "short": "no disposable BBQs"
+  }
+ },
+ "626": {
+  "bivvies|BBQs|36fe7f292d34": {
+   "h": "36fe7f292d34",
+   "how": "main",
+   "keep_note": true,
+   "label": "BBQs",
+   "short": "no disposable BBQs"
+  },
+  "bivvies|Bivvies|6c2f73cc88be": {
+   "h": "6c2f73cc88be",
+   "how": "paren",
+   "keep_note": true,
+   "label": "Bivvies",
+   "short": "no tents"
+  }
+ },
+ "642": {
+  "bivvies|Bivvies (the Carp Pond only)|67ea4e7f5c33": {
+   "h": "67ea4e7f5c33",
+   "how": "label",
+   "keep_note": false,
+   "label": "Bivvies",
+   "short": "the Carp Pond only"
+  }
+ },
+ "65": {
+  "access|Wheelchair access|f25de9f28c18": {
+   "h": "f25de9f28c18",
+   "how": "main",
+   "keep_note": true,
+   "label": "Wheelchair access",
+   "short": "fishing pitches"
+  },
+  "bivvies|Campfires (fire pits only)|420f5a5b4028": {
+   "h": "420f5a5b4028",
+   "how": "label",
+   "keep_note": false,
+   "label": "Campfires",
+   "short": "fire pits only"
+  }
+ },
+ "655": {
+  "bivvies|BBQs|13e69e5411a5": {
+   "h": "13e69e5411a5",
+   "how": "main",
+   "keep_note": false,
+   "label": "BBQs",
+   "short": "raised off the ground"
+  }
+ },
+ "658": {
+  "bivvies|BBQs|8cd8a570934c": {
+   "h": "8cd8a570934c",
+   "how": "pattern",
+   "keep_note": true,
+   "label": "BBQs",
+   "short": "off the ground"
+  }
+ },
+ "662": {
+  "access|Disabled access|314e53462e14": {
+   "h": "314e53462e14",
+   "how": "main",
+   "keep_note": false,
+   "label": "Disabled access",
+   "short": "two disabled-friendly platforms"
+  }
+ },
+ "663": {
+  "spectators|Spectators|a1d43f873d01": {
+   "h": "a1d43f873d01",
+   "how": "main",
+   "keep_note": false,
+   "label": "Spectators",
+   "short": "visitors welcome at matches"
+  }
+ },
+ "666": {
+  "bivvies|BBQs|13e69e5411a5": {
+   "h": "13e69e5411a5",
+   "how": "main",
+   "keep_note": false,
+   "label": "BBQs",
+   "short": "raised off the ground"
+  },
+  "bivvies|Bivvies|6c2f73cc88be": {
+   "h": "6c2f73cc88be",
+   "how": "paren",
+   "keep_note": true,
+   "label": "Bivvies",
+   "short": "no tents"
+  }
+ },
+ "668": {
+  "bivvies|Bivvies|30b1419a78c6": {
+   "h": "30b1419a78c6",
+   "how": "main",
+   "keep_note": false,
+   "label": "Bivvies",
+   "short": "permitted"
+  }
+ },
+ "67": {
+  "access|Wheelchair access|1760e997549e": {
+   "h": "1760e997549e",
+   "how": "cond",
+   "keep_note": true,
+   "label": "Wheelchair access",
+   "short": "can be reserved"
+  }
+ },
+ "675": {
+  "bivvies|Bivvies|1ff2b4d89679": {
+   "h": "1ff2b4d89679",
+   "how": "cut",
+   "keep_note": true,
+   "label": "Bivvies",
+   "short": "fishing bivvies and shelters"
+  }
+ },
+ "703": {
+  "bivvies|Bivvies|6c2f73cc88be": {
+   "h": "6c2f73cc88be",
+   "how": "paren",
+   "keep_note": true,
+   "label": "Bivvies",
+   "short": "no tents"
+  }
+ },
+ "709": {
+  "bivvies|BBQs|d59e128e680f": {
+   "h": "d59e128e680f",
+   "how": "main",
+   "keep_note": true,
+   "label": "BBQs",
+   "short": "no BBQs on the grass"
+  },
+  "bivvies|Bivvies|f00bc28bec08": {
+   "h": "f00bc28bec08",
+   "how": "main",
+   "keep_note": true,
+   "label": "Bivvies",
+   "short": "and brollies only"
+  }
+ },
+ "711": {
+  "spectators|Spectators|a5a4e24a7cce": {
+   "h": "a5a4e24a7cce",
+   "how": "main",
+   "keep_note": false,
+   "label": "Spectators",
+   "short": "fee £3.00"
+  }
+ },
+ "717": {
+  "bivvies|BBQs|d80d0056bd99": {
+   "h": "d80d0056bd99",
+   "how": "main",
+   "keep_note": false,
+   "label": "BBQs",
+   "short": "allowed off the ground"
+  }
+ },
+ "719": {
+  "access|Wheelchair access|61e2bfb3254a": {
+   "h": "61e2bfb3254a",
+   "how": "cond",
+   "keep_note": true,
+   "label": "Wheelchair access",
+   "short": "one peg"
+  }
+ },
+ "728": {
+  "bivvies|BBQs|19558d2e345d": {
+   "h": "19558d2e345d",
+   "how": "pattern",
+   "keep_note": true,
+   "label": "BBQs",
+   "short": "off the ground"
+  }
+ },
+ "730": {
+  "spectators|Spectators|68993c4e0045": {
+   "h": "68993c4e0045",
+   "how": "main",
+   "keep_note": true,
+   "label": "Spectators",
+   "short": "fee £1"
+  }
+ },
+ "739": {
+  "bivvies|BBQs|a72d88b5fe3e": {
+   "h": "a72d88b5fe3e",
+   "how": "main",
+   "keep_note": false,
+   "label": "BBQs",
+   "short": "raised off the ground"
+  },
+  "bivvies|Bivvies|3144eebcd4a6": {
+   "h": "3144eebcd4a6",
+   "how": "main",
+   "keep_note": false,
+   "label": "Bivvies",
+   "short": "on peg areas only"
+  }
+ },
+ "759": {
+  "bivvies|Campfires|b7b68077caa7": {
+   "h": "b7b68077caa7",
+   "how": "main",
+   "keep_note": true,
+   "label": "Campfires",
+   "short": "fire pits on site"
+  }
+ },
+ "767": {
+  "bivvies|BBQs|f44d2f3dc0d0": {
+   "h": "f44d2f3dc0d0",
+   "how": "main",
+   "keep_note": false,
+   "label": "BBQs",
+   "short": "allowed on a stand"
+  }
+ },
+ "801": {
+  "access|Disabled access|c89cf899b06c": {
+   "h": "c89cf899b06c",
+   "how": "main",
+   "keep_note": false,
+   "label": "Disabled access",
+   "short": "some pegs"
+  }
+ },
+ "825": {
+  "dogs|Dogs allowed|6bba75f3fcf1": {
+   "h": "6bba75f3fcf1",
+   "how": "cond",
+   "keep_note": true,
+   "label": "Dogs allowed",
+   "short": "only with prior permission"
+  }
+ },
+ "836": {
+  "bivvies|BBQs|ef516b85c1f9": {
+   "h": "ef516b85c1f9",
+   "how": "cut",
+   "keep_note": true,
+   "label": "BBQs",
+   "short": "charcoal BBQs"
+  }
+ },
+ "841": {
+  "bivvies|BBQs|5d9efbcf3f13": {
+   "h": "5d9efbcf3f13",
+   "how": "main6",
+   "keep_note": false,
+   "label": "BBQs",
+   "short": "BBQ area and fire pit provided"
+  },
+  "spectators|Spectators|83f59fcbbdfc": {
+   "h": "83f59fcbbdfc",
+   "how": "main",
+   "keep_note": false,
+   "label": "Spectators",
+   "short": "fee £5"
+  }
+ },
+ "850": {
+  "bivvies|BBQs|91ede5018304": {
+   "h": "91ede5018304",
+   "how": "paren",
+   "keep_note": false,
+   "label": "BBQs",
+   "short": "not left unattended"
+  }
+ },
+ "870": {
+  "bivvies|Bivvies|ce6581a28662": {
+   "h": "ce6581a28662",
+   "how": "cond",
+   "keep_note": true,
+   "label": "Bivvies",
+   "short": "by arrangement"
+  }
+ },
+ "888": {
+  "spectators|Spectators|0d826b93b939": {
+   "h": "0d826b93b939",
+   "how": "main",
+   "keep_note": false,
+   "label": "Spectators",
+   "short": "members may bring non-anglers"
+  }
+ },
+ "916": {
+  "bivvies|Bivvies|0e3edb54fada": {
+   "h": "0e3edb54fada",
+   "how": "main",
+   "keep_note": true,
+   "label": "Bivvies",
+   "short": "fishing bivvies only"
+  }
+ },
+ "918": {
+  "access|Disabled access|59920b775115": {
+   "h": "59920b775115",
+   "how": "pattern",
+   "keep_note": true,
+   "label": "Disabled access",
+   "short": "parking directly behind each swim"
+  }
+ },
+ "921": {
+  "access|Disabled access|b7f0e082b3d1": {
+   "h": "b7f0e082b3d1",
+   "how": "pattern",
+   "keep_note": true,
+   "label": "Disabled access",
+   "short": "only for valid disabled members"
+  }
+ },
+ "950": {
+  "bivvies|Bivvies|6c2f73cc88be": {
+   "h": "6c2f73cc88be",
+   "how": "paren",
+   "keep_note": true,
+   "label": "Bivvies",
+   "short": "no tents"
+  },
+  "spectators|Spectators|adba9d562ef4": {
+   "h": "adba9d562ef4",
+   "how": "main",
+   "keep_note": true,
+   "label": "Spectators",
+   "short": "fee £5"
+  }
+ },
+ "955": {
+  "access|Disabled access|6487999859c0": {
+   "h": "6487999859c0",
+   "how": "cond",
+   "keep_note": true,
+   "label": "Disabled access",
+   "short": "several pegs"
+  },
+  "spectators|Spectators|dd21d3749c88": {
+   "h": "dd21d3749c88",
+   "how": "main",
+   "keep_note": true,
+   "label": "Spectators",
+   "short": "one per angler"
+  }
+ },
+ "982": {
+  "bivvies|Bivvies|859d43754698": {
+   "h": "859d43754698",
+   "how": "main",
+   "keep_note": true,
+   "label": "Bivvies",
+   "short": "fishing bivvies permitted"
+  }
+ },
+ "989": {
+  "bivvies|BBQs|93fdc91ce16f": {
+   "h": "93fdc91ce16f",
+   "how": "main",
+   "keep_note": false,
+   "label": "BBQs",
+   "short": "off the ground"
+  }
+ },
+ "992": {
+  "bivvies|Bivvies|6c2f73cc88be": {
+   "h": "6c2f73cc88be",
+   "how": "paren",
+   "keep_note": true,
+   "label": "Bivvies",
+   "short": "no tents"
+  }
+ },
+ "993": {
+  "bivvies|BBQs|8ba33b3d0f87": {
+   "h": "8ba33b3d0f87",
+   "how": "paren",
+   "keep_note": false,
+   "label": "BBQs",
+   "short": "disposables on a stand"
+  }
+ }
+}

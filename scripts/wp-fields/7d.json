@@ -1,0 +1,253 @@
+[
+ {
+  "htmlvar_name": "species",
+  "frontend_title": "Species",
+  "field_type": "textarea",
+  "field_icon": "fas fa-fish",
+  "frontend_desc": "Species as stated by the venue.",
+  "data_type": "TEXT",
+  "sort_order": 70
+ },
+ {
+  "htmlvar_name": "species_tags",
+  "frontend_title": "Species (filter)",
+  "field_type": "multiselect",
+  "field_icon": "fas fa-fish",
+  "frontend_desc": "",
+  "data_type": "TEXT",
+  "option_values": [
+   "Carp",
+   "Common Carp",
+   "Mirror Carp",
+   "F1 Carp",
+   "Ghost Carp",
+   "Grass Carp",
+   "Koi Carp",
+   "Crucian Carp",
+   "Barbel",
+   "Bleak",
+   "Bream",
+   "Catfish",
+   "Chub",
+   "Dace",
+   "Eel",
+   "Goldfish",
+   "Gudgeon",
+   "Ide",
+   "Minnow",
+   "Perch",
+   "Pike",
+   "Roach",
+   "Rudd",
+   "Ruffe",
+   "Sturgeon",
+   "Tench",
+   "Zander",
+   "Trout",
+   "Rainbow Trout",
+   "Brown Trout",
+   "Blue Trout",
+   "Tiger Trout",
+   "Sea Trout",
+   "Salmon",
+   "Grayling"
+  ],
+  "extra": {
+   "multi_display_type": "checkbox"
+  },
+  "sort_order": 71
+ },
+ {
+  "htmlvar_name": "fishing_type",
+  "frontend_title": "Fishing type",
+  "field_type": "multiselect",
+  "field_icon": "fas fa-tags",
+  "frontend_desc": "",
+  "data_type": "VARCHAR",
+  "option_values": [
+   "Carp",
+   "Coarse",
+   "Match",
+   "Specimen",
+   "Trout",
+   "Game",
+   "River"
+  ],
+  "extra": {
+   "multi_display_type": "checkbox"
+  },
+  "sort_order": 72
+ },
+ {
+  "htmlvar_name": "night_fishing",
+  "frontend_title": "Night fishing (as stated)",
+  "field_type": "text",
+  "field_icon": "fas fa-moon",
+  "frontend_desc": "",
+  "data_type": "VARCHAR",
+  "sort_order": 73
+ },
+ {
+  "htmlvar_name": "night_fishing_filter",
+  "frontend_title": "Night fishing allowed",
+  "field_type": "select",
+  "field_icon": "fas fa-moon",
+  "frontend_desc": "",
+  "data_type": "VARCHAR",
+  "option_values": [
+   "Yes",
+   "No"
+  ],
+  "sort_order": 74
+ },
+ {
+  "htmlvar_name": "night_fishing_notes",
+  "frontend_title": "Night fishing notes",
+  "field_type": "textarea",
+  "field_icon": "fas fa-moon",
+  "frontend_desc": "",
+  "data_type": "TEXT",
+  "sort_order": 75
+ },
+ {
+  "htmlvar_name": "max_rods",
+  "frontend_title": "Maximum rods",
+  "field_type": "text",
+  "field_icon": "fas fa-grip-lines-vertical",
+  "frontend_desc": "",
+  "data_type": "INT",
+  "sort_order": 76
+ },
+ {
+  "htmlvar_name": "max_rods_notes",
+  "frontend_title": "Rod notes",
+  "field_type": "textarea",
+  "field_icon": "fas fa-grip-lines-vertical",
+  "frontend_desc": "",
+  "data_type": "TEXT",
+  "sort_order": 77
+ },
+ {
+  "htmlvar_name": "max_stay",
+  "frontend_title": "Maximum stay",
+  "field_type": "text",
+  "field_icon": "fas fa-hourglass",
+  "frontend_desc": "",
+  "data_type": "VARCHAR",
+  "sort_order": 78
+ },
+ {
+  "htmlvar_name": "dogs",
+  "frontend_title": "Dogs allowed",
+  "field_type": "select",
+  "field_icon": "fas fa-dog",
+  "frontend_desc": "",
+  "data_type": "VARCHAR",
+  "option_values": [
+   "yes : Yes",
+   "no : No"
+  ],
+  "sort_order": 79
+ },
+ {
+  "htmlvar_name": "dogs_notes",
+  "frontend_title": "Dog notes",
+  "field_type": "textarea",
+  "field_icon": "fas fa-dog",
+  "frontend_desc": "",
+  "data_type": "TEXT",
+  "sort_order": 80
+ },
+ {
+  "htmlvar_name": "toilets",
+  "frontend_title": "Toilets",
+  "field_type": "select",
+  "field_icon": "fas fa-restroom",
+  "frontend_desc": "",
+  "data_type": "VARCHAR",
+  "option_values": [
+   "yes : Yes",
+   "no : No"
+  ],
+  "sort_order": 81
+ },
+ {
+  "htmlvar_name": "parking",
+  "frontend_title": "Parking",
+  "field_type": "select",
+  "field_icon": "fas fa-parking",
+  "frontend_desc": "",
+  "data_type": "VARCHAR",
+  "option_values": [
+   "yes : Yes",
+   "no : No"
+  ],
+  "sort_order": 82
+ },
+ {
+  "htmlvar_name": "cafe",
+  "frontend_title": "Café",
+  "field_type": "select",
+  "field_icon": "fas fa-coffee",
+  "frontend_desc": "",
+  "data_type": "VARCHAR",
+  "option_values": [
+   "yes : Yes",
+   "no : No"
+  ],
+  "sort_order": 83
+ },
+ {
+  "htmlvar_name": "tackle_shop",
+  "frontend_title": "Tackle shop",
+  "field_type": "select",
+  "field_icon": "fas fa-store",
+  "frontend_desc": "",
+  "data_type": "VARCHAR",
+  "option_values": [
+   "yes : Yes",
+   "no : No"
+  ],
+  "sort_order": 84
+ },
+ {
+  "htmlvar_name": "showers",
+  "frontend_title": "Showers",
+  "field_type": "select",
+  "field_icon": "fas fa-shower",
+  "frontend_desc": "",
+  "data_type": "VARCHAR",
+  "option_values": [
+   "yes : Yes",
+   "no : No"
+  ],
+  "sort_order": 85
+ },
+ {
+  "htmlvar_name": "disabled_access",
+  "frontend_title": "Disabled access",
+  "field_type": "text",
+  "field_icon": "fas fa-wheelchair",
+  "frontend_desc": "",
+  "data_type": "VARCHAR",
+  "sort_order": 86
+ },
+ {
+  "htmlvar_name": "payment_methods",
+  "frontend_title": "Payment methods",
+  "field_type": "text",
+  "field_icon": "fas fa-credit-card",
+  "frontend_desc": "",
+  "data_type": "VARCHAR",
+  "sort_order": 87
+ },
+ {
+  "htmlvar_name": "facilities_notes",
+  "frontend_title": "Facilities notes",
+  "field_type": "textarea",
+  "field_icon": "fas fa-info-circle",
+  "frontend_desc": "",
+  "data_type": "TEXT",
+  "sort_order": 88
+ }
+]

@@ -1,0 +1,211 @@
+[
+ {
+  "htmlvar_name": "venue_type",
+  "frontend_title": "Venue type",
+  "field_type": "select",
+  "field_icon": "fas fa-tag",
+  "frontend_desc": "What kind of water this is.",
+  "data_type": "VARCHAR",
+  "option_values": [
+   "commercial_fishery : Commercial fishery",
+   "club_water : Club water",
+   "council_water : Council water",
+   "canal_crt : Canal & River Trust",
+   "river_stretch : River stretch",
+   "trout_fishery : Trout fishery"
+  ],
+  "sort_order": 10
+ },
+ {
+  "htmlvar_name": "booking_type",
+  "frontend_title": "How to fish here",
+  "field_type": "select",
+  "field_icon": "fas fa-ticket-alt",
+  "frontend_desc": "Day ticket on the bank, pre-book, members only or group booking.",
+  "option_values": [
+   "walk_up : Day ticket, just turn up",
+   "prebook : Pre-booking needed",
+   "members_only : Members only (club)",
+   "group_only : Group / whole-lake booking only"
+  ],
+  "sort_order": 11
+ },
+ {
+  "htmlvar_name": "club_or_owner",
+  "frontend_title": "Club or owner",
+  "field_type": "text",
+  "field_icon": "fas fa-users",
+  "frontend_desc": "Club, council or business that runs the water.",
+  "sort_order": 12
+ },
+ {
+  "htmlvar_name": "county",
+  "frontend_title": "County",
+  "field_type": "select",
+  "field_icon": "fas fa-map",
+  "frontend_desc": "",
+  "option_values": [
+   "Bedfordshire",
+   "Berkshire",
+   "Bristol",
+   "Buckinghamshire",
+   "Cambridgeshire",
+   "Cheshire",
+   "Cornwall",
+   "Cumbria",
+   "Derbyshire",
+   "Devon",
+   "Dorset",
+   "Durham",
+   "East Riding of Yorkshire",
+   "East Sussex",
+   "Essex",
+   "Gloucestershire",
+   "Greater London",
+   "Greater Manchester",
+   "Hampshire",
+   "Herefordshire",
+   "Hertfordshire",
+   "Isle of Wight",
+   "Kent",
+   "Lancashire",
+   "Leicestershire",
+   "Lincolnshire",
+   "Merseyside",
+   "Norfolk",
+   "North Yorkshire",
+   "Northamptonshire",
+   "Northumberland",
+   "Nottinghamshire",
+   "Oxfordshire",
+   "Rutland",
+   "Shropshire",
+   "Somerset",
+   "South Yorkshire",
+   "Staffordshire",
+   "Suffolk",
+   "Surrey",
+   "Tyne and Wear",
+   "Warwickshire",
+   "West Midlands",
+   "West Sussex",
+   "West Yorkshire",
+   "Wiltshire",
+   "Worcestershire"
+  ],
+  "sort_order": 13
+ },
+ {
+  "htmlvar_name": "nearest_town",
+  "frontend_title": "Nearest town",
+  "field_type": "text",
+  "field_icon": "fas fa-city",
+  "frontend_desc": "",
+  "sort_order": 14
+ },
+ {
+  "htmlvar_name": "location_notes",
+  "frontend_title": "Finding the venue",
+  "field_type": "textarea",
+  "field_icon": "fas fa-directions",
+  "frontend_desc": "Directions, access and parking notes.",
+  "sort_order": 15,
+  "data_type": "TEXT"
+ },
+ {
+  "htmlvar_name": "lake_count",
+  "frontend_title": "Number of lakes",
+  "field_type": "text",
+  "field_icon": "fas fa-water",
+  "frontend_desc": "",
+  "data_type": "INT",
+  "sort_order": 16
+ },
+ {
+  "htmlvar_name": "lake_names",
+  "frontend_title": "Lakes and stretches",
+  "field_type": "textarea",
+  "field_icon": "fas fa-list",
+  "frontend_desc": "",
+  "sort_order": 17,
+  "data_type": "TEXT"
+ },
+ {
+  "htmlvar_name": "river_name",
+  "frontend_title": "River",
+  "field_type": "text",
+  "field_icon": "fas fa-water",
+  "frontend_desc": "",
+  "sort_order": 18
+ },
+ {
+  "htmlvar_name": "stretch_description",
+  "frontend_title": "Stretch details",
+  "field_type": "textarea",
+  "field_icon": "fas fa-route",
+  "frontend_desc": "",
+  "sort_order": 19,
+  "data_type": "TEXT"
+ },
+ {
+  "htmlvar_name": "phone",
+  "frontend_title": "Phone",
+  "field_type": "phone",
+  "field_icon": "fas fa-phone",
+  "frontend_desc": "",
+  "sort_order": 20
+ },
+ {
+  "htmlvar_name": "email",
+  "frontend_title": "Email",
+  "field_type": "email",
+  "field_icon": "far fa-envelope",
+  "frontend_desc": "",
+  "sort_order": 21
+ },
+ {
+  "htmlvar_name": "website",
+  "frontend_title": "Website",
+  "field_type": "url",
+  "field_icon": "fas fa-link",
+  "frontend_desc": "",
+  "sort_order": 22,
+  "data_type": "TEXT"
+ },
+ {
+  "htmlvar_name": "booking_url",
+  "frontend_title": "Book online",
+  "field_type": "url",
+  "field_icon": "fas fa-calendar-check",
+  "frontend_desc": "",
+  "sort_order": 23,
+  "data_type": "TEXT"
+ },
+ {
+  "htmlvar_name": "facebook",
+  "frontend_title": "Facebook",
+  "field_type": "url",
+  "field_icon": "fab fa-facebook",
+  "frontend_desc": "",
+  "sort_order": 24,
+  "data_type": "TEXT"
+ },
+ {
+  "htmlvar_name": "social_instagram",
+  "frontend_title": "Instagram",
+  "field_type": "url",
+  "field_icon": "fab fa-instagram",
+  "frontend_desc": "",
+  "sort_order": 25,
+  "data_type": "TEXT"
+ },
+ {
+  "htmlvar_name": "open_hours",
+  "frontend_title": "Opening hours",
+  "field_type": "textarea",
+  "field_icon": "fas fa-clock",
+  "frontend_desc": "",
+  "sort_order": 26,
+  "data_type": "TEXT"
+ }
+]

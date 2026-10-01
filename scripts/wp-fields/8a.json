@@ -1,0 +1,4 @@
+[
+ {"htmlvar_name":"research_notes","frontend_title":"Research notes (admin)","field_type":"textarea","data_type":"TEXT","field_icon":"fas fa-clipboard","frontend_desc":"Internal research and data-provenance notes. Admin only, never shown on the site.","for_admin_use":1,"show_in":"","sort_order":200},
+ {"htmlvar_name":"water_type","frontend_title":"Water type","field_type":"select","data_type":"VARCHAR","field_icon":"fas fa-water","frontend_desc":"Lake, pond, reservoir, canal, river, or mixed (still and running water).","option_values":["lake : Lake","pond : Pond","reservoir : Reservoir","canal : Canal","river : River","mixed : Mixed (still and running water)"],"show_in":"","sort_order":11}
+]

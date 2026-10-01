@@ -1,0 +1,356 @@
+<?php
+/**
+ * Listing filters. They narrow GeoDirectory's own archive/search query (no separate
+ * results engine), so page counts, cards, map markers and homepage counts all agree.
+ *   ?species=carp          species_tags name any carp type (crucian alone is not carp; see ukfd_carp_where)
+ *   ?species=<other>       species field contains the word
+ *   ?ticket=day            booking_type walk_up or prebook   (also walk_up | prebook | members)
+ *   ?match=yes             match_fishing recorded (open / club / festival / carp comps / match-only lake, or yes)
+ *   ?stay=yes              "Places to stay": accommodation_types recorded (lodges / camping / caravans / hook-ups / cottages & holiday lets /
+ *                          B&B & rooms / holiday park), on site only (off-site wording such as "within 500 yards" is not typed)
+ *   ?night=yes             night_fishing_filter = Yes (same set as the "Night fishing" tag)
+ *   ?fac[]=parking ...     facility stored as available (parking, toilets, cafe, tackle_shop, disabled_access, showers, dogs)
+ *   ?town=Burghfield       city field equals the value
+ *   ?county=Kent           county field equals the value (county tags are preferred)
+ *   ?type=club | ?type=club,trout | ?type[]=club&type[]=trout
+ *                          venue type = GeoDirectory category (several types = any of them)
+ *   ?sort_by=az | post_modified_desc | distance_asc   (GeoDirectory sort keys)
+ *   ?sort_by=price_asc     cheapest adult day ticket first (lowest of day_per_angler / day_1rod..3rod); no price last (1.5.10)
+ */
+defined( 'ABSPATH' ) || exit;
+
+function ukfd_species_options() {
+	return array( 'carp' => 'Carp', 'tench' => 'Tench', 'bream' => 'Bream', 'roach' => 'Roach', 'perch' => 'Perch', 'pike' => 'Pike', 'rudd' => 'Rudd', 'chub' => 'Chub', 'barbel' => 'Barbel', 'crucian' => 'Crucian carp', 'catfish' => 'Catfish', 'zander' => 'Zander', 'trout' => 'Trout', 'grayling' => 'Grayling' );
+}
+function ukfd_ticket_options() {
+	return array( 'day' => 'Day ticket (walk-up or pre-book)', 'walk_up' => 'Walk-up', 'prebook' => 'Pre-book', 'members' => 'Members only' );
+}
+/** Venue type filter: URL key => array( label, GeoDirectory category slug ). */
+function ukfd_type_map() {
+	return array(
+		'commercial' => array( 'Commercial (coarse fishery)', 'coarse-fishery' ),
+		'club'       => array( 'Club water', 'club-water' ),
+		'council'    => array( 'Council water', 'council-water' ),
+		'crt'        => array( 'Canal & River Trust', 'canal-river-trust' ),
+		'river'      => array( 'River', 'river-fishing' ),
+		'trout'      => array( 'Trout fishery', 'trout-fishery' ),
+		'group'      => array( 'Group booking', 'group-booking' ),
+	);
+}
+function ukfd_type_options() {
+	return array_map( function ( $x ) { return $x[0]; }, ukfd_type_map() );
+}
+function ukfd_fac_options() {
+	return array( 'parking' => 'Parking', 'toilets' => 'Toilets', 'cafe' => 'Café / food', 'tackle_shop' => 'Tackle shop', 'disabled_access' => 'Disabled access', 'showers' => 'Showers', 'dogs' => 'Dogs allowed' );
+}
+function ukfd_sort_options( $located, $keyword ) {
+	$o = array();
+	if ( $located ) {
+		$o['distance_asc'] = 'Distance';
+	}
+	if ( $keyword ) {
+		$o['search_best'] = 'Best match';
+	}
+	$o['az']                 = 'Name A–Z';
+	$o['price_asc']          = 'Cheapest day ticket';
+	$o['post_modified_desc'] = 'Recently updated';
+	return $o;
+}
+
+function ukfd_active_filters() {
+	static $f = null;
+	if ( null !== $f ) {
+		return $f;
+	}
+	$f = array();
+	if ( ! empty( $_GET['species'] ) ) {
+		$v = strtolower( sanitize_text_field( wp_unslash( $_GET['species'] ) ) );
+		if ( isset( ukfd_species_options()[ $v ] ) ) { // only species we list; unknown values are ignored
+			$f['species'] = $v;
+		}
+	}
+	if ( ! empty( $_GET['ticket'] ) && isset( ukfd_ticket_options()[ $_GET['ticket'] ] ) ) {
+		$f['ticket'] = sanitize_key( $_GET['ticket'] );
+	}
+	if ( isset( $_GET['night'] ) && 'yes' === $_GET['night'] ) {
+		$f['night'] = 'yes';
+	}
+	if ( isset( $_GET['match'] ) && 'yes' === $_GET['match'] ) {
+		$f['match'] = 'yes';
+	}
+	if ( isset( $_GET['stay'] ) && 'yes' === $_GET['stay'] ) {
+		$f['stay'] = 'yes';
+	}
+	if ( ! empty( $_GET['fac'] ) && is_array( $_GET['fac'] ) ) {
+		$fac = array_values( array_intersect( array_map( 'sanitize_key', wp_unslash( $_GET['fac'] ) ), array_keys( ukfd_fac_options() ) ) );
+		if ( $fac ) {
+			$f['fac'] = $fac;
+		}
+	}
+	if ( ! empty( $_GET['type'] ) ) {
+		$raw  = is_array( $_GET['type'] ) ? wp_unslash( $_GET['type'] ) : explode( ',', (string) wp_unslash( $_GET['type'] ) );
+		$type = array_values( array_unique( array_intersect( array_map( 'sanitize_key', $raw ), array_keys( ukfd_type_map() ) ) ) );
+		if ( $type ) {
+			$f['type'] = $type;
+		}
+	}
+	foreach ( array( 'town', 'county' ) as $k ) {
+		if ( ! empty( $_GET[ $k ] ) ) {
+			$f[ $k ] = sanitize_text_field( wp_unslash( $_GET[ $k ] ) );
+		}
+	}
+	return $f;
+}
+
+add_filter( 'geodir_main_query_posts_where', function ( $where, $query, $post_type ) {
+	if ( 'gd_place' !== $post_type ) {
+		return $where;
+	}
+	$f = ukfd_active_filters();
+	if ( ! $f ) {
+		return $where;
+	}
+	return $where . ukfd_filter_sql( $f, ukfd_table() );
+}, 20, 3 );
+
+/** SQL (" AND ...") for the active filters, on the detail table alias $t. Shared by the results query and the map points endpoint. */
+function ukfd_filter_sql( $f, $t ) {
+	global $wpdb;
+	$where = '';
+	if ( ! empty( $f['type'] ) ) {
+		$or = array();
+		foreach ( $f['type'] as $k ) {
+			$tid = ukfd_term_id( ukfd_type_map()[ $k ][1] );
+			if ( $tid ) {
+				$or[] = $wpdb->prepare( "CONCAT(',', {$t}.post_category, ',') LIKE %s", '%,' . $tid . ',%' );
+			}
+		}
+		$where .= $or ? ' AND (' . implode( ' OR ', $or ) . ')' : ' AND 0';
+	}
+	if ( isset( $f['species'] ) && 'carp' === $f['species'] ) {
+		$where .= ' AND ' . ukfd_carp_where( $t ); // any carp type; crucian-only venues are not carp (same rule as the homepage counts)
+	} elseif ( isset( $f['species'] ) ) {
+		$where .= $wpdb->prepare( " AND {$t}.species LIKE %s", '%' . $wpdb->esc_like( $f['species'] ) . '%' );
+	}
+	if ( isset( $f['ticket'] ) ) {
+		$map    = array( 'day' => "'walk_up','prebook'", 'walk_up' => "'walk_up'", 'prebook' => "'prebook'", 'members' => "'members_only'" );
+		$where .= " AND {$t}.booking_type IN (" . $map[ $f['ticket'] ] . ')';
+		if ( 'members' !== $f['ticket'] ) {
+			$where .= " AND NOT FIND_IN_SET('Residents only', {$t}.post_tags)"; // residents-only waters never count as day-ticket venues
+		}
+	}
+	if ( isset( $f['night'] ) ) {
+		$where .= " AND {$t}.night_fishing_filter = 'Yes' AND NOT FIND_IN_SET('Membership closed', {$t}.post_tags) AND NOT FIND_IN_SET('Syndicate', {$t}.post_tags) AND NOT FIND_IN_SET('Residents only', {$t}.post_tags)";
+	}
+	if ( isset( $f['match'] ) ) {
+		$where .= " AND {$t}.match_fishing IS NOT NULL AND {$t}.match_fishing <> ''"; // matches, festivals or comps confirmed by the venue
+	}
+	if ( isset( $f['stay'] ) ) {
+		$where .= " AND {$t}.accommodation_types IS NOT NULL AND {$t}.accommodation_types <> ''"; // places to stay on site, confirmed by the venue
+	}
+	foreach ( $f['fac'] ?? array() as $col ) {
+		$has = "({$t}.{$col} <> '' AND LOWER({$t}.{$col}) <> 'no')";
+		if ( 'parking' === $col ) { // venue page shows "Park behind peg" / "Drive to your peg" as the Parking row (from barrow_walk)
+			$has = "({$has} OR LOWER({$t}.barrow_walk) REGEXP '^(park(ing)? (behind|next to|by) (the |your )?(pegs?|swims?)|drive to (your |the )?pegs?)')";
+		} elseif ( 'disabled_access' === $col ) { // venue page shows the Disabled / Wheelchair access row when disabled_pegs is set
+			$has = "({$has} OR {$t}.disabled_pegs <> '')";
+		}
+		$where .= 'dogs' === $col ? " AND LOWER({$t}.dogs) = 'yes'" : " AND {$has}";
+	}
+	if ( isset( $f['town'] ) ) {
+		$where .= $wpdb->prepare( " AND {$t}.city = %s", $f['town'] );
+	}
+	if ( isset( $f['county'] ) ) {
+		$where .= $wpdb->prepare( " AND {$t}.county = %s", $f['county'] );
+	}
+	return $where;
+}
+
+/**
+ * Server-side geocoding for ?snear= without coordinates (no-JS searches, shared links, typed postcodes).
+ * postcodes.io: full postcode, outcode, or an exact place name (city/town/village). Results are cached in an option
+ * (30 days; failures 1 day), so each place is looked up once.
+ * Returns array( lat, lon, label ) or null.
+ */
+function ukfd_geocode( $q ) {
+	$q   = trim( preg_replace( '/\s+/', ' ', (string) $q ) );
+	$key = strtoupper( $q );
+	if ( '' === $q || mb_strlen( $q ) > 60 ) {
+		return null;
+	}
+	$cache = get_option( 'ukfd_geocode_cache', array() );
+	if ( isset( $cache[ $key ] ) && ( time() - $cache[ $key ]['t'] ) < ( $cache[ $key ]['r'] ? 30 : 1 ) * DAY_IN_SECONDS ) {
+		return $cache[ $key ]['r'];
+	}
+	$get = function ( $path ) {
+		$res = wp_remote_get( 'https://api.postcodes.io/' . $path, array( 'timeout' => 5, 'user-agent' => 'EverythingCarp/1.0 (' . home_url( '/' ) . ')' ) );
+		if ( is_wp_error( $res ) ) {
+			return false; // network error: not cached
+		}
+		$j = json_decode( wp_remote_retrieve_body( $res ), true );
+		return 200 === (int) wp_remote_retrieve_response_code( $res ) && ! empty( $j['result'] ) ? $j['result'] : null;
+	};
+	$r   = null;
+	$err = false;
+	if ( preg_match( '/^([A-Z]{1,2}\d[A-Z\d]?)\s*(\d[A-Z]{2})$/i', $q, $m ) ) {
+		$j = $get( 'postcodes/' . rawurlencode( strtoupper( $m[1] . $m[2] ) ) );
+		$err = false === $j;
+		if ( $j && isset( $j['latitude'] ) ) {
+			$r = array( (float) $j['latitude'], (float) $j['longitude'], $j['postcode'] );
+		}
+	} elseif ( preg_match( '/^[A-Z]{1,2}\d[A-Z\d]?$/i', $q ) ) {
+		$j = $get( 'outcodes/' . rawurlencode( strtoupper( $q ) ) );
+		$err = false === $j;
+		if ( $j && isset( $j['latitude'] ) ) {
+			$r = array( (float) $j['latitude'], (float) $j['longitude'], $j['outcode'] );
+		}
+	} elseif ( preg_match( '/^[\p{L} .\'’-]{2,}$/u', $q ) ) {
+		$j = $get( 'places?limit=20&q=' . rawurlencode( $q ) );
+		$err = false === $j;
+		$rank = array( 'City' => 1, 'Town' => 2, 'Village' => 3, 'Suburban Area' => 4, 'Hamlet' => 5, 'Other Settlement' => 6 );
+		$best = null;
+		foreach ( (array) $j as $p ) {
+			if ( 0 !== strcasecmp( $p['name_1'] ?? '', $q ) || ! isset( $rank[ $p['local_type'] ?? '' ] ) ) {
+				continue; // exact name only; no guessing from partial matches
+			}
+			if ( ! $best || $rank[ $p['local_type'] ] < $rank[ $best['local_type'] ] ) {
+				$best = $p;
+			}
+		}
+		if ( $best ) {
+			$r = array( (float) $best['latitude'], (float) $best['longitude'], $best['name_1'] );
+		}
+	}
+	if ( ! $err ) {
+		$cache[ $key ] = array( 't' => time(), 'r' => $r );
+		if ( count( $cache ) > 2000 ) {
+			$cache = array_slice( $cache, -1500, null, true );
+		}
+		update_option( 'ukfd_geocode_cache', $cache, false );
+	}
+	return $r;
+}
+
+/** Only allow known sort keys; default to name A–Z when there is no location or keyword. */
+add_action( 'parse_request', function ( $wp ) {
+	if ( isset( $_REQUEST['sort_by'] ) ) {
+		$ok = array( 'az', 'post_modified_desc', 'distance_asc', 'search_best', 'price_asc' );
+		if ( ! in_array( $_REQUEST['sort_by'], $ok, true ) ) {
+			unset( $_REQUEST['sort_by'], $_GET['sort_by'] );
+		}
+	}
+	$GLOBALS['ukfd_geo_fail'] = '';
+	if ( isset( $_REQUEST['geodir_search'] ) ) {
+		// A postcode typed into the keyword box (no JavaScript): search near it instead.
+		$sq = trim( (string) wp_unslash( $_REQUEST['s'] ?? '' ) );
+		if ( '' !== $sq && empty( $_REQUEST['snear'] ) && preg_match( '/^[A-Z]{1,2}\d[A-Z\d]?(?:\s*\d[A-Z]{2})?$/i', $sq ) ) {
+			$_REQUEST['snear'] = $_GET['snear'] = $sq;
+			$_REQUEST['s']     = $_GET['s'] = '';
+			if ( isset( $wp->query_vars['s'] ) ) {
+				$wp->query_vars['s'] = '';
+			}
+		}
+		$near = trim( sanitize_text_field( wp_unslash( $_REQUEST['snear'] ?? '' ) ) );
+		if ( '' !== $near && ( empty( $_REQUEST['sgeo_lat'] ) || empty( $_REQUEST['sgeo_lon'] ) ) ) {
+			$g = ukfd_geocode( $near );
+			if ( $g ) {
+				$_REQUEST['sgeo_lat'] = $_GET['sgeo_lat'] = (string) round( $g[0], 5 );
+				$_REQUEST['sgeo_lon'] = $_GET['sgeo_lon'] = (string) round( $g[1], 5 );
+				$_REQUEST['snear']    = $_GET['snear'] = $g[2];
+				if ( empty( $_REQUEST['dist'] ) ) {
+					$_REQUEST['dist'] = $_GET['dist'] = '25';
+				}
+				// GeoDirectory reads these through get_query_var() too, and WP has already parsed the query vars.
+				foreach ( array( 'sgeo_lat', 'sgeo_lon', 'snear', 'dist' ) as $qv ) {
+					$wp->query_vars[ $qv ] = $_REQUEST[ $qv ];
+				}
+			} else {
+				$GLOBALS['ukfd_geo_fail'] = $near;
+				unset( $_REQUEST['snear'], $_GET['snear'] ); // show all venues rather than an unfiltered "near" page
+			}
+		}
+	}
+	$located = ! empty( $_REQUEST['sgeo_lat'] ) && ! empty( $_REQUEST['sgeo_lon'] );
+	if ( $located && empty( $_REQUEST['sort_by'] ) ) {
+		$_REQUEST['sort_by'] = 'distance_asc';
+	}
+	$keyword = isset( $_REQUEST['s'] ) && '' !== trim( (string) $_REQUEST['s'] );
+	if ( empty( $_REQUEST['sort_by'] ) && ! $located && ! $keyword ) {
+		$_REQUEST['sort_by'] = 'az'; // read by GeoDirectory's posts_orderby
+	}
+}, 1 );
+
+/**
+ * A location or keyword typed onto the /places/ archive URL (e.g. /places/?snear=DN9+3NT or ?s=DN9 3NT)
+ * is sent to the GeoDirectory search page, which is where the postcode/radius search runs.
+ */
+add_action( 'template_redirect', function () {
+	if ( is_admin() || ! is_post_type_archive( 'gd_place' ) || is_tax() ) {
+		return;
+	}
+	$near = isset( $_GET['snear'] ) ? trim( wp_unslash( $_GET['snear'] ) ) : '';
+	$s    = isset( $_GET['s'] ) ? trim( wp_unslash( $_GET['s'] ) ) : '';
+	if ( '' === $near && '' === $s ) {
+		return;
+	}
+	$args = array_map( 'wp_unslash', $_GET );
+	$args['stype']          = 'gd_place';
+	$args['geodir_search']  = 1;
+	if ( ! isset( $args['s'] ) ) {
+		$args['s'] = '';
+	}
+	wp_safe_redirect( add_query_arg( array_map( 'rawurlencode_deep', $args ), home_url( '/search/' ) ), 302 );
+	exit;
+}, 1 );
+
+/**
+ * Night-fishing tag page: choosing "Night fishing: any" (night=any) leaves the tag for /places/,
+ * keeping every other filter, keyword, location and sort.
+ */
+add_action( 'template_redirect', function () {
+	if ( ! isset( $_GET['night'] ) || 'any' !== $_GET['night'] || ! is_tax( 'gd_place_tags', 'night-fishing' ) ) {
+		return;
+	}
+	$args = array();
+	foreach ( $_GET as $k => $v ) {
+		if ( in_array( $k, array( 'night', 'paged' ), true ) ) {
+			continue;
+		}
+		$v = is_array( $v ) ? array_values( array_filter( array_map( 'sanitize_text_field', wp_unslash( $v ) ), 'strlen' ) ) : sanitize_text_field( wp_unslash( $v ) );
+		if ( '' !== $v && array() !== $v ) {
+			$args[ $k ] = $v;
+		}
+	}
+	$url = ukfd_places_url();
+	if ( $args ) {
+		$url .= '?' . http_build_query( $args, '', '&', PHP_QUERY_RFC3986 );
+	}
+	wp_safe_redirect( $url, 302 );
+	exit;
+}, 1 );
+
+/**
+ * "Cheapest day ticket" sort (approved by Damon 30 Sep 2026, step PRICE-SORT, v1.5.10). Orders by the lowest adult
+ * day-ticket price the venue page shows as "Day from £N" (ukfd_min_day: day_per_angler, day_1rod, day_2rod, day_3rod,
+ * values above zero). Venues without a day-ticket price stay in the list, after the priced ones, A–Z. Runs after
+ * GeoDirectory's own ordering and replaces it, so filters, location radius, pagination and the mobile sheet are unchanged.
+ */
+function ukfd_price_sort_orderby( $orderby, $q ) {
+	if ( is_admin() || ! $q->is_main_query() || 'price_asc' !== sanitize_key( $_GET['sort_by'] ?? '' ) ) {
+		return $orderby;
+	}
+	global $wpdb;
+	$t = ukfd_table();
+	$m = array();
+	foreach ( array( 'day_per_angler', 'day_1rod', 'day_2rod', 'day_3rod' ) as $k ) {
+		$m[] = "IF({$t}.{$k} > 0, {$t}.{$k}, 999999)";
+	}
+	$min = 'LEAST(' . implode( ', ', $m ) . ')';
+	return "({$min} >= 999999) ASC, {$min} ASC, {$wpdb->posts}.post_title ASC";
+}
+// GeoDirectory's pre_get_posts calls remove_all_filters( 'posts_orderby' ), so attach after it has set up its own.
+add_action( 'geodir_after_pre_get_posts', function ( $q ) {
+	if ( ! has_filter( 'posts_orderby', 'ukfd_price_sort_orderby' ) ) {
+		add_filter( 'posts_orderby', 'ukfd_price_sort_orderby', 50, 2 );
+	}
+} );

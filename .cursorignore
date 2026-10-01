@@ -1,0 +1,8 @@
+# Stop AI models in Cursor reading secrets or bulky data
+wp-config.php
+.env*
+creds.txt
+*.sql
+*.sql.gz
+*.zip
+wp-content/uploads/

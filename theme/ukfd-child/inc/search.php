@@ -1,0 +1,455 @@
+<?php
+/**
+ * Typo-tolerant venue search (approved 29 Sep 2026, step FS).
+ *
+ * - Compact JSON index of published venues: /wp-json/ukfd/v1/search-index?v=<sig>
+ *   { v, b (venue URL base), c [counties], t [type labels], r [[id, name, town, county#, outward postcode, type#, slug], ...] }
+ *   Built live from the database and cached (transient). The version <sig> is a checksum of the indexed columns of every
+ *   published venue, re-checked at most once a minute and immediately when a venue is saved/deleted, so venues added by any
+ *   route (admin, import, WP-CLI or SQL) appear without a manual rebuild. Browsers cache the index per version (HTTP + localStorage).
+ * - assets/js/fuzzy.js (matcher, no library) + assets/js/search.js (as-you-type suggestions, ARIA combobox) in both search boxes.
+ * - ukfd_fuzzy_suggest(): the same matcher in PHP, used for "Did you mean …?" on a search with no results.
+ * Postcode, town and near-me search are untouched: the suggestions only act when the user picks one.
+ */
+defined( 'ABSPATH' ) || exit;
+
+/** Checksum of what the index contains (published venues' ID, title, slug, town, county, postcode, type). */
+function ukfd_sidx_sig() {
+	$sig = get_transient( 'ukfd_sidx_sig' );
+	if ( is_string( $sig ) && '' !== $sig ) {
+		return $sig;
+	}
+	global $wpdb;
+	$J   = ukfd_join();
+	$row = $wpdb->get_row( "SELECT COUNT(*) AS n, BIT_XOR(CRC32(CONCAT_WS('|', p.ID, p.post_title, p.post_name, d.city, d.county, d.zip, d.venue_type))) AS x FROM $J", ARRAY_A );
+	$sig = substr( md5( ( $row['n'] ?? 0 ) . ':' . ( $row['x'] ?? 0 ) . ':2' ), 0, 10 );
+	set_transient( 'ukfd_sidx_sig', $sig, MINUTE_IN_SECONDS );
+	return $sig;
+}
+
+function ukfd_sidx_flush() {
+	delete_transient( 'ukfd_sidx_sig' );
+}
+foreach ( array( 'save_post_gd_place', 'deleted_post', 'trashed_post', 'untrashed_post', 'transition_post_status', 'geodir_post_saved' ) as $ukfd_h ) {
+	add_action( $ukfd_h, 'ukfd_sidx_flush' );
+}
+unset( $ukfd_h );
+
+/** Outward code ("OX5 2RG" -> "OX5"); '' when the postcode is not a UK format. */
+function ukfd_outward( $zip ) {
+	$z = strtoupper( preg_replace( '/\s+/', '', (string) $zip ) );
+	return preg_match( '/^([A-Z]{1,2}\d[A-Z\d]?)(\d[A-Z]{2})$/', $z, $m ) ? $m[1] : ( preg_match( '/^[A-Z]{1,2}\d[A-Z\d]?$/', $z ) ? $z : '' );
+}
+
+function ukfd_search_index() {
+	$sig    = ukfd_sidx_sig();
+	$cached = get_transient( 'ukfd_search_index' );
+	if ( is_array( $cached ) && ( $cached['v'] ?? '' ) === $sig ) {
+		return $cached;
+	}
+	global $wpdb;
+	$J     = ukfd_join();
+	$rows  = $wpdb->get_results( "SELECT p.ID, p.post_title, p.post_name, d.city, d.county, d.zip, d.venue_type FROM $J ORDER BY p.post_title ASC, p.ID ASC", ARRAY_A );
+	$types = array( 'commercial_fishery' => 'Commercial fishery', 'club_water' => 'Club water', 'council_water' => 'Council water', 'canal_crt' => 'Canal & River Trust', 'river_stretch' => 'River stretch', 'trout_fishery' => 'Trout fishery' );
+	$c     = array();
+	$t     = array();
+	$r     = array();
+	foreach ( $rows as $row ) {
+		$county = trim( (string) $row['county'] );
+		$type   = $types[ $row['venue_type'] ] ?? '';
+		if ( '' !== $county && ! isset( $c[ $county ] ) ) {
+			$c[ $county ] = count( $c );
+		}
+		if ( '' !== $type && ! isset( $t[ $type ] ) ) {
+			$t[ $type ] = count( $t );
+		}
+		$r[] = array(
+			(int) $row['ID'],
+			html_entity_decode( $row['post_title'], ENT_QUOTES, 'UTF-8' ),
+			trim( (string) $row['city'] ),
+			'' !== $county ? $c[ $county ] : -1,
+			ukfd_outward( $row['zip'] ),
+			'' !== $type ? $t[ $type ] : -1,
+			rawurldecode( (string) $row['post_name'] ),
+		);
+	}
+	$base = trailingslashit( wp_make_link_relative( get_post_type_archive_link( 'gd_place' ) ?: home_url( '/places/' ) ) );
+	$idx  = array( 'v' => $sig, 'b' => $base, 'c' => array_keys( $c ), 't' => array_keys( $t ), 'r' => $r );
+	set_transient( 'ukfd_search_index', $idx, DAY_IN_SECONDS );
+	return $idx;
+}
+
+/** Venue URL from an index row (permalinks are /places/<slug>/; falls back to get_permalink for anything else). */
+function ukfd_sidx_url( $idx, $row ) {
+	return '' !== $row[6] ? home_url( $idx['b'] . rawurlencode( $row[6] ) . '/' ) : get_permalink( $row[0] );
+}
+
+add_action( 'rest_api_init', function () {
+	register_rest_route( 'ukfd/v1', '/search-index', array(
+		'methods'             => 'GET',
+		'permission_callback' => '__return_true',
+		'callback'            => function ( $req ) {
+			$idx = ukfd_search_index();
+			$res = new WP_REST_Response( $idx );
+			// Versioned URL: cache for a long time when ?v= is the current version, otherwise briefly.
+			$res->header( 'Cache-Control', $req->get_param( 'v' ) === $idx['v'] ? 'public, max-age=2592000, immutable' : 'public, max-age=60' );
+			$res->header( 'Vary', 'Accept-Encoding' );
+			return $res;
+		},
+	) );
+} );
+
+/** gzip the index response (Apache here only deflates text types); skipped if the client does not accept gzip. */
+add_filter( 'rest_pre_serve_request', function ( $served, $result, $request ) {
+	if ( $served || '/ukfd/v1/search-index' !== $request->get_route() || headers_sent() || ! function_exists( 'gzencode' ) ) {
+		return $served;
+	}
+	if ( false === stripos( (string) ( $_SERVER['HTTP_ACCEPT_ENCODING'] ?? '' ), 'gzip' ) || ini_get( 'zlib.output_compression' ) ) {
+		return $served;
+	}
+	$body = wp_json_encode( $result->get_data(), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES );
+	header( 'Content-Encoding: gzip' );
+	header( 'Content-Type: application/json; charset=UTF-8' );
+	echo gzencode( $body, 6 ); // phpcs:ignore
+	return true;
+}, 10, 3 );
+
+/** Scripts: fuzzy matcher + suggestions, on every front-end page that has a search box (they are only ~10 KB and load the index on first use). */
+add_action( 'wp_enqueue_scripts', function () {
+	wp_enqueue_script( 'ukfd-fuzzy', UKFD_URI . '/assets/js/fuzzy.js', array(), filemtime( UKFD_DIR . '/assets/js/fuzzy.js' ), array( 'strategy' => 'defer', 'in_footer' => true ) );
+	wp_enqueue_script( 'ukfd-search', UKFD_URI . '/assets/js/search.js', array( 'ukfd-fuzzy' ), filemtime( UKFD_DIR . '/assets/js/search.js' ), array( 'strategy' => 'defer', 'in_footer' => true ) );
+	$v = ukfd_sidx_sig();
+	wp_localize_script( 'ukfd-search', 'UKFDS', array(
+		'v'   => $v,
+		'url' => add_query_arg( 'v', $v, rest_url( 'ukfd/v1/search-index' ) ),
+	) );
+}, 25 );
+
+/* ---------- matcher (same rules as assets/js/fuzzy.js) ---------- */
+
+function ukfd_fz_norm( $s ) {
+	$s = html_entity_decode( (string) $s, ENT_QUOTES, 'UTF-8' );
+	$s = function_exists( 'remove_accents' ) ? remove_accents( $s ) : $s;
+	$s = mb_strtolower( $s, 'UTF-8' );
+	$s = preg_replace( "/['’‘`´]/u", '', $s );
+	$s = str_replace( '&', ' and ', $s );
+	$s = preg_replace( '/[^a-z0-9]+/', ' ', $s );
+	return trim( $s );
+}
+function ukfd_fz_tokens( $s, $keep_stop = false ) {
+	$out = array();
+	foreach ( preg_split( '/\s+/', ukfd_fz_norm( $s ), -1, PREG_SPLIT_NO_EMPTY ) as $w ) {
+		if ( 'st' === $w ) {
+			$w = 'saint';
+		}
+		if ( ! $keep_stop && in_array( $w, array( 'and', 'the', 'of' ), true ) ) {
+			continue;
+		}
+		$out[] = $w;
+	}
+	return $out;
+}
+/** Optimal string alignment distance, stops early above $max. */
+function ukfd_fz_osa( $a, $b, $max ) {
+	$la = strlen( $a );
+	$lb = strlen( $b );
+	if ( abs( $la - $lb ) > $max ) {
+		return $max + 1;
+	}
+	$pp = array();
+	$p  = range( 0, $lb );
+	for ( $i = 1; $i <= $la; $i++ ) {
+		$c   = array( $i );
+		$min = $i;
+		for ( $j = 1; $j <= $lb; $j++ ) {
+			$cost = $a[ $i - 1 ] === $b[ $j - 1 ] ? 0 : 1;
+			$v    = min( $p[ $j ] + 1, $c[ $j - 1 ] + 1, $p[ $j - 1 ] + $cost );
+			if ( $i > 1 && $j > 1 && $a[ $i - 1 ] === $b[ $j - 2 ] && $a[ $i - 2 ] === $b[ $j - 1 ] ) {
+				$v = min( $v, $pp[ $j - 2 ] + 1 );
+			}
+			$c[ $j ] = $v;
+			$min     = min( $min, $v );
+		}
+		if ( $min > $max ) {
+			return $max + 1;
+		}
+		$pp = $p;
+		$p  = $c;
+	}
+	return $p[ $lb ];
+}
+function ukfd_fz_subseq( $q, $t ) {
+	$lq = strlen( $q );
+	$lt = strlen( $t );
+	if ( $lq >= $lt ) {
+		return false;
+	}
+	for ( $i = 0, $j = 0; $j < $lt && $i < $lq; $j++ ) {
+		if ( $q[ $i ] === $t[ $j ] ) {
+			$i++;
+		}
+	}
+	return $i === $lq;
+}
+function ukfd_fz_maxed( $n ) {
+	return $n <= 3 ? 0 : ( $n <= 5 ? 1 : ( $n <= 8 ? 2 : 3 ) );
+}
+/** Similarity of a query word to an index word: 1 exact, ~0.9 prefix, 0.73/0.61/0.49 for 1/2/3 typos. */
+function ukfd_fz_sim( $q, $t ) {
+	if ( $q === $t ) {
+		return 1.0;
+	}
+	$lq = strlen( $q );
+	$lt = strlen( $t );
+	if ( $lq >= 2 && $lt > $lq && 0 === strncmp( $t, $q, $lq ) ) {
+		return 0.9 - min( 0.1, ( $lt - $lq ) * 0.01 );
+	}
+	if ( $lq < 4 || preg_match( '/\d/', $q . $t ) ) {
+		return 0.0;
+	}
+	$m    = ukfd_fz_maxed( $lq );
+	$best = 0.0;
+	if ( abs( $lt - $lq ) <= $m ) {
+		$d = ukfd_fz_osa( $q, $t, $m );
+		if ( $d <= $m ) {
+			$best = 0.85 - 0.12 * $d;
+		}
+	}
+	if ( $lt > $lq ) {
+		for ( $L = $lq - 1; $L <= $lq + 1; $L++ ) {
+			if ( $L < 3 || $L >= $lt ) {
+				continue;
+			}
+			$d = ukfd_fz_osa( $q, substr( $t, 0, $L ), $m );
+			if ( $d <= $m ) {
+				$best = max( $best, 0.8 - 0.12 * $d );
+			}
+		}
+	}
+	if ( $best > 0 ) {
+		if ( $q[0] !== $t[0] ) {
+			$best -= 0.05;
+		}
+		// Ties: a dropped letter ("orchrd" -> orchard) or swapped letters ("lakse" -> lakes) beat a changed letter.
+		if ( ukfd_fz_subseq( $q, $t ) || ukfd_fz_subseq( $t, $q ) || ( $lq === $lt && count_chars( $q, 1 ) === count_chars( $t, 1 ) ) ) {
+			$best += 0.02;
+		}
+	}
+	return $best;
+}
+
+/** Prepared matcher data for the index (vocabulary -> postings), built once per request. */
+function ukfd_fz_prepare( $idx ) {
+	$vocab = array(); // token => list of [rec, weight, name position or -1]
+	$recs  = array();
+	$add   = function ( $tok, $ri, $w, $pos ) use ( &$vocab ) {
+		$vocab[ $tok ][] = array( $ri, $w, $pos );
+	};
+	foreach ( $idx['r'] as $ri => $row ) {
+		$nt = ukfd_fz_tokens( $row[1] );
+		foreach ( $nt as $i => $w ) {
+			$add( $w, $ri, 1.0, $i );
+			if ( isset( $nt[ $i + 1 ] ) ) {
+				$add( $w . $nt[ $i + 1 ], $ri, 1.0, $i ); // "shear water" <-> "shearwater"
+			}
+		}
+		foreach ( ukfd_fz_tokens( $row[2] ) as $w ) {
+			$add( $w, $ri, 0.85, -1 );
+		}
+		$county = $row[3] >= 0 ? $idx['c'][ $row[3] ] : '';
+		foreach ( ukfd_fz_tokens( $county ) as $w ) {
+			$add( $w, $ri, 0.7, -1 );
+		}
+		if ( '' !== $row[4] ) {
+			$add( strtolower( $row[4] ), $ri, 0.9, -1 );
+		}
+		$type = $row[5] >= 0 ? $idx['t'][ $row[5] ] : '';
+		foreach ( ukfd_fz_tokens( $type ) as $w ) {
+			$add( $w, $ri, 0.5, -1 );
+		}
+		$recs[ $ri ] = max( 1, count( $nt ) );
+	}
+	return array( 'vocab' => $vocab, 'nlen' => $recs );
+}
+
+/** Best matches for $q: list of [row, score], best first. */
+function ukfd_fuzzy_suggest( $q, $limit = 5, $min = 0.5 ) {
+	$idx = ukfd_search_index();
+	static $prep = null;
+	if ( null === $prep || $prep['v'] !== $idx['v'] ) {
+		$prep      = ukfd_fz_prepare( $idx );
+		$prep['v'] = $idx['v'];
+	}
+	$qt = ukfd_fz_tokens( $q );
+	if ( ! $qt ) {
+		$qt = ukfd_fz_tokens( $q, true );
+	}
+	$qt = array_slice( $qt, 0, 6 );
+	if ( ! $qt ) {
+		return array();
+	}
+	$variants = array( $qt );
+	for ( $i = 0; $i + 1 < count( $qt ); $i++ ) { // "pans hill" -> "panshill"
+		$v = $qt;
+		array_splice( $v, $i, 2, array( $qt[ $i ] . $qt[ $i + 1 ] ) );
+		$variants[] = $v;
+	}
+	$simc  = array();
+	$score = array();
+	foreach ( $variants as $vt ) {
+		$nq  = count( $vt );
+		$per = array(); // rec => [sum, matched tokens, name positions]
+		foreach ( $vt as $k => $w ) {
+			if ( ! isset( $simc[ $w ] ) ) {
+				$hits = array();
+				foreach ( $prep['vocab'] as $tok => $posts ) {
+					$s = ukfd_fz_sim( $w, (string) $tok );
+					if ( $s > 0 ) {
+						foreach ( $posts as $p ) {
+							$sc = $s * $p[1];
+							if ( ! isset( $hits[ $p[0] ] ) || $sc > $hits[ $p[0] ][0] ) {
+								$hits[ $p[0] ] = array( $sc, $p[2] );
+							}
+						}
+					}
+				}
+				$simc[ $w ] = $hits;
+			}
+			foreach ( $simc[ $w ] as $ri => $h ) {
+				if ( ! isset( $per[ $ri ] ) ) {
+					$per[ $ri ] = array( 0.0, 0, array(), false );
+				}
+				$per[ $ri ][0] += $h[0];
+				$per[ $ri ][1]++;
+				if ( $h[1] >= 0 ) {
+					$per[ $ri ][2][ $h[1] ] = 1;
+					if ( 0 === $k && 0 === $h[1] ) {
+						$per[ $ri ][3] = true;
+					}
+				}
+			}
+		}
+		foreach ( $per as $ri => $p ) {
+			$miss = $nq - $p[1];
+			if ( $miss > ( $nq >= 3 ? 1 : 0 ) ) {
+				continue;
+			}
+			$s = $p[0] / $nq * ( $miss ? 0.85 : 1 );
+			$s += 0.05 * min( 1, count( $p[2] ) / $prep['nlen'][ $ri ] ) + ( $p[3] ? 0.02 : 0 );
+			if ( ! isset( $score[ $ri ] ) || $s > $score[ $ri ] ) {
+				$score[ $ri ] = $s;
+			}
+		}
+	}
+	$score = array_filter( $score, function ( $s ) use ( $min ) { return $s >= $min; } );
+	$ids   = array_keys( $score );
+	usort( $ids, function ( $a, $b ) use ( $score, $idx ) {
+		if ( abs( $score[ $a ] - $score[ $b ] ) > 1e-9 ) {
+			return $score[ $b ] <=> $score[ $a ];
+		}
+		$la = mb_strlen( $idx["r"][ $a ][1] );
+		$lb = mb_strlen( $idx["r"][ $b ][1] );
+		return $la !== $lb ? $la <=> $lb : strcmp( $idx['r'][ $a ][1], $idx['r'][ $b ][1] );
+	} );
+	$out = array();
+	foreach ( array_slice( $ids, 0, $limit ) as $ri ) {
+		$out[] = array( $idx['r'][ $ri ], round( $score[ $ri ], 3 ) );
+	}
+	return $out;
+}
+
+/** "Did you mean …?" block for a keyword search with no results (listings empty state). */
+function ukfd_did_you_mean( $kw ) {
+	if ( '' === trim( (string) $kw ) ) {
+		return '';
+	}
+	$idx = ukfd_search_index();
+	$sug = ukfd_fuzzy_suggest( $kw, 5 );
+	if ( ! $sug ) {
+		return '';
+	}
+	$top = $sug[0][1];
+	$sug = array_filter( $sug, function ( $s ) use ( $top ) { return $s[1] >= $top - 0.15; } ); // only the close ones
+	$li = '';
+	foreach ( $sug as $s ) {
+		$row  = $s[0];
+		$meta = array_filter( array( $row[2], $row[3] >= 0 ? $idx['c'][ $row[3] ] : '' ) );
+		$li  .= sprintf( '<li><a href="%s">%s</a>%s</li>', esc_url( ukfd_sidx_url( $idx, $row ) ), esc_html( $row[1] ), $meta ? ' <span>' . esc_html( implode( ', ', $meta ) ) . '</span>' : '' );
+	}
+	return '<div class="uf-dym"><h2>Did you mean…?</h2><ul>' . $li . '</ul></div>';
+}
+
+/** Empty results: mascot + short message (+ "Did you mean" for a keyword search). */
+function ukfd_no_results( $kw ) {
+	$im = UKFD_URI . '/assets/img/';
+	return '<div class="uf-empty uf-nores">'
+		. '<img class="uf-mascot" src="' . esc_url( $im . 'mascot-noresults.webp' ) . '" srcset="' . esc_url( $im . 'mascot-noresults.webp' ) . ' 1x, ' . esc_url( $im . 'mascot-noresults-2x.webp' ) . ' 2x" width="280" height="316" alt="" loading="lazy" decoding="async">'
+		. '<div class="uf-nores-t"><p class="uf-nores-h">No bites here. Try a different spelling or widen your filters.</p>'
+		. ukfd_did_you_mean( $kw )
+		. '<p><a href="' . esc_url( ukfd_places_url() ) . '">See all venues</a></p></div></div>';
+}
+
+/* ---------- 404 page ---------- */
+add_action( 'init', function () {
+	register_block_type( 'ukfd/not-found', array(
+		'render_callback' => 'ukfd_render_not_found',
+		'supports'        => array( 'html' => false ),
+	) );
+} );
+function ukfd_render_not_found() {
+	$im = UKFD_URI . '/assets/img/';
+	ob_start();
+	?>
+<div class="uf uf-404"><div class="uf-wrap">
+	<img class="uf-mascot" src="<?php echo esc_url( $im . 'mascot-404.webp' ); ?>" srcset="<?php echo esc_url( $im . 'mascot-404.webp' ); ?> 1x, <?php echo esc_url( $im . 'mascot-404-2x.webp' ); ?> 2x" width="280" height="344" alt="" fetchpriority="high" decoding="async">
+	<div class="uf-404-t">
+		<h1>This page has slipped the hook.</h1>
+		<p>We can’t find that page. Search for a venue, town or postcode instead.</p>
+		<form class="uf-search uf-search-sm" role="search" action="<?php echo esc_url( ukfd_search_url() ); ?>" method="get" data-uf-search>
+			<input type="hidden" name="geodir_search" value="1"><input type="hidden" name="stype" value="gd_place"><input type="hidden" name="snear" value=""><input type="hidden" name="sgeo_lat" value=""><input type="hidden" name="sgeo_lon" value="">
+			<label class="uf-sr" for="uf-s">Search venues, towns or postcodes</label><?php echo ukfd_icon( 'search' ); // phpcs:ignore ?>
+			<input id="uf-s" type="search" name="s" placeholder="Search venues, towns or postcodes" autocomplete="off">
+			<button type="submit">Search</button>
+		</form>
+		<p class="uf-msg" role="status" aria-live="polite" hidden></p>
+		<p class="uf-404-links"><a class="uf-btn green" href="<?php echo esc_url( home_url( '/' ) ); ?>">Home</a> <a class="uf-btn" href="<?php echo esc_url( ukfd_places_url() ); ?>">Browse venues</a></p>
+	</div>
+</div></div>
+	<?php
+	return ob_get_clean();
+}
+add_filter( 'pre_get_document_title', function ( $t ) {
+	return is_404() ? 'Page not found – ' . get_bloginfo( 'name' ) : $t;
+}, 2100 );
+
+/**
+ * Keyword ranking (review item 19): GeoDirectory's "Best match" scores any single word, so a search for "charity farm"
+ * mixed Charity Farm with every other "… Farm" venue. Put venues in tiers first — whole phrase in the title, then
+ * whole phrase in the description, then every word in the title — and keep GeoDirectory's score (then A–Z) inside a tier.
+ */
+add_filter( 'posts_orderby', function ( $orderby, $q ) {
+	if ( is_admin() || ! $q->is_main_query() || ! isset( $_GET['geodir_search'] ) ) {
+		return $orderby;
+	}
+	$sort = sanitize_key( $_GET['sort_by'] ?? '' );
+	if ( '' !== $sort && 'search_best' !== $sort ) {
+		return $orderby;
+	}
+	if ( ! empty( $_GET['sgeo_lat'] ) && '' === $sort ) {
+		return $orderby; // location searches default to nearest first
+	}
+	$kw = trim( preg_replace( '/\s+/', ' ', (string) get_search_query( false ) ) );
+	if ( '' === $kw ) {
+		return $orderby;
+	}
+	global $wpdb;
+	$like  = '%' . $wpdb->esc_like( $kw ) . '%';
+	$words = array_filter( explode( ' ', $kw ), function ( $w ) { return strlen( $w ) > 1; } );
+	$all   = array();
+	foreach ( $words as $w ) {
+		$all[] = $wpdb->prepare( "{$wpdb->posts}.post_title LIKE %s", '%' . $wpdb->esc_like( $w ) . '%' );
+	}
+	$tier = $wpdb->prepare( "CASE WHEN {$wpdb->posts}.post_title LIKE %s THEN 3 WHEN {$wpdb->posts}.post_content LIKE %s THEN 2", $like, $like )
+		. ( count( $all ) > 1 ? ' WHEN ' . implode( ' AND ', $all ) . ' THEN 1' : '' ) . ' ELSE 0 END DESC';
+	return $tier . ( '' !== trim( $orderby ) ? ', ' . $orderby : '' ) . ", {$wpdb->posts}.post_title ASC";
+}, 20, 2 );

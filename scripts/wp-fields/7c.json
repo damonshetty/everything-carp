@@ -1,0 +1,371 @@
+[
+ {
+  "htmlvar_name": "day_per_angler",
+  "frontend_title": "Day ticket (per angler)",
+  "field_type": "text",
+  "data_type": "FLOAT",
+  "decimal_point": 2,
+  "field_icon": "fas fa-pound-sign",
+  "frontend_desc": "",
+  "extra": {
+   "is_price": 1,
+   "thousand_separator": "comma",
+   "decimal_separator": "period",
+   "decimal_display": "if",
+   "currency_symbol": "£",
+   "currency_symbol_placement": "left"
+  },
+  "sort_order": 40,
+  "cat_sort": 1,
+  "validation_pattern": "\\d+(\\.\\d{1,2})?",
+  "validation_msg": "Numbers only, e.g. 12.50 (no £ sign)"
+ },
+ {
+  "htmlvar_name": "day_1rod",
+  "frontend_title": "Day ticket, 1 rod",
+  "field_type": "text",
+  "data_type": "FLOAT",
+  "decimal_point": 2,
+  "field_icon": "fas fa-pound-sign",
+  "frontend_desc": "",
+  "extra": {
+   "is_price": 1,
+   "thousand_separator": "comma",
+   "decimal_separator": "period",
+   "decimal_display": "if",
+   "currency_symbol": "£",
+   "currency_symbol_placement": "left"
+  },
+  "sort_order": 41,
+  "cat_sort": 1,
+  "validation_pattern": "\\d+(\\.\\d{1,2})?",
+  "validation_msg": "Numbers only, e.g. 12.50 (no £ sign)"
+ },
+ {
+  "htmlvar_name": "day_2rod",
+  "frontend_title": "Day ticket, 2 rods",
+  "field_type": "text",
+  "data_type": "FLOAT",
+  "decimal_point": 2,
+  "field_icon": "fas fa-pound-sign",
+  "frontend_desc": "",
+  "extra": {
+   "is_price": 1,
+   "thousand_separator": "comma",
+   "decimal_separator": "period",
+   "decimal_display": "if",
+   "currency_symbol": "£",
+   "currency_symbol_placement": "left"
+  },
+  "sort_order": 42,
+  "cat_sort": 1,
+  "validation_pattern": "\\d+(\\.\\d{1,2})?",
+  "validation_msg": "Numbers only, e.g. 12.50 (no £ sign)"
+ },
+ {
+  "htmlvar_name": "day_3rod",
+  "frontend_title": "Day ticket, 3 rods",
+  "field_type": "text",
+  "data_type": "FLOAT",
+  "decimal_point": 2,
+  "field_icon": "fas fa-pound-sign",
+  "frontend_desc": "",
+  "extra": {
+   "is_price": 1,
+   "thousand_separator": "comma",
+   "decimal_separator": "period",
+   "decimal_display": "if",
+   "currency_symbol": "£",
+   "currency_symbol_placement": "left"
+  },
+  "sort_order": 43,
+  "cat_sort": 1,
+  "validation_pattern": "\\d+(\\.\\d{1,2})?",
+  "validation_msg": "Numbers only, e.g. 12.50 (no £ sign)"
+ },
+ {
+  "htmlvar_name": "half_day",
+  "frontend_title": "Half day ticket",
+  "field_type": "text",
+  "data_type": "FLOAT",
+  "decimal_point": 2,
+  "field_icon": "fas fa-pound-sign",
+  "frontend_desc": "",
+  "extra": {
+   "is_price": 1,
+   "thousand_separator": "comma",
+   "decimal_separator": "period",
+   "decimal_display": "if",
+   "currency_symbol": "£",
+   "currency_symbol_placement": "left"
+  },
+  "sort_order": 44,
+  "cat_sort": 1,
+  "validation_pattern": "\\d+(\\.\\d{1,2})?",
+  "validation_msg": "Numbers only, e.g. 12.50 (no £ sign)"
+ },
+ {
+  "htmlvar_name": "night_session",
+  "frontend_title": "Night session",
+  "field_type": "text",
+  "data_type": "FLOAT",
+  "decimal_point": 2,
+  "field_icon": "fas fa-pound-sign",
+  "frontend_desc": "",
+  "extra": {
+   "is_price": 1,
+   "thousand_separator": "comma",
+   "decimal_separator": "period",
+   "decimal_display": "if",
+   "currency_symbol": "£",
+   "currency_symbol_placement": "left"
+  },
+  "sort_order": 45,
+  "cat_sort": 1,
+  "validation_pattern": "\\d+(\\.\\d{1,2})?",
+  "validation_msg": "Numbers only, e.g. 12.50 (no £ sign)"
+ },
+ {
+  "htmlvar_name": "night_24h",
+  "frontend_title": "24 hours",
+  "field_type": "text",
+  "data_type": "FLOAT",
+  "decimal_point": 2,
+  "field_icon": "fas fa-pound-sign",
+  "frontend_desc": "",
+  "extra": {
+   "is_price": 1,
+   "thousand_separator": "comma",
+   "decimal_separator": "period",
+   "decimal_display": "if",
+   "currency_symbol": "£",
+   "currency_symbol_placement": "left"
+  },
+  "sort_order": 46,
+  "cat_sort": 1,
+  "validation_pattern": "\\d+(\\.\\d{1,2})?",
+  "validation_msg": "Numbers only, e.g. 12.50 (no £ sign)"
+ },
+ {
+  "htmlvar_name": "night_48h",
+  "frontend_title": "48 hours",
+  "field_type": "text",
+  "data_type": "FLOAT",
+  "decimal_point": 2,
+  "field_icon": "fas fa-pound-sign",
+  "frontend_desc": "",
+  "extra": {
+   "is_price": 1,
+   "thousand_separator": "comma",
+   "decimal_separator": "period",
+   "decimal_display": "if",
+   "currency_symbol": "£",
+   "currency_symbol_placement": "left"
+  },
+  "sort_order": 47,
+  "cat_sort": 1,
+  "validation_pattern": "\\d+(\\.\\d{1,2})?",
+  "validation_msg": "Numbers only, e.g. 12.50 (no £ sign)"
+ },
+ {
+  "htmlvar_name": "season_ticket",
+  "frontend_title": "Season ticket",
+  "field_type": "text",
+  "data_type": "FLOAT",
+  "decimal_point": 2,
+  "field_icon": "fas fa-pound-sign",
+  "frontend_desc": "",
+  "extra": {
+   "is_price": 1,
+   "thousand_separator": "comma",
+   "decimal_separator": "period",
+   "decimal_display": "if",
+   "currency_symbol": "£",
+   "currency_symbol_placement": "left"
+  },
+  "sort_order": 48,
+  "cat_sort": 1,
+  "validation_pattern": "\\d+(\\.\\d{1,2})?",
+  "validation_msg": "Numbers only, e.g. 12.50 (no £ sign)"
+ },
+ {
+  "htmlvar_name": "price_notes",
+  "frontend_title": "Price notes",
+  "field_type": "textarea",
+  "data_type": "TEXT",
+  "field_icon": "fas fa-info-circle",
+  "frontend_desc": "",
+  "sort_order": 49
+ },
+ {
+  "htmlvar_name": "concession_price",
+  "frontend_title": "Concession ticket",
+  "field_type": "text",
+  "data_type": "FLOAT",
+  "decimal_point": 2,
+  "field_icon": "fas fa-pound-sign",
+  "frontend_desc": "",
+  "extra": {
+   "is_price": 1,
+   "thousand_separator": "comma",
+   "decimal_separator": "period",
+   "decimal_display": "if",
+   "currency_symbol": "£",
+   "currency_symbol_placement": "left"
+  },
+  "sort_order": 50,
+  "cat_sort": 1,
+  "validation_pattern": "\\d+(\\.\\d{1,2})?",
+  "validation_msg": "Numbers only, e.g. 12.50 (no £ sign)"
+ },
+ {
+  "htmlvar_name": "concessions_notes",
+  "frontend_title": "Concession notes",
+  "field_type": "textarea",
+  "data_type": "TEXT",
+  "field_icon": "fas fa-info-circle",
+  "frontend_desc": "",
+  "sort_order": 51
+ },
+ {
+  "htmlvar_name": "membership_adult",
+  "frontend_title": "Club membership (adult)",
+  "field_type": "text",
+  "data_type": "FLOAT",
+  "decimal_point": 2,
+  "field_icon": "fas fa-pound-sign",
+  "frontend_desc": "",
+  "extra": {
+   "is_price": 1,
+   "thousand_separator": "comma",
+   "decimal_separator": "period",
+   "decimal_display": "if",
+   "currency_symbol": "£",
+   "currency_symbol_placement": "left"
+  },
+  "sort_order": 52,
+  "cat_sort": 1,
+  "validation_pattern": "\\d+(\\.\\d{1,2})?",
+  "validation_msg": "Numbers only, e.g. 12.50 (no £ sign)"
+ },
+ {
+  "htmlvar_name": "membership_junior",
+  "frontend_title": "Club membership (junior)",
+  "field_type": "text",
+  "data_type": "FLOAT",
+  "decimal_point": 2,
+  "field_icon": "fas fa-pound-sign",
+  "frontend_desc": "",
+  "extra": {
+   "is_price": 1,
+   "thousand_separator": "comma",
+   "decimal_separator": "period",
+   "decimal_display": "if",
+   "currency_symbol": "£",
+   "currency_symbol_placement": "left"
+  },
+  "sort_order": 53,
+  "cat_sort": 1,
+  "validation_pattern": "\\d+(\\.\\d{1,2})?",
+  "validation_msg": "Numbers only, e.g. 12.50 (no £ sign)"
+ },
+ {
+  "htmlvar_name": "membership_concession",
+  "frontend_title": "Club membership (concession)",
+  "field_type": "text",
+  "data_type": "FLOAT",
+  "decimal_point": 2,
+  "field_icon": "fas fa-pound-sign",
+  "frontend_desc": "",
+  "extra": {
+   "is_price": 1,
+   "thousand_separator": "comma",
+   "decimal_separator": "period",
+   "decimal_display": "if",
+   "currency_symbol": "£",
+   "currency_symbol_placement": "left"
+  },
+  "sort_order": 54,
+  "cat_sort": 1,
+  "validation_pattern": "\\d+(\\.\\d{1,2})?",
+  "validation_msg": "Numbers only, e.g. 12.50 (no £ sign)"
+ },
+ {
+  "htmlvar_name": "joining_fee",
+  "frontend_title": "Joining fee",
+  "field_type": "text",
+  "data_type": "FLOAT",
+  "decimal_point": 2,
+  "field_icon": "fas fa-pound-sign",
+  "frontend_desc": "",
+  "extra": {
+   "is_price": 1,
+   "thousand_separator": "comma",
+   "decimal_separator": "period",
+   "decimal_display": "if",
+   "currency_symbol": "£",
+   "currency_symbol_placement": "left"
+  },
+  "sort_order": 55,
+  "cat_sort": 1,
+  "validation_pattern": "\\d+(\\.\\d{1,2})?",
+  "validation_msg": "Numbers only, e.g. 12.50 (no £ sign)"
+ },
+ {
+  "htmlvar_name": "membership_notes",
+  "frontend_title": "Membership notes",
+  "field_type": "textarea",
+  "data_type": "TEXT",
+  "field_icon": "fas fa-info-circle",
+  "frontend_desc": "",
+  "sort_order": 56
+ },
+ {
+  "htmlvar_name": "membership_url",
+  "frontend_title": "Join the club",
+  "field_type": "url",
+  "data_type": "TEXT",
+  "field_icon": "fas fa-id-card",
+  "frontend_desc": "",
+  "sort_order": 57
+ },
+ {
+  "htmlvar_name": "waiting_list",
+  "frontend_title": "Waiting list",
+  "field_type": "text",
+  "data_type": "VARCHAR",
+  "field_icon": "fas fa-hourglass-half",
+  "frontend_desc": "",
+  "sort_order": 58
+ },
+ {
+  "htmlvar_name": "guest_ticket",
+  "frontend_title": "Guest ticket",
+  "field_type": "text",
+  "data_type": "FLOAT",
+  "decimal_point": 2,
+  "field_icon": "fas fa-pound-sign",
+  "frontend_desc": "",
+  "extra": {
+   "is_price": 1,
+   "thousand_separator": "comma",
+   "decimal_separator": "period",
+   "decimal_display": "if",
+   "currency_symbol": "£",
+   "currency_symbol_placement": "left"
+  },
+  "sort_order": 59,
+  "cat_sort": 1,
+  "validation_pattern": "\\d+(\\.\\d{1,2})?",
+  "validation_msg": "Numbers only, e.g. 12.50 (no £ sign)"
+ },
+ {
+  "htmlvar_name": "guest_notes",
+  "frontend_title": "Guest notes",
+  "field_type": "textarea",
+  "data_type": "TEXT",
+  "field_icon": "fas fa-info-circle",
+  "frontend_desc": "",
+  "sort_order": 60
+ }
+]

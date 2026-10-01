@@ -1,0 +1,264 @@
+<?php
+/** Server-side rendering for the ukfd/* blocks. Plain wording; every number comes from ukfd_home_data(). */
+defined( 'ABSPATH' ) || exit;
+
+function ukfd_img( $file ) {
+	return esc_url( UKFD_URI . '/assets/img/' . $file );
+}
+
+/** Is this nav link the current page? (path + query compare) */
+function ukfd_is_current( $url ) {
+	$req = wp_parse_url( home_url( add_query_arg( array() ) ) );
+	$u   = wp_parse_url( $url );
+	$rp  = untrailingslashit( $req['path'] ?? '' );
+	$up  = untrailingslashit( $u['path'] ?? '' );
+	return $rp === $up && ( $req['query'] ?? '' ) === ( $u['query'] ?? '' );
+}
+
+/* ---------------- Header (every page) ---------------- */
+function ukfd_render_header() {
+	$L    = ukfd_links();
+	$over = is_front_page();
+	$nav  = array(
+		array( 'Find a venue', $L['places'] ),
+		array( 'Map', $L['places'] ),
+		array( 'Carp', $L['carp'] ),
+		array( 'Trout', $L['trout'] ),
+		array( 'Night fishing', $L['night'] ),
+	);
+	$items = '';
+	$done  = false;
+	foreach ( $nav as $n ) {
+		$cur    = ! $done && ukfd_is_current( $n[1] );
+		$done   = $done || $cur;
+		$items .= sprintf( '<li><a class="uf-pill%s" href="%s"%s>%s</a></li>', $cur ? ' is-on' : '', esc_url( $n[1] ), $cur ? ' aria-current="page"' : '', esc_html( $n[0] ) );
+	}
+	// Account links: signed out = Sign in + Register; signed in = Your account (+ Sign out in the mobile menu and on the account page).
+	$here = home_url( add_query_arg( array() ) );
+	if ( is_user_logged_in() ) {
+		$aon   = function_exists( 'ukfd_is_acct_page' ) && ukfd_is_acct_page( 'account' );
+		$acct  = sprintf( '<a class="uf-pill uf-me%s" href="%s"%s>%s<span>Your account</span></a>', $aon ? ' is-on' : '', esc_url( ukfd_acct_url( 'account' ) ), $aon ? ' aria-current="page"' : '', ukfd_icon( 'user' ) );
+		$macct = '<li>' . $acct . '</li><li><a class="uf-pill" href="' . esc_url( wp_logout_url( ukfd_acct_url( 'signin', array( 'msg' => 'loggedout' ) ) ) ) . '">Sign out</a></li>';
+	} else {
+		$sin   = ukfd_is_acct_page( 'signin' );
+		$reg   = ukfd_is_acct_page( 'register' );
+		$si    = sprintf( '<a class="uf-pill%s" href="%s"%s>Sign in</a>', $sin ? ' is-on' : '', esc_url( ( $sin || $reg ) ? ukfd_acct_url( 'signin' ) : wp_login_url( $here ) ), $sin ? ' aria-current="page"' : '' );
+		$rg    = sprintf( '<a class="uf-pill uf-reg%s" href="%s"%s>Register</a>', $reg ? ' is-on' : '', esc_url( ukfd_acct_url( 'register' ) ), $reg ? ' aria-current="page"' : '' );
+		$acct  = '<span class="uf-accg">' . $si . $rg . '</span>';
+		$macct = '<li>' . $si . '</li><li>' . $rg . '</li>';
+	}
+	$add = sprintf( '<a class="uf-btn-gold" href="%s">%sAdd a venue</a>', esc_url( $L['add'] ), ukfd_icon( 'plus' ) );
+	ob_start();
+	?>
+<div class="uf-hdr <?php echo $over ? 'is-over' : 'is-bar'; ?>">
+	<div class="uf-wrap uf-hdr-in">
+		<a class="uf-brand" href="<?php echo esc_url( home_url( '/' ) ); ?>"><img class="uf-logo" src="<?php echo ukfd_img( 'logo-96.webp' ); ?>" srcset="<?php echo ukfd_img( 'logo-48.webp' ); ?> 48w, <?php echo ukfd_img( 'logo-96.webp' ); ?> 96w" sizes="56px" width="56" height="56" alt=""><span><?php echo esc_html( ukfd_site_name() ); ?></span></a>
+		<nav class="uf-nav" aria-label="Main"><ul><?php echo $items; // phpcs:ignore ?></ul></nav>
+		<div class="uf-acts"><?php echo $acct . $add; // phpcs:ignore ?></div>
+		<button class="uf-burger" type="button" aria-expanded="false" aria-controls="uf-mnav" aria-label="Open menu"><span class="b"><?php echo ukfd_icon( 'burger' ); ?></span><span class="x"><?php echo ukfd_icon( 'close' ); ?></span></button>
+	</div>
+	<nav id="uf-mnav" class="uf-mnav" aria-label="Main (mobile)" hidden>
+		<ul><?php echo $items . $macct; // phpcs:ignore ?></ul>
+		<?php echo $add; // phpcs:ignore ?>
+	</nav>
+</div>
+	<?php
+	return ob_get_clean();
+}
+
+/* ---------------- Footer ---------------- */
+function ukfd_footer_link( $label, $slug ) {
+	$p = get_page_by_path( $slug );
+	// Link only published pages that are not the plugin's placeholder text; otherwise plain text until the page is written.
+	if ( $p && 'publish' === $p->post_status && false === stripos( $p->post_content, 'ENTER YOUR SITE' ) ) {
+		return sprintf( '<a href="%s">%s</a>', esc_url( get_permalink( $p ) ), esc_html( $label ) );
+	}
+	return sprintf( '<span class="uf-soon" title="Page not published yet">%s</span>', esc_html( $label ) );
+}
+function ukfd_render_footer() {
+	$L = ukfd_links();
+	ob_start();
+	?>
+<footer class="uf-foot">
+	<div class="uf-wrap uf-fin">
+		<a class="uf-brand uf-fb" href="<?php echo esc_url( home_url( '/' ) ); ?>"><img class="uf-logo" src="<?php echo ukfd_img( 'logo-96.webp' ); ?>" width="42" height="42" alt="" loading="lazy"><span><?php echo esc_html( ukfd_site_name() ); ?></span></a>
+		<nav aria-label="Footer"><?php echo ukfd_footer_link( 'About', 'about' ); ?><a href="<?php echo esc_url( $L['add'] ); ?>">Add a venue</a><?php echo ukfd_footer_link( 'Contact', 'contact' ) . ukfd_footer_link( 'Privacy', 'privacy-policy' ) . ukfd_footer_link( 'Terms', 'terms-and-conditions' ); ?></nav>
+		<p class="uf-osm">Map data © <a href="https://www.openstreetmap.org/copyright" rel="noopener">OpenStreetMap contributors</a></p>
+	</div>
+	<p class="uf-wrap uf-srcline">Venue details come from each venue's official website or club. Each venue shows the date it was last checked.</p>
+</footer>
+	<?php
+	return ob_get_clean();
+}
+
+/* ---------------- Homepage: hero + search ---------------- */
+function ukfd_stats_html( $d ) {
+	$L = ukfd_links();
+	return sprintf( '<span><b>%s</b>venues listed</span><a href="%s"><b>%s</b>carp venues</a><span><b>%s</b>allow night fishing</span>', number_format_i18n( $d['total'] ), esc_url( $L['carp'] ), number_format_i18n( isset( $d['carp_venues'] ) ? $d['carp_venues'] : 0 ), number_format_i18n( $d['night'] ) );
+}
+function ukfd_render_home_hero() {
+	$d  = ukfd_home_data();
+	$L  = ukfd_links();
+	$im = UKFD_URI . '/assets/img/';
+	ob_start();
+	?>
+<section class="uf uf-hero" aria-labelledby="uf-h1">
+	<picture>
+		<source media="(max-width: 760px)" srcset="<?php echo esc_url( $im . 'hero-m-480.webp' ); ?> 480w, <?php echo esc_url( $im . 'hero-m-800.webp' ); ?> 800w" sizes="100vw" width="800" height="720">
+		<img class="uf-hero-bg" src="<?php echo esc_url( $im . 'hero-day-1280.webp' ); ?>" srcset="<?php echo esc_url( $im . 'hero-day-960.webp' ); ?> 960w, <?php echo esc_url( $im . 'hero-day-1280.webp' ); ?> 1280w" sizes="max(108vw, 1382px)" width="1280" height="720" alt="" fetchpriority="high" decoding="async">
+	</picture>
+	<div class="uf-wrap uf-hc"><div class="uf-in">
+		<h1 id="uf-h1">Find a place to fish</h1>
+		<p class="uf-lead">Lakes, rivers and reservoirs across the UK</p>
+		<form class="uf-search" role="search" action="<?php echo esc_url( ukfd_search_url() ); ?>" method="get" data-uf-search>
+			<input type="hidden" name="geodir_search" value="1">
+			<input type="hidden" name="stype" value="gd_place">
+			<input type="hidden" name="snear" value="">
+			<input type="hidden" name="sgeo_lat" value="">
+			<input type="hidden" name="sgeo_lon" value="">
+			<label class="uf-sr" for="uf-s">Search venues, towns or postcodes</label>
+			<?php echo ukfd_icon( 'search' ); ?>
+			<input id="uf-s" type="search" name="s" placeholder="Search venues, towns or postcodes" autocomplete="off">
+			<button type="submit">Search</button>
+		</form>
+		<p class="uf-msg" role="status" aria-live="polite" hidden></p>
+		<button type="button" class="uf-loc" data-uf-near><?php echo ukfd_icon( 'pin' ); ?>Use my location</button>
+		<div class="uf-chips">
+			<button type="button" class="uf-nm" data-uf-near><?php echo ukfd_icon( 'pin' ); ?>Near me</button>
+			<a href="<?php echo esc_url( $L['carp'] ); ?>"><?php echo ukfd_icon( 'carp' ); ?>Carp</a>
+			<a href="<?php echo esc_url( $L['day'] ); ?>"><?php echo ukfd_icon( 'ticket' ); ?>Day ticket</a>
+			<a href="<?php echo esc_url( $L['trout'] ); ?>"><?php echo ukfd_icon( 'trout' ); ?>Trout</a>
+			<a href="<?php echo esc_url( $L['night'] ); ?>"><?php echo ukfd_icon( 'night' ); ?>Night fishing</a>
+		</div>
+		<div class="uf-stats"><?php echo ukfd_stats_html( $d ); // phpcs:ignore ?></div>
+	</div></div>
+</section>
+<div class="uf uf-mstats"><?php echo ukfd_stats_html( $d ); // phpcs:ignore ?></div>
+	<?php
+	return ob_get_clean();
+}
+
+/* ---------------- Browse by type ---------------- */
+function ukfd_render_home_types() {
+	$d     = ukfd_home_data();
+	$L     = ukfd_links();
+	$types = array(
+		array( 't1', 'lake', 'Carp', 'Carp listed', $d['carp'], $L['carp'] ),
+		array( 't2', 'ticket', 'Day tickets', 'Walk-up or pre-book', $d['day'], $L['day'] ),
+		array( 't3', 'night', 'Night fishing', 'Overnight allowed', $d['night'], $L['night'] ),
+		array( 't4', 'trout', 'Trout', 'Trout fisheries', $d['trout'], $L['trout'] ),
+		array( 't5', 'river', 'Rivers', 'River stretches', $d['rivers'], $L['rivers'] ),
+		array( 't6', 'club', 'Club waters', 'Run by angling clubs', $d['club'], $L['club'] ),
+	);
+	$h = '';
+	foreach ( $types as $t ) {
+		$h .= sprintf( '<a class="uf-type %s" href="%s">%s<span class="nm">%s</span><small>%s</small><b class="n">%s venues</b></a>', $t[0], esc_url( $t[5] ), ukfd_icon( $t[1] ), esc_html( $t[2] ), esc_html( $t[3] ), number_format_i18n( $t[4] ) );
+	}
+	return '<section class="uf uf-wrap uf-sec"><h2>Browse by type</h2><p class="uf-sub">Venue counts from our listings</p><div class="uf-types">' . $h . '</div></section>';
+}
+
+/* ---------------- Venues on the map (Leaflet + markercluster, loaded when scrolled near) ---------------- */
+function ukfd_render_home_map() {
+	$d   = ukfd_home_data();
+	$L   = ukfd_links();
+	$top = '';
+	foreach ( array_slice( $d['counties'], 0, 4 ) as $c ) {
+		$top .= sprintf( '<a href="%s"><span>%s<small>venues</small></span><b>%d</b></a>', esc_url( ukfd_county_url( $c['name'] ) ), esc_html( $c['name'] ), (int) $c['n'] );
+	}
+	ob_start();
+	?>
+<section class="uf uf-wrap uf-sec" id="map"><div class="uf-mapstrip">
+	<div>
+		<h2><?php echo ukfd_icon( 'map' ); ?>Venues on the map</h2>
+		<p class="uf-t">Every venue with a location is on the map. Zoom in to see individual waters, then select a pin to open the venue.</p>
+		<div class="uf-topc"><?php echo $top; // phpcs:ignore ?></div>
+		<div class="uf-mrow"><a class="uf-btn green" href="<?php echo esc_url( $L['places'] ); ?>"><?php echo ukfd_icon( 'pin' ); ?>See all venues</a>
+			<div class="uf-legend" aria-hidden="true"><span><i style="background:#f2b632"></i>under 40</span><span><i style="background:#ff9a6b"></i>40–99</span><span><i style="background:#ff6b4a"></i>100+</span></div></div>
+	</div>
+	<div class="uf-map" data-uf-map role="region" aria-label="Map of <?php echo (int) $d['total']; ?> venues">
+		<p class="uf-map-ph">Map loads here. <a href="<?php echo esc_url( $L['places'] ); ?>">See all venues as a list</a>.</p>
+	</div>
+</div></section>
+	<?php
+	return ob_get_clean();
+}
+
+/* ---------------- Night fishing banner ---------------- */
+function ukfd_render_home_night() {
+	$d  = ukfd_home_data();
+	$L  = ukfd_links();
+	$im = UKFD_URI . '/assets/img/';
+	ob_start();
+	?>
+<section class="uf uf-night" aria-labelledby="uf-night-h">
+	<img class="uf-night-bg" src="<?php echo esc_url( $im . 'night-lake-1280.webp' ); ?>" srcset="<?php echo esc_url( $im . 'night-lake-640.webp' ); ?> 640w, <?php echo esc_url( $im . 'night-lake-1280.webp' ); ?> 1280w" sizes="100vw" width="1280" height="720" alt="" loading="lazy" decoding="async">
+	<div class="uf-wrap"><div class="uf-inner">
+		<h2 id="uf-night-h">Night fishing venues</h2>
+		<p>Venues that allow overnight sessions</p>
+		<p class="uf-cnt"><?php echo number_format_i18n( $d['night'] ); ?> venues in our listings</p>
+		<a class="uf-btn-gold" href="<?php echo esc_url( $L['night'] ); ?>"><?php echo ukfd_icon( 'night' ); ?>Show night fishing venues</a>
+	</div></div>
+</section>
+	<?php
+	return ob_get_clean();
+}
+
+/* ---------------- Recently updated ---------------- */
+function ukfd_card( $r ) {
+	list( $ic, $cls ) = ukfd_type_icon( $r );
+	$rows             = ukfd_price_rows( $r );
+	$kv               = '';
+	foreach ( $rows as $row ) {
+		$kv .= '<dt>' . esc_html( $row[0] ) . '</dt><dd>' . wp_kses( $row[1], array( 'small' => array() ) ) . '</dd>';
+	}
+	if ( trim( (string) $r['species'] ) !== '' ) {
+		$kv .= '<dt>Species</dt><dd>' . esc_html( ukfd_species_list( $r['species'] ) ) . '</dd>';
+	}
+	$ci    = isset( $r['post_content'] ) ? ukfd_closure_info( $r ) : null;
+	$cfull = $ci && 'full' === $ci['scope'];
+	$chips = $ci ? ukfd_closure_chip( $r ) : '';
+	if ( ukfd_vtype( $r ) ) {
+		$chips .= '<span class="uf-chip g">' . esc_html( ukfd_vtype( $r ) ) . '</span>';
+	}
+	if ( ukfd_book( $r ) && ! $cfull ) {
+		$chips .= '<span class="uf-chip y">' . esc_html( ukfd_book( $r ) ) . '</span>';
+	}
+	$nf = $cfull ? '' : trim( (string) $r['night_fishing'] );
+	if ( '' !== $nf && 'unclear' !== strtolower( $nf ) ) {
+		if ( 'yes' === strtolower( $nf ) ) {
+			$chips .= '<span class="uf-chip n">' . ukfd_icon( 'night' ) . 'Night fishing allowed</span>';
+		} elseif ( 'no' === strtolower( $nf ) ) {
+			$chips .= '<span class="uf-chip">No night fishing</span>';
+		} else {
+			$chips .= '<span class="uf-chip n">' . ukfd_icon( 'night' ) . 'Night fishing: ' . esc_html( $nf ) . '</span>';
+		}
+	}
+	$place = implode( ', ', array_filter( array( $r['city'], $r['county'] ) ) );
+	return sprintf(
+		'<a class="uf-card" href="%s"><div class="uf-uh"><span class="uf-ticon %s" aria-hidden="true">%s</span><div><h3>%s</h3><p>%s</p></div></div><div class="uf-tags">%s</div><dl class="uf-kv">%s</dl><div class="uf-cf"><span class="uf-upd">Updated <time datetime="%s">%s</time></span><span class="uf-vlink">View venue ›</span></div></a>',
+		esc_url( get_permalink( $r['ID'] ) ), $cls, ukfd_icon( $ic ), esc_html( html_entity_decode( $r['post_title'], ENT_QUOTES ) ), esc_html( $place ), $chips, $kv,
+		esc_attr( mysql2date( 'Y-m-d', $r['post_modified'] ) ), esc_html( mysql2date( 'j M Y', $r['post_modified'] ) )
+	);
+}
+function ukfd_render_home_recent() {
+	$d = ukfd_home_data();
+	$h = '';
+	foreach ( $d['recent'] as $r ) {
+		$h .= ukfd_card( $r );
+	}
+	return '<section class="uf uf-wrap uf-sec"><h2>Recently updated</h2><p class="uf-sub">Venues whose details were checked or changed most recently</p><div class="uf-cards">' . $h . '</div></section>';
+}
+
+/* ---------------- Counties and towns ---------------- */
+function ukfd_render_home_places() {
+	$d  = ukfd_home_data();
+	$cl = '';
+	foreach ( $d['counties'] as $c ) {
+		$cl .= sprintf( '<li><a href="%s">%s</a> <span>%d</span></li>', esc_url( ukfd_county_url( $c['name'] ) ), esc_html( $c['name'] ), (int) $c['n'] );
+	}
+	$tl = '';
+	foreach ( $d['towns'] as $t ) {
+		$tl .= sprintf( '<li><a href="%s">%s</a>, %s <span>%d</span></li>', esc_url( ukfd_places_url( array( 'town' => $t['name'] ) ) ), esc_html( $t['name'] ), esc_html( $t['county'] ), (int) $t['n'] );
+	}
+	return '<section class="uf uf-wrap uf-sec"><h2>Venues by county and town</h2><div class="uf-places"><div><h3>Top counties</h3><ul>' . $cl . '</ul></div><div><h3>Top towns</h3><ul>' . $tl . '</ul></div></div></section>';
+}

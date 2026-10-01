@@ -1,0 +1,60 @@
+# ---- Secrets and config (never commit) ----
+wp-config.php
+.env
+.env.*
+!.env.example
+creds.txt
+*.pem
+*.key
+auth.json
+
+# ---- Database dumps and backups ----
+*.sql
+*.sql.gz
+*.zip
+*.tar
+*.tar.gz
+backups/
+export/
+
+# ---- WordPress files that aren't ours ----
+wp-content/uploads/
+wp-content/cache/
+wp-content/upgrade/
+wp-content/debug.log
+*.log
+
+# ---- Dependencies and build output ----
+node_modules/
+vendor/
+!theme/ukfd-child/assets/vendor/
+dist/
+
+# ---- Visual Studio / VS Code / Cursor ----
+.vs/
+*.suo
+*.user
+*.userosscache
+*.sln.docstates
+.vscode/*
+!.vscode/settings.json
+!.vscode/extensions.json
+.history/
+*.code-workspace
+
+# ---- Windows and Mac junk ----
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+.DS_Store
+
+# ---- Scratch ----
+*.tmp
+*.bak
+*.swp
+
+# ---- Cursor (keep shared rules, ignore personal/local state) ----
+.cursor/*
+!.cursor/rules/
+.cursorignore.local

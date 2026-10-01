@@ -1,0 +1,168 @@
+[
+ {
+  "htmlvar_name": "bait_rules",
+  "frontend_title": "Bait rules",
+  "field_type": "textarea",
+  "field_icon": "fas fa-ban",
+  "frontend_desc": "",
+  "data_type": "TEXT",
+  "sort_order": 100
+ },
+ {
+  "htmlvar_name": "tackle_rules",
+  "frontend_title": "Tackle rules",
+  "field_type": "textarea",
+  "field_icon": "fas fa-ban",
+  "frontend_desc": "",
+  "data_type": "TEXT",
+  "sort_order": 101
+ },
+ {
+  "htmlvar_name": "key_rules",
+  "frontend_title": "Key rules",
+  "field_type": "textarea",
+  "field_icon": "fas fa-gavel",
+  "frontend_desc": "",
+  "data_type": "TEXT",
+  "sort_order": 102
+ },
+ {
+  "htmlvar_name": "close_season",
+  "frontend_title": "Close season",
+  "field_type": "textarea",
+  "field_icon": "fas fa-calendar-times",
+  "frontend_desc": "",
+  "data_type": "TEXT",
+  "sort_order": 103
+ },
+ {
+  "htmlvar_name": "trout_ticket_notes",
+  "frontend_title": "Trout ticket notes",
+  "field_type": "textarea",
+  "field_icon": "fas fa-ticket-alt",
+  "frontend_desc": "",
+  "data_type": "TEXT",
+  "sort_order": 104
+ },
+ {
+  "htmlvar_name": "special_offers",
+  "frontend_title": "Special offers",
+  "field_type": "textarea",
+  "field_icon": "fas fa-gift",
+  "frontend_desc": "",
+  "data_type": "TEXT",
+  "sort_order": 105
+ },
+ {
+  "htmlvar_name": "offer_dates",
+  "frontend_title": "Offer dates",
+  "field_type": "text",
+  "field_icon": "fas fa-calendar",
+  "frontend_desc": "",
+  "data_type": "VARCHAR",
+  "sort_order": 106
+ },
+ {
+  "htmlvar_name": "last_checked",
+  "frontend_title": "Details last checked",
+  "field_type": "text",
+  "field_icon": "fas fa-check-circle",
+  "frontend_desc": "",
+  "data_type": "VARCHAR",
+  "sort_order": 107
+ },
+ {
+  "htmlvar_name": "venue_id",
+  "frontend_title": "Venue ID (admin)",
+  "field_type": "text",
+  "field_icon": "fas fa-key",
+  "frontend_desc": "",
+  "data_type": "VARCHAR",
+  "for_admin_use": 1,
+  "show_in": "",
+  "sort_order": 108
+ },
+ {
+  "htmlvar_name": "pin_source",
+  "frontend_title": "Map pin source (admin)",
+  "field_type": "select",
+  "field_icon": "fas fa-map-pin",
+  "frontend_desc": "",
+  "data_type": "VARCHAR",
+  "option_values": [
+   "postcode : From postcode",
+   "osm_approximate : Approximate (OpenStreetMap)"
+  ],
+  "for_admin_use": 1,
+  "show_in": "",
+  "sort_order": 109
+ },
+ {
+  "htmlvar_name": "coords_source",
+  "frontend_title": "Coordinates source (admin)",
+  "field_type": "text",
+  "field_icon": "fas fa-map-pin",
+  "frontend_desc": "",
+  "data_type": "VARCHAR",
+  "for_admin_use": 1,
+  "show_in": "",
+  "sort_order": 110
+ },
+ {
+  "htmlvar_name": "data_gaps",
+  "frontend_title": "Data gaps (admin)",
+  "field_type": "textarea",
+  "field_icon": "fas fa-exclamation-triangle",
+  "frontend_desc": "",
+  "data_type": "TEXT",
+  "for_admin_use": 1,
+  "show_in": "",
+  "sort_order": 111
+ },
+ {
+  "htmlvar_name": "source_urls",
+  "frontend_title": "Source pages (admin)",
+  "field_type": "textarea",
+  "field_icon": "fas fa-link",
+  "frontend_desc": "",
+  "data_type": "TEXT",
+  "for_admin_use": 1,
+  "show_in": "",
+  "sort_order": 112
+ },
+ {
+  "htmlvar_name": "source_type",
+  "frontend_title": "Source type (admin)",
+  "field_type": "select",
+  "field_icon": "fas fa-link",
+  "frontend_desc": "",
+  "data_type": "VARCHAR",
+  "option_values": [
+   "official_fishery",
+   "official_club",
+   "official_council",
+   "official_crt",
+   "official_ea",
+   "aggregator",
+   "unclear"
+  ],
+  "for_admin_use": 1,
+  "show_in": "",
+  "sort_order": 113
+ },
+ {
+  "htmlvar_name": "source_official",
+  "frontend_title": "Official source (admin)",
+  "field_type": "select",
+  "field_icon": "fas fa-check",
+  "frontend_desc": "",
+  "data_type": "VARCHAR",
+  "option_values": [
+   "yes",
+   "no"
+  ],
+  "for_admin_use": 1,
+  "show_in": "",
+  "sort_order": 114
+ }
+]

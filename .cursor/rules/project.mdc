@@ -1,0 +1,9 @@
+---
+description: Everything Carp project rules
+alwaysApply: true
+---
+- WordPress + GeoDirectory site. Custom code lives only in the child theme `ukfd-child`; never edit parent theme or plugin files.
+- Never commit secrets (wp-config.php, .env, creds) or database dumps.
+- Venue facts must come from the venue's official source; hide unknowns rather than showing "not stated".
+- Keep pages fast and uncluttered; test on mobile and desktop.
+- Plain, factual wording; no marketing words.
