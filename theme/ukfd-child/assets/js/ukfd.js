@@ -95,3 +95,10 @@
 		f.addEventListener( 'submit', function ( e ) { if ( ! window.confirm( f.getAttribute( 'data-uf-confirm' ) ) ) { e.preventDefault(); } } );
 	} );
 } )();
+
+/* Desktop only: cursor in the homepage hero search box (same rules as /places/; listings.js handles /places/). */
+( function () {
+	var i = document.querySelector( '.uf-hc #uf-s[data-uf-af]' ), a = document.activeElement;
+	if ( ! i || i.value || location.search || innerWidth < 900 || ! matchMedia( '(hover: hover) and (pointer: fine)' ).matches || ( a && a !== document.body && a !== document.documentElement ) ) { return; }
+	i.focus( { preventScroll: true } );
+} )();

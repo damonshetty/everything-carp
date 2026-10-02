@@ -118,7 +118,7 @@ function ukfd_render_home_hero() {
 			<input type="hidden" name="sgeo_lon" value="">
 			<label class="uf-sr" for="uf-s">Search venues, towns or postcodes</label>
 			<?php echo ukfd_icon( 'search' ); ?>
-			<input id="uf-s" type="search" name="s" placeholder="Search venues, towns or postcodes" autocomplete="off">
+			<input id="uf-s" type="search" name="s" placeholder="Search venues, towns or postcodes" autocomplete="off"<?php echo is_front_page() ? ' data-uf-af' : ''; ?>>
 			<button type="submit">Search</button>
 		</form>
 		<p class="uf-msg" role="status" aria-live="polite" hidden></p>
