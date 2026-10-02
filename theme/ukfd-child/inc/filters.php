@@ -8,7 +8,8 @@
  *   ?match=yes             match_fishing recorded (open / club / festival / carp comps / match-only lake, or yes)
  *   ?stay=yes              "Places to stay": accommodation_types recorded (lodges / camping / caravans / hook-ups / cottages & holiday lets /
  *                          B&B & rooms / holiday park), on site only (off-site wording such as "within 500 yards" is not typed)
- *   ?night=yes             night_fishing_filter = Yes (same set as the "Night fishing" tag)
+ *   ?night=yes             night_fishing_filter = Yes, excluding Membership closed / Syndicate / Residents only (homepage night count uses the same rule)
+ *   ?water=canal           water_type field equals the value (lake | reservoir | pond | canal | river; see ukfd_water_options) (1.5.18, all five 1.5.19)
  *   ?fac[]=parking ...     facility stored as available (parking, toilets, cafe, tackle_shop, disabled_access, showers, dogs)
  *   ?town=Burghfield       city field equals the value
  *   ?county=Kent           county field equals the value (county tags are preferred)
@@ -39,6 +40,10 @@ function ukfd_type_map() {
 }
 function ukfd_type_options() {
 	return array_map( function ( $x ) { return $x[0]; }, ukfd_type_map() );
+}
+/** Water type filter (water_type field): URL key => label. "mixed" (8 venues: lakes plus river) is not offered. River (1.5.19): 38 venues, same set as ?type=river. */
+function ukfd_water_options() {
+	return array( 'lake' => 'Lake', 'reservoir' => 'Reservoir', 'pond' => 'Pond', 'canal' => 'Canal', 'river' => 'River' );
 }
 function ukfd_fac_options() {
 	return array( 'parking' => 'Parking', 'toilets' => 'Toilets', 'cafe' => 'Café / food', 'tackle_shop' => 'Tackle shop', 'disabled_access' => 'Disabled access', 'showers' => 'Showers', 'dogs' => 'Dogs allowed' );
@@ -71,6 +76,9 @@ function ukfd_active_filters() {
 	}
 	if ( ! empty( $_GET['ticket'] ) && isset( ukfd_ticket_options()[ $_GET['ticket'] ] ) ) {
 		$f['ticket'] = sanitize_key( $_GET['ticket'] );
+	}
+	if ( ! empty( $_GET['water'] ) && is_string( $_GET['water'] ) && isset( ukfd_water_options()[ $_GET['water'] ] ) ) {
+		$f['water'] = sanitize_key( $_GET['water'] );
 	}
 	if ( isset( $_GET['night'] ) && 'yes' === $_GET['night'] ) {
 		$f['night'] = 'yes';
@@ -139,8 +147,11 @@ function ukfd_filter_sql( $f, $t ) {
 			$where .= " AND NOT FIND_IN_SET('Residents only', {$t}.post_tags)"; // residents-only waters never count as day-ticket venues
 		}
 	}
+	if ( isset( $f['water'] ) ) {
+		$where .= $wpdb->prepare( " AND {$t}.water_type = %s", $f['water'] );
+	}
 	if ( isset( $f['night'] ) ) {
-		$where .= " AND {$t}.night_fishing_filter = 'Yes' AND NOT FIND_IN_SET('Membership closed', {$t}.post_tags) AND NOT FIND_IN_SET('Syndicate', {$t}.post_tags) AND NOT FIND_IN_SET('Residents only', {$t}.post_tags)";
+		$where .= ' AND ' . ukfd_night_where( $t );
 	}
 	if ( isset( $f['match'] ) ) {
 		$where .= " AND {$t}.match_fishing IS NOT NULL AND {$t}.match_fishing <> ''"; // matches, festivals or comps confirmed by the venue

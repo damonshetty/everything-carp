@@ -6,9 +6,12 @@
  *  total  – every published venue.
  *  carp   – species field contains "carp" (includes F1, mirror, common, crucian etc.).
  *  day    – booking_type is walk_up or prebook (day tickets sold to the public).
- *  night  – tagged "Night fishing" (same set as night_fishing_filter = Yes).
+ *  night  – night_fishing_filter = Yes, not Membership closed / Syndicate / Residents only (ukfd_night_where; same as ?night=yes).
  *  trout  – in the "Trout Fishery" category.
  *  rivers – in the "River Fishing" category.
+ *  canals – water_type = canal (same as ?water=canal).
+ *  stay   – accommodation_types recorded (same as ?stay=yes).
+ *  match  – match_fishing recorded (same as ?match=yes).
  *  club   – in the "Club Water" category.
  *  county – grouped by the county field (each county also has a matching venue tag).
  *  town   – grouped by the city field.
@@ -28,6 +31,7 @@ function ukfd_join() {
 
 function ukfd_flush_cache() {
 	delete_transient( 'ukfd_home_data' );
+	delete_transient( 'ukfd_home_data_v2' );
 	delete_transient( 'ukfd_map_points' );
 	delete_transient( 'ukfd_map_points_v2' );
 }
@@ -46,8 +50,13 @@ function ukfd_carp_where( $a ) {
 	return "CONCAT(',', REPLACE(LOWER({$a}.species_tags), ', ', ','), ',') REGEXP ',(carp|mirror carp|common carp|f1 carp|ghost carp|grass carp|koi carp),'";
 }
 
+/** SQL condition for "night fishing allowed" (homepage counts and the ?night=yes filter). $a = table alias. */
+function ukfd_night_where( $a ) {
+	return "{$a}.night_fishing_filter = 'Yes' AND NOT FIND_IN_SET('Membership closed', {$a}.post_tags) AND NOT FIND_IN_SET('Syndicate', {$a}.post_tags) AND NOT FIND_IN_SET('Residents only', {$a}.post_tags)";
+}
+
 function ukfd_home_data() {
-	$cached = get_transient( 'ukfd_home_data' );
+	$cached = get_transient( 'ukfd_home_data_v2' );
 	if ( is_array( $cached ) ) {
 		return $cached;
 	}
@@ -61,10 +70,13 @@ function ukfd_home_data() {
 		'total'  => (int) $wpdb->get_var( "SELECT COUNT(*) FROM $J" ),
 		'carp'   => (int) $wpdb->get_var( "SELECT COUNT(*) FROM $J WHERE " . ukfd_carp_where( 'd' ) ),
 		'day'    => (int) $wpdb->get_var( "SELECT COUNT(*) FROM $J WHERE d.booking_type IN ('walk_up','prebook')" ),
-		'night'  => (int) $wpdb->get_var( "SELECT COUNT(*) FROM $J WHERE FIND_IN_SET('Night fishing', d.post_tags) AND NOT FIND_IN_SET('Membership closed', d.post_tags) AND NOT FIND_IN_SET('Syndicate', d.post_tags) AND NOT FIND_IN_SET('Residents only', d.post_tags)" ),
+		'night'  => (int) $wpdb->get_var( "SELECT COUNT(*) FROM $J WHERE " . ukfd_night_where( 'd' ) ),
 		'trout'  => $cat( 'trout-fishery' ),
 		'rivers' => $cat( 'river-fishing' ),
 		'club'   => $cat( 'club-water' ),
+		'canals' => (int) $wpdb->get_var( "SELECT COUNT(*) FROM $J WHERE d.water_type = 'canal'" ),
+		'stay'   => (int) $wpdb->get_var( "SELECT COUNT(*) FROM $J WHERE d.accommodation_types IS NOT NULL AND d.accommodation_types <> ''" ),
+		'match'  => (int) $wpdb->get_var( "SELECT COUNT(*) FROM $J WHERE d.match_fishing IS NOT NULL AND d.match_fishing <> ''" ),
 	);
 	$d['carp_venues'] = $d['carp']; // homepage stat pill; same rule as the ?species=carp listing
 	$d['counties'] = $wpdb->get_results( "SELECT d.county AS name, COUNT(*) AS n FROM $J WHERE d.county <> '' GROUP BY d.county ORDER BY n DESC, d.county ASC LIMIT 12", ARRAY_A );
@@ -92,7 +104,7 @@ function ukfd_home_data() {
 		}
 	}
 	$d['recent'] = $recent;
-	set_transient( 'ukfd_home_data', $d, 12 * HOUR_IN_SECONDS );
+	set_transient( 'ukfd_home_data_v2', $d, 12 * HOUR_IN_SECONDS );
 	return $d;
 }
 
@@ -204,6 +216,10 @@ function ukfd_links() {
 		'rivers' => ukfd_term_url( 'river-fishing', 'gd_placecategory' ),
 		'club'   => ukfd_term_url( 'club-water', 'gd_placecategory' ),
 		'night'  => ukfd_term_url( 'night-fishing', 'gd_place_tags' ),
+		'nightf' => ukfd_places_url( array( 'night' => 'yes' ) ), // every night link (header nav, hero chip, tile, night section; 1.5.20): same rule as the homepage count
+		'canals' => ukfd_places_url( array( 'water' => 'canal' ) ),
+		'stay'   => ukfd_places_url( array( 'stay' => 'yes' ) ),
+		'match'  => ukfd_places_url( array( 'match' => 'yes' ) ),
 		'add'    => function_exists( 'geodir_add_listing_page_url' ) ? geodir_add_listing_page_url( 'gd_place' ) : home_url( '/add-listing/' ),
 	);
 }
@@ -220,7 +236,37 @@ function ukfd_vtype( $r ) {
 	$vt = array( 'commercial_fishery' => 'Commercial fishery', 'club_water' => 'Club water', 'council_water' => 'Council water', 'canal_crt' => 'Canal & River Trust', 'river_stretch' => 'River stretch', 'trout_fishery' => 'Trout fishery' );
 	return $vt[ $r['venue_type'] ] ?? '';
 }
+/**
+ * Per-venue access wording where one booking type is not accurate for every lake (1.5.22). Keys: post ID.
+ * 'chip' replaces the booking chip (venue page, cards); 'desc' replaces it in the meta description. Filters still use booking_type.
+ */
+function ukfd_access_overrides() {
+	return array(
+		// Gwinear: Pleasure Lake tickets from the tackle shop; Specimen Lake "must be booked in advance" (gwinear.com fishing page, read 1 Oct 2026). Damon 1 Oct 2026.
+		727 => array( 'chip' => 'Book ahead for the Specimen Lake', 'desc' => 'Pleasure Lake walk-up, Specimen Lake booked ahead' ),
+		46 => array( 'chip' => 'Book ahead for Manor Farm, Hunts & Tar Farm', 'desc' => 'walk-up, Manor Farm, Hunts Corner and Tar Farm booked online' ), // "MANOR FARM, HUNTS CORNER & THE TAR FARM LAKES (Available through on-line bookings only" (prices page); official site re-read 1 Oct 2026, step WALKUP-FIX
+		124 => array( 'chip' => 'Book ahead for Alice Springs, Long Island & Folly', 'desc' => 'walk-up, Alice Springs, Long Island and Folly booking only' ), // Alice Springs, Long Island and Folly each "(Booking only)" (about page); official site re-read 1 Oct 2026, step WALKUP-FIX
+		126 => array( 'chip' => 'Booking needed', 'desc' => 'booking needed' ), // "All sessions must be booked in advance" (every page); booking_type prebook; official site re-read 1 Oct 2026, step WALKUP-FIX
+		333 => array( 'chip' => 'Book ahead for the Mallard lake', 'desc' => 'walk-up, Mallard lake booked ahead' ), // Mallard: "Prior booking is essential" (the-lakes), "Prior booking only" (rules); official site re-read 1 Oct 2026, step WALKUP-FIX
+		335 => array( 'chip' => 'Book ahead for Lake Amy', 'desc' => 'walk-up, Lake Amy booked ahead' ), // "Lake Amy (pre-book only)" (prices page); official site re-read 1 Oct 2026, step WALKUP-FIX
+		393 => array( 'chip' => 'Book ahead for Main Lake & Lily Lake', 'desc' => 'walk-up, Main Lake and Lily Lake booked ahead' ), // Main Lake and Lily Lake "BOOKINGS ONLY"; Car Park Lake priced per 12 hours; official site re-read 1 Oct 2026, step WALKUP-FIX
+		397 => array( 'chip' => 'Book ahead for the Specimen Lake', 'desc' => 'walk-up, Specimen Lake booked ahead' ), // Specimen Lake "Bookings are required"; Match Lake "No booking required"; official site re-read 1 Oct 2026, step WALKUP-FIX
+		594 => array( 'chip' => 'Booking needed', 'desc' => 'booking needed' ), // FAQ: "Booking is required, especially for night fishing"; booking_type prebook; official site re-read 1 Oct 2026, step WALKUP-FIX
+		614 => array( 'chip' => 'Book ahead for Mario\'s Lake', 'desc' => 'walk-up, Mario\'s Lake booked ahead' ), // "Marios lake must be booked prior to arrival on gocatch.fish"; official site re-read 1 Oct 2026, step WALKUP-FIX
+		695 => array( 'chip' => 'Book ahead for Cat & Carp and Specimen lakes', 'desc' => 'walk-up, Cat & Carp and Specimen lakes booked ahead' ), // Cat & Carp and Specimen Carp: "All spaces on this lake must be pre booked in advance"; official site re-read 1 Oct 2026, step WALKUP-FIX
+		734 => array( 'chip' => 'Book ahead for the Carp Lake', 'desc' => 'walk-up, Carp Lake booked ahead' ), // "Booking is optional on the Main Lake and Jubilee, however essential on the Carp Lake"; official site re-read 1 Oct 2026, step WALKUP-FIX
+		753 => array( 'chip' => 'Book ahead for Willows Pool', 'desc' => 'walk-up, Willows Pool booked ahead' ), // Willows Specimen Pool "Bookings essential"; other pools "no booking required"; official site re-read 1 Oct 2026, step WALKUP-FIX
+	);
+}
+function ukfd_access_override( $r, $k ) {
+	$o = ukfd_access_overrides();
+	$id = (int) ( $r['post_id'] ?? 0 );
+	return isset( $o[ $id ][ $k ] ) ? $o[ $id ][ $k ] : null;
+}
 function ukfd_book( $r ) {
+	if ( null !== ( $ov = ukfd_access_override( $r, 'chip' ) ) ) {
+		return $ov;
+	}
 	$bk = array( 'walk_up' => 'Walk-up', 'prebook' => 'Pre-book', 'members_only' => 'Members only', 'group_only' => 'Group booking only' );
 	return $bk[ $r['booking_type'] ] ?? '';
 }

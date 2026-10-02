@@ -572,6 +572,7 @@ body.uf-venue-body{background:var(--uf-cream)}
 .uf-key{top:62px}
 .uf-chips a,.uf-chips button{min-height:44px}
 .uf-cdl a{display:inline-flex;align-items:center;min-height:44px}
+.uf-cdl{align-items:baseline} /* v1.5.25: labels line up with the 44px-tall link text (Email/Phone/Social rows) */
 .uf-foot nav a,.uf-foot nav .uf-soon,.uf-osm a{display:inline-flex;align-items:center;min-height:44px}
 .uf-lmap .leaflet-control-zoom a,.uf-vmap .leaflet-control-zoom a,.uf-map .leaflet-control-zoom a{width:44px;height:44px;line-height:44px;font-size:22px}
 .uf-facd summary,.uf-dd select,.uf-fbtn,.uf-nearbtn,.uf-maptog{min-height:44px}
@@ -964,3 +965,17 @@ body:has(.uf-acct){background:var(--uf-cream)}
  .uf-fbtn{padding:10px 8px;gap:6px}
  .uf-sortw .uf-dd select{padding-left:9px;padding-right:25px;background-position:right 8px center}
 }
+
+/* ---- 1.5.18 Browse by type: 8 tiles (4 x 2 on desktop and tablet, 2 x 4 compact rows on phones; no orphan tile) ---- */
+.t7{background:#f8d5df}.t8{background:#e2ecb6}
+.uf-types{grid-template-columns:repeat(4,1fr)}
+@media (max-width:760px){
+ .uf-types{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+ .uf-type{display:grid;grid-template-columns:38px minmax(0,1fr);grid-template-rows:auto auto;column-gap:8px;align-items:center;text-align:left;padding:9px 8px;min-height:62px;font-size:14px;line-height:1.2;letter-spacing:-.1px}
+ .uf-type .fi{grid-row:1 / 3;width:38px;height:38px;padding:4px;margin:0}
+ .uf-type .nm{align-self:end}
+ .uf-type .n{align-self:start;margin-top:2px;font-size:12.5px}
+}
+
+/* ---- 1.5.23 long per-lake booking chips ("Book ahead for ...") wrap inside narrow screens instead of widening the page ---- */
+.uf-chip.y,.uf-chip.n{white-space:normal;max-width:100%;line-height:1.25}

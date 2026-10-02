@@ -24,7 +24,7 @@ function ukfd_render_header() {
 		array( 'Map', $L['places'] ),
 		array( 'Carp', $L['carp'] ),
 		array( 'Trout', $L['trout'] ),
-		array( 'Night fishing', $L['night'] ),
+		array( 'Night fishing', $L['nightf'] ),
 	);
 	$items = '';
 	$done  = false;
@@ -128,7 +128,7 @@ function ukfd_render_home_hero() {
 			<a href="<?php echo esc_url( $L['carp'] ); ?>"><?php echo ukfd_icon( 'carp' ); ?>Carp</a>
 			<a href="<?php echo esc_url( $L['day'] ); ?>"><?php echo ukfd_icon( 'ticket' ); ?>Day ticket</a>
 			<a href="<?php echo esc_url( $L['trout'] ); ?>"><?php echo ukfd_icon( 'trout' ); ?>Trout</a>
-			<a href="<?php echo esc_url( $L['night'] ); ?>"><?php echo ukfd_icon( 'night' ); ?>Night fishing</a>
+			<a href="<?php echo esc_url( $L['nightf'] ); ?>"><?php echo ukfd_icon( 'night' ); ?>Night fishing</a>
 		</div>
 		<div class="uf-stats"><?php echo ukfd_stats_html( $d ); // phpcs:ignore ?></div>
 	</div></div>
@@ -145,10 +145,12 @@ function ukfd_render_home_types() {
 	$types = array(
 		array( 't1', 'lake', 'Carp', 'Carp listed', $d['carp'], $L['carp'] ),
 		array( 't2', 'ticket', 'Day tickets', 'Walk-up or pre-book', $d['day'], $L['day'] ),
-		array( 't3', 'night', 'Night fishing', 'Overnight allowed', $d['night'], $L['night'] ),
-		array( 't4', 'trout', 'Trout', 'Trout fisheries', $d['trout'], $L['trout'] ),
-		array( 't5', 'river', 'Rivers', 'River stretches', $d['rivers'], $L['rivers'] ),
+		array( 't3', 'night', 'Night fishing', 'Overnight allowed', $d['night'], $L['nightf'] ),
 		array( 't6', 'club', 'Club waters', 'Run by angling clubs', $d['club'], $L['club'] ),
+		array( 't4', 'trout', 'Trout', 'Trout fisheries', $d['trout'], $L['trout'] ),
+		array( 't5', 'canal', 'Canals', 'Canal stretches', $d['canals'], $L['canals'] ),
+		array( 't7', 'bed', 'Places to stay', 'Lodges, camping, caravans', $d['stay'], $L['stay'] ),
+		array( 't8', 'trophy', 'Match fishing', 'Matches and open events', $d['match'], $L['match'] ),
 	);
 	$h = '';
 	foreach ( $types as $t ) {
@@ -196,7 +198,7 @@ function ukfd_render_home_night() {
 		<h2 id="uf-night-h">Night fishing venues</h2>
 		<p>Venues that allow overnight sessions</p>
 		<p class="uf-cnt"><?php echo number_format_i18n( $d['night'] ); ?> venues in our listings</p>
-		<a class="uf-btn-gold" href="<?php echo esc_url( $L['night'] ); ?>"><?php echo ukfd_icon( 'night' ); ?>Show night fishing venues</a>
+		<a class="uf-btn-gold" href="<?php echo esc_url( $L['nightf'] ); ?>"><?php echo ukfd_icon( 'night' ); ?>Show night fishing venues</a>
 	</div></div>
 </section>
 	<?php

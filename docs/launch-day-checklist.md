@@ -10,3 +10,5 @@
 ## Legal & info pages (added 30 Sep 2026, before deploy)
 - [ ] Finish About, Contact, Privacy, Terms (and cookie policy) — fill business details, Damon to approve wording.
 - [ ] Publish them and link in the site footer (and Contact from Report a change).
+
+- [ ] Decide: rename "Walk-up" label/filter to "No booking needed" (pairs with "Booking needed")? Damon asked to be reminded before launch (1 Oct 2026).

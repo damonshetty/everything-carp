@@ -237,29 +237,49 @@ function ukfd_phone_display( $p ) {
 /* ---------- SEO ---------- */
 function ukfd_venue_title() {
 	$r = ukfd_venue_row();
-	if ( ! $r ) {
-		return '';
-	}
-	$name  = html_entity_decode( $r['title'], ENT_QUOTES );
-	$head  = $name . ( ukfd_has( $r['city'] ) && false === stripos( $name, $r['city'] ) ? ', ' . $r['city'] : '' );
-	$bits  = array();
-	$md    = ukfd_min_day( $r );
-	if ( null !== $md ) {
-		$bits[] = 'Day ticket ' . ukfd_gbp( $md );
-	} elseif ( ukfd_membership_status( $r ) ) {
-		$bits[] = ukfd_membership_status( $r )['label'];
-	} elseif ( 'members_only' === $r['booking_type'] ) {
-		$bits[] = 'Members only';
-	}
-	if ( 'Yes' === $r['night_fishing_filter'] && ! ukfd_membership_status( $r ) ) {
-		$bits[] = $bits ? 'night fishing' : 'Night fishing';
-	}
-	$mid = $bits ? implode( ', ', $bits ) : 'Prices, rules and map';
-	$ci  = ukfd_closure_info( $r );
+	return $r ? ukfd_venue_title_for( $r ) : '';
+}
+
+/**
+ * Venue <title> (1.5.22, approved by Damon 1 Oct 2026): "{Name}, {town} | {one key fact}", plus " | Everything Carp"
+ * only when the whole title fits in 60 characters. {town} is the last part of the city field ("Cubert, Newquay" -> Newquay).
+ * Key fact, first that applies: closure label, membership status (closed / syndicate / residents), "Day ticket £x",
+ * "Members only", else "Prices, rules and map". Night fishing is left to the meta description.
+ * Over 60: drop the site name, then the town; a status label (closure, membership, syndicate) is never dropped,
+ * while a plain day-ticket / members fact gives way to the name and town.
+ */
+function ukfd_venue_title_for( $r ) {
+	$name = html_entity_decode( $r['title'], ENT_QUOTES );
+	$parts = array_values( array_filter( array_map( 'trim', explode( ',', (string) $r['city'] ) ), 'strlen' ) );
+	$town  = $parts ? end( $parts ) : '';
+	$head  = $name . ( '' !== $town && false === stripos( $name, $town ) ? ', ' . $town : '' );
+	$status = false;
+	$ci     = ukfd_closure_info( $r );
+	$ms     = ukfd_membership_status( $r );
+	$md     = ukfd_min_day( $r );
 	if ( $ci ) {
-		$mid = ( 'full' === $ci['scope'] && false === stripos( $ci['chip'], 'closed' ) ) ? 'Closed: ' . ukfd_closure_lc( $ci['chip'] ) : $ci['chip'];
+		$fact   = ( 'full' === $ci['scope'] && false === stripos( $ci['chip'], 'closed' ) ) ? 'Closed: ' . ukfd_closure_lc( $ci['chip'] ) : $ci['chip'];
+		$status = true;
+	} elseif ( $ms ) {
+		$fact   = $ms['label'];
+		$status = true;
+	} elseif ( null !== $md ) {
+		$fact = 'Day ticket ' . ukfd_gbp( $md );
+	} elseif ( 'members_only' === $r['booking_type'] ) {
+		$fact = 'Members only';
+	} else {
+		$fact = 'Prices, rules and map';
 	}
-	return $head . ' | ' . $mid . ' | ' . ukfd_site_name();
+	$len = function ( $s ) { return mb_strlen( $s ); };
+	foreach ( array( $head . ' | ' . $fact . ' | ' . ukfd_site_name(), $head . ' | ' . $fact, $name . ' | ' . $fact ) as $t ) {
+		if ( $len( $t ) <= 60 ) {
+			return $t;
+		}
+	}
+	if ( $status ) {
+		return $name . ' | ' . $fact; // status is kept even past 60 characters
+	}
+	return $len( $head ) <= 60 ? $head : $name;
 }
 
 function ukfd_venue_description() {
@@ -271,7 +291,8 @@ function ukfd_venue_description() {
 	$where = implode( ', ', array_filter( array( $r['city'], $r['county'] ) ) );
 	$vt    = ukfd_vtype( $r );
 	$vt    = 'canal_crt' === $r['venue_type'] ? $vt . ' water' : $vt;
-	$kind  = implode( ', ', array_filter( array( $vt, lcfirst( ukfd_book( $r ) ) ) ) );
+	$acc   = ukfd_access_override( $r, 'desc' );
+	$kind  = implode( ', ', array_filter( array( $vt, null !== $acc ? $acc : lcfirst( ukfd_book( $r ) ) ) ) );
 	$s     = $name . ( $where ? ', ' . $where : '' ) . ( $kind ? ': ' . $kind . '.' : '.' );
 	$ci    = ukfd_closure_info( $r );
 	if ( $ci ) {

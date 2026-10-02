@@ -309,3 +309,12 @@
 	}
 	mq.addEventListener && mq.addEventListener( 'change', function ( e ) { if ( ! e.matches ) { setView( false ); start(); ready( function () { map.invalidateSize(); } ); } } );
 } )();
+
+/* Desktop only: put the cursor in the search box on the bare /places/ page or /places/?night=yes (no other query/filters), unless the visitor is already elsewhere. */
+( function () {
+	var i = document.querySelector( '#uf-s[data-uf-af]' );
+	if ( ! i || i.value || ( location.search && location.search !== '?night=yes' ) || innerWidth < 900 || ! matchMedia( '(hover: hover) and (pointer: fine)' ).matches ) { return; }
+	var a = document.activeElement;
+	if ( a && a !== document.body && a !== document.documentElement ) { return; }
+	i.focus( { preventScroll: true } );
+} )();

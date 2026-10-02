@@ -43,6 +43,8 @@ You'll need PHP 8.x, MariaDB/MySQL, a web server (Apache or nginx) and [WP-CLI](
    Copy `wp-content/uploads` from the same backup if you need the images.
 7. Visit http://localhost. If pages look stale, run `wp eval 'ukfd_flush_cache();'`.
 
+To rebuild the original test machine from its own backups (fresh Debian box, files kept under `/workspace`), see `docs/rebuild-local-site.md` and `scripts/maintenance/rebuild-local-site.sh`. The script's paths are specific to that machine.
+
 ## Editing in Cursor or VS Code
 
 Open this folder in Cursor or VS Code. The rules in `.cursor/rules/project.mdc` load automatically in Cursor and apply to any model. `.cursorignore` stops the assistant reading secrets and bulky data.
