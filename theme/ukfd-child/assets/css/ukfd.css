@@ -979,3 +979,14 @@ body:has(.uf-acct){background:var(--uf-cream)}
 
 /* ---- 1.5.23 long per-lake booking chips ("Book ahead for ...") wrap inside narrow screens instead of widening the page ---- */
 .uf-chip.y,.uf-chip.n{white-space:normal;max-width:100%;line-height:1.25}
+
+/* 1.5.28 CLUB-ALSO: "Also on this membership" line in the Membership and tickets box */
+.uf-also{display:flex;gap:8px;align-items:flex-start;margin-top:12px!important;padding:10px 14px;background:#f1f7ec;border:2px solid #cfe2c3;border-radius:14px;font-size:15px;line-height:1.55;color:var(--uf-ink)}
+.uf-also .ico{flex:0 0 18px;width:18px;height:18px;margin-top:3px;color:var(--uf-green)}
+.uf-also b{font-weight:800;color:#3d463a}
+.uf-venue .uf-also a,.uf .uf-also a{color:var(--uf-green);font-weight:700;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:2px}
+.uf-also a:hover{color:var(--uf-dark)}
+.uf-also-sep{color:#8a9180;font-weight:800}
+.uf-also-more{color:var(--uf-muted);white-space:nowrap}
+
+@media (max-width:600px){.uf-also{font-size:14.5px;padding:9px 12px}}

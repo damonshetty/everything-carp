@@ -34,6 +34,7 @@ function ukfd_flush_cache() {
 	delete_transient( 'ukfd_home_data_v2' );
 	delete_transient( 'ukfd_map_points' );
 	delete_transient( 'ukfd_map_points_v2' );
+	delete_transient( 'ukfd_club_groups_v1' ); // 1.5.28 CLUB-ALSO
 }
 
 function ukfd_term_id( $slug, $tax = 'gd_placecategory' ) {

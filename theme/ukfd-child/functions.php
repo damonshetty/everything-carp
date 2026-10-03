@@ -10,7 +10,7 @@
  */
 defined( 'ABSPATH' ) || exit;
 
-define( 'UKFD_VER', '1.5.27' );
+define( 'UKFD_VER', '1.5.28' );
 define( 'UKFD_DIR', get_stylesheet_directory() );
 define( 'UKFD_URI', get_stylesheet_directory_uri() );
 
@@ -22,6 +22,7 @@ require_once UKFD_DIR . '/inc/sitemap.php';
 require_once UKFD_DIR . '/inc/listings.php';
 require_once UKFD_DIR . '/inc/notes.php';
 require_once UKFD_DIR . '/inc/venue.php';
+require_once UKFD_DIR . '/inc/clubs.php';
 require_once UKFD_DIR . '/inc/booking.php';
 require_once UKFD_DIR . '/inc/account.php';
 require_once UKFD_DIR . '/inc/reports.php';

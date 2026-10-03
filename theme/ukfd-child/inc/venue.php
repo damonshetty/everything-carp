@@ -1083,7 +1083,8 @@ function ukfd_render_venue() {
 			$links .= '<a class="uf-btn uf-btn-join" href="' . esc_url( trim( $r[ $k ] ) ) . '" rel="noopener" target="_blank">' . ukfd_icon( 'user' ) . esc_html( $lab ) . '<span class="uf-sr"> (opens in a new tab)</span></a>';
 		}
 	}
-	$tickh = ( $tn || $links ) ? '<section class="uf-box" aria-labelledby="uf-tk-h"><h2 id="uf-tk-h">' . ukfd_icon( 'ticket' ) . ( $members ? 'Membership and tickets' : 'Tickets' ) . '</h2>' . ( $tn ? '<dl class="uf-rules">' . implode( '', $tn ) . '</dl>' : '' ) . ( $links ? '<div class="uf-vacts2">' . $links . '</div>' : '' ) . '</section>' : '';
+	$alsoh = function_exists( 'ukfd_club_also_html' ) ? ukfd_club_also_html( $r ) : ''; // 1.5.28 (CLUB-ALSO): other waters on the same club membership
+	$tickh = ( $tn || $links || $alsoh ) ? '<section class="uf-box" aria-labelledby="uf-tk-h"><h2 id="uf-tk-h">' . ukfd_icon( 'ticket' ) . ( ( $members || $alsoh ) ? 'Membership and tickets' : 'Tickets' ) . '</h2>' . ( $tn ? '<dl class="uf-rules">' . implode( '', $tn ) . '</dl>' : '' ) . $alsoh . ( $links ? '<div class="uf-vacts2">' . $links . '</div>' : '' ) . '</section>' : '';
 
 	if ( ! ukfd_has( $r['email'] ) ) {
 		$gaps[] = 'email';
