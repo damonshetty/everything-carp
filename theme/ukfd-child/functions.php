@@ -10,7 +10,7 @@
  */
 defined( 'ABSPATH' ) || exit;
 
-define( 'UKFD_VER', '1.5.30' );
+define( 'UKFD_VER', '1.5.31' );
 define( 'UKFD_DIR', get_stylesheet_directory() );
 define( 'UKFD_URI', get_stylesheet_directory_uri() );
 
@@ -27,6 +27,7 @@ require_once UKFD_DIR . '/inc/booking.php';
 require_once UKFD_DIR . '/inc/account.php';
 require_once UKFD_DIR . '/inc/reports.php';
 require_once UKFD_DIR . '/inc/search.php';
+require_once UKFD_DIR . '/inc/privacy.php';
 require_once UKFD_DIR . '/inc/favicon.php';
 
 /** Icon helper: inline SVG from inc/icons.php */

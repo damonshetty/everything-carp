@@ -2,7 +2,7 @@
 /**
  * Plugin Name: UKFD visitor stats (cookieless)
  * Description: Privacy-friendly page counter stored in this site's database. No cookies, no IP addresses, no user agents stored. Aggregated daily counts only: page views, entry visits (arrivals from outside the site), top venues, search terms. Skips logged-in users, bots, and browsers sending Do Not Track / Global Privacy Control.
- * Version: 1.1.0 (collection switched off 30 Sep 2026; data kept)
+ * Version: 1.1.1 (collection switched off 30 Sep 2026; data kept; 5 Oct 2026: beacon also honours the Privacy page opt-out)
  */
 defined( 'ABSPATH' ) || exit;
 
@@ -44,7 +44,7 @@ add_action( 'wp_footer', function () {
 	elseif ( is_search() || is_post_type_archive( 'gd_place' ) || is_tax() ) $d['k'] = 'listing';
 	elseif ( is_front_page() ) $d['k'] = 'home';
 	else $d['k'] = 'other';
-	echo '<script>(function(d){try{if(navigator.doNotTrack=="1"||navigator.globalPrivacyControl)return;var r="";try{var h=new URL(document.referrer).host;if(h&&h!==location.host)r=h;}catch(e){}'
+	echo '<script>(function(d){try{if(navigator.doNotTrack=="1"||navigator.globalPrivacyControl)return;try{if(localStorage.getItem("ukfd-stats-optout")==="1")return;}catch(e){}var r="";try{var h=new URL(document.referrer).host;if(h&&h!==location.host)r=h;}catch(e){}'
 		. 'var b=JSON.stringify({k:d.k,v:d.v||0,s:d.s||"",e:(r||!document.referrer)?1:0,r:r});'
 		. 'if(navigator.sendBeacon){navigator.sendBeacon(d.u,new Blob([b],{type:"text/plain"}));}else{fetch(d.u,{method:"POST",body:b,keepalive:true,credentials:"omit"});}}catch(e){}})('
 		. wp_json_encode( $d, JSON_UNESCAPED_SLASHES ) . ');</script>' . "\n";

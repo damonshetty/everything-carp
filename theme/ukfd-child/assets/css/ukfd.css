@@ -1007,3 +1007,20 @@ body:has(.uf-acct){background:var(--uf-cream)}
 .uf-licline{margin-top:12px!important;padding:0 6px;font-size:14.5px;line-height:1.5;color:var(--uf-muted)}
 .uf-venue .uf-licline a,.uf .uf-licline a{color:var(--uf-green);font-weight:700;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:2px}
 .uf-licline a:hover{color:var(--uf-dark)}
+
+/* v1.5.31 About / Contact / Privacy / Terms pages (same .uf-doc layout as Rod licence) */
+.uf-doc-body h3{font-family:"Nunito",Arial,sans-serif;font-size:19px;font-weight:800;color:var(--uf-dark);margin:20px 0 6px!important;padding:0!important}
+.uf-doc-body>h3+p{margin-top:0!important}
+.uf-doc-body .uf-updated{font-size:15px;color:var(--uf-muted)}
+.uf-doc-body .uf-draftnote{background:#fff4d6;border:2px dashed #b88a12;border-radius:14px;padding:12px 16px!important;font-size:15.5px;line-height:1.5}
+.uf-doc-body .uf-draftnote p{margin:0 0 6px!important;padding:0!important}
+.uf-doc-body .uf-ph{background:#ffe08a;color:#2b2208;border-radius:4px;padding:0 3px;font-weight:700;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.uf-doc-body .uf-stats-opt{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;margin:6px 0 16px!important}
+.uf-doc-body .uf-stats-opt .uf-btn{cursor:pointer;min-height:44px;font-family:inherit;background:#fff;color:var(--uf-dark)}
+.uf-doc-body .uf-stats-opt .uf-btn[hidden]{display:none}
+.uf-doc-body .uf-stats-opt [role=status]{font-size:15px;color:var(--uf-muted)}
+.uf-doc-body .uf-tbl{width:100%;border-collapse:collapse;font-size:15.5px;line-height:1.45;margin:0 0 14px!important}
+.uf-doc-body .uf-tbl th,.uf-doc-body .uf-tbl td{border:1px solid #e0d9c4;padding:8px 10px;text-align:left;vertical-align:top}
+.uf-doc-body .uf-tbl th{background:#f6f2e6;font-weight:800}
+.uf-doc-body .uf-tblwrap{overflow-x:auto;margin:0 0 14px!important}
+@media (max-width:600px){.uf-doc-body .uf-tbl{font-size:15px}.uf-doc-body .uf-tbl,.uf-doc-body .uf-tbl tbody,.uf-doc-body .uf-tbl tr,.uf-doc-body .uf-tbl td{display:block;width:100%}.uf-doc-body .uf-tbl thead{display:none}.uf-doc-body .uf-tbl tr{border:1px solid #e0d9c4;border-radius:10px;margin:0 0 10px;padding:6px 10px}.uf-doc-body .uf-tbl td{border:0;padding:4px 0}.uf-doc-body .uf-tbl td::before{content:attr(data-th);display:block;font-weight:800;font-size:13.5px;color:var(--uf-muted)}}

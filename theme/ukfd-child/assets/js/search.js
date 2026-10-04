@@ -1,5 +1,6 @@
 /* Everything Carp: as-you-type venue suggestions for the search boxes (ARIA 1.2 combobox + listbox).
-   The index (/wp-json/ukfd/v1/search-index) is fetched on first use and kept per version in localStorage.
+   The index (/wp-json/ukfd/v1/search-index) is fetched on first use (1.5.31: kept in memory only; the browser's HTTP cache
+   keeps the versioned file, so nothing is written to localStorage).
    Typing and pressing Enter still submits the normal search (postcodes, towns, keywords); a suggestion is only
    followed when it is picked with the arrow keys + Enter, or clicked. */
 ( function () {
@@ -10,12 +11,8 @@
 
 	function load() {
 		if ( loading ) { return loading; }
-		try {
-			var c = JSON.parse( window.localStorage.getItem( KEY ) || 'null' );
-			if ( c && c.v === C.v && c.d && c.d.r ) { P = F.prepare( c.d ); return ( loading = Promise.resolve( P ) ); }
-		} catch ( e ) { /* storage unavailable */ }
+		try { window.localStorage.removeItem( KEY ); } catch ( e ) { /* tidy up the copy older versions stored */ }
 		loading = fetch( C.url, { credentials: 'same-origin' } ).then( function ( r ) { if ( ! r.ok ) { throw new Error( 'index ' + r.status ); } return r.json(); } ).then( function ( d ) {
-			try { window.localStorage.setItem( KEY, JSON.stringify( { v: d.v, d: d } ) ); } catch ( e ) { /* quota or private mode */ }
 			P = F.prepare( d ); return P;
 		} ).catch( function () { loading = null; return null; } );
 		return loading;

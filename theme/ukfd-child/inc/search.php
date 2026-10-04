@@ -6,7 +6,7 @@
  *   { v, b (venue URL base), c [counties], t [type labels], r [[id, name, town, county#, outward postcode, type#, slug], ...] }
  *   Built live from the database and cached (transient). The version <sig> is a checksum of the indexed columns of every
  *   published venue, re-checked at most once a minute and immediately when a venue is saved/deleted, so venues added by any
- *   route (admin, import, WP-CLI or SQL) appear without a manual rebuild. Browsers cache the index per version (HTTP + localStorage).
+ *   route (admin, import, WP-CLI or SQL) appear without a manual rebuild. Browsers cache the index per version (HTTP cache only since 1.5.31).
  * - assets/js/fuzzy.js (matcher, no library) + assets/js/search.js (as-you-type suggestions, ARIA combobox) in both search boxes.
  * - ukfd_fuzzy_suggest(): the same matcher in PHP, used for "Did you mean …?" on a search with no results.
  * Postcode, town and near-me search are untouched: the suggestions only act when the user picks one.

@@ -12,9 +12,26 @@
 		document.addEventListener( 'click', function ( e ) { if ( ! panel.hidden && ! panel.contains( e.target ) && ! b.contains( e.target ) ) { set( false ); } } );
 	} );
 
-	/* GeoDirectory search URL with coordinates (GD core reads sgeo_lat / sgeo_lon; dist = radius in miles) */
+	/* 1.5.31 Privacy page: switch visitor statistics off/on in this browser (key read by mu-plugins/ukfd-iawp-privacy.php) */
+	document.querySelectorAll( '[data-uf-stats-optout]' ).forEach( function ( b ) {
+		var K = 'ukfd-stats-optout', out = document.getElementById( b.getAttribute( 'aria-describedby' ) );
+		function off() { try { return window.localStorage.getItem( K ) === '1'; } catch ( e ) { return false; } }
+		function show() {
+			b.textContent = off() ? 'Turn visitor statistics back on' : 'Turn off visitor statistics in this browser';
+			if ( out ) { out.textContent = off() ? 'Visitor statistics are off in this browser.' : 'Visitor statistics are on in this browser.'; }
+		}
+		b.hidden = false;
+		b.addEventListener( 'click', function () {
+			try { if ( off() ) { window.localStorage.removeItem( K ); } else { window.localStorage.setItem( K, '1' ); } } catch ( e ) { if ( out ) { out.textContent = 'Your browser is blocking site storage, so statistics cannot be switched off here. Turning on Do Not Track or Global Privacy Control also works.'; } return; }
+			show();
+		} );
+		show();
+	} );
+
+	/* GeoDirectory search URL with coordinates (GD core reads sgeo_lat / sgeo_lon; dist = radius in miles).
+	   1.5.31: rounded to 3 decimals (about 100 m) so the address bar and server logs never hold a precise location. */
 	function nearUrl( lat, lon, label, keep ) {
-		var p = new URLSearchParams( { geodir_search: '1', stype: 'gd_place', s: '', snear: label || '', sgeo_lat: lat.toFixed( 5 ), sgeo_lon: lon.toFixed( 5 ), dist: '25' } );
+		var p = new URLSearchParams( { geodir_search: '1', stype: 'gd_place', s: '', snear: label || '', sgeo_lat: lat.toFixed( 3 ), sgeo_lon: lon.toFixed( 3 ), dist: '25' } );
 		/* keep the page's filters (species, ticket type, night, venue type) so results are sorted by distance within them */
 		if ( keep ) { new URLSearchParams( keep ).forEach( function ( v, k ) { p.set( k, v ); } ); }
 		return ( C.searchUrl || '/search/' ).split( '?' )[ 0 ] + '?' + p.toString();
