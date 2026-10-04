@@ -82,7 +82,7 @@ function ukfd_render_footer() {
 <footer class="uf-foot">
 	<div class="uf-wrap uf-fin">
 		<a class="uf-brand uf-fb" href="<?php echo esc_url( home_url( '/' ) ); ?>"><img class="uf-logo" src="<?php echo ukfd_img( 'logo-96.webp' ); ?>" width="42" height="42" alt="" loading="lazy"><span><?php echo esc_html( ukfd_site_name() ); ?></span></a>
-		<nav aria-label="Footer"><?php echo ukfd_footer_link( 'About', 'about' ); ?><a href="<?php echo esc_url( $L['add'] ); ?>">Add a venue</a><?php echo ukfd_footer_link( 'Contact', 'contact' ) . ukfd_footer_link( 'Privacy', 'privacy-policy' ) . ukfd_footer_link( 'Terms', 'terms-and-conditions' ); ?></nav>
+		<nav aria-label="Footer"><?php echo ukfd_footer_link( 'About', 'about' ); ?><a href="<?php echo esc_url( $L['add'] ); ?>">Add a venue</a><?php echo ukfd_footer_link( 'Contact', 'contact' ) . ukfd_footer_link( 'Privacy', 'privacy-policy' ) . ukfd_footer_link( 'Terms', 'terms-and-conditions' ) . ukfd_footer_link( 'Rod licence', 'rod-licence' ); ?></nav>
 		<p class="uf-osm">Map data © <a href="https://www.openstreetmap.org/copyright" rel="noopener">OpenStreetMap contributors</a></p>
 	</div>
 	<p class="uf-wrap uf-srcline">Venue details come from each venue's official website or club. Each venue shows the date it was last checked.</p>

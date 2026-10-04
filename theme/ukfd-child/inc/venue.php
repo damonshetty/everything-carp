@@ -1084,7 +1084,11 @@ function ukfd_render_venue() {
 		}
 	}
 	$alsoh = function_exists( 'ukfd_club_also_html' ) ? ukfd_club_also_html( $r ) : ''; // 1.5.28 (CLUB-ALSO): other waters on the same club membership
+	// 1.5.30 (ROD-LICENCE-LINE): one static line on every venue page (all venues are in England); no query, no JS.
+	// Sits just under the Membership and tickets box (or in its place) so it fits on one line at 390px.
+	$licl  = '<p class="uf-licline">Rod licence needed if you\'re 13+. <a href="' . esc_url( home_url( '/rod-licence/' ) ) . '">Do I need one?</a></p>';
 	$tickh = ( $tn || $links || $alsoh ) ? '<section class="uf-box" aria-labelledby="uf-tk-h"><h2 id="uf-tk-h">' . ukfd_icon( 'ticket' ) . ( ( $members || $alsoh ) ? 'Membership and tickets' : 'Tickets' ) . '</h2>' . ( $tn ? '<dl class="uf-rules">' . implode( '', $tn ) . '</dl>' : '' ) . $alsoh . ( $links ? '<div class="uf-vacts2">' . $links . '</div>' : '' ) . '</section>' : '';
+	$tickh .= $licl;
 
 	if ( ! ukfd_has( $r['email'] ) ) {
 		$gaps[] = 'email';

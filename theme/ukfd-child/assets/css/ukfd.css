@@ -1002,3 +1002,8 @@ body:has(.uf-acct){background:var(--uf-cream)}
 .uf-doc .uf-doc-body a{color:var(--uf-green);font-weight:800;text-decoration:underline;text-underline-offset:3px}
 .uf-doc .uf-doc-body a:hover{color:var(--uf-dark)}
 @media (max-width:600px){.uf-doc{padding:24px 16px 40px!important;font-size:17px}.uf-doc .uf-doc-title{font-size:34px}.uf-doc-body h2{font-size:24px}}
+
+/* v1.5.30 rod licence line on venue pages */
+.uf-licline{margin-top:12px!important;padding:0 6px;font-size:14.5px;line-height:1.5;color:var(--uf-muted)}
+.uf-venue .uf-licline a,.uf .uf-licline a{color:var(--uf-green);font-weight:700;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:2px}
+.uf-licline a:hover{color:var(--uf-dark)}
