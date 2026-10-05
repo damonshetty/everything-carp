@@ -1024,3 +1024,18 @@ body:has(.uf-acct){background:var(--uf-cream)}
 .uf-doc-body .uf-tbl th{background:#f6f2e6;font-weight:800}
 .uf-doc-body .uf-tblwrap{overflow-x:auto;margin:0 0 14px!important}
 @media (max-width:600px){.uf-doc-body .uf-tbl{font-size:15px}.uf-doc-body .uf-tbl,.uf-doc-body .uf-tbl tbody,.uf-doc-body .uf-tbl tr,.uf-doc-body .uf-tbl td{display:block;width:100%}.uf-doc-body .uf-tbl thead{display:none}.uf-doc-body .uf-tbl tr{border:1px solid #e0d9c4;border-radius:10px;margin:0 0 10px;padding:6px 10px}.uf-doc-body .uf-tbl td{border:0;padding:4px 0}.uf-doc-body .uf-tbl td::before{content:attr(data-th);display:block;font-weight:800;font-size:13.5px;color:var(--uf-muted)}}
+
+/* v1.5.34 Homepage quick buttons on mobile (HOME-CHIPS): a tidy 2x2 grid on a plain background, with room above the hero picture.
+   Desktop is unchanged (all rules are inside max-width:760px). */
+@media (max-width:760px){
+ .uf-hero::before{background:linear-gradient(180deg,#dfeaee 0,#dfeaee calc(100% - 300px),rgba(223,234,238,0) calc(100% - 220px))}
+ .uf-hc{padding-bottom:324px}
+ .uf-chips{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0 0;padding:0;overflow:visible}
+ .uf-chips a{justify-content:center;min-height:48px;padding:8px 10px;font-size:15px;gap:8px;min-width:0;text-align:center}
+ .uf-chips .fi{width:24px;height:24px;flex:none}
+}
+@media (max-width:340px){
+ .uf-chips{gap:8px}
+ .uf-chips a{font-size:14px;padding:8px 6px;gap:6px}
+ .uf-chips .fi{width:22px;height:22px}
+}
