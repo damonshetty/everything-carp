@@ -403,6 +403,11 @@ function ukfd_render_club_hub( $gi, $slug ) {
 			$covers = true;
 		}
 	}
+	// 1.5.42: clubs whose official site was checked and confirms one membership covers the listed waters (hub slug => source URL).
+	$confirmed = (array) get_option( 'ukfd_club_membership_confirmed', array() );
+	if ( isset( $confirmed[ $slug ] ) ) {
+		$covers = true;
+	}
 	$intro_cover = ( $all_mem && $covers ) ? 'One ' . $name . ' membership covers these waters.' : 'Where the club says so, one membership covers these waters.';
 	$bc = array(
 		'<a href="' . esc_url( home_url( '/' ) ) . '">Home</a>',
@@ -467,18 +472,44 @@ add_action( 'template_redirect', function () {
 	if ( is_admin() ) {
 		return;
 	}
-	$map = get_option( 'ukfd_slug_redirects', array() );
-	if ( ! $map ) {
-		return;
-	}
+	// 1.5.42: GeoDirectory's location rule ^places/([^/]*)/?$ (post_type=gd_place&country=…) matches any unknown
+	// /places/{slug}/ first, so WordPress never gets a `name` query var and core wp_old_slug_redirect() never runs.
+	// Handle both the explicit map and _wp_old_slug here, always resolving to the post's *current* slug (one hop).
 	$path = trim( (string) wp_parse_url( $_SERVER['REQUEST_URI'] ?? '', PHP_URL_PATH ), '/' );
 	if ( 0 !== strpos( $path, 'places/' ) ) {
 		return;
 	}
-	$slug = substr( $path, strlen( 'places/' ) );
-	$slug = trim( explode( '/', $slug )[0] );
+	$slug = sanitize_title( trim( explode( '/', substr( $path, strlen( 'places/' ) ) )[0] ) );
+	if ( '' === $slug ) {
+		return;
+	}
+	$map = (array) get_option( 'ukfd_slug_redirects', array() );
+	$pid = 0;
 	if ( isset( $map[ $slug ] ) ) {
-		wp_safe_redirect( home_url( user_trailingslashit( 'places/' . $map[ $slug ] ) ), 301 );
-		exit;
+		$tgt = $map[ $slug ];
+		$pid = is_numeric( $tgt ) ? (int) $tgt : 0;
+		if ( ! $pid ) {
+			$po  = get_page_by_path( (string) $tgt, OBJECT, 'gd_place' );
+			$pid = $po ? (int) $po->ID : 0;
+		}
+	} elseif ( 2 === count( explode( '/', $path ) ) && ! get_page_by_path( $slug, OBJECT, 'gd_place' ) ) { // single segment, not a live listing
+		$pid = ukfd_old_slug_post( $slug );
+	}
+	if ( $pid && 'publish' === get_post_status( $pid ) ) {
+		$cur = get_post_field( 'post_name', $pid );
+		if ( $cur && $cur !== $slug ) {
+			wp_safe_redirect( get_permalink( $pid ), 301 );
+			exit;
+		}
 	}
 }, 1 );
+
+/** Published gd_place whose _wp_old_slug matches (latest first), or 0. 1.5.42 */
+function ukfd_old_slug_post( $slug ) {
+	global $wpdb;
+	static $memo = array();
+	if ( ! isset( $memo[ $slug ] ) ) {
+		$memo[ $slug ] = (int) $wpdb->get_var( $wpdb->prepare( "SELECT m.post_id FROM {$wpdb->postmeta} m JOIN {$wpdb->posts} p ON p.ID = m.post_id WHERE m.meta_key = '_wp_old_slug' AND m.meta_value = %s AND p.post_type = 'gd_place' AND p.post_status = 'publish' ORDER BY m.meta_id DESC LIMIT 1", $slug ) );
+	}
+	return $memo[ $slug ];
+}
