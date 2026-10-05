@@ -200,5 +200,251 @@ function ukfd_club_also_html( $r ) {
 	// Names can contain commas and "and" ("Little Mill Pool, Cotebrook", "Westhorpe Lake and Ski Lake"), so a dot separates them.
 	$sep = '<span class="uf-also-sep" aria-hidden="true"> · </span><span class="uf-sr">, </span>';
 	$txt = implode( $sep, $l ) . ( $more ? ' <span class="uf-also-more">and ' . $more . ' more</span>' : '' );
-	return '<p class="uf-also">' . ukfd_icon( 'user' ) . '<span><b>Also on this membership:</b> ' . $txt . '</span></p>';
+	$html = '<p class="uf-also">' . ukfd_icon( 'user' ) . '<span><b>Also on this membership:</b> ' . $txt . '</span></p>';
+	return apply_filters( 'ukfd_club_also_after', $html, $r );
 }
+
+/* ========== Club hub pages (/club/{slug}/) — 1.5.40 ==========
+ * Light hubs for clubs with 2+ published waters on the same membership group.
+ * Slug is from club_or_owner; grouping reuses ukfd_club_groups().
+ */
+
+function ukfd_club_slug_from_name( $name ) {
+	return sanitize_title( ukfd_club_norm( $name ) );
+}
+
+/** Map slug => group index for hubs (2+ waters). */
+function ukfd_club_hub_index() {
+	static $idx = null;
+	if ( null !== $idx ) {
+		return $idx;
+	}
+	$idx = array();
+	$c   = ukfd_club_groups();
+	foreach ( $c['g'] as $gi => $g ) {
+		$parts = explode( '|', $g['k'], 2 );
+		$name  = $parts[1] ?? '';
+		if ( '' === $name || count( $g['m'] ) < 2 ) {
+			continue;
+		}
+		// Prefer display name from first member's club_or_owner.
+		$slug = ukfd_club_slug_from_name( $name );
+		if ( ! $slug ) {
+			continue;
+		}
+		$idx[ $slug ] = $gi;
+	}
+	return $idx;
+}
+
+function ukfd_club_hub_url( $club_or_owner ) {
+	$slug = ukfd_club_slug_from_name( $club_or_owner );
+	return $slug ? home_url( user_trailingslashit( 'club/' . $slug ) ) : '';
+}
+
+add_action( 'init', function () {
+	add_rewrite_rule( '^club/([^/]+)/?$', 'index.php?ukfd_club=$matches[1]', 'top' );
+}, 20 );
+
+add_filter( 'query_vars', function ( $vars ) {
+	$vars[] = 'ukfd_club';
+	return $vars;
+} );
+
+add_action( 'template_redirect', function () {
+	$slug = get_query_var( 'ukfd_club' );
+	if ( ! $slug ) {
+		return;
+	}
+	$idx = ukfd_club_hub_index();
+	if ( ! isset( $idx[ $slug ] ) ) {
+		global $wp_query;
+		$wp_query->set_404();
+		status_header( 404 );
+		nocache_headers();
+		include get_query_template( '404' );
+		exit;
+	}
+	status_header( 200 );
+	nocache_headers();
+	$gi = $idx[ $slug ];
+	$html = ukfd_render_club_hub( $gi, $slug );
+	// FSE chrome: header + footer blocks.
+	$out  = do_blocks( '<!-- wp:template-part {"slug":"header","tagName":"header","className":"site-header uf-site-header"} /-->' );
+	$out .= '<main class="wp-block-group uf-main" id="main">' . $html . '</main>';
+	$out .= do_blocks( '<!-- wp:ukfd/site-footer /-->' );
+	echo '<!DOCTYPE html><html ' . get_language_attributes() . '><head><meta charset="' . esc_attr( get_bloginfo( 'charset' ) ) . '">';
+	echo '<meta name="viewport" content="width=device-width, initial-scale=1">';
+	wp_head();
+	echo '</head><body class="' . esc_attr( implode( ' ', get_body_class( 'uf-listing-body uf-club-hub' ) ) ) . '">';
+	wp_body_open();
+	echo $out;
+	wp_footer();
+	echo '</body></html>';
+	exit;
+}, 5 );
+
+add_action( 'wp', function () {
+	if ( ! get_query_var( 'ukfd_club' ) ) {
+		return;
+	}
+	add_filter( 'pre_get_document_title', function () {
+		$slug = get_query_var( 'ukfd_club' );
+		$idx  = ukfd_club_hub_index();
+		if ( ! isset( $idx[ $slug ] ) ) {
+			return 'Club not found';
+		}
+		$c    = ukfd_club_groups();
+		$name = ukfd_club_hub_display_name( $idx[ $slug ] );
+		return $name . ' waters | ' . ukfd_site_name();
+	}, 2000 );
+	remove_action( 'wp_head', 'blockstrap_default_meta_description' );
+	add_action( 'wp_head', function () {
+		$slug = get_query_var( 'ukfd_club' );
+		$idx  = ukfd_club_hub_index();
+		if ( ! isset( $idx[ $slug ] ) ) {
+			return;
+		}
+		$c     = ukfd_club_groups();
+		$gi    = $idx[ $slug ];
+		$n     = count( $c['g'][ $gi ]['m'] );
+		$name  = ukfd_club_hub_display_name( $gi );
+		$desc  = sprintf( '%s fishing waters listed for %s. One membership covers these waters where the club says so.', number_format_i18n( $n ), $name );
+		printf( '<meta name="description" content="%s">' . "\n", esc_attr( $desc ) );
+		printf( '<link rel="canonical" href="%s">' . "\n", esc_url( home_url( user_trailingslashit( 'club/' . $slug ) ) ) );
+	}, 3 );
+	add_action( 'wp_enqueue_scripts', function () {
+		wp_enqueue_script( 'ukfd-listings', UKFD_URI . '/assets/js/listings.js', array( 'ukfd' ), filemtime( UKFD_DIR . '/assets/js/listings.js' ), array( 'strategy' => 'defer', 'in_footer' => true ) );
+	}, 30 );
+} );
+
+function ukfd_club_hub_display_name( $gi ) {
+	$c = ukfd_club_groups();
+	$m = $c['g'][ $gi ]['m'] ?? array();
+	if ( ! $m ) {
+		return 'Club';
+	}
+	$id = (int) array_key_first( $m );
+	$r  = (array) geodir_get_post_info( $id );
+	$n  = trim( (string) ( $r['club_or_owner'] ?? '' ) );
+	return '' !== $n ? $n : 'Club';
+}
+
+function ukfd_render_club_hub( $gi, $slug ) {
+	global $wpdb;
+	$c     = ukfd_club_groups();
+	$g     = $c['g'][ $gi ];
+	$ids   = array_map( 'intval', array_keys( $g['m'] ) );
+	$name  = ukfd_club_hub_display_name( $gi );
+	$total = count( $ids );
+	$t     = ukfd_table();
+	$rows  = array();
+	if ( $ids ) {
+		$res = $wpdb->get_results( 'SELECT d.*, p.post_title, p.post_content FROM ' . $t . " d JOIN {$wpdb->posts} p ON p.ID = d.post_id WHERE d.post_id IN (" . implode( ',', $ids ) . ') ORDER BY p.post_title ASC', ARRAY_A );
+		foreach ( $res as $r ) {
+			$rows[ (int) $r['post_id'] ] = $r;
+		}
+	}
+	$card_ctx = array( 'f' => array(), 'loc' => false, 'lat' => null, 'lon' => null, 'dist' => 0 );
+	$cards    = '';
+	$pnum     = array();
+	$n        = 0;
+	$ordered  = array();
+	foreach ( $rows as $id => $r ) {
+		$ordered[] = $id;
+	}
+	// Prefer title order already from SQL
+	foreach ( $ordered as $id ) {
+		$n++;
+		$pnum[ $id ] = $n;
+		$cards      .= ukfd_result_card( $rows[ $id ], $n, $card_ctx );
+	}
+	$web = '';
+	if ( $ordered ) {
+		$web = trim( (string) ( $rows[ $ordered[0] ]['website'] ?? '' ) );
+		$mu  = trim( (string) ( $rows[ $ordered[0] ]['membership_url'] ?? '' ) );
+		if ( $mu ) {
+			$web = $mu;
+		}
+	}
+	$bc = array(
+		'<a href="' . esc_url( home_url( '/' ) ) . '">Home</a>',
+		'<a href="' . esc_url( ukfd_places_url() ) . '">Venues</a>',
+		'<span aria-current="page">' . esc_html( $name ) . '</span>',
+	);
+	$mapdata = array(
+		'ids'    => $ordered,
+		'page'   => (object) $pnum,
+		'center' => null,
+		'radius' => null,
+		'q'      => '', // map loads all points then filters by ids in JS
+	);
+	// Pass ids only — listings.js filters D.ids against points API. Without q it loads all points (heavy).
+	// Use first venue's county if shared, else empty and rely on id filter from full points (cached).
+	$pq = array();
+	if ( $ordered && ! empty( $rows[ $ordered[0] ]['region'] ) ) {
+		$pq['county'] = $rows[ $ordered[0] ]['region'];
+	}
+	$mapdata['q'] = $pq ? http_build_query( $pq, '', '&', PHP_QUERY_RFC3986 ) : '';
+
+	ob_start();
+	?>
+<div class="uf uf-list-page uf-club-page">
+	<div class="uf-wrap">
+		<nav class="uf-crumb" aria-label="Breadcrumb"><?php echo implode( ' <span aria-hidden="true">›</span> ', $bc ); // phpcs:ignore ?></nav>
+		<div class="uf-ttl"><span class="uf-ttl-ic" aria-hidden="true"><?php echo ukfd_icon( 'user' ); ?></span><h1><?php echo esc_html( $name ); ?></h1></div>
+		<p class="uf-intro">We list <b><?php echo esc_html( ukfd_venues( $total ) ); ?></b> for this club. Where the club says so, one membership covers these waters.</p>
+		<?php if ( $web ) : ?>
+		<p class="uf-club-off"><a href="<?php echo esc_url( $web ); ?>" rel="noopener">Official club website</a></p>
+		<?php endif; ?>
+		<p class="uf-count" id="uf-club-count"><b><?php echo esc_html( ukfd_venues( $total ) ); ?></b></p>
+		<p class="uf-skipmap"><a href="#uf-club-list">Skip map · waters list</a></p>
+		<aside class="uf-loc-mapwrap" aria-label="Map of club waters">
+			<p class="uf-loc-mapcap">Map of waters run by <?php echo esc_html( $name ); ?></p>
+			<div class="uf-lmap uf-loc-map" data-uf-lmap>
+				<p class="uf-map-ph">Map loads here.</p>
+			</div>
+		</aside>
+		<div id="uf-club-list" class="uf-loc-list" tabindex="-1">
+			<h2>Waters (<?php echo esc_html( number_format_i18n( $total ) ); ?>)</h2>
+			<?php if ( $cards ) : ?>
+			<ol class="uf-list" aria-labelledby="uf-club-count"><?php echo $cards; // phpcs:ignore ?></ol>
+			<?php endif; ?>
+		</div>
+	</div>
+	<script type="application/json" id="uf-mapdata"><?php echo wp_json_encode( $mapdata ); ?></script>
+</div>
+	<?php
+	return ob_get_clean();
+}
+
+/** Link to club hub from the Also-on-this-membership line when a hub exists. */
+add_filter( 'ukfd_club_also_after', function ( $html, $r ) {
+	$url = ukfd_club_hub_url( $r['club_or_owner'] ?? '' );
+	if ( ! $url || count( ukfd_club_others( $r ) ) < 1 ) {
+		return $html;
+	}
+	return $html . ' <a class="uf-club-hub-link" href="' . esc_url( $url ) . '">All waters for this club</a>';
+}, 10, 2 );
+
+
+/** Old venue slug → new slug redirects (club splits). */
+add_action( 'template_redirect', function () {
+	if ( is_admin() ) {
+		return;
+	}
+	$map = get_option( 'ukfd_slug_redirects', array() );
+	if ( ! $map ) {
+		return;
+	}
+	$path = trim( (string) wp_parse_url( $_SERVER['REQUEST_URI'] ?? '', PHP_URL_PATH ), '/' );
+	if ( 0 !== strpos( $path, 'places/' ) ) {
+		return;
+	}
+	$slug = substr( $path, strlen( 'places/' ) );
+	$slug = trim( explode( '/', $slug )[0] );
+	if ( isset( $map[ $slug ] ) ) {
+		wp_safe_redirect( home_url( user_trailingslashit( 'places/' . $map[ $slug ] ) ), 301 );
+		exit;
+	}
+}, 1 );

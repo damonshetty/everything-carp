@@ -86,6 +86,15 @@ add_filter( 'wp_sitemaps_posts_pre_url_list', function ( $list, $post_type, $pag
 		$lm     = $wpdb->get_var( "SELECT MAX(post_modified_gmt) FROM {$wpdb->posts} WHERE post_type = 'gd_place' AND post_status = 'publish'" );
 		$list[] = array( 'loc' => $arch, 'lastmod' => gmdate( 'c', strtotime( $lm . ' UTC' ) ) );
 	}
+	// Club hubs (2+ waters on one membership).
+	if ( function_exists( 'ukfd_club_hub_index' ) ) {
+		foreach ( array_keys( ukfd_club_hub_index() ) as $slug ) {
+			$list[] = array(
+				'loc'     => home_url( user_trailingslashit( 'club/' . $slug ) ),
+				'lastmod' => gmdate( 'c' ),
+			);
+		}
+	}
 	return $list;
 }, 10, 3 );
 

@@ -1064,3 +1064,8 @@ body:has(.uf-acct){background:var(--uf-cream)}
  .uf-loc-page .uf-loc-map{height:320px}
  .uf-loctype{min-width:calc(50% - 6px);flex:1 1 calc(50% - 6px)}
 }
+
+
+/* ---- 1.5.40 Club hubs (/club/{slug}/) ---- */
+.uf-club-page .uf-club-off{margin:0 0 12px;font-weight:800}
+.uf-club-hub-link{font-weight:800;margin-left:.35em;white-space:nowrap}
