@@ -303,11 +303,41 @@
 	if ( tog ) { tog.addEventListener( 'click', function () { setView( ! body.classList.contains( 'uf-mapview' ) ); } ); }
 	window.addEventListener( 'resize', function () { if ( map ) { map.invalidateSize(); } } );
 
-	/* lazy init: desktop map column is visible straight away, so start when the browser is idle */
+	/* lazy init:
+	 *  - Desktop (>760): start when idle (map column always visible).
+	 *  - Places mobile: start only when .uf-maptog turns on map view.
+	 *  - Location hubs (and any page with [data-uf-lmap] but no maptog): map is inline
+	 *    on narrow viewports too — start when the box intersects the viewport.
+	 */
+	function startWhenVisible() {
+		if ( ! ( 'IntersectionObserver' in window ) ) {
+			( window.requestIdleCallback || function ( f ) { setTimeout( f, 200 ); } )( function () { start(); ready( function () { map && map.invalidateSize(); } ); } );
+			return;
+		}
+		var io = new IntersectionObserver( function ( entries ) {
+			if ( ! entries.some( function ( e ) { return e.isIntersecting; } ) ) { return; }
+			io.disconnect();
+			( window.requestIdleCallback || function ( f ) { setTimeout( f, 50 ); } )( function () {
+				start();
+				ready( function () { map && map.invalidateSize(); } );
+			} );
+		}, { rootMargin: '120px 0px', threshold: 0.01 } );
+		io.observe( box );
+	}
 	if ( ! mq.matches ) {
 		( window.requestIdleCallback || function ( f ) { setTimeout( f, 200 ); } )( start );
+	} else if ( ! tog || body.classList.contains( 'uf-location-hub' ) ) {
+		startWhenVisible();
 	}
-	mq.addEventListener && mq.addEventListener( 'change', function ( e ) { if ( ! e.matches ) { setView( false ); start(); ready( function () { map.invalidateSize(); } ); } } );
+	mq.addEventListener && mq.addEventListener( 'change', function ( e ) {
+		if ( ! e.matches ) {
+			setView( false );
+			start();
+			ready( function () { map.invalidateSize(); } );
+		} else if ( ! tog || body.classList.contains( 'uf-location-hub' ) ) {
+			startWhenVisible();
+		}
+	} );
 } )();
 
 /* Desktop only: put the cursor in the search box on the bare /places/ page or /places/?night=yes (no other query/filters), unless the visitor is already elsewhere. */

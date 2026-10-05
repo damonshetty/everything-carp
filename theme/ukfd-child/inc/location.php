@@ -358,20 +358,13 @@ function ukfd_render_location() {
 		$pag = '<nav class="uf-pag" aria-label="Pages"><p>Showing ' . $from . '–' . $to . ' of ' . number_format_i18n( $total ) . '</p></nav>';
 	}
 
+	// Always offer View all N (parity even when the hub already lists every venue) + filters.
 	$view_all = sprintf(
-		'<p class="uf-loc-all"><a class="uf-btn green" href="%s">View all %s venues%s</a> <a class="uf-loc-filt" href="%s">Browse with filters</a></p>',
+		'<p class="uf-loc-all"><a class="uf-btn green" href="%s">View all %s venues</a> <a class="uf-loc-filt" href="%s">Browse with filters</a></p>',
 		esc_url( $loc['places_url'] ),
 		esc_html( number_format_i18n( $total ) ),
-		$total === count( $page_ids ) ? '' : '',
 		esc_url( $loc['places_url'] )
 	);
-	if ( $total <= $per ) {
-		// Sparse / full page: still offer filters link.
-		$view_all = sprintf(
-			'<p class="uf-loc-all"><a class="uf-loc-filt" href="%s">Browse with filters on the venues list</a></p>',
-			esc_url( $loc['places_url'] )
-		);
-	}
 
 	$cat_html = '';
 	if ( $cats ) {
