@@ -1,8 +1,8 @@
 <?php
 /**
  * Plugin Name: UKFD visitor stats (cookieless)
- * Description: Privacy-friendly page counter stored in this site's database. No cookies, no IP addresses, no user agents stored. Aggregated daily counts only: page views, entry visits (arrivals from outside the site), top venues, search terms. Skips logged-in users, bots, and browsers sending Do Not Track / Global Privacy Control.
- * Version: 1.2.0 (5 Oct 2026, STATS-SWITCH: the site's only visitor statistics again; full postcodes in search terms cut to the outward code)
+ * Description: Privacy-friendly page counter stored in this site's database. No cookies, no IP addresses, no user agents stored. Aggregated daily counts only: page views, entry visits (arrivals from outside the site), device type, top venues, counties and towns, filters used, search terms and which search box was used. Skips logged-in users, bots, and browsers sending Do Not Track / Global Privacy Control.
+ * Version: 1.3.0 (5 Oct 2026, STATS-EXTEND: + device type, county/town, filters used, search entry points and suggestions picked)
  */
 defined( 'ABSPATH' ) || exit;
 
@@ -33,23 +33,101 @@ function ukfd_stats_bump( $kind, $item = '' ) {
 	$wpdb->query( $wpdb->prepare( 'INSERT INTO ' . ukfd_stats_table() . ' (day,kind,item,hits) VALUES (%s,%s,%s,1) ON DUPLICATE KEY UPDATE hits = hits + 1', current_time( 'Y-m-d' ), $kind, mb_substr( (string) $item, 0, 191 ) ) );
 }
 
-/* Beacon on public pages (not for logged-in users, not in admin, not on feeds/REST). */
+/* 1.3.0 (5 Oct 2026, approved by Damon, STATS-EXTEND): device type, county/town, filter use and search entry points.
+   Same rules: daily totals only, nothing per visit, no IP / user agent stored, no cookies, nothing written to browser storage. */
+const UKFD_STATS_FEATURE_TAGS = array( 'group-booking', 'members-only', 'membership-closed', 'night-fishing', 'pre-book', 'residents-only', 'syndicate', 'walk-up' );
+
+/** Filters/buttons in use on a listing page, by name (validated again in /hit against ukfd_stats_filter_ok()). */
+function ukfd_stats_page_filters() {
+	$f = array();
+	if ( function_exists( 'ukfd_active_filters' ) ) {
+		foreach ( ukfd_active_filters() as $k => $v ) {
+			if ( in_array( $k, array( 'night', 'match', 'stay' ), true ) ) $f[] = $k;
+			elseif ( in_array( $k, array( 'species', 'ticket', 'water' ), true ) ) $f[] = $k . ':' . $v;
+			elseif ( in_array( $k, array( 'fac', 'type' ), true ) ) foreach ( (array) $v as $x ) $f[] = $k . ':' . $x;
+		}
+	}
+	$sort = sanitize_key( $_GET['sort_by'] ?? '' ); // phpcs:ignore -- only an explicit choice counts, not the automatic default
+	if ( '' !== $sort ) $f[] = 'sort:' . $sort;
+	$located = ! empty( $_GET['sgeo_lat'] ) && ! empty( $_GET['sgeo_lon'] ); // phpcs:ignore
+	if ( $located && '' === trim( (string) ( $_GET['snear'] ?? '' ) ) ) $f[] = 'near-me'; // phpcs:ignore
+	if ( $located && ! empty( $_GET['dist'] ) && 25 !== (int) $_GET['dist'] ) $f[] = 'radius:' . (int) $_GET['dist']; // phpcs:ignore
+	if ( is_tax( 'gd_place_tags' ) && in_array( get_queried_object()->slug, UKFD_STATS_FEATURE_TAGS, true ) ) $f[] = 'tag:' . get_queried_object()->slug;
+	if ( is_tax( 'gd_placecategory' ) ) $f[] = 'cat:' . get_queried_object()->slug;
+	return array_values( array_unique( $f ) );
+}
+function ukfd_stats_filter_ok( $n ) {
+	static $ok = null;
+	if ( null === $ok ) {
+		$ok = array( 'night' => 1, 'match' => 1, 'stay' => 1, 'near-me' => 1 );
+		$sets = array( 'species' => 'ukfd_species_options', 'ticket' => 'ukfd_ticket_options', 'water' => 'ukfd_water_options', 'fac' => 'ukfd_fac_options', 'type' => 'ukfd_type_map' );
+		foreach ( $sets as $k => $fn ) if ( function_exists( $fn ) ) foreach ( array_keys( $fn() ) as $x ) $ok[ $k . ':' . $x ] = 1;
+		foreach ( array( 'az', 'post_modified_desc', 'distance_asc', 'search_best', 'price_asc' ) as $x ) $ok[ 'sort:' . $x ] = 1;
+		foreach ( UKFD_STATS_FEATURE_TAGS as $x ) $ok[ 'tag:' . $x ] = 1;
+		$cats = get_terms( array( 'taxonomy' => 'gd_placecategory', 'hide_empty' => false, 'fields' => 'slugs' ) );
+		if ( is_array( $cats ) ) foreach ( $cats as $x ) $ok[ 'cat:' . $x ] = 1;
+	}
+	if ( preg_match( '/^radius:(\d{1,3})$/', $n, $m ) ) return (int) $m[1] >= 1 && (int) $m[1] <= 200;
+	return isset( $ok[ $n ] );
+}
+/** County or town page: county tag pages, ?county= / ?town= listings, and (later) Location Manager town pages. */
+function ukfd_stats_page_area() {
+	if ( is_tax( 'gd_place_tags' ) && ! in_array( get_queried_object()->slug, UKFD_STATS_FEATURE_TAGS, true ) ) return array( 't' => 'county', 'n' => get_queried_object()->name );
+	$f = function_exists( 'ukfd_active_filters' ) ? ukfd_active_filters() : array();
+	if ( ! empty( $f['town'] ) ) return array( 't' => 'town', 'n' => $f['town'] );
+	if ( ! empty( $f['county'] ) ) return array( 't' => 'county', 'n' => $f['county'] );
+	if ( function_exists( 'geodir_is_page' ) && geodir_is_page( 'location' ) && '' !== (string) get_query_var( 'gd_city' ) ) return array( 't' => 'town', 'n' => 'lm:' . sanitize_title( get_query_var( 'gd_city' ) ) );
+	return null;
+}
+
+/* Beacon on public pages (not for logged-in users, not in admin, not on feeds/REST). One beacon per page. */
 add_action( 'wp_footer', function () {
 	if ( ! UKFD_STATS_COLLECT || is_user_logged_in() || is_admin() || is_feed() || is_preview() ) return;
 	$d = array( 'u' => esc_url_raw( rest_url( 'ukfd/v1/hit' ) ) );
 	if ( is_singular( 'gd_place' ) ) $d['v'] = get_queried_object_id();
+	$first = max( 1, (int) get_query_var( 'paged' ) ) === 1; // later result pages don't count the same search/filters again
 	$s = trim( (string) ( $_GET['s'] ?? '' ) ); // phpcs:ignore
 	$n = trim( (string) ( $_GET['snear'] ?? '' ) ); // phpcs:ignore
-	if ( '' !== $s || '' !== $n ) $d['s'] = trim( $s . ( '' !== $n ? ' near ' . $n : '' ) );
+	if ( '' === $n && ! empty( $GLOBALS['ukfd_geo_fail'] ) ) $n = (string) $GLOBALS['ukfd_geo_fail']; // place not found: still a search
+	if ( $first && ( '' !== $s || '' !== $n ) ) $d['s'] = trim( $s . ( '' !== $n ? ' near ' . $n : '' ) );
 	if ( is_singular( 'gd_place' ) ) $d['k'] = 'venue';
 	elseif ( is_search() || is_post_type_archive( 'gd_place' ) || is_tax() ) $d['k'] = 'listing';
 	elseif ( is_front_page() ) $d['k'] = 'home';
 	else $d['k'] = 'other';
-	echo '<script>(function(d){try{if(navigator.doNotTrack=="1"||navigator.globalPrivacyControl)return;try{if(localStorage.getItem("ukfd-stats-optout")==="1")return;}catch(e){}var r="";try{var h=new URL(document.referrer).host;if(h&&h!==location.host)r=h;}catch(e){}'
-		. 'var b=JSON.stringify({k:d.k,v:d.v||0,s:d.s||"",e:(r||!document.referrer)?1:0,r:r});'
+	if ( 'listing' === $d['k'] && $first ) {
+		$f = ukfd_stats_page_filters();
+		if ( $f ) $d['f'] = $f;
+		$a = ukfd_stats_page_area();
+		if ( $a ) $d['a'] = $a;
+	}
+	/* Browser side: device type is worked out here from the screen size and only the category is sent.
+	   A venue picked from the as-you-type suggestions arrives with #uf-q=<typed words> (added by search.js): read, then removed
+	   from the address bar straight away. The previous page's path is only sent for searches, to see which search box was used. */
+	echo '<script>(function(d){try{var q="",m=/^#uf-q=([^&]*)/.exec(location.hash||window.UKFDQ||"");if(m){try{q=decodeURIComponent(m[1]).slice(0,80);}catch(e){}try{history.replaceState(null,"",location.pathname+location.search);}catch(e){}}'
+		. 'if(navigator.doNotTrack=="1"||navigator.globalPrivacyControl)return;try{if(localStorage.getItem("ukfd-stats-optout")==="1")return;}catch(e){}var r="",p="";try{var u=new URL(document.referrer);if(u.host&&u.host!==location.host)r=u.host;else if(u.host&&(d.s||q))p=(u.pathname+u.search).slice(0,200);}catch(e){}'
+		. 'var w=Math.min(screen.width||0,screen.height||0),c=window.matchMedia&&matchMedia("(pointer:coarse)").matches,v=w&&w<600?"phone":(c&&w<1100?"tablet":"desktop");'
+		. 'var b=JSON.stringify({k:d.k,v:d.v||0,s:d.s||"",e:(r||!document.referrer)?1:0,r:r,d:v,f:d.f||[],a:d.a||null,q:q,p:p});'
 		. 'if(navigator.sendBeacon){navigator.sendBeacon(d.u,new Blob([b],{type:"text/plain"}));}else{fetch(d.u,{method:"POST",body:b,keepalive:true,credentials:"omit"});}}catch(e){}})('
-		. wp_json_encode( $d, JSON_UNESCAPED_SLASHES ) . ');</script>' . "\n";
+		. wp_json_encode( $d, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE ) . ');</script>' . "\n";
 }, 99 );
+
+/** Which search box a search came from, from the previous page's path on this site (the path itself is not stored). */
+function ukfd_stats_search_source( $p, $picked ) {
+	if ( $picked ) return 'suggestion';
+	if ( '' === $p ) return 'direct';
+	$home = wp_parse_url( home_url( '/' ), PHP_URL_PATH ) ?: '/';
+	$path = (string) wp_parse_url( $p, PHP_URL_PATH );
+	if ( false !== strpos( $p, 'night-fishing' ) || false !== strpos( $p, 'night=yes' ) ) return 'night';
+	if ( $path === $home ) return 'home';
+	if ( preg_match( '#^' . preg_quote( $home, '#' ) . '(search|places)(/(category|tags)/[^/]+)?/?$#', $path ) ) return 'listings';
+	if ( preg_match( '#^' . preg_quote( $home, '#' ) . 'places/[^/]+/?$#', $path ) ) return 'venue';
+	return 'other';
+}
+function ukfd_stats_clean_term( $s ) {
+	$s = strtolower( trim( preg_replace( '/\s+/', ' ', wp_strip_all_tags( (string) $s ) ) ) );
+	// Data minimisation: a full UK postcode is cut to its outward code (e.g. "gl54 2bu" -> "gl54").
+	return mb_substr( preg_replace( '/\b([a-z]{1,2}[0-9][a-z0-9]?)\s*[0-9][a-z]{2}\b/', '$1', $s ), 0, 80 );
+}
 
 add_action( 'rest_api_init', function () {
 	register_rest_route( 'ukfd/v1', '/hit', array(
@@ -59,22 +137,52 @@ add_action( 'rest_api_init', function () {
 			if ( ! UKFD_STATS_COLLECT ) {
 				return new WP_REST_Response( null, 204 ); // switched off: nothing recorded
 			}
-			$ua = (string) ( $_SERVER['HTTP_USER_AGENT'] ?? '' );
+			$ua = (string) ( $_SERVER['HTTP_USER_AGENT'] ?? '' ); // checked here, never stored
 			if ( '' === $ua || preg_match( '/bot|crawl|spider|slurp|facebookexternalhit|preview|headlesschrome(?!.*ukfd-test)|lighthouse|curl|wget|python|monitor/i', $ua ) ) {
 				return new WP_REST_Response( null, 204 );
 			}
 			$b = json_decode( $req->get_body(), true );
 			if ( ! is_array( $b ) ) return new WP_REST_Response( null, 204 );
+			global $wpdb;
 			$k = in_array( $b['k'] ?? '', array( 'home', 'venue', 'listing', 'other' ), true ) ? $b['k'] : 'other';
+			$entry = ! empty( $b['e'] );
 			ukfd_stats_bump( 'views' );
 			ukfd_stats_bump( 'page', $k );
-			if ( ! empty( $b['e'] ) ) ukfd_stats_bump( 'visits' );
+			if ( $entry ) ukfd_stats_bump( 'visits' );
+			$dev = in_array( $b['d'] ?? '', array( 'phone', 'tablet', 'desktop' ), true ) ? $b['d'] : '';
+			if ( '' !== $dev ) {
+				ukfd_stats_bump( 'device', $dev );
+				if ( $entry ) ukfd_stats_bump( 'devvisit', $dev );
+			}
 			$v = (int) ( $b['v'] ?? 0 );
-			if ( $v && 'gd_place' === get_post_type( $v ) && 'publish' === get_post_status( $v ) ) ukfd_stats_bump( 'venue', (string) $v );
-			$s = strtolower( trim( preg_replace( '/\s+/', ' ', wp_strip_all_tags( (string) ( $b['s'] ?? '' ) ) ) ) );
-			// Data minimisation: a full UK postcode is cut to its outward code (e.g. "gl54 2bu" -> "gl54").
-			$s = preg_replace( '/\b([a-z]{1,2}[0-9][a-z0-9]?)\s*[0-9][a-z]{2}\b/', '$1', $s );
-			if ( '' !== $s ) ukfd_stats_bump( 'search', mb_substr( $s, 0, 80 ) );
+			if ( $v && 'gd_place' === get_post_type( $v ) && 'publish' === get_post_status( $v ) ) {
+				ukfd_stats_bump( 'venue', (string) $v );
+				$loc = $wpdb->get_row( $wpdb->prepare( "SELECT city, county FROM {$wpdb->prefix}geodir_gd_place_detail WHERE post_id = %d", $v ) );
+				if ( $loc && '' !== (string) $loc->county ) ukfd_stats_bump( 'county', $loc->county );
+				if ( $loc && '' !== (string) $loc->city ) ukfd_stats_bump( 'town', $loc->city );
+			}
+			if ( 'listing' === $k ) {
+				foreach ( array_slice( (array) ( $b['f'] ?? array() ), 0, 20 ) as $fn ) {
+					$fn = is_string( $fn ) ? $fn : '';
+					if ( '' !== $fn && ukfd_stats_filter_ok( $fn ) ) ukfd_stats_bump( 'filter', $fn );
+				}
+				$a = is_array( $b['a'] ?? null ) ? $b['a'] : null;
+				if ( $a && is_string( $a['n'] ?? null ) ) {
+					$an = mb_substr( sanitize_text_field( $a['n'] ), 0, 100 );
+					if ( 'county' === ( $a['t'] ?? '' ) && ( get_term_by( 'name', $an, 'gd_place_tags' ) || $wpdb->get_var( $wpdb->prepare( "SELECT 1 FROM {$wpdb->prefix}geodir_gd_place_detail WHERE county = %s LIMIT 1", $an ) ) ) ) {
+						ukfd_stats_bump( 'countypg', $an );
+					} elseif ( 'town' === ( $a['t'] ?? '' ) && ( preg_match( '/^lm:[a-z0-9-]{1,60}$/', $an ) || $wpdb->get_var( $wpdb->prepare( "SELECT 1 FROM {$wpdb->prefix}geodir_gd_place_detail WHERE city = %s LIMIT 1", $an ) ) ) ) {
+						ukfd_stats_bump( 'townpg', $an );
+					}
+				}
+			}
+			$picked = 'venue' === $k && '' !== trim( (string) ( $b['q'] ?? '' ) );
+			$s = ukfd_stats_clean_term( $picked ? $b['q'] : ( $b['s'] ?? '' ) );
+			if ( '' !== $s ) {
+				ukfd_stats_bump( 'search', $s );
+				ukfd_stats_bump( 'searchsrc', ukfd_stats_search_source( is_string( $b['p'] ?? null ) ? $b['p'] : '', $picked ) );
+				if ( $picked ) ukfd_stats_bump( 'sugg' );
+			}
 			$r = strtolower( preg_replace( '/[^a-z0-9.\-]/i', '', (string) ( $b['r'] ?? '' ) ) );
 			if ( '' !== $r ) ukfd_stats_bump( 'ref', mb_substr( $r, 0, 100 ) );
 			return new WP_REST_Response( null, 204 );
@@ -95,17 +203,48 @@ function ukfd_stats_page() {
 	$top   = function ( $kind, $n = 20 ) use ( $wpdb, $t, $from ) {
 		return $wpdb->get_results( $wpdb->prepare( "SELECT item, SUM(hits) h FROM $t WHERE kind=%s AND day >= %s GROUP BY item ORDER BY h DESC LIMIT %d", $kind, $from, $n ) );
 	};
-	echo '<div class="wrap"><h1>Visitor stats (last ' . (int) $days . ' days)</h1><p>Cookieless counts stored in this site\'s database. "Visits" counts page views that arrived from outside the site (or with no referrer); without cookies repeat visitors cannot be told apart. Logged-in users, bots and Do Not Track / GPC browsers are not counted.</p>';
+	echo '<div class="wrap"><h1>Visitor stats (last ' . (int) $days . ' days)</h1><p>Cookieless counts stored in this site\'s database. "Visits" counts page views that arrived from outside the site (or with no referrer); without cookies repeat visitors cannot be told apart. Logged-in users, bots, Do Not Track / GPC browsers and visitors who switched statistics off on the Privacy page are not counted. Everything here is a daily total: no visit-by-visit records, IP addresses or browser details are kept.</p>';
 	echo '<h2>Daily</h2><table class="widefat striped" style="max-width:520px"><thead><tr><th>Day</th><th>Visits</th><th>Page views</th></tr></thead><tbody>';
 	foreach ( $daily as $r ) echo '<tr><td>' . esc_html( $r->day ) . '</td><td>' . (int) $r->e . '</td><td>' . (int) $r->v . '</td></tr>';
 	if ( ! $daily ) echo '<tr><td colspan="3">No data yet.</td></tr>';
 	echo '</tbody></table>';
-	$sec = array( 'venue' => 'Top venues', 'search' => 'Top search terms', 'page' => 'Page types', 'ref' => 'Referring sites' );
+	// 1.3.0: device type (page views and visits)
+	$dev = $wpdb->get_results( $wpdb->prepare( "SELECT item, SUM(CASE WHEN kind='device' THEN hits ELSE 0 END) v, SUM(CASE WHEN kind='devvisit' THEN hits ELSE 0 END) e FROM $t WHERE day >= %s AND kind IN ('device','devvisit') GROUP BY item ORDER BY v DESC", $from ) );
+	echo '<h2>Device type</h2><p>Worked out in the visitor\'s browser from the screen size; only phone / tablet / desktop is counted.</p><table class="widefat striped" style="max-width:520px"><thead><tr><th>Device</th><th>Visits</th><th>Page views</th></tr></thead><tbody>';
+	foreach ( $dev as $r ) echo '<tr><td>' . esc_html( ucfirst( $r->item ) ) . '</td><td>' . (int) $r->e . '</td><td>' . (int) $r->v . '</td></tr>';
+	if ( ! $dev ) echo '<tr><td colspan="3">No data yet.</td></tr>';
+	echo '</tbody></table>';
+	$sugg = (int) $wpdb->get_var( $wpdb->prepare( "SELECT SUM(hits) FROM $t WHERE kind='sugg' AND day >= %s", $from ) );
+	$src  = array( 'home' => 'Homepage search box', 'listings' => 'Find a venue / listings search box', 'night' => 'Night-fishing page search box', 'suggestion' => 'Venue picked from the suggestions (typed words counted)', 'venue' => 'From a venue page', 'direct' => 'Search link opened directly', 'other' => 'Other page (e.g. page not found)' );
+	$flab = function ( $n ) {
+		$sets = array( 'species' => 'ukfd_species_options', 'ticket' => 'ukfd_ticket_options', 'water' => 'ukfd_water_options', 'fac' => 'ukfd_fac_options' );
+		$fixed = array( 'night' => 'Night fishing', 'match' => 'Match fishing', 'stay' => 'Stay on site', 'near-me' => 'Near me used', 'sort:price_asc' => 'Sort: cheapest day ticket', 'sort:az' => 'Sort: name A–Z', 'sort:post_modified_desc' => 'Sort: recently updated', 'sort:distance_asc' => 'Sort: nearest', 'sort:search_best' => 'Sort: best match' );
+		if ( isset( $fixed[ $n ] ) ) return $fixed[ $n ];
+		list( $k, $v ) = array_pad( explode( ':', $n, 2 ), 2, '' );
+		if ( isset( $sets[ $k ] ) && function_exists( $sets[ $k ] ) ) { $o = $sets[ $k ](); if ( isset( $o[ $v ] ) ) return ( 'fac' === $k ? 'Facility' : ucfirst( $k ) ) . ': ' . ( is_string( $o[ $v ] ) ? $o[ $v ] : $v ); }
+		if ( 'type' === $k ) return 'Venue type: ' . $v;
+		if ( 'tag' === $k || 'cat' === $k ) { $tm = get_term_by( 'slug', $v, 'tag' === $k ? 'gd_place_tags' : 'gd_placecategory' ); return ( 'tag' === $k ? 'Tag page: ' : 'Category page: ' ) . ( $tm ? $tm->name : $v ); }
+		if ( 'radius' === $k ) return 'Distance: ' . (int) $v . ' miles';
+		return $n;
+	};
+	$sec = array(
+		'venue'     => array( 'Top venues', null ),
+		'county'    => array( 'Venue page views by county', null ),
+		'town'      => array( 'Venue page views by town', null ),
+		'countypg'  => array( 'County pages viewed', null ),
+		'townpg'    => array( 'Town pages viewed', null ),
+		'filter'    => array( 'Filters and buttons used on listings (first results page only)', $flab ),
+		'searchsrc' => array( 'Where searches were made (suggestions picked: ' . $sugg . ')', function ( $n ) use ( $src ) { return $src[ $n ] ?? $n; } ),
+		'search'    => array( 'Top search terms', null ),
+		'page'      => array( 'Page types', null ),
+		'ref'       => array( 'Referring sites', null ),
+	);
 	foreach ( $sec as $k => $h ) {
-		echo '<h2>' . esc_html( $h ) . '</h2><table class="widefat striped" style="max-width:720px"><tbody>';
+		echo '<h2>' . esc_html( $h[0] ) . '</h2><table class="widefat striped" style="max-width:720px"><tbody>';
 		$rows = $top( $k );
 		foreach ( $rows as $r ) {
-			$label = 'venue' === $k ? '<a href="' . esc_url( get_permalink( (int) $r->item ) ) . '">' . esc_html( get_the_title( (int) $r->item ) ) . '</a>' : esc_html( $r->item );
+			if ( 'venue' === $k ) $label = '<a href="' . esc_url( get_permalink( (int) $r->item ) ) . '">' . esc_html( get_the_title( (int) $r->item ) ) . '</a>';
+			else $label = esc_html( $h[1] ? $h[1]( $r->item ) : ( 0 === strpos( $r->item, 'lm:' ) ? substr( $r->item, 3 ) : $r->item ) );
 			echo '<tr><td>' . $label . '</td><td style="width:90px">' . (int) $r->h . '</td></tr>'; // phpcs:ignore
 		}
 		if ( ! $rows ) echo '<tr><td>No data yet.</td></tr>';

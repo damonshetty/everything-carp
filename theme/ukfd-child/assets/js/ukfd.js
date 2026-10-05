@@ -2,6 +2,9 @@
 ( function () {
 	var C = window.UKFD || {};
 
+	/* 1.5.32: tidy the address bar if a suggestion's #uf-q= fragment is still there (stats off, signed in) */
+	if ( /^#uf-q=/.test( location.hash ) && window.history && history.replaceState ) { window.UKFDQ = location.hash; history.replaceState( null, '', location.pathname + location.search ); } /* UKFDQ: kept in memory for the counter */
+
 	/* Mobile menu */
 	document.querySelectorAll( '.uf-burger' ).forEach( function ( b ) {
 		var panel = document.getElementById( b.getAttribute( 'aria-controls' ) );

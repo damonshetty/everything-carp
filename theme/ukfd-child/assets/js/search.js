@@ -98,7 +98,11 @@
 		}
 		function go( k ) {
 			var li = items[ k ]; if ( ! li ) { return; }
-			close(); window.location.href = li.getAttribute( 'data-href' );
+			close();
+			/* 1.5.32 stats: the typed words ride along in the #fragment (never sent to the server, not stored); the daily counter
+			   on the venue page reads them, adds 1 to that search term's daily total, and removes the fragment. */
+			var q = input.value.trim().slice( 0, 80 );
+			window.location.href = li.getAttribute( 'data-href' ) + ( q ? '#uf-q=' + encodeURIComponent( q ) : '' );
 		}
 		function update() {
 			var q = input.value.trim();
