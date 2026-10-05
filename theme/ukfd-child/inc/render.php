@@ -260,7 +260,7 @@ function ukfd_render_home_places() {
 	}
 	$tl = '';
 	foreach ( $d['towns'] as $t ) {
-		$tl .= sprintf( '<li><a href="%s">%s</a>, %s <span>%d</span></li>', esc_url( ukfd_places_url( array( 'town' => $t['name'] ) ) ), esc_html( $t['name'] ), esc_html( $t['county'] ), (int) $t['n'] );
+		$tl .= sprintf( '<li><a href="%s">%s</a>, %s <span>%d</span></li>', esc_url( ukfd_town_url( $t['name'], $t['county'] ) ), esc_html( $t['name'] ), esc_html( $t['county'] ), (int) $t['n'] );
 	}
 	return '<section class="uf uf-wrap uf-sec"><h2>Venues by county and town</h2><div class="uf-places"><div><h3>Top counties</h3><ul>' . $cl . '</ul></div><div><h3>Top towns</h3><ul>' . $tl . '</ul></div></div></section>';
 }

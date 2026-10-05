@@ -1,7 +1,9 @@
 <?php
 /**
  * XML sitemap (WordPress core wp-sitemap.xml, trimmed):
- *  - venues (gd_place), place categories, county tag pages only, key pages (home, terms) + the /places/ archive
+ *  - venues (gd_place), place categories, key pages + the /places/ archive
+ *  - county/town Location Manager URLs come from GeoDirectory Location Manager (option location_sitemaps_locations)
+ *  - county tag pages (/places/tags/{county}/) are no longer listed (nav uses /location/ instead)
  *  - no users, no blog posts, no GD template pages, no search/filter URLs; every entry has lastmod
  *  - robots.txt gets a Sitemap: line
  * Core only serves sitemaps when the site is public (Settings > Reading). Locally it stays off; a temporary
@@ -40,25 +42,9 @@ add_filter( 'wp_sitemaps_posts_query_args', function ( $args, $post_type ) {
 }, 10, 2 );
 
 add_filter( 'wp_sitemaps_taxonomies', function ( $tax ) {
-	return array_intersect_key( $tax, array_flip( array( 'gd_placecategory', 'gd_place_tags' ) ) );
+	// Categories only. County tags kept on the site but out of the sitemap (Location Manager covers counties/towns).
+	return array_intersect_key( $tax, array_flip( array( 'gd_placecategory' ) ) );
 } );
-
-/** County tags are the tags whose name is a county value in the venue data. */
-function ukfd_county_tag_ids() {
-	global $wpdb;
-	$counties = $wpdb->get_col( 'SELECT DISTINCT county FROM ' . ukfd_table() . " d JOIN {$wpdb->posts} p ON p.ID = d.post_id AND p.post_status = 'publish' WHERE d.county <> ''" );
-	if ( ! $counties ) {
-		return array( 0 );
-	}
-	$ids = get_terms( array( 'taxonomy' => 'gd_place_tags', 'name' => $counties, 'fields' => 'ids', 'hide_empty' => true ) );
-	return ( $ids && ! is_wp_error( $ids ) ) ? $ids : array( 0 );
-}
-add_filter( 'wp_sitemaps_taxonomies_query_args', function ( $args, $taxonomy ) {
-	if ( 'gd_place_tags' === $taxonomy ) {
-		$args['include'] = ukfd_county_tag_ids();
-	}
-	return $args;
-}, 10, 2 );
 
 /* lastmod */
 add_filter( 'wp_sitemaps_posts_entry', function ( $entry, $post ) {

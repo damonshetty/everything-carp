@@ -198,15 +198,60 @@ function ukfd_term_url( $slug, $tax ) {
 	$l = get_term_link( $t );
 	return is_wp_error( $l ) ? ukfd_places_url() : $l;
 }
+/**
+ * County page URL via Location Manager (/location/england/{county-slug}/).
+ * Falls back to the old places filter if that county is not in the locations table yet.
+ * Tag pages under /places/tags/{county}/ still exist but are not linked from the site.
+ */
 function ukfd_county_url( $county ) {
-	$t = get_term_by( 'name', $county, 'gd_place_tags' );
-	if ( $t ) {
-		$l = get_term_link( $t );
-		if ( ! is_wp_error( $l ) ) {
-			return $l;
-		}
+	global $wpdb;
+	$county = trim( (string) $county );
+	if ( '' === $county ) {
+		return ukfd_places_url();
+	}
+	$slug = $wpdb->get_var( $wpdb->prepare(
+		'SELECT region_slug FROM ' . $wpdb->prefix . 'geodir_post_locations' . ' WHERE country_slug = %s AND region = %s LIMIT 1',
+		'england',
+		$county
+	) );
+	if ( $slug ) {
+		return home_url( user_trailingslashit( 'location/england/' . $slug ) );
 	}
 	return ukfd_places_url( array( 'county' => $county ) );
+}
+
+/**
+ * Town page URL via Location Manager (/location/england/{county-slug}/{town-slug}/).
+ * $county is the English county (region) the town sits in.
+ */
+function ukfd_town_url( $town, $county = '' ) {
+	global $wpdb;
+	$town = trim( (string) $town );
+	if ( '' === $town ) {
+		return ukfd_places_url();
+	}
+	if ( '' !== trim( (string) $county ) ) {
+		$row = $wpdb->get_row( $wpdb->prepare(
+			'SELECT country_slug, region_slug, city_slug FROM ' . $wpdb->prefix . 'geodir_post_locations' . ' WHERE country_slug = %s AND region = %s AND city = %s LIMIT 1',
+			'england',
+			$county,
+			$town
+		) );
+	} else {
+		$row = $wpdb->get_row( $wpdb->prepare(
+			'SELECT country_slug, region_slug, city_slug FROM ' . $wpdb->prefix . 'geodir_post_locations' . ' WHERE country_slug = %s AND city = %s LIMIT 1',
+			'england',
+			$town
+		) );
+	}
+	if ( $row && $row->city_slug ) {
+		return home_url( user_trailingslashit( 'location/' . $row->country_slug . '/' . $row->region_slug . '/' . $row->city_slug ) );
+	}
+	$args = array( 'town' => $town );
+	if ( '' !== trim( (string) $county ) ) {
+		$args['county'] = $county;
+	}
+	return ukfd_places_url( $args );
 }
 function ukfd_links() {
 	return array(
