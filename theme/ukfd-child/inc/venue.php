@@ -887,7 +887,7 @@ function ukfd_render_venue() {
 		$vtl    = ( 'club_water' === $r['venue_type'] && $dayt ) ? 'Club water – day tickets for non-members' : ukfd_vtype( $r );
 		$chips .= '<span class="uf-chip g">' . esc_html( $vtl ) . '</span>';
 	}
-	if ( ukfd_book( $r ) && ! $cfull && ! $mstat ) {
+	if ( ukfd_book( $r ) && ! $cfull && ! $mstat && ! ( 'Members only' === ukfd_book( $r ) && in_array( 'Members only', $strip, true ) ) ) { // 1.5.41: strip already says Members only
 		$chips .= '<span class="uf-chip y">' . esc_html( ukfd_book( $r ) ) . '</span>';
 	}
 	$nf = trim( (string) $r['night_fishing'] );
@@ -1296,7 +1296,7 @@ function ukfd_render_venue() {
 				<aside class="uf-vside" aria-label="Key facts and contact"><?php echo $kfh . $cth; // phpcs:ignore ?></aside>
 			</div>
 			<?php if ( $nbh ) : ?>
-			<section class="uf-sec uf-nearby" aria-labelledby="uf-nb-h"><h2 id="uf-nb-h">Nearby venues</h2><p class="uf-sub">Closest venues by straight-line distance</p><ol class="uf-nbs"><?php echo $nbh; // phpcs:ignore ?></ol></section>
+			<section class="uf-sec uf-nearby" aria-labelledby="uf-nb-h"><h2 id="uf-nb-h">Nearby venues (by distance)</h2><p class="uf-sub">Closest venues by straight-line distance, any owner. Club waters are listed under “Also on this membership”.</p><ol class="uf-nbs"><?php echo $nbh; // phpcs:ignore ?></ol></section>
 			<?php endif; ?>
 		</div>
 		<?php echo $mbar; // phpcs:ignore ?>

@@ -134,6 +134,12 @@ function ukfd_map_points_filtered( $req ) {
 	$lon  = $req->get_param( 'lon' );
 	$dist = (float) $req->get_param( 'dist' );
 	$geo  = is_numeric( $lat ) && is_numeric( $lon ) && $dist > 0;
+	// Club hubs: exact venue IDs (may span counties).
+	$idsp = (string) $req->get_param( 'ids' );
+	if ( '' !== $idsp ) {
+		$want = array_flip( array_filter( array_map( 'intval', explode( ',', $idsp ) ) ) );
+		return array_values( array_filter( ukfd_map_points(), function ( $p ) use ( $want ) { return isset( $want[ (int) $p[5] ] ); } ) );
+	}
 	if ( ! $f && ! $term && ! $geo ) {
 		return ukfd_map_points();
 	}

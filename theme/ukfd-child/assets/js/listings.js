@@ -211,19 +211,20 @@
 		box.innerHTML = '';
 		L.Marker.mergeOptions( { keyboard: false } ); /* pins and clusters are not tab stops; each numbered pin matches a result card, which is the keyboard route */
 		map = L.map( box, { scrollWheelZoom: false, zoomSnap: 0.25, keyboard: true } );
+		map.invalidateSize(); /* box may have just been sized (hubs) */
 		L.tileLayer( 'https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 18, attribution: 'Map data &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>' } ).addTo( map );
 		var others = L.markerClusterGroup( { showCoverageOnHover: false, maxClusterRadius: 50, iconCreateFunction: function ( c ) {
 			var n = c.getChildCount(), s = n < 10 ? 30 : ( n < 100 ? 36 : 44 );
 			return L.divIcon( { html: '<div class="uf-clu uf-clu-o" style="width:' + s + 'px;height:' + s + 'px">' + n + '</div>', className: '', iconSize: [ s, s ] } );
 		} } );
-		numGroup = L.markerClusterGroup( { showCoverageOnHover: false, maxClusterRadius: 22, spiderfyDistanceMultiplier: 1.8, zoomToBoundsOnClick: false, iconCreateFunction: function ( c ) {
+		numGroup = L.markerClusterGroup( { showCoverageOnHover: false, maxClusterRadius: D.hub ? 1 : 22, /* 1.5.41: club hubs show every numbered pin */ spiderfyDistanceMultiplier: 1.8, zoomToBoundsOnClick: false, iconCreateFunction: function ( c ) {
 			var nums = c.getAllChildMarkers().map( function ( m ) { return m.options.ufNum; } ).sort( function ( a, b ) { return a - b; } );
 			var lab = nums.length <= 3 ? nums.join( ',' ) : nums[ 0 ] + '–' + nums[ nums.length - 1 ], w = Math.max( 34, lab.length * 8 + 16 );
 			return L.divIcon( { html: '<div class="uf-clu uf-clu-n" data-n="' + nums.length + '" title="Results ' + nums.join( ', ' ) + ' – select to spread out" style="width:' + w + 'px">' + lab + '</div>', className: '', iconSize: [ w, 34 ] } );
 		} } );
 		numGroup.on( 'clusterclick', function ( e ) { e.layer.spiderfy(); } );
 		var dot = L.divIcon( { html: '<div class="uf-dot2"></div>', className: '', iconSize: [ 12, 12 ] } );
-		var pts = [];
+		var pts = [], fitPts = null;
 		( D.ids || [] ).forEach( function ( id ) {
 			var p = byId[ id ]; if ( ! p ) { return; }
 			var num = D.page && D.page[ id ];
@@ -241,7 +242,8 @@
 			L.circle( D.center, { radius: D.radius * 1609.34, color: '#2f7a4a', weight: 2, dashArray: '7 6', fillColor: '#2f7a4a', fillOpacity: 0.05, interactive: false } ).addTo( map );
 			L.circleMarker( D.center, { radius: 5, color: '#23301f', fillColor: '#23301f', fillOpacity: 1, interactive: false } ).addTo( map );
 		} else if ( pts.length ) {
-			map.fitBounds( L.latLngBounds( pts ), { padding: [ 24, 24 ], maxZoom: 13 } );
+			fitPts = function () { map.fitBounds( L.latLngBounds( pts ), { paddingTopLeft: [ 30, 52 ], paddingBottomRight: [ 30, 16 ], maxZoom: 13 } ); }; /* 1.5.41: room for the 40px pin above its anchor */
+			fitPts();
 		} else {
 			map.setView( [ 54.2, -2.5 ], 5.5 );
 		}
@@ -249,6 +251,8 @@
 		var n = ( D.ids || [] ).length;
 		box.setAttribute( 'aria-label', 'Map of ' + n + ( n === 1 ? ' venue' : ' venues' ) + '. Numbered pins match the numbered results.' );
 		readyCbs.forEach( function ( cb ) { cb(); } ); readyCbs = [];
+		var sz0 = map.getSize();
+		setTimeout( function () { map.invalidateSize(); var sz1 = map.getSize(); if ( fitPts && ( sz1.x !== sz0.x || sz1.y !== sz0.y ) ) { fitPts(); } }, 60 );
 	}
 
 	function markerEl( id ) {
