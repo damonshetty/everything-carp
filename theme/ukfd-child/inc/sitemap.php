@@ -3,16 +3,21 @@
  * XML sitemap (WordPress core wp-sitemap.xml, trimmed):
  *  - venues (gd_place), place categories, key pages + the /places/ archive
  *  - county/town Location Manager URLs come from GeoDirectory Location Manager (option location_sitemaps_locations)
- *  - county tag pages (/places/tags/{county}/) are no longer listed (nav uses /location/ instead)
+ *  - amenity place tags listed; county listing is via Location Manager /location/ URLs
  *  - no users, no blog posts, no GD template pages, no search/filter URLs; every entry has lastmod
  *  - robots.txt gets a Sitemap: line
- * Core only serves sitemaps when the site is public (Settings > Reading). Locally it stays off; a temporary
- * preview is possible with: wp option update ukfd_sitemap_preview 1  (delete the option afterwards).
+ * Core only serves sitemaps when the site is public (Settings > Reading). Locally (home host
+ * localhost / 127.0.0.1) we enable the sitemap without changing blog_public, so production still
+ * follows the normal setting. Optional preview option: ukfd_sitemap_preview=1.
  */
 defined( 'ABSPATH' ) || exit;
 
 add_filter( 'wp_sitemaps_enabled', function ( $on ) {
-	return $on || (bool) get_option( 'ukfd_sitemap_preview' );
+	if ( $on || (bool) get_option( 'ukfd_sitemap_preview' ) ) {
+		return true;
+	}
+	$host = wp_parse_url( home_url(), PHP_URL_HOST );
+	return in_array( $host, array( 'localhost', '127.0.0.1' ), true );
 } );
 
 add_filter( 'wp_sitemaps_add_provider', function ( $provider, $name ) {
@@ -42,8 +47,8 @@ add_filter( 'wp_sitemaps_posts_query_args', function ( $args, $post_type ) {
 }, 10, 2 );
 
 add_filter( 'wp_sitemaps_taxonomies', function ( $tax ) {
-	// Categories only. County tags kept on the site but out of the sitemap (Location Manager covers counties/towns).
-	return array_intersect_key( $tax, array_flip( array( 'gd_placecategory' ) ) );
+	// Categories + remaining place tags (amenity tags). County listing is via Location Manager URLs.
+	return array_intersect_key( $tax, array_flip( array( 'gd_placecategory', 'gd_place_tags' ) ) );
 } );
 
 /* lastmod */
