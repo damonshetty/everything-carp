@@ -109,7 +109,7 @@ function ukfd_render_home_hero() {
 	</picture>
 	<div class="uf-wrap uf-hc"><div class="uf-in">
 		<h1 id="uf-h1">Find a place to fish</h1>
-		<p class="uf-lead">Lakes, rivers and reservoirs across the UK</p>
+		<p class="uf-lead">Lakes, rivers and reservoirs across England</p>
 		<form class="uf-search" role="search" action="<?php echo esc_url( ukfd_search_url() ); ?>" method="get" data-uf-search>
 			<input type="hidden" name="geodir_search" value="1">
 			<input type="hidden" name="stype" value="gd_place">

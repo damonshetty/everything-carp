@@ -4,7 +4,7 @@ defined( 'ABSPATH' ) || exit;
 
 function ukfd_home_description() {
 	$d = ukfd_home_data();
-	return sprintf( 'Find fishing venues across the UK: %d lakes, rivers, canals and trout fisheries. See day ticket prices, night fishing rules and contact details where each venue publishes them.', $d['total'] );
+	return sprintf( 'Find fishing venues across England: %d lakes, rivers, canals and trout fisheries. See day ticket prices, night fishing rules and contact details where each venue publishes them.', $d['total'] );
 }
 
 add_filter( 'pre_get_document_title', function ( $t ) {
