@@ -209,6 +209,15 @@ function ukfd_joinclub_preview( $r ) {
 
 function ukfd_joinclub_url( $r ) {
 	$url = trim( (string) ( $r['join_online_url'] ?? '' ) );
+	// 1.5.43 (JOIN-BTN-MEMBERSHIP): no join_online_url on file, so fall back to the club's official membership page for
+	// members-only or club waters, so they get the same "Join the club" button. Permit / ticket / shop pages stay as the
+	// "Club permits page" button in the Tickets box.
+	if ( ( '' === $url || 'NULL' === $url ) && ( 'members_only' === ( $r['booking_type'] ?? '' ) || 'club_water' === ( $r['venue_type'] ?? '' ) ) ) {
+		$mu = trim( (string) ( $r['membership_url'] ?? '' ) );
+		if ( '' !== $mu && ! preg_match( '/permit|ticket|product|shop|basket|cart/i', (string) wp_parse_url( $mu, PHP_URL_PATH ) ) ) {
+			$url = $mu;
+		}
+	}
 	if ( '' === $url || ! wp_http_validate_url( $url ) || ! preg_match( '#^https?://#i', $url ) ) {
 		return '';
 	}
