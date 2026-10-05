@@ -2,15 +2,16 @@
 /**
  * Plugin Name: UKFD visitor stats (cookieless)
  * Description: Privacy-friendly page counter stored in this site's database. No cookies, no IP addresses, no user agents stored. Aggregated daily counts only: page views, entry visits (arrivals from outside the site), top venues, search terms. Skips logged-in users, bots, and browsers sending Do Not Track / Global Privacy Control.
- * Version: 1.1.1 (collection switched off 30 Sep 2026; data kept; 5 Oct 2026: beacon also honours the Privacy page opt-out)
+ * Version: 1.2.0 (5 Oct 2026, STATS-SWITCH: the site's only visitor statistics again; full postcodes in search terms cut to the outward code)
  */
 defined( 'ABSPATH' ) || exit;
 
 const UKFD_STATS_DB = '1';
-/* 30 Sep 2026 (approved by Damon, step FIX2-2): Independent Analytics is the site's analytics now, so this counter no
-   longer collects (no beacon, /hit records nothing). Stored counts are kept and still shown under Dashboard > Visitor stats.
-   Set to true to collect again. */
-const UKFD_STATS_COLLECT = false;
+/* 30 Sep 2026 (FIX2-2): switched off while Independent Analytics was tried.
+   5 Oct 2026 (Damon's decision, STATS-SWITCH): back on as the site's only statistics; Independent Analytics deactivated.
+   Stores daily totals only (one row per day + kind + item with a counter). No per-visit rows, no IP, no user agent, no cookies.
+   The browser only READS localStorage "ukfd-stats-optout" (written only if the visitor presses the Privacy page button). */
+const UKFD_STATS_COLLECT = true;
 function ukfd_stats_table() { global $wpdb; return $wpdb->prefix . 'ukfd_stats'; }
 
 add_action( 'init', function () {
@@ -71,6 +72,8 @@ add_action( 'rest_api_init', function () {
 			$v = (int) ( $b['v'] ?? 0 );
 			if ( $v && 'gd_place' === get_post_type( $v ) && 'publish' === get_post_status( $v ) ) ukfd_stats_bump( 'venue', (string) $v );
 			$s = strtolower( trim( preg_replace( '/\s+/', ' ', wp_strip_all_tags( (string) ( $b['s'] ?? '' ) ) ) ) );
+			// Data minimisation: a full UK postcode is cut to its outward code (e.g. "gl54 2bu" -> "gl54").
+			$s = preg_replace( '/\b([a-z]{1,2}[0-9][a-z0-9]?)\s*[0-9][a-z]{2}\b/', '$1', $s );
 			if ( '' !== $s ) ukfd_stats_bump( 'search', mb_substr( $s, 0, 80 ) );
 			$r = strtolower( preg_replace( '/[^a-z0-9.\-]/i', '', (string) ( $b['r'] ?? '' ) ) );
 			if ( '' !== $r ) ukfd_stats_bump( 'ref', mb_substr( $r, 0, 100 ) );
