@@ -1039,3 +1039,28 @@ body:has(.uf-acct){background:var(--uf-cream)}
  .uf-chips a{font-size:14px;padding:8px 6px;gap:6px}
  .uf-chips .fi{width:22px;height:22px}
 }
+
+
+/* ---- 1.5.36 Location Manager hub (/location/...) ---- */
+.uf-loc-page .uf-skipmap{margin:0 0 10px}
+.uf-loc-page .uf-skipmap a{font-weight:800;font-size:14px;color:#1f5a35;text-decoration:underline}
+.uf-loc-mapwrap{position:relative;margin:0 0 22px;background:#fff;border:3px solid var(--uf-line);border-radius:20px;box-shadow:0 4px 0 var(--uf-line);padding:12px}
+.uf-loc-mapcap{font-weight:800;font-size:15px;margin:0 0 8px;color:#243126}
+.uf-loc-page .uf-loc-map{height:min(425px,55vh);border-radius:14px;overflow:hidden;background:#e8efe6}
+.uf-loc-page .uf-keyb{position:absolute;top:14px;right:14px;z-index:2}
+.uf-loc-list{scroll-margin-top:80px}
+.uf-loc-list h2{font-family:"Baloo 2","Nunito",sans-serif;font-size:22px;font-weight:800;margin:8px 0 14px}
+.uf-loc-all{margin:14px 0 8px;display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.uf-loc-filt{font-weight:800;color:#1f5a35}
+.uf-loc-types{margin:28px 0 12px;padding-top:8px}
+.uf-loc-types h2{font-family:"Baloo 2","Nunito",sans-serif;font-size:20px;font-weight:800;margin:0 0 12px}
+.uf-loctypes{display:flex;flex-wrap:wrap;gap:10px}
+.uf-loctype{display:flex;flex-direction:column;gap:2px;min-width:140px;padding:12px 14px;background:#fff;border:3px solid var(--uf-line);border-radius:16px;box-shadow:0 3px 0 var(--uf-line);text-decoration:none;color:inherit;transition:transform .12s,box-shadow .12s}
+.uf-loctype:hover,.uf-loctype:focus{transform:translateY(-2px);box-shadow:0 5px 0 var(--uf-line);outline:3px solid var(--uf-gold);outline-offset:2px}
+.uf-loctype-n{font-weight:800;font-size:14px;text-transform:uppercase;letter-spacing:.02em}
+.uf-loctype-m{font-size:13px;color:#4a5446}
+.uf-loctype-c{font-weight:800;font-size:18px;color:#1f5a35}
+@media (max-width:760px){
+ .uf-loc-page .uf-loc-map{height:320px}
+ .uf-loctype{min-width:calc(50% - 6px);flex:1 1 calc(50% - 6px)}
+}

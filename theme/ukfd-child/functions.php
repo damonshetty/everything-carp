@@ -10,7 +10,7 @@
  */
 defined( 'ABSPATH' ) || exit;
 
-define( 'UKFD_VER', '1.5.35' );
+define( 'UKFD_VER', '1.5.36' );
 define( 'UKFD_DIR', get_stylesheet_directory() );
 define( 'UKFD_URI', get_stylesheet_directory_uri() );
 
@@ -20,6 +20,7 @@ require_once UKFD_DIR . '/inc/filters.php';
 require_once UKFD_DIR . '/inc/seo.php';
 require_once UKFD_DIR . '/inc/sitemap.php';
 require_once UKFD_DIR . '/inc/listings.php';
+require_once UKFD_DIR . '/inc/location.php';
 require_once UKFD_DIR . '/inc/notes.php';
 require_once UKFD_DIR . '/inc/venue.php';
 require_once UKFD_DIR . '/inc/clubs.php';
@@ -80,6 +81,7 @@ add_action( 'init', function () {
 		'home-recent' => 'ukfd_render_home_recent',
 		'home-places' => 'ukfd_render_home_places',
 		'listings'    => 'ukfd_render_listings',
+		'location'    => 'ukfd_render_location',
 		'venue'       => 'ukfd_render_venue',
 	);
 	foreach ( $blocks as $name => $cb ) {

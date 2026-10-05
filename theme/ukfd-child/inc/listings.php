@@ -160,9 +160,14 @@ function ukfd_listing_labels( $c ) {
 	} elseif ( count( $facw ) > 1 ) {
 		$fac_colon = $facw;
 	}
+	// Location Manager path on archive/category (/places/.../england/{county}/[{town}/]).
+	$lm = function_exists( 'ukfd_lm_place_from_global' ) ? ukfd_lm_place_from_global() : null;
+	if ( $lm && ! $place ) {
+		$place = 'in ' . $lm['label'];
+	}
 	if ( isset( $f['town'] ) ) {
 		$place = 'in ' . $f['town'];
-	} elseif ( isset( $f['county'] ) && ! $place ) {
+	} elseif ( isset( $f['county'] ) && ! isset( $f['town'] ) ) {
 		$place = 'in ' . $f['county'];
 	}
 	$near = '';
@@ -382,7 +387,20 @@ function ukfd_listing_url( $changes = array(), $page = 1 ) {
 }
 function ukfd_listing_breadcrumbs( $c ) {
 	$items = array( array( 'Home', home_url( '/' ) ), array( 'Venues', ukfd_places_url() ) );
+	$lm = function_exists( 'ukfd_lm_place_from_global' ) ? ukfd_lm_place_from_global() : null;
+	if ( $lm ) {
+		if ( ! empty( $lm['region'] ) ) {
+			$items[] = array( $lm['region'], function_exists( 'ukfd_county_url' ) ? ukfd_county_url( $lm['region'] ) : '' );
+		}
+		if ( ! empty( $lm['city'] ) ) {
+			$items[] = array( $lm['city'], function_exists( 'ukfd_town_url' ) ? ukfd_town_url( $lm['city'], $lm['region'] ) : '' );
+		}
+	}
 	foreach ( $c['labels']['crumb'] as $cr ) {
+		// Avoid duplicating county/town when the term itself is a leftover county tag.
+		if ( $lm && in_array( strtolower( $cr[0] ), array( strtolower( $lm['region'] ), strtolower( $lm['city'] ) ), true ) ) {
+			continue;
+		}
 		$items[] = $cr;
 	}
 	$is_plain_places = ! $c['term'] && ! $c['search'] && ! $c['f'];
