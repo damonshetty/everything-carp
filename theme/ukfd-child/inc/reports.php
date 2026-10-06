@@ -23,8 +23,9 @@ const UKFD_REPORT_RATE_DAY  = 15;  // reports per IP per day
 function ukfd_report_types() {
 	return array(
 		'prices'     => 'Prices',
-		'times'      => 'Opening times or rules',
+		'rules'      => 'Rules', // 1.5.51: rules and opening times are separate choices (older reports keep 'times')
 		'night'      => 'Night fishing',
+		'times'      => 'Opening times',
 		'contact'    => 'Contact details',
 		'membership' => 'Membership or tickets',
 		'closed'     => 'Venue closed',

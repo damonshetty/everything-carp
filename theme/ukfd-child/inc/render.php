@@ -54,6 +54,7 @@ function ukfd_render_header() {
 	<div class="uf-wrap uf-hdr-in">
 		<a class="uf-brand" href="<?php echo esc_url( home_url( '/' ) ); ?>"><img class="uf-logo" src="<?php echo ukfd_img( 'logo-96.webp' ); ?>" srcset="<?php echo ukfd_img( 'logo-48.webp' ); ?> 48w, <?php echo ukfd_img( 'logo-96.webp' ); ?> 96w" sizes="56px" width="56" height="56" alt=""><span><?php echo esc_html( ukfd_site_name() ); ?></span></a>
 		<nav class="uf-nav" aria-label="Main"><ul><?php echo $items; // phpcs:ignore ?></ul></nav>
+		<a class="uf-svd<?php echo is_page( 'saved' ) ? ' is-on' : ''; ?>" href="<?php echo esc_url( home_url( '/saved/' ) ); ?>" data-uf-savedlink<?php echo is_page( 'saved' ) ? ' aria-current="page"' : ''; ?>><?php echo ukfd_tool_icon( 'heart' ); // phpcs:ignore ?><span class="uf-sr">My saved venues</span><span class="uf-svdn" data-uf-savedn hidden></span></a>
 		<div class="uf-acts"><?php echo $acct . $add; // phpcs:ignore ?></div>
 		<button class="uf-burger" type="button" aria-expanded="false" aria-controls="uf-mnav" aria-label="Open menu"><span class="b"><?php echo ukfd_icon( 'burger' ); ?></span><span class="x"><?php echo ukfd_icon( 'close' ); ?></span></button>
 	</div>
@@ -85,7 +86,7 @@ function ukfd_render_footer() {
 		<nav aria-label="Footer"><?php echo ukfd_footer_link( 'About', 'about' ); ?><a href="<?php echo esc_url( $L['add'] ); ?>">Add a venue</a><?php echo ukfd_footer_link( 'Contact', 'contact' ) . ukfd_footer_link( 'Privacy', 'privacy-policy' ) . ukfd_footer_link( 'Terms', 'terms-and-conditions' ) . ukfd_footer_link( 'Rod licence', 'rod-licence' ); ?><a href="<?php echo esc_url( home_url( '/privacy-policy/' ) ); ?>#analytics" data-ukfd-cc-open hidden>Cookie settings</a></nav><?php /* 1.5.33: shown and wired by the consent banner (mu-plugins/ukfd-iawp-privacy.php) */ ?>
 		<p class="uf-osm">Map data © <a href="https://www.openstreetmap.org/copyright" rel="noopener">OpenStreetMap contributors</a></p>
 	</div>
-	<p class="uf-wrap uf-srcline">Venue details come from each venue's official website or club. Each venue shows the date it was last checked.</p>
+	<p class="uf-wrap uf-srcline">Venue details come from each venue's official website or club. Venue pages show the month the details were last checked against that source.</p>
 </footer>
 	<?php
 	return ob_get_clean();

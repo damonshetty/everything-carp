@@ -225,13 +225,12 @@ function ukfd_venue_nearby( $r, $n = 4 ) {
 }
 
 function ukfd_directions_url( $r ) {
-	if ( is_numeric( $r['latitude'] ) && is_numeric( $r['longitude'] ) ) {
-		$dest = round( (float) $r['latitude'], 6 ) . ',' . round( (float) $r['longitude'], 6 );
-	} elseif ( ukfd_has( $r['zip'] ) ) {
-		$dest = $r['zip'];
-	} else {
+	// 1.5.51: only to a confirmed pin (official map / official postcode / grid ref ...); none for approximate OSM pins.
+	// ukfd.js swaps this for maps.apple.com on Apple devices.
+	if ( ! ukfd_pin_confirmed( $r ) ) {
 		return '';
 	}
+	$dest = round( (float) $r['latitude'], 6 ) . ',' . round( (float) $r['longitude'], 6 );
 	return 'https://www.google.com/maps/dir/?api=1&destination=' . rawurlencode( $dest );
 }
 function ukfd_tel( $p ) {
@@ -868,9 +867,9 @@ function ukfd_render_venue() {
 	}
 
 	/* trust line */
-	$lc    = ukfd_has( $r['last_checked'] ) ? ukfd_date( $r['last_checked'] ) : '';
+	$lc    = ukfd_checked_label( $r['post_id'] ); // 1.5.51: recorded official-source check only ("Sept 2026"), never post_modified
 	$src   = ukfd_venue_source( $r );
-	$trust = implode( ' · ', array_filter( array( $lc ? 'Last checked ' . $lc : '', $src ? 'Source: ' . $src : '' ) ) );
+	$trust = implode( ' · ', array_filter( array( $lc ? 'Info last checked: ' . $lc : '', $src ? 'Source: ' . $src : '' ) ) );
 
 	/* summary strip */
 	$mstat = ukfd_membership_status( $r ); // club not taking new members (closed / suspended / full)
@@ -1207,7 +1206,7 @@ function ukfd_render_venue() {
 		$kl .= ukfd_kl_item( 'club', 'Club or owner', esc_html( $r['club_or_owner'] ) );
 	}
 	if ( $trust ) {
-		$kl .= ukfd_kl_item( 'rules', 'Last checked', esc_html( $trust ? preg_replace( '/^Last checked /', '', $trust ) : '' ) . '<br><a class="uf-rlink2" href="' . esc_url( ukfd_report_url( $r['post_id'] ) ) . '">Report a change</a>' );
+		$kl .= ukfd_kl_item( 'rules', $lc ? 'Info last checked' : 'Source', esc_html( $trust ? preg_replace( '/^Info last checked: /', '', $trust ) : '' ) . '<br><a class="uf-rlink2" href="' . esc_url( ukfd_report_url( $r['post_id'] ) ) . '">Report a change</a>' );
 	} else {
 		$kl .= ukfd_kl_item( 'rules', 'Something out of date?', '<a class="uf-rlink2" href="' . esc_url( ukfd_report_url( $r['post_id'] ) ) . '">Report a change</a>' );
 	}
@@ -1258,12 +1257,12 @@ function ukfd_render_venue() {
 			( ( $ncf || ukfd_membership_status( $n ) ) ? '' : ( 'yes' === $nnf ? '<span class="uf-chip n">' . ukfd_icon( 'night' ) . 'Night fishing allowed</span>' : ( 'no' === $nnf ? '<span class="uf-chip">No night fishing</span>' : '' ) ) );
 		$nurl = get_permalink( $n['post_id'] );
 		$nt   = html_entity_decode( $n['post_title'], ENT_QUOTES );
-		$nbh .= '<li class="uf-nbc"><span class="uf-nnum" aria-hidden="true">' . $num . '</span><div class="uf-rh"><span class="uf-ticon ' . $ncls . '" aria-hidden="true">' . ukfd_icon( $nic ) . '</span><div><h3><a class="uf-rlink" href="' . esc_url( $nurl ) . '"><span class="uf-sr">' . $num . '. </span>' . esc_html( $nt ) . '</a></h3><p class="uf-rloc">' . esc_html( implode( ', ', array_filter( array( $n['city'], $n['county'] ) ) ) ) . '</p></div></div><div class="uf-tags">' . $nch . '</div>' . ( $facts ? '<dl class="uf-facts">' . $facts . '</dl>' : '' ) . '<span class="uf-vlink" aria-hidden="true">View venue ›</span></li>';
+		$nbh .= '<li class="uf-nbc"><span class="uf-nnum" aria-hidden="true">' . $num . '</span><div class="uf-rh"><span class="uf-ticon ' . $ncls . '" aria-hidden="true">' . ukfd_icon( $nic ) . '</span><div><h3><a class="uf-rlink" href="' . esc_url( $nurl ) . '"><span class="uf-sr">' . $num . '. </span>' . esc_html( $nt ) . '</a></h3><p class="uf-rloc">' . esc_html( implode( ', ', array_filter( array( $n['city'], $n['county'] ) ) ) ) . '</p></div></div><div class="uf-tags">' . $nch . '</div>' . ( $facts ? '<dl class="uf-facts">' . $facts . '</dl>' : '' ) . '<div class="uf-rf">' . ukfd_card_tools( $n['post_id'], $nt ) . '<span class="uf-vlink" aria-hidden="true">View venue ›</span></div></li>';
 		$mnear[] = array( (float) $n['latitude'], (float) $n['longitude'], $nt, $nurl, $num );
 	}
 
 	$has_geo = is_numeric( $r['latitude'] ) && is_numeric( $r['longitude'] );
-	$pinnote = 'postcode' === ( $r['pin_source'] ?? '' ) ? 'Pin shows the postcode area, not the exact entrance.' : 'Pin position is approximate.';
+	$pinnote = 'postcode' === ( $r['pin_source'] ?? '' ) ? 'Pin shows the postcode area, not the exact entrance.' : ( ukfd_pin_confirmed( $r ) ? 'Pin position is approximate.' : 'Pin position is approximate, so there is no Directions button. Check the venue’s website for the way in.' );
 	$loch    = '';
 	$lnotes  = ukfd_clean_research( $r['location_notes'] ?? '' );
 	$findh   = '' !== $lnotes ? '<h3 class="uf-sub3">Finding the venue</h3><p class="uf-find">' . esc_html( $lnotes ) . '</p>' : '';
@@ -1312,11 +1311,12 @@ function ukfd_render_venue() {
 						<div class="uf-ttl"><span class="uf-ticon <?php echo esc_attr( $icls ); ?>" aria-hidden="true"><?php echo ukfd_icon( $ic ); // phpcs:ignore ?></span><h1><?php echo esc_html( $name ); ?></h1></div>
 						<?php echo $notice; // phpcs:ignore ?>
 						<?php if ( '' !== $addrline ) : ?><p class="uf-addr"><?php echo ukfd_icon( 'pin' ); // phpcs:ignore ?><span><?php echo esc_html( $addrline ); ?></span></p><?php endif; ?>
-						<p class="uf-trust"><?php echo $trust ? esc_html( $trust ) . ' · ' : ''; ?><a class="uf-rlink2" href="<?php echo esc_url( ukfd_report_url( $r['post_id'] ) ); ?>">Report a change</a></p>
+						<?php if ( $trust ) : ?><p class="uf-trust"><?php echo esc_html( $trust ); ?></p><?php endif; // 1.5.51: "Report a change" is now a button in the row below ?>
 						<?php if ( $strip ) : ?><p class="uf-strip"><?php echo implode( '', array_map( function ( $x ) { return '<span>' . esc_html( $x ) . '</span>'; }, $strip ) ); // phpcs:ignore ?></p><?php endif; ?>
 						<?php if ( $chips ) : ?><div class="uf-tags uf-vchips"><?php echo $chips; // phpcs:ignore ?></div><?php endif; ?>
 						<?php if ( $acts ) : ?><div class="uf-vacts"><?php echo $acts; // phpcs:ignore ?></div><?php endif; ?>
 						<?php if ( $bookm ) : ?><div class="uf-vbookm"><?php echo str_replace( array( 'uf-joinn-', 'uf-clubn-' ), array( 'uf-joinm-', 'uf-clubm-' ), $bookm ); // second copy: its own helper-text id // phpcs:ignore -- phones: header buttons are replaced by the bottom bar, so the booking button shows here ?></div><?php endif; ?>
+						<?php echo ukfd_venue_tools( $r ); // 1.5.51 Save / Compare / Share / Report a change // phpcs:ignore ?>
 					</header>
 					<div class="uf-banner" role="img" aria-label="Illustration of a fishing lake"><span class="uf-illus">Illustration – no photos of this venue yet</span></div>
 					<?php echo $abouth . $fach . $nfh . $rulesh . $tickh . $gaph . $loch . $rev; // phpcs:ignore ?>

@@ -10,7 +10,7 @@
  */
 defined( 'ABSPATH' ) || exit;
 
-define( 'UKFD_VER', '1.5.50' );
+define( 'UKFD_VER', '1.5.51' );
 define( 'UKFD_DIR', get_stylesheet_directory() );
 define( 'UKFD_URI', get_stylesheet_directory_uri() );
 
@@ -30,6 +30,7 @@ require_once UKFD_DIR . '/inc/reports.php';
 require_once UKFD_DIR . '/inc/search.php';
 require_once UKFD_DIR . '/inc/club-search.php';
 require_once UKFD_DIR . '/inc/search-plus.php'; // 1.5.48 SEARCH-UPGRADE
+require_once UKFD_DIR . '/inc/venue-tools.php'; // 1.5.51 VENUE-FEATURES (last checked, save, compare, share, directions)
 require_once UKFD_DIR . '/inc/privacy.php';
 require_once UKFD_DIR . '/inc/favicon.php';
 
@@ -52,15 +53,16 @@ add_action( 'wp_enqueue_scripts', function () {
 		'countUrl'  => rest_url( 'ukfd/v1/count' ),
 		'vendor'    => UKFD_URI . '/assets/vendor/',
 		'ver'       => UKFD_VER,
+		'saved'     => home_url( '/saved/' ),   // 1.5.51
+		'compare'   => home_url( '/compare/' ), // 1.5.51
 	) );
 }, 20 );
 
 /** Preload the two fonts and, on the homepage, the hero image */
 add_action( 'wp_head', function () {
-	if ( wp_script_is( 'ukfd-listings', 'enqueued' ) ) {
-		// listings.js (deferred) hides the no-JS "Apply" button; flag JS before first paint so the filter pills don't shift (CLS)
-		echo "<script>document.documentElement.classList.add('uf-js')</script>\n";
-	}
+	// listings.js (deferred) hides the no-JS "Apply" button; flag JS before first paint so the filter pills don't shift (CLS).
+	// 1.5.51: on every page, so the Save / Compare buttons (JavaScript only) show without a jump.
+	echo "<script>document.documentElement.classList.add('uf-js')</script>\n";
 	foreach ( array( 'nunito-400-900.woff2', 'baloo2-800.woff2' ) as $f ) {
 		printf( '<link rel="preload" href="%s" as="font" type="font/woff2" crossorigin>' . "\n", esc_url( UKFD_URI . '/assets/fonts/' . $f ) );
 	}

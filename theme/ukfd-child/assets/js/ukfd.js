@@ -114,3 +114,152 @@
 	if ( ! i || i.value || location.search || innerWidth < 900 || ! matchMedia( '(hover: hover) and (pointer: fine)' ).matches || ( a && a !== document.body && a !== document.documentElement ) ) { return; }
 	i.focus( { preventScroll: true } );
 } )();
+
+/* 1.5.51 VENUE-FEATURES: Save (heart) and Compare lists, kept ONLY in this browser (localStorage "ukfd-saved" /
+   "ukfd-compare": venue IDs, no cookie, no account, nothing sent anywhere). Share (phone share sheet, else WhatsApp /
+   email / copy links). Directions open Apple Maps on Apple devices. */
+( function () {
+	var C = window.UKFD || {}, KS = 'ukfd-saved', KC = 'ukfd-compare', MAXC = 3, D = document;
+	function get( k ) { try { var v = JSON.parse( localStorage.getItem( k ) || '[]' ); return Array.isArray( v ) ? v.map( Number ).filter( function ( x ) { return x > 0; } ) : []; } catch ( e ) { return []; } }
+	function put( k, a ) { try { if ( a.length ) { localStorage.setItem( k, JSON.stringify( a ) ); } else { localStorage.removeItem( k ); } return true; } catch ( e ) { return false; } }
+	function esc( s ) { return String( s ).replace( /[&<>"']/g, function ( c ) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ c ]; } ); }
+	var live, tt;
+	function toast( t ) {
+		var el = D.getElementById( 'uf-toast' );
+		if ( ! el ) { el = D.createElement( 'div' ); el.id = 'uf-toast'; el.className = 'uf-toast'; el.setAttribute( 'role', 'status' ); D.body.appendChild( el ); }
+		el.textContent = t; el.classList.add( 'on' );
+		clearTimeout( tt ); tt = setTimeout( function () { el.classList.remove( 'on' ); }, 3200 );
+	}
+	var ok = null; /* can this browser keep the lists? tested only when the visitor first presses a button (nothing is written on page load) */
+	function store() { if ( ok === null ) { ok = put( 'ukfd-t', [ 1 ] ) && put( 'ukfd-t', [] ); } return ok; }
+	function cmpUrl( ids ) {
+		var u = ( C.compare || '/compare/' ) + ( ids.length ? '?v=' + ids.join( ',' ) : '' );
+		var m = /[?&]sgeo_lat=(-?\d+\.?\d*)&?.*?sgeo_lon=(-?\d+\.?\d*)/.exec( location.search ) || /[?&]from=(-?\d+\.\d+),(-?\d+\.\d+)/.exec( location.search );
+		return ids.length && m ? u + '&from=' + ( +m[ 1 ] ).toFixed( 3 ) + ',' + ( +m[ 2 ] ).toFixed( 3 ) : u; /* distance on the compare page when the visitor searched near a place */
+	}
+	var onCompare = !! D.querySelector( '.uf-tool.is-compare' );
+	function bar( c ) {
+		var b = D.getElementById( 'uf-cbar' );
+		if ( ! c.length || onCompare ) { if ( b ) { b.hidden = true; } D.body.classList.remove( 'uf-hascbar' ); return; }
+		if ( ! b ) {
+			b = D.createElement( 'div' ); b.id = 'uf-cbar'; b.className = 'uf-cbar'; b.setAttribute( 'role', 'region' ); b.setAttribute( 'aria-label', 'Compare venues' );
+			b.innerHTML = '<a class="uf-cbar-go"></a><span class="uf-cbar-h"></span><button type="button" class="uf-cbar-x" data-uf-cmp-clear>Clear<span class="uf-sr"> comparison</span></button>';
+			D.body.appendChild( b );
+		}
+		b.hidden = false; D.body.classList.add( 'uf-hascbar' );
+		var a = b.querySelector( '.uf-cbar-go' );
+		a.href = cmpUrl( c ); a.textContent = 'Compare (' + c.length + ')';
+		b.querySelector( '.uf-cbar-h' ).textContent = c.length < MAXC ? 'Tick up to ' + MAXC : 'Up to ' + MAXC + ' chosen';
+	}
+	function sync() {
+		var s = get( KS ), c = get( KC );
+		D.querySelectorAll( '[data-uf-save]' ).forEach( function ( b ) {
+			var on = s.indexOf( +b.getAttribute( 'data-uf-save' ) ) > -1, l = b.querySelector( '.uf-tl' );
+			if ( b.getAttribute( 'aria-pressed' ) !== String( on ) ) { b.setAttribute( 'aria-pressed', String( on ) ); }
+			if ( l ) { l.textContent = on ? 'Saved' : 'Save'; }
+		} );
+		D.querySelectorAll( '[data-uf-cmp]' ).forEach( function ( b ) {
+			var on = c.indexOf( +b.getAttribute( 'data-uf-cmp' ) ) > -1;
+			if ( b.getAttribute( 'aria-pressed' ) !== String( on ) ) { b.setAttribute( 'aria-pressed', String( on ) ); }
+		} );
+		D.querySelectorAll( '[data-uf-savedn]' ).forEach( function ( n ) { n.textContent = s.length > 99 ? '99+' : String( s.length ); n.hidden = ! s.length; } );
+		D.querySelectorAll( '[data-uf-savedlink] .uf-sr' ).forEach( function ( n ) { n.textContent = 'My saved venues' + ( s.length ? ' (' + s.length + ' saved)' : '' ); } );
+		bar( c );
+	}
+	D.addEventListener( 'click', function ( e ) {
+		var t = e.target.closest ? e.target.closest( '[data-uf-save],[data-uf-cmp],[data-uf-cmp-rm],[data-uf-cmp-clear],[data-uf-copy]' ) : null;
+		if ( ! t ) { return; }
+		if ( t.hasAttribute( 'data-uf-copy' ) ) { copy( t ); return; }
+		if ( ! store() && ! t.hasAttribute( 'data-uf-cmp-rm' ) ) { toast( 'Your browser is blocking site storage, so this can’t be kept. Private browsing can do this.' ); return; }
+		var id, a, i, nm = t.getAttribute( 'data-name' ) || 'Venue';
+		if ( t.hasAttribute( 'data-uf-save' ) ) {
+			id = +t.getAttribute( 'data-uf-save' ); a = get( KS ); i = a.indexOf( id );
+			if ( i > -1 ) { a.splice( i, 1 ); toast( 'Removed from your saved venues' ); } else { a.unshift( id ); toast( 'Saved. Find it under the heart at the top.' ); }
+			put( KS, a.slice( 0, 500 ) ); sync();
+			if ( D.querySelector( '[data-uf-saved]' ) && i > -1 ) { var li = t.closest( 'li' ); if ( li ) { var nx = li.nextElementSibling || li.previousElementSibling; li.remove(); var f = nx && nx.querySelector( '[data-uf-save]' ); ( f || D.querySelector( 'h1' ) ).focus && ( f || D.querySelector( 'h1' ) ).focus(); } savedEmpty(); }
+		} else if ( t.hasAttribute( 'data-uf-cmp' ) ) {
+			id = +t.getAttribute( 'data-uf-cmp' ); a = get( KC ); i = a.indexOf( id );
+			if ( i > -1 ) { a.splice( i, 1 ); toast( 'Removed from compare' ); }
+			else if ( a.length >= MAXC ) { toast( 'You can compare up to ' + MAXC + ' venues. Untick one first.' ); return; }
+			else { a.push( id ); toast( a.length > 1 ? 'Added. Compare (' + a.length + ') is at the bottom of the screen.' : 'Added to compare. Tick one or two more.' ); }
+			put( KC, a ); sync();
+		} else if ( t.hasAttribute( 'data-uf-cmp-rm' ) ) {
+			id = +t.getAttribute( 'data-uf-cmp-rm' ); a = get( KC ).filter( function ( x ) { return x !== id; } ); put( KC, a );
+			var shown = ( new URLSearchParams( location.search ).get( 'v' ) || '' ).split( ',' ).map( Number ).filter( function ( x ) { return x > 0 && x !== id; } );
+			location.href = cmpUrl( shown );
+		} else if ( t.hasAttribute( 'data-uf-cmp-clear' ) ) {
+			put( KC, [] ); sync(); toast( 'Comparison cleared' );
+			if ( onCompare ) { location.href = C.compare || '/compare/'; }
+		}
+	} );
+	window.addEventListener( 'storage', function ( e ) { if ( e.key === KS || e.key === KC ) { sync(); } } );
+	window.addEventListener( 'pageshow', function ( e ) { if ( e.persisted ) { sync(); } } );
+
+	/* Compare page: no ?v= yet, so show the venues ticked in this browser */
+	if ( D.querySelector( '[data-uf-compare-empty]' ) && get( KC ).length ) { location.replace( cmpUrl( get( KC ) ) ); }
+
+	/* Saved page: names and places from the venue search list (the same cached file the search box uses) */
+	var sv = D.querySelector( '[data-uf-saved]' );
+	function savedEmpty() {
+		if ( ! sv || sv.querySelector( 'li' ) ) { return; }
+		sv.querySelector( '.uf-savedmsg' ).innerHTML = ok !== false ? 'You haven’t saved any venues yet. Tap <b>Save</b> (the heart) on a venue page or in search results and it will appear here.' : 'Your browser is blocking site storage (private browsing can do this), so venues can’t be saved here.';
+	}
+	if ( sv ) {
+		var ids = get( KS ), msg = sv.querySelector( '.uf-savedmsg' );
+		if ( ! ids.length ) { savedEmpty(); }
+		else {
+			var url = ( window.UKFDS && window.UKFDS.url ) || '';
+			( url ? fetch( url ).then( function ( r ) { return r.json(); } ) : Promise.reject() ).then( function ( x ) {
+				var by = {}, h = '';
+				x.r.forEach( function ( r ) { by[ r[ 0 ] ] = r; } );
+				var keep = ids.filter( function ( id ) { return by[ id ]; } );
+				keep.forEach( function ( id ) {
+					var r = by[ id ], place = [ r[ 2 ], x.c[ r[ 3 ] ] ].filter( Boolean ).join( ', ' ), ty = x.t[ r[ 5 ] ] || '';
+					h += '<li class="uf-svc"><div class="uf-svt"><a class="uf-svn" href="' + esc( x.b + r[ 6 ] + '/' ) + '">' + esc( r[ 1 ] ) + '</a><span class="uf-svl">' + esc( place ) + ( ty ? ' · ' + esc( ty ) : '' ) + '</span></div>'
+						+ '<span class="uf-ctools"><button type="button" class="uf-tbtn uf-save" data-uf-save="' + id + '" data-name="' + esc( r[ 1 ] ) + '" aria-pressed="true">' + heart + '<span class="uf-tl">Saved</span><span class="uf-sr"> ' + esc( r[ 1 ] ) + ' (press to remove)</span></button>'
+						+ '<button type="button" class="uf-tbtn uf-cmp" data-uf-cmp="' + id + '" data-name="' + esc( r[ 1 ] ) + '" aria-pressed="false">' + cmpi + '<span class="uf-tl">Compare</span><span class="uf-sr"> ' + esc( r[ 1 ] ) + '</span></button></span></li>';
+				} );
+				if ( keep.length !== ids.length ) { put( KS, keep ); } /* venues no longer listed drop out */
+				sv.querySelector( '.uf-savedl' ).innerHTML = h;
+				msg.textContent = keep.length ? keep.length + ' saved venue' + ( keep.length === 1 ? '' : 's' ) + ', newest first.' : '';
+				sync(); savedEmpty();
+			} ).catch( function () { msg.textContent = 'Your saved venues could not load. Please refresh the page.'; } );
+		}
+	}
+	var hb = D.querySelector( '.uf-svd svg' ), heart = hb ? hb.outerHTML : '', cb = D.querySelector( '.uf-cmp svg' ), cmpi = cb ? cb.outerHTML : '';
+	if ( ! cmpi && sv ) { cmpi = '<svg aria-hidden="true" focusable="false" class="fi" viewBox="0 0 48 48" fill="none" stroke="#3a2a12" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"><rect class="cf" x="5" y="9" width="16" height="30" rx="4" fill="#fff"/><rect class="cf" x="27" y="9" width="16" height="30" rx="4" fill="#fff"/><path class="ck" d="M9 24 l4 4 l6 -8" stroke-width="3"/><path d="M31 18 H39 M31 24 H39 M31 30 H36"/></svg>'; }
+
+	/* Share: the phone's own share sheet; on computers the WhatsApp / email / copy links in the box */
+	function copy( b ) {
+		var u = b.getAttribute( 'data-uf-copy' ), m = b.closest( '.uf-sharepop' ), out = m && m.querySelector( '.uf-sharemsg' );
+		function done( okc ) { if ( out ) { out.textContent = okc ? 'Link copied.' : 'Press and hold to copy: ' + u; } }
+		if ( navigator.clipboard && window.isSecureContext ) { navigator.clipboard.writeText( u ).then( function () { done( true ); }, function () { done( fallback( u ) ); } ); } else { done( fallback( u ) ); }
+	}
+	function fallback( u ) {
+		var t = D.createElement( 'textarea' ); t.value = u; t.setAttribute( 'readonly', '' ); t.style.cssText = 'position:fixed;top:0;left:0;opacity:0';
+		D.body.appendChild( t ); t.select(); var r = false; try { r = D.execCommand( 'copy' ); } catch ( e ) {} t.remove(); return r;
+	}
+	var phone = navigator.share && window.matchMedia && matchMedia( '(pointer: coarse)' ).matches;
+	D.querySelectorAll( '[data-uf-share]' ).forEach( function ( d ) {
+		var s = d.querySelector( 'summary' );
+		s.setAttribute( 'aria-haspopup', 'true' );
+		s.addEventListener( 'click', function ( e ) {
+			if ( ! phone ) { return; }
+			e.preventDefault();
+			navigator.share( { title: d.getAttribute( 'data-title' ), url: d.getAttribute( 'data-url' ) } ).catch( function ( er ) { if ( er && er.name !== 'AbortError' ) { d.open = true; } } );
+		} );
+		d.addEventListener( 'keydown', function ( e ) { if ( e.key === 'Escape' && d.open ) { d.open = false; s.focus(); } } );
+	} );
+	D.addEventListener( 'click', function ( e ) { D.querySelectorAll( '[data-uf-share][open]' ).forEach( function ( d ) { if ( ! d.contains( e.target ) ) { d.open = false; } } ); } );
+
+	/* Directions: Apple Maps on iPhone, iPad and Mac (the server link is Google Maps with the pin's lat,lng) */
+	if ( /iPhone|iPad|iPod|Macintosh/.test( navigator.userAgent ) ) {
+		D.querySelectorAll( 'a[href^="https://www.google.com/maps/dir/"]' ).forEach( function ( a ) {
+			var d = new URL( a.href ).searchParams.get( 'destination' );
+			if ( ! d || ! /^-?\d+\.?\d*,-?\d+\.?\d*$/.test( d ) ) { return; }
+			a.href = 'https://maps.apple.com/?daddr=' + d + '&dirflg=d';
+			var sr = a.querySelector( '.uf-sr' ); if ( sr ) { sr.textContent = sr.textContent.replace( 'Google Maps', 'Apple Maps' ); }
+		} );
+	}
+	sync();
+} )();

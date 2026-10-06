@@ -389,7 +389,7 @@ function ukfd_listing_meta_description() {
 	if ( $st['night'] && ! isset( $c['f']['night'] ) ) {
 		$d .= ' ' . number_format_i18n( $st['night'] ) . ' allow night fishing.';
 	}
-	return $d . ' Prices, rules and a map, with the date each venue was last checked.';
+	return $d . ' Prices, rules and a map, with the month each venue\'s details were last checked.';
 }
 /** Indexable = at most one simple filter, no sort / facilities / radius / search. */
 function ukfd_listing_indexable( $c ) {
@@ -605,10 +605,11 @@ function ukfd_result_card( $r, $num, $c ) {
 	$title   = html_entity_decode( $r['post_title'], ENT_QUOTES );
 	$url     = get_permalink( $r['post_id'] );
 	return sprintf(
-		'<li class="uf-row" id="v-%1$d" data-id="%1$d"><span class="uf-num" aria-hidden="true">%2$d</span><div class="uf-rh"><span class="uf-ticon %3$s" aria-hidden="true">%4$s</span><div class="uf-tt"><div class="uf-top"><h2><a class="uf-rlink" href="%5$s"><span class="uf-sr">%2$d. </span>%6$s</a></h2>%7$s</div><p class="uf-rloc">%8$s</p>%13$s</div></div><div class="uf-tags">%9$s</div>%10$s%11$s%12$s<div class="uf-rf"><span class="uf-vlink" aria-hidden="true">View venue ›</span></div></li>',
+		'<li class="uf-row" id="v-%1$d" data-id="%1$d"><span class="uf-num" aria-hidden="true">%2$d</span><div class="uf-rh"><span class="uf-ticon %3$s" aria-hidden="true">%4$s</span><div class="uf-tt"><div class="uf-top"><h2><a class="uf-rlink" href="%5$s"><span class="uf-sr">%2$d. </span>%6$s</a></h2>%7$s</div><p class="uf-rloc">%8$s</p>%13$s</div></div><div class="uf-tags">%9$s</div>%10$s%11$s%12$s<div class="uf-rf">%14$s<span class="uf-vlink" aria-hidden="true">View venue ›</span></div></li>',
 		(int) $r['post_id'], $num, $cls, ukfd_icon( $ic ), esc_url( $url ), esc_html( $title ), $dist, esc_html( $place ), $chips,
 		$facts ? '<dl class="uf-facts">' . $facts . '</dl>' : '', $sp, $summary,
-		function_exists( 'ukfd_sp_lake_note' ) ? ukfd_sp_lake_note( $r['post_id'], $c ) : '' // 1.5.48 "Has a lake called …"
+		function_exists( 'ukfd_sp_lake_note' ) ? ukfd_sp_lake_note( $r['post_id'], $c ) : '', // 1.5.48 "Has a lake called …"
+		ukfd_card_tools( $r['post_id'], $title ) // 1.5.51 Save / Compare
 	);
 }
 
