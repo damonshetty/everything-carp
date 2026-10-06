@@ -94,6 +94,8 @@ function ukfd_venue_prices( $r ) {
 		641  => array( 'concession_price' => 'Junior day ticket (12–16)' ),
 		1183 => array( 'concession_price' => 'Junior day ticket (12–16)' ),
 		1184 => array( 'concession_price' => 'Junior day ticket (12–16)' ),
+		// 1.5.46 (TROUT-RESERVOIRS): Sutton Bingham (Wessex Water page, read 6 Oct 2026) sells trout and coarse tickets side by side.
+		1215 => array( 'day_per_angler' => 'Trout day ticket (5 fish)', 'concession_price' => 'Trout concession day', 'day_1rod' => 'Coarse day ticket, 1 rod', 'day_2rod' => 'Coarse day ticket, 2 rods', 'season_ticket' => 'Trout season (100 fish)' ),
 	);
 	$pid  = (int) ( $r['post_id'] ?? 0 );
 	$rows = array();
@@ -1108,9 +1110,9 @@ function ukfd_render_venue() {
 		}
 	}
 	$alsoh = function_exists( 'ukfd_club_also_html' ) ? ukfd_club_also_html( $r ) : ''; // 1.5.28 (CLUB-ALSO): other waters on the same club membership
-	// 1.5.30 (ROD-LICENCE-LINE): one static line on every venue page (all venues are in England); no query, no JS.
-	// Sits just under the Membership and tickets box (or in its place) so it fits on one line at 390px.
-	$licl  = '<p class="uf-licline">Rod licence needed if you\'re 13+. <a href="' . esc_url( home_url( '/rod-licence/' ) ) . '">Do I need one?</a></p>';
+	// 1.5.30 (ROD-LICENCE-LINE), 1.5.46 (ROD-LICENCE-COUNTRY): one plain line under the Membership and tickets box,
+	// worded for the venue's country by ukfd_rod_licence_line() (empty for Scotland).
+	$licl  = ukfd_rod_licence_line( $r );
 	$tickh = ( $tn || $links || $alsoh ) ? '<section class="uf-box" aria-labelledby="uf-tk-h"><h2 id="uf-tk-h">' . ukfd_icon( 'ticket' ) . ( ( $members || $alsoh ) ? 'Membership and tickets' : 'Tickets' ) . '</h2>' . ( $tn ? '<dl class="uf-rules">' . implode( '', $tn ) . '</dl>' : '' ) . $alsoh . ( $links ? '<div class="uf-vacts2">' . $links . '</div>' : '' ) . '</section>' : '';
 	$tickh .= $licl;
 
@@ -1329,4 +1331,44 @@ function ukfd_render_venue() {
 	</div>
 	<?php
 	return ob_get_clean();
+}
+
+/**
+ * 1.5.46 (ROD-LICENCE-COUNTRY, approved by Damon 6 Oct 2026): rod licence line for a venue page, keyed on the venue's country.
+ * Wording checked on the official pages on 6 Oct 2026 (sources: /workspace/launch/rod-licence/sources/*-20261006.txt, gov-*.txt):
+ *  - GOV.UK "When you need a licence": a rod fishing licence is needed in England (except the River Tweed) and Wales;
+ *    children under 13 do not need one (junior 13–16). The licence is sold on GOV.UK / by the Environment Agency.
+ *  - Natural Resources Wales: "We do not issue rod licences" – the same licence, bought on GOV.UK; needed at 13 or over.
+ *  - GOV.UK "Fishing in Scotland and Northern Ireland": no licence anywhere in Scotland except the Border Esk region;
+ *    Northern Ireland needs a rod licence and angling permit from a Northern Irish agency (DAERA or Loughs Agency; ages differ).
+ * No prices are shown. Scotland returns '' (a Border Esk venue would need the England and Wales line by hand).
+ */
+function ukfd_rod_licence_line( $r ) {
+	$c   = strtolower( trim( (string) ( $r['country'] ?? '' ) ) );
+	$ext = '<span class="uf-sr"> (opens in a new tab)</span>';
+	$gov = 'https://www.gov.uk/fishing-licences/buy-a-fishing-licence';
+	$txt = '';
+	$url = '';
+	$lnk = '';
+	if ( in_array( $c, array( 'england', '' ), true ) ) {
+		// River Tweed in England is outside the Environment Agency licence area (GOV.UK).
+		if ( preg_match( '/\bTweed\b/i', (string) ( $r['river_name'] ?? '' ) . ' ' . (string) ( $r['post_title'] ?? '' ) ) ) {
+			return '';
+		}
+		$txt = 'You also need an Environment Agency rod licence (age 13+).';
+		$url = $gov;
+		$lnk = 'Buy on GOV.UK';
+	} elseif ( 'wales' === $c ) {
+		$txt = 'You also need a rod licence (age 13+) – the England and Wales licence, sold on GOV.UK.';
+		$url = $gov;
+		$lnk = 'Buy on GOV.UK';
+	} elseif ( 'northern ireland' === $c ) {
+		$txt = 'You also need a Northern Ireland rod licence and permit – England and Wales licences aren’t valid in NI.';
+		$url = 'https://www.nidirect.gov.uk/articles/angling-rod-licences-explained';
+		$lnk = 'Check on nidirect';
+	}
+	if ( '' === $txt ) {
+		return ''; // Scotland (and anything unknown): no line
+	}
+	return '<p class="uf-licline">' . esc_html( $txt ) . ' <a href="' . esc_url( $url ) . '" rel="noopener" target="_blank">' . esc_html( $lnk ) . $ext . '</a></p>';
 }
