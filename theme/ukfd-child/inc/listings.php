@@ -805,6 +805,7 @@ function ukfd_render_listings() {
 		<button type="button" class="uf-maptog" aria-pressed="false"><span class="im"><?php echo ukfd_icon( 'map' ); ?>Map</span><span class="il"><?php echo ukfd_icon( 'list' ); ?>List</span></button>
 		<div class="uf-lay">
 			<div class="uf-listcol">
+				<?php echo ( $c['search'] && '' !== $c['kw'] && 1 === $c['paged'] ) ? ukfd_club_search_html( $c['kw'] ) : ''; // 1.5.47 CLUB-SEARCH: matching club hubs first (escaped inside) ?>
 				<?php if ( $cards ) : ?>
 				<ol class="uf-list" aria-labelledby="uf-count"><?php echo $cards; // phpcs:ignore ?></ol>
 				<?php else : ?>

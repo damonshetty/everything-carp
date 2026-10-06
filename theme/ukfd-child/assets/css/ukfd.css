@@ -1117,3 +1117,11 @@ body:has(.uf-acct){background:var(--uf-cream)}
 @media (max-width:760px){.uf-loctypes{grid-template-columns:1fr 1fr}.uf-loctype{min-width:0;flex:none}}
 /* NICE-6: "and N more" link */
 .uf-also-more a{font-weight:800}
+/* 1.5.47 CLUB-SEARCH: club hub cards above search results + "Club" rows in the suggestions */
+.uf-clubhits{margin:0 0 6px}
+.uf-clubhits .uf-list{margin:0}
+.uf-clubhit{background:#fffaf0;border-color:var(--uf-line)}
+.uf-clubhit .uf-rf{margin-top:8px}
+.uf-sugg li.is-club .nm{color:var(--uf-ink)}
+.uf-sugg .ty.club{background:#fff1c4;color:#6b4a00}
+@media (max-width:760px){.uf-clubhits{margin-bottom:4px}}

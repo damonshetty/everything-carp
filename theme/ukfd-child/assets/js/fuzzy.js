@@ -131,6 +131,67 @@
 		} );
 		return ids.slice( 0, limit ).map( function ( ri ) { return { row: R[ ri ], score: Math.round( score[ ri ] * 1000 ) / 1000 }; } );
 	}
-	var api = { norm: norm, tokens: tokens, osa: osa, sim: sim, prepare: prepare, search: search };
+	/* 1.5.47 club hubs. K = idx.k = { tw: type words, ta: type initials, gw: general words, l: [[slug, name, waters, path, core, alt, types, initials, abbrevs, counties]] }.
+	   Same rules as ukfd_club_search_match() in inc/club-search.php. Returns [{ club, score }] (max 2). */
+	function inArr( a, v ) { return a.indexOf( v ) !== -1; }
+	function cwsim( t, w, prefix ) {
+		if ( t === w ) { return 1; }
+		var lt = t.length, lw = w.length;
+		if ( prefix && lt >= 3 && lw > lt && w.lastIndexOf( t, 0 ) === 0 ) { return 0.9; }
+		if ( lt >= 5 && ! DIGIT.test( t + w ) ) {
+			var max = lt >= 8 ? 2 : 1;
+			if ( Math.abs( lt - lw ) <= max ) { var d = osa( t, w, max ); if ( d <= max ) { return d === 1 ? 0.85 : 0.75; } }
+		}
+		return 0;
+	}
+	function clubSearch( K, q, suggest ) {
+		if ( ! K || ! K.l ) { return []; }
+		/* words as typed (no St -> Saint), without and/the/of: same as ukfd_club_stoks() */
+		var qt = norm( q ).split( ' ' ).filter( function ( w ) { return w && ! STOP[ w ]; } ).slice( 0, 8 );
+		if ( ! qt.length ) { return []; }
+		/* as you type, a half-typed last word ("telford a", "colne w", "telford ang") is ignored until it is complete */
+		if ( suggest && qt.length > 1 ) {
+			var last = qt[ qt.length - 1 ];
+			if ( ! inArr( K.tw, last ) && ! inArr( K.ta, last ) && ( last.length < 3 || K.tw.some( function ( w ) { return w.lastIndexOf( last, 0 ) === 0; } ) ) ) { qt.pop(); }
+		}
+		var joined = qt.join( '' ), core = [], typ = [], out = [];
+		qt.forEach( function ( t ) { if ( inArr( K.tw, t ) || inArr( K.ta, t ) ) { typ.push( t ); } else { core.push( t ); } } );
+		K.l.forEach( function ( e ) {
+			var score = 0, typo = false;
+			if ( joined.length >= 3 && inArr( e[ 8 ], joined ) ) { score = 1.2; } else if ( core.length ) {
+				var best = null, bty = false;
+				[ e[ 4 ], e[ 5 ] ].forEach( function ( set ) {
+					if ( ! set || ! set.length ) { return; }
+					var used = {}, nu = 0, uw = [], sum = 0, ok = true, ty = false, nc = core.length;
+					for ( var i = 0; i < nc; i++ ) {
+						var m = 0, mj = -1;
+						for ( var j = 0; j < set.length; j++ ) {
+							if ( used[ j ] ) { continue; }
+							var s = cwsim( core[ i ], set[ j ], suggest && i === nc - 1 && ! typ.length );
+							if ( s > m ) { m = s; mj = j; }
+						}
+						if ( m <= 0 ) { ok = false; break; }
+						used[ mj ] = 1; nu++; uw.push( set[ mj ] ); sum += m; ty = ty || m < 0.9;
+					}
+					if ( ! ok ) { return; }
+					var cov = nu / set.length;
+					if ( cov < 1 && uw.every( function ( w ) { return inArr( K.gw, w ); } ) ) { return; }
+					var sc = ( sum / nc ) * ( 0.75 + 0.25 * cov );
+					if ( best === null || sc > best ) { best = sc; bty = ty; }
+				} );
+				if ( best === null ) { return; }
+				typ.forEach( function ( t ) { best += ( inArr( e[ 6 ], t ) || inArr( e[ 7 ], t ) ) ? 0.05 : -0.08; } );
+				score = best; typo = bty;
+			}
+			if ( score >= 0.6 ) { out.push( { club: e, score: Math.round( score * 1000 ) / 1000, typo: typo } ); }
+		} );
+		/* a spelling-slip match ("harrington" -> Warrington) only shows when no club matched the words as typed */
+		if ( out.some( function ( x ) { return ! x.typo; } ) ) { out = out.filter( function ( x ) { return ! x.typo; } ); }
+		out.sort( function ( a, b ) { var d = b.score - a.score; if ( Math.abs( d ) > 1e-9 ) { return d; } return ( b.club[ 2 ] - a.club[ 2 ] ) || ( a.club[ 1 ] < b.club[ 1 ] ? -1 : ( a.club[ 1 ] > b.club[ 1 ] ? 1 : 0 ) ); } );
+		if ( ! out.length ) { return []; }
+		var top = out[ 0 ].score;
+		return out.filter( function ( x ) { return x.score >= top - 0.1; } ).slice( 0, 2 );
+	}
+	var api = { norm: norm, tokens: tokens, osa: osa, sim: sim, prepare: prepare, search: search, clubSearch: clubSearch };
 	if ( typeof module === 'object' && module.exports ) { module.exports = api; } else { root.UKFDFuzzy = api; }
 } )( this );

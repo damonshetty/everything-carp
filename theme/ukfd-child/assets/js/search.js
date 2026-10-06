@@ -35,7 +35,7 @@
 		n++;
 		var lid = 'uf-sugg-' + n, sid = 'uf-sugg-st-' + n;
 		var list = document.createElement( 'ul' );
-		list.id = lid; list.className = 'uf-sugg'; list.setAttribute( 'role', 'listbox' ); list.setAttribute( 'aria-label', 'Suggested venues' ); list.hidden = true;
+		list.id = lid; list.className = 'uf-sugg'; list.setAttribute( 'role', 'listbox' ); list.setAttribute( 'aria-label', 'Suggested clubs and venues' ); list.hidden = true;
 		var status = document.createElement( 'p' );
 		status.id = sid; status.className = 'uf-sr'; status.setAttribute( 'role', 'status' ); status.setAttribute( 'aria-live', 'polite' );
 		form.classList.add( 'has-sugg' );
@@ -77,10 +77,23 @@
 		window.addEventListener( 'resize', schedule );
 		if ( window.visualViewport ) { window.visualViewport.addEventListener( 'resize', schedule ); }
 		function open() { if ( items.length ) { list.hidden = false; input.setAttribute( 'aria-expanded', 'true' ); place(); } }
-		function render( q, res ) {
+		function render( q, res, clubs ) {
 			list.innerHTML = ''; items = []; active = -1; input.removeAttribute( 'aria-activedescendant' );
 			var idx = P.idx;
-			res.forEach( function ( r, k ) {
+			/* 1.5.47: matching club hubs first, tagged "Club" */
+			( clubs || [] ).forEach( function ( r ) {
+				var e = r.club, k = items.length, li = document.createElement( 'li' );
+				li.id = lid + '-' + k; li.className = 'is-club'; li.setAttribute( 'role', 'option' ); li.setAttribute( 'aria-selected', 'false' );
+				li.setAttribute( 'data-href', e[ 3 ] );
+				li.innerHTML = '<span class="nm">' + mark( e[ 1 ], q ) + '</span><span class="mt">' + esc( 'Club page · ' + ( e[ 2 ] === 2 ? 'both waters' : 'all ' + e[ 2 ] + ' waters' ) + ( e[ 9 ] ? ' · ' + e[ 9 ] : '' ) ) + '<span class="ty club">Club</span></span>';
+				li.addEventListener( 'mousedown', function ( ev ) { ev.preventDefault(); } );
+				li.addEventListener( 'click', function () { go( k ); } );
+				li.addEventListener( 'mousemove', function () { if ( active !== k ) { setActive( k ); } } );
+				list.appendChild( li ); items.push( li );
+			} );
+			var nclub = items.length;
+			res.forEach( function ( r, k0 ) {
+				var k = k0 + nclub;
 				var row = r.row, li = document.createElement( 'li' ), meta = [];
 				if ( row[ 2 ] ) { meta.push( row[ 2 ] ); }
 				if ( row[ 3 ] >= 0 && idx.c[ row[ 3 ] ] !== row[ 2 ] ) { meta.push( idx.c[ row[ 3 ] ] ); }
@@ -93,8 +106,8 @@
 				li.addEventListener( 'mousemove', function () { if ( active !== k ) { setActive( k ); } } );
 				list.appendChild( li ); items.push( li );
 			} );
-			status.textContent = res.length ? res.length + ( res.length === 1 ? ' venue suggestion' : ' venue suggestions' ) + ' available.' : ( q.length >= MIN ? 'No venue suggestions.' : '' );
-			if ( res.length ) { open(); } else { close(); }
+			status.textContent = ( nclub ? nclub + ( nclub === 1 ? ' club' : ' clubs' ) + ( res.length ? ' and ' : ' ' ) : '' ) + ( res.length ? res.length + ( res.length === 1 ? ' venue suggestion' : ' venue suggestions' ) + ' available.' : ( nclub ? 'suggested.' : ( q.length >= MIN ? 'No venue suggestions.' : '' ) ) );
+			if ( items.length ) { open(); } else { close(); }
 		}
 		function go( k ) {
 			var li = items[ k ]; if ( ! li ) { return; }
@@ -102,6 +115,7 @@
 			/* 1.5.32 stats: the typed words ride along in the #fragment (never sent to the server, not stored); the daily counter
 			   on the venue page reads them, adds 1 to that search term's daily total, and removes the fragment. */
 			var q = input.value.trim().slice( 0, 80 );
+			if ( li.classList.contains( 'is-club' ) ) { window.location.href = li.getAttribute( 'data-href' ); return; } /* club hub: no venue stats fragment */
 			window.location.href = li.getAttribute( 'data-href' ) + ( q ? '#uf-q=' + encodeURIComponent( q ) : '' );
 		}
 		function update() {
@@ -113,7 +127,9 @@
 			load().then( function ( p ) {
 				if ( ! p || my !== seq ) { return; }
 				var res = F.search( p, q, 8, q.length < 4 ? 0.8 : 0.5 ), top = res.length ? res[ 0 ].score : 0;
-				render( q, res.filter( function ( r ) { return r.score >= top - 0.15; } ) ); /* drop weak tail matches */
+				var clubs = F.clubSearch ? F.clubSearch( p.idx.k, q, true ) : [];
+				res = res.filter( function ( r ) { return r.score >= top - 0.15; } ); /* drop weak tail matches */
+				render( q, clubs.length ? res.slice( 0, 8 - clubs.length ) : res, clubs );
 			} );
 		}
 		input.addEventListener( 'focus', function () { load(); } );

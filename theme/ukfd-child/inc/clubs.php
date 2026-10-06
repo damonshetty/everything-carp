@@ -151,6 +151,8 @@ function ukfd_club_groups() {
 
 function ukfd_club_flush() {
 	delete_transient( UKFD_CLUB_TKEY );
+	delete_transient( 'ukfd_club_sidx_v1' ); // 1.5.47 club search index
+	delete_transient( 'ukfd_sidx_sig' );
 }
 foreach ( array( 'save_post_gd_place', 'deleted_post', 'trashed_post', 'untrashed_post', 'transition_post_status', 'geodir_post_saved' ) as $ukfd_h ) {
 	add_action( $ukfd_h, 'ukfd_club_flush' );

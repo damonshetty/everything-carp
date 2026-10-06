@@ -3,7 +3,8 @@
  * Typo-tolerant venue search (approved 29 Sep 2026, step FS).
  *
  * - Compact JSON index of published venues: /wp-json/ukfd/v1/search-index?v=<sig>
- *   { v, b (venue URL base), c [counties], t [type labels], r [[id, name, town, county#, outward postcode, type#, slug], ...] }
+ *   { v, b (venue URL base), c [counties], t [type labels], r [[id, name, town, county#, outward postcode, type#, slug], ...],
+ *     k (1.5.47 club hubs: { tw, ta, gw, l [[slug, name, waters, hub path, core, alt, type words, type initials, abbreviations, counties]] }) }
  *   Built live from the database and cached (transient). The version <sig> is a checksum of the indexed columns of every
  *   published venue, re-checked at most once a minute and immediately when a venue is saved/deleted, so venues added by any
  *   route (admin, import, WP-CLI or SQL) appear without a manual rebuild. Browsers cache the index per version (HTTP cache only since 1.5.31).
@@ -22,7 +23,9 @@ function ukfd_sidx_sig() {
 	global $wpdb;
 	$J   = ukfd_join();
 	$row = $wpdb->get_row( "SELECT COUNT(*) AS n, BIT_XOR(CRC32(CONCAT_WS('|', p.ID, p.post_title, p.post_name, d.city, d.county, d.zip, d.venue_type))) AS x FROM $J", ARRAY_A );
-	$sig = substr( md5( ( $row['n'] ?? 0 ) . ':' . ( $row['x'] ?? 0 ) . ':2' ), 0, 10 );
+	// 1.5.47: the club index (club hubs, inc/club-search.php) rides in the same file, so its checksum is part of the version.
+	$ch  = function_exists( 'ukfd_club_search_index' ) ? ukfd_club_search_index()['h'] : '';
+	$sig = substr( md5( ( $row['n'] ?? 0 ) . ':' . ( $row['x'] ?? 0 ) . ':2:' . $ch ), 0, 10 );
 	set_transient( 'ukfd_sidx_sig', $sig, MINUTE_IN_SECONDS );
 	return $sig;
 }
@@ -75,6 +78,11 @@ function ukfd_search_index() {
 	}
 	$base = trailingslashit( wp_make_link_relative( get_post_type_archive_link( 'gd_place' ) ?: home_url( '/places/' ) ) );
 	$idx  = array( 'v' => $sig, 'b' => $base, 'c' => array_keys( $c ), 't' => array_keys( $t ), 'r' => $r );
+	if ( function_exists( 'ukfd_club_search_index' ) ) { // 1.5.47: club hubs for the suggestions ("Club" rows)
+		$k = ukfd_club_search_index();
+		unset( $k['h'] );
+		$idx['k'] = $k;
+	}
 	set_transient( 'ukfd_search_index', $idx, DAY_IN_SECONDS );
 	return $idx;
 }
