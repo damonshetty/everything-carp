@@ -794,7 +794,7 @@ function ukfd_sp_no_results( $kw, $c = null ) {
 	$links[] = '<a class="uf-btn" href="' . esc_url( ukfd_places_url() ) . '">See all venues</a>';
 	$links[] = '<a class="uf-btn" href="' . esc_url( home_url( '/location/england/' ) ) . '">Browse by county</a>';
 	return '<div class="uf-empty uf-nores">'
-		. '<img class="uf-mascot" src="' . esc_url( $im . 'mascot-noresults.webp' ) . '" srcset="' . esc_url( $im . 'mascot-noresults.webp' ) . ' 1x, ' . esc_url( $im . 'mascot-noresults-2x.webp' ) . ' 2x" width="280" height="316" alt="" loading="lazy" decoding="async">'
+		. '<img class="uf-mascot" src="' . esc_url( $im . 'mascot-noresults.webp' ) . '" srcset="' . esc_url( $im . 'mascot-noresults.webp' ) . ' 280w, ' . esc_url( $im . 'mascot-noresults-400.webp' ) . ' 400w, ' . esc_url( $im . 'mascot-noresults-2x.webp' ) . ' 560w" sizes="(max-width: 600px) 170px, 200px" width="280" height="316" alt="" decoding="async">'
 		. '<div class="uf-nores-t"><p class="uf-nores-h">No bites here. Try a different spelling or widen your filters.</p>'
 		. $secs
 		. '<p class="uf-nores-links">' . implode( ' ', $links ) . '</p></div></div>';

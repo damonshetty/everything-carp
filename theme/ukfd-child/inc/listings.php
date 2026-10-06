@@ -503,7 +503,7 @@ add_action( 'wp', function () {
 		}
 	}, 3 );
 	add_action( 'wp_enqueue_scripts', function () {
-		wp_enqueue_script( 'ukfd-listings', UKFD_URI . '/assets/js/listings.js', array( 'ukfd' ), filemtime( UKFD_DIR . '/assets/js/listings.js' ), array( 'strategy' => 'defer', 'in_footer' => true ) );
+		ukfd_enqueue_js( 'ukfd-listings', 'assets/js/listings.js', array( 'ukfd' ) );
 	}, 30 );
 } );
 

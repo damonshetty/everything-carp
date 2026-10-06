@@ -10,10 +10,11 @@
  */
 defined( 'ABSPATH' ) || exit;
 
-define( 'UKFD_VER', '1.5.52' );
+define( 'UKFD_VER', '1.5.53' );
 define( 'UKFD_DIR', get_stylesheet_directory() );
 define( 'UKFD_URI', get_stylesheet_directory_uri() );
 
+require_once UKFD_DIR . '/inc/speed.php'; // 1.5.53 SPEED: .min assets, lean pages
 require_once UKFD_DIR . '/inc/data.php';
 require_once UKFD_DIR . '/inc/render.php';
 require_once UKFD_DIR . '/inc/filters.php';
@@ -45,8 +46,9 @@ function ukfd_icon( $name ) {
 
 /** Styles and scripts */
 add_action( 'wp_enqueue_scripts', function () {
-	wp_enqueue_style( 'ukfd', UKFD_URI . '/assets/css/ukfd.css', array(), filemtime( UKFD_DIR . '/assets/css/ukfd.css' ) );
-	wp_enqueue_script( 'ukfd', UKFD_URI . '/assets/js/ukfd.js', array(), filemtime( UKFD_DIR . '/assets/js/ukfd.js' ), array( 'strategy' => 'defer', 'in_footer' => true ) );
+	list( $cu, $cv ) = ukfd_asset( 'assets/css/ukfd.css' );
+	wp_enqueue_style( 'ukfd', $cu, array(), $cv );
+	ukfd_enqueue_js( 'ukfd', 'assets/js/ukfd.js' );
 	wp_localize_script( 'ukfd', 'UKFD', array(
 		'searchUrl' => ukfd_search_url(),
 		'pointsUrl' => rest_url( 'ukfd/v1/points' ),
@@ -63,6 +65,8 @@ add_action( 'wp_head', function () {
 	// listings.js (deferred) hides the no-JS "Apply" button; flag JS before first paint so the filter pills don't shift (CLS).
 	// 1.5.51: on every page, so the Save / Compare buttons (JavaScript only) show without a jump.
 	echo "<script>document.documentElement.classList.add('uf-js')</script>\n";
+	// 1.5.53: tried preloading only Nunito, but Baloo 2 (every page's H1) then swapped in late and moved the layout
+	// (Lighthouse CLS 0.05 on venue pages). Both files are small Latin subsets (38 KB + 16 KB), so both stay preloaded.
 	foreach ( array( 'nunito-400-900.woff2', 'baloo2-800.woff2' ) as $f ) {
 		printf( '<link rel="preload" href="%s" as="font" type="font/woff2" crossorigin>' . "\n", esc_url( UKFD_URI . '/assets/fonts/' . $f ) );
 	}

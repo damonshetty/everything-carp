@@ -492,7 +492,7 @@ add_action( 'wp', function () {
 		}
 	}, 3 );
 	add_action( 'wp_enqueue_scripts', function () {
-		wp_enqueue_script( 'ukfd-venue', UKFD_URI . '/assets/js/venue.js', array( 'ukfd' ), UKFD_VER, true );
+		ukfd_enqueue_js( 'ukfd-venue', 'assets/js/venue.js', array( 'ukfd' ) ); // 1.5.53: deferred like the other theme scripts
 	}, 20 );
 }, 20 );
 

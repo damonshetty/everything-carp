@@ -187,8 +187,8 @@ add_filter( 'rest_pre_serve_request', function ( $served, $result, $request ) {
 
 /** Scripts: fuzzy matcher + suggestions, on every front-end page that has a search box (they are only ~10 KB and load the index on first use). */
 add_action( 'wp_enqueue_scripts', function () {
-	wp_enqueue_script( 'ukfd-fuzzy', UKFD_URI . '/assets/js/fuzzy.js', array(), filemtime( UKFD_DIR . '/assets/js/fuzzy.js' ), array( 'strategy' => 'defer', 'in_footer' => true ) );
-	wp_enqueue_script( 'ukfd-search', UKFD_URI . '/assets/js/search.js', array( 'ukfd-fuzzy' ), filemtime( UKFD_DIR . '/assets/js/search.js' ), array( 'strategy' => 'defer', 'in_footer' => true ) );
+	ukfd_enqueue_js( 'ukfd-fuzzy', 'assets/js/fuzzy.js' );
+	ukfd_enqueue_js( 'ukfd-search', 'assets/js/search.js', array( 'ukfd-fuzzy' ) );
 	$v = ukfd_sidx_sig();
 	wp_localize_script( 'ukfd-search', 'UKFDS', array(
 		'v'   => $v,
@@ -457,7 +457,7 @@ function ukfd_no_results( $kw, $c = null ) {
 	}
 	$im = UKFD_URI . '/assets/img/';
 	return '<div class="uf-empty uf-nores">'
-		. '<img class="uf-mascot" src="' . esc_url( $im . 'mascot-noresults.webp' ) . '" srcset="' . esc_url( $im . 'mascot-noresults.webp' ) . ' 1x, ' . esc_url( $im . 'mascot-noresults-2x.webp' ) . ' 2x" width="280" height="316" alt="" loading="lazy" decoding="async">'
+		. '<img class="uf-mascot" src="' . esc_url( $im . 'mascot-noresults.webp' ) . '" srcset="' . esc_url( $im . 'mascot-noresults.webp' ) . ' 280w, ' . esc_url( $im . 'mascot-noresults-400.webp' ) . ' 400w, ' . esc_url( $im . 'mascot-noresults-2x.webp' ) . ' 560w" sizes="(max-width: 600px) 170px, 200px" width="280" height="316" alt="" decoding="async">'
 		. '<div class="uf-nores-t"><p class="uf-nores-h">No bites here. Try a different spelling or widen your filters.</p>'
 		. ukfd_did_you_mean( $kw )
 		. '<p><a href="' . esc_url( ukfd_places_url() ) . '">See all venues</a></p></div></div>';
@@ -475,7 +475,7 @@ function ukfd_render_not_found() {
 	ob_start();
 	?>
 <div class="uf uf-404"><div class="uf-wrap">
-	<img class="uf-mascot" src="<?php echo esc_url( $im . 'mascot-404.webp' ); ?>" srcset="<?php echo esc_url( $im . 'mascot-404.webp' ); ?> 1x, <?php echo esc_url( $im . 'mascot-404-2x.webp' ); ?> 2x" width="280" height="344" alt="" fetchpriority="high" decoding="async">
+	<img class="uf-mascot" src="<?php echo esc_url( $im . 'mascot-404.webp' ); ?>" srcset="<?php echo esc_url( $im . 'mascot-404.webp' ); ?> 280w, <?php echo esc_url( $im . 'mascot-404-400.webp' ); ?> 400w, <?php echo esc_url( $im . 'mascot-404-2x.webp' ); ?> 560w" sizes="(max-width: 760px) 190px, 280px" width="280" height="344" alt="" fetchpriority="high" decoding="async">
 	<div class="uf-404-t">
 		<h1>This page has slipped the hook.</h1>
 		<p>We can’t find that page. Search for a venue, town or postcode instead.</p>
