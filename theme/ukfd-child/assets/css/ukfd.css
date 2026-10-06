@@ -1290,3 +1290,11 @@ body.uf-hascbar .uf-foot{padding-bottom:90px}
  .uf-cmval{display:block;overflow-wrap:anywhere}
  .uf-cmval small{color:#5a6456}
 }
+/* 1.5.54: comment/review form "Save my name, email, and website…" checkbox (WordPress core field, AyeCode UI
+   custom-control markup). Bootstrap 5 indents .form-check by 1.5em but doesn't style the BS4 custom-control classes,
+   so the box sat indented and the bold label wrapped under it on phones. Now: box flush with the fields above,
+   label beside it with wrapped lines hanging under the text, normal weight, 24px box. */
+.comment-form .comment-form-cookies-consent{display:flex;align-items:flex-start;gap:10px;padding-left:0;min-height:0}
+.comment-form .comment-form-cookies-consent .custom-control-input{flex:none;width:24px;height:24px;margin:0;float:none;position:static;opacity:1;cursor:pointer;accent-color:var(--uf-green)}
+.comment-form .comment-form-cookies-consent .custom-control-label{flex:1;min-width:0;margin:0;padding:1px 0 0;font-size:.9rem;line-height:1.5;font-weight:500;cursor:pointer}
+.comment-form .comment-form-cookies-consent .custom-control-label::before,.comment-form .comment-form-cookies-consent .custom-control-label::after{content:none}
