@@ -128,7 +128,7 @@ function ukfd_render_home_hero() {
 			<a href="<?php echo esc_url( $L['nightf'] ); ?>"><?php echo ukfd_icon( 'night' ); ?>Night fishing</a>
 			<a href="<?php echo esc_url( $L['day'] ); ?>"><?php echo ukfd_icon( 'ticket' ); ?>Day ticket</a>
 			<a href="<?php echo esc_url( ukfd_places_url( array( 'ticket' => 'walk_up' ) ) ); ?>"><?php echo ukfd_icon( 'walk' ); ?>Walk-up</a><?php // 1.5.48 quick filters ?>
-			<a href="<?php echo esc_url( ukfd_places_url( array( 'u10' => 'yes' ) ) ); ?>"><?php echo ukfd_icon( 'card' ); ?>Under £10 day ticket</a>
+			<a href="<?php echo esc_url( ukfd_places_url( array( 'le10' => 'yes' ) ) ); ?>"><?php echo ukfd_icon( 'card' ); ?>£10 or less day ticket</a>
 			<a href="<?php echo esc_url( $L['carp'] ); ?>"><?php echo ukfd_icon( 'carp' ); ?>Carp</a>
 			<a href="<?php echo esc_url( $L['trout'] ); ?>"><?php echo ukfd_icon( 'trout' ); ?>Trout</a>
 		</div>

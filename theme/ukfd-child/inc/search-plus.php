@@ -13,8 +13,8 @@
  * 3. Typos: when a typed word is not a word in any venue name, town, county or lake name, close spellings of venue
  *    names are added ("lineer" -> Linear Fisheries, "packinton" -> Packington); at most 3 venues, only those within
  *    0.08 of the best score, and only if every unknown word is close to a word in that venue's name.
- * 4. Quick filter chips (Night fishing, Day ticket, Walk-up, Under £10 day ticket) under the search box and on results.
- *    "Under £10" = the lowest adult day-ticket price we hold (day_per_angler, day_1rod..3rod) is below £10, on a
+ * 4. Quick filter chips (Night fishing, Day ticket, Walk-up, £10 or less day ticket) under the search box and on results.
+ *    "£10 or less" (1.5.49, was "Under £10") = the lowest adult day-ticket price we hold (day_per_angler, day_1rod..3rod) is £10 or less, on a
  *    walk-up or pre-book venue (same rule as the "Cheapest day ticket" sort and the "Day from £N" line).
  * 5. No results: "Did you mean …?", the closest county and town pages, and the nearest (location search) or most
  *    viewed venues, plus links to clear filters / browse, so a search never ends at a dead end.
@@ -782,8 +782,8 @@ function ukfd_sp_no_results( $kw, $c = null ) {
 		$secs .= '<div class="uf-dym"><h2>' . esc_html( $h ) . '</h2><ul>' . $l . '</ul></div>';
 	}
 	$links = array();
-	if ( $c && ! empty( $c['f'] ) && array_intersect( array_keys( $c['f'] ), array( 'species', 'ticket', 'water', 'night', 'match', 'stay', 'fac', 'type', 'u10' ) ) ) {
-		$links[] = '<a class="uf-btn green" href="' . esc_url( ukfd_listing_url( array( 'species' => null, 'ticket' => null, 'water' => null, 'night' => null, 'match' => null, 'stay' => null, 'fac' => null, 'type' => null, 'u10' => null ) ) ) . '">Clear filters</a>';
+	if ( $c && ! empty( $c['f'] ) && array_intersect( array_keys( $c['f'] ), array( 'species', 'ticket', 'water', 'night', 'match', 'stay', 'fac', 'type', 'le10' ) ) ) {
+		$links[] = '<a class="uf-btn green" href="' . esc_url( ukfd_listing_url( array( 'species' => null, 'ticket' => null, 'water' => null, 'night' => null, 'match' => null, 'stay' => null, 'fac' => null, 'type' => null, 'le10' => null ) ) ) . '">Clear filters</a>';
 	}
 	if ( $loc && isset( $c['dist'] ) && $c['dist'] < 50 ) {
 		$links[] = '<a class="uf-btn" href="' . esc_url( ukfd_listing_url( array( 'dist' => 50 ) ) ) . '">Search within 50 miles</a>';
@@ -799,7 +799,7 @@ function ukfd_sp_no_results( $kw, $c = null ) {
 
 /* ---------- 4. Quick filter chips ---------- */
 
-/** Toggle links: Night fishing, Day ticket, Walk-up, Under £10 day ticket ($c = listing context; null = plain links to /places/). */
+/** Toggle links: Night fishing, Day ticket, Walk-up, £10 or less day ticket ($c = listing context; null = plain links to /places/). */
 function ukfd_quick_chips( $c = null ) {
 	$f  = $c ? ( $c['f'] ?? array() ) : array();
 	$nt = $c && ! empty( $c['term'] ) && 'night-fishing' === $c['term']->slug;
@@ -808,7 +808,7 @@ function ukfd_quick_chips( $c = null ) {
 		array( 'night', 'Night fishing', $nt || isset( $f['night'] ), $c ? ( $nt ? ukfd_listing_url( array( 'night' => 'any' ) ) : ukfd_listing_url( array( 'night' => isset( $f['night'] ) ? null : 'yes' ) ) ) : ukfd_places_url( array( 'night' => 'yes' ) ) ),
 		array( 'ticket', 'Day ticket', 'day' === $tk, $c ? ukfd_listing_url( array( 'ticket' => 'day' === $tk ? null : 'day' ) ) : ukfd_places_url( array( 'ticket' => 'day' ) ) ),
 		array( 'walk', 'Walk-up', 'walk_up' === $tk, $c ? ukfd_listing_url( array( 'ticket' => 'walk_up' === $tk ? null : 'walk_up' ) ) : ukfd_places_url( array( 'ticket' => 'walk_up' ) ) ),
-		array( 'card', 'Under £10 day ticket', isset( $f['u10'] ), $c ? ukfd_listing_url( array( 'u10' => isset( $f['u10'] ) ? null : 'yes' ) ) : ukfd_places_url( array( 'u10' => 'yes' ) ) ),
+		array( 'card', '£10 or less day ticket', isset( $f['le10'] ), $c ? ukfd_listing_url( array( 'le10' => isset( $f['le10'] ) ? null : 'yes' ) ) : ukfd_places_url( array( 'le10' => 'yes' ) ) ),
 	);
 	$h = '';
 	foreach ( $it as $x ) {

@@ -9,7 +9,7 @@
  *   ?stay=yes              "Places to stay": accommodation_types recorded (lodges / camping / caravans / hook-ups / cottages & holiday lets /
  *                          B&B & rooms / holiday park), on site only (off-site wording such as "within 500 yards" is not typed)
  *   ?night=yes             night_fishing_filter = Yes, excluding Membership closed / Syndicate / Residents only (homepage night count uses the same rule)
- *   ?u10=yes              (1.5.48) Under £10 day ticket: lowest adult day-ticket price (day_per_angler / day_1rod..3rod) below £10, walk-up or pre-book, not Residents only
+ *   ?le10=yes             (1.5.49) £10 or less day ticket: lowest adult day-ticket price (day_per_angler / day_1rod..3rod) of £10 or less, walk-up or pre-book, not Residents only (?u10=yes from 1.5.48 still works)
  *   ?water=canal           water_type field equals the value (lake | reservoir | pond | canal | river; see ukfd_water_options) (1.5.18, all five 1.5.19)
  *   ?fac[]=parking ...     facility stored as available (parking, toilets, cafe, tackle_shop, disabled_access, showers, dogs)
  *   ?town=Burghfield       city field equals the value
@@ -90,8 +90,8 @@ function ukfd_active_filters() {
 	if ( isset( $_GET['stay'] ) && 'yes' === $_GET['stay'] ) {
 		$f['stay'] = 'yes';
 	}
-	if ( isset( $_GET['u10'] ) && 'yes' === $_GET['u10'] ) { // 1.5.48: Under £10 day ticket
-		$f['u10'] = 'yes';
+	if ( ( isset( $_GET['le10'] ) && 'yes' === $_GET['le10'] ) || ( isset( $_GET['u10'] ) && 'yes' === $_GET['u10'] ) ) { // 1.5.49: £10 or less day ticket (u10 = the 1.5.48 name)
+		$f['le10'] = 'yes';
 	}
 	if ( ! empty( $_GET['fac'] ) && is_array( $_GET['fac'] ) ) {
 		$fac = array_values( array_intersect( array_map( 'sanitize_key', wp_unslash( $_GET['fac'] ) ), array_keys( ukfd_fac_options() ) ) );
@@ -154,12 +154,12 @@ function ukfd_filter_sql( $f, $t ) {
 	if ( isset( $f['water'] ) ) {
 		$where .= $wpdb->prepare( " AND {$t}.water_type = %s", $f['water'] );
 	}
-	if ( isset( $f['u10'] ) ) { // 1.5.48: lowest adult day-ticket price under £10 (same prices as the "Cheapest day ticket" sort) on a day-ticket venue
+	if ( isset( $f['le10'] ) ) { // 1.5.49: lowest adult day-ticket price of £10 or less (same prices as the "Cheapest day ticket" sort) on a day-ticket venue
 		$m = array();
 		foreach ( array( 'day_per_angler', 'day_1rod', 'day_2rod', 'day_3rod' ) as $k ) {
 			$m[] = "IF({$t}.{$k} > 0, {$t}.{$k}, 999999)";
 		}
-		$where .= " AND {$t}.booking_type IN ('walk_up','prebook') AND NOT FIND_IN_SET('Residents only', {$t}.post_tags) AND LEAST(" . implode( ', ', $m ) . ') < 10';
+		$where .= " AND {$t}.booking_type IN ('walk_up','prebook') AND NOT FIND_IN_SET('Residents only', {$t}.post_tags) AND LEAST(" . implode( ', ', $m ) . ') <= 10';
 	}
 	if ( isset( $f['night'] ) ) {
 		$where .= ' AND ' . ukfd_night_where( $t );
