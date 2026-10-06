@@ -297,7 +297,7 @@ add_action( 'wp', function () {
 		}
 		$c    = ukfd_club_groups();
 		$name = ukfd_club_hub_display_name( $idx[ $slug ] );
-		return $name . ' | Club waters | ' . ukfd_site_name();
+		return ukfd_club_hub_title( $name );
 	}, 2000 );
 	remove_action( 'wp_head', 'blockstrap_default_meta_description' );
 	add_action( 'wp_head', function () {
@@ -336,6 +336,30 @@ add_action( 'wp', function () {
 		wp_enqueue_script( 'ukfd-listings', UKFD_URI . '/assets/js/listings.js', array( 'ukfd' ), filemtime( UKFD_DIR . '/assets/js/listings.js' ), array( 'strategy' => 'defer', 'in_footer' => true ) );
 	}, 30 );
 } );
+
+/**
+ * Club hub <title>, kept to 70 characters where possible:
+ * full name + "| Club waters", then the short name (bracketed part dropped), then without "| Club waters".
+ */
+function ukfd_club_hub_title( $name ) {
+	$site  = ukfd_site_name();
+	$name  = trim( (string) $name );
+	$short = trim( (string) preg_replace( '/\s*\([^)]*\)\s*/', ' ', $name ) );
+	$short = '' !== $short ? $short : $name;
+	$cands = array(
+		$name . ' | Club waters | ' . $site,
+		$short . ' | Club waters | ' . $site,
+		$name . ' | ' . $site,
+		$short . ' | ' . $site,
+	);
+	foreach ( $cands as $t ) {
+		if ( mb_strlen( html_entity_decode( $t, ENT_QUOTES ) ) <= 70 ) {
+			return $t;
+		}
+	}
+	$room = max( 20, 70 - mb_strlen( ' | ' . $site ) - 1 );
+	return rtrim( mb_substr( $short, 0, $room ) ) . '… | ' . $site;
+}
 
 function ukfd_club_hub_display_name( $gi ) {
 	$c = ukfd_club_groups();

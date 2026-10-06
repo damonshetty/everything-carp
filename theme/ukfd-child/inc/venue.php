@@ -1188,7 +1188,7 @@ function ukfd_render_venue() {
 	$kfh = '<section class="uf-box uf-kf" aria-labelledby="uf-kf-h"><h2 id="uf-kf-h">' . ukfd_icon( 'ticket' ) . 'Key facts</h2><div class="uf-kfin">' . $ph . '</div>' . ( $kl ? '<dl class="uf-kl">' . $kl . '</dl>' : '' ) . '</section>';
 
 	/* contact */
-	$addr = implode( ', ', array_filter( array_map( 'trim', array( $r['street'], $r['city'], $r['zip'] ) ) ) );
+	$addr = implode( ', ', array_filter( array_map( 'trim', array_map( 'strval', array( $r['street'] ?? '', $r['city'] ?? '', $r['zip'] ?? '' ) ) ) ) );
 	$ct   = '';
 	if ( ukfd_has( $r['phone'] ) ) {
 		$ct .= '<dt>Phone</dt><dd>' . ( $tel ? '<a href="' . esc_attr( $tel ) . '">' . esc_html( ukfd_phone_display( $r['phone'] ) ) . '</a>' : esc_html( $r['phone'] ) ) . '</dd>';
@@ -1271,7 +1271,7 @@ function ukfd_render_venue() {
 		$mbar = '<nav class="uf-mbar" aria-label="Quick actions">' . ( $ci ? $webb . $dirb . $callb : $callb . $dirb . $webb ) . '</nav>';
 	}
 
-	$addrline = trim( implode( ', ', array_filter( array_map( 'trim', array( $r['street'], $r['city'], $r['county'] ) ) ) ) . ' ' . trim( (string) $r['zip'] ) );
+	$addrline = trim( implode( ', ', array_filter( array_map( 'trim', array_map( 'strval', array( $r['street'] ?? '', $r['city'] ?? '', $r['county'] ?? '' ) ) ) ) ) . ' ' . trim( (string) ( $r['zip'] ?? '' ) ) );
 
 	ob_start();
 	?>

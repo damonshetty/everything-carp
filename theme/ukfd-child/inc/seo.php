@@ -39,3 +39,18 @@ add_action( 'wp', function () {
 		remove_action( 'wp_head', 'blockstrap_default_meta_description' );
 	}
 } );
+
+/* Plain pages (e.g. Terms and Conditions): use the page excerpt as the meta description instead of BlockStrap's empty tagline. */
+add_action( 'wp', function () {
+	if ( is_front_page() || ! is_page() ) {
+		return;
+	}
+	$desc = trim( wp_strip_all_tags( (string) get_post_field( 'post_excerpt', get_queried_object_id() ) ) );
+	if ( '' === $desc ) {
+		return;
+	}
+	remove_action( 'wp_head', 'blockstrap_default_meta_description' );
+	add_action( 'wp_head', function () use ( $desc ) {
+		printf( '<meta name="description" content="%s">' . "\n", esc_attr( $desc ) );
+	}, 5 );
+} );
