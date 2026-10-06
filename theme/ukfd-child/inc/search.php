@@ -99,11 +99,18 @@ add_action( 'rest_api_init', function () {
 	) );
 } );
 
-/** gzip the index response (Apache here only deflates text types); skipped if the client does not accept gzip. */
+/**
+ * gzip the index response (Apache here only deflates text types); skipped if the client does not accept gzip.
+ * 1.5.45 (REVIEW-1544 SHOULD-8): the map points feed too (about 5x smaller), unless the server already compresses it.
+ */
 add_filter( 'rest_pre_serve_request', function ( $served, $result, $request ) {
-	if ( $served || '/ukfd/v1/search-index' !== $request->get_route() || headers_sent() || ! function_exists( 'gzencode' ) ) {
+	if ( $served || ! in_array( $request->get_route(), array( '/ukfd/v1/search-index', '/ukfd/v1/points' ), true ) || headers_sent() || ! function_exists( 'gzencode' ) ) {
 		return $served;
 	}
+	if ( ! ( $result instanceof WP_REST_Response ) || 200 !== $result->get_status() ) {
+		return $served;
+	}
+	header( 'Vary: Accept-Encoding', false );
 	if ( false === stripos( (string) ( $_SERVER['HTTP_ACCEPT_ENCODING'] ?? '' ), 'gzip' ) || ini_get( 'zlib.output_compression' ) ) {
 		return $served;
 	}

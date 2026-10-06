@@ -258,3 +258,63 @@ function ukfd_joinclub_button( $r, $cls = '' ) {
 	$id = 'uf-clubn-' . ( ++$n );
 	return '<span class="uf-bookw uf-clubw ' . esc_attr( $cls ) . '"><a class="uf-btn uf-btn-club" href="' . esc_url( $url ) . '" rel="nofollow noopener" target="_blank" aria-describedby="' . $id . '">' . ukfd_icon( 'card' ) . 'Join the club<span class="uf-sr"> (opens in a new tab)</span></a><span class="uf-booknote" id="' . $id . '">' . esc_html( $note ) . '</span></span>';
 }
+
+/**
+ * 1.5.45 (REVIEW-1544 SHOULD-2): "Day tickets" header button + mobile bar action for club venues that sell day tickets
+ * through the club's own ticket page. Uses only URLs already on file (booking_url / membership_url) whose path is a
+ * ticket page; never builds one. Not shown when a checked "Book online" button exists or the venue is fully closed.
+ */
+function ukfd_dayticket_url( $r ) {
+	if ( ! in_array( $r['booking_type'] ?? '', array( 'prebook', 'walk_up' ), true ) ) {
+		return '';
+	}
+	$club = (string) ( $r['club_or_owner'] ?? '' );
+	if ( 'club_water' !== ( $r['venue_type'] ?? '' ) && ! preg_match( '/\b(?:club|society|association|anglers|AA|AC|AS)\b/i', $club ) ) {
+		return '';
+	}
+	if ( ukfd_booking_url( $r ) ) {
+		return '';
+	}
+	$cands = array();
+	foreach ( array( 'booking_url', 'membership_url' ) as $k ) {
+		$u = trim( (string) ( $r[ $k ] ?? '' ) );
+		if ( '' !== $u && 'NULL' !== $u && preg_match( '#^https?://#i', $u ) && wp_http_validate_url( $u ) ) {
+			$cands[ $k ] = array( $u, (string) wp_parse_url( $u, PHP_URL_PATH ) );
+		}
+	}
+	$url = '';
+	foreach ( $cands as $c ) { // a day-ticket page first
+		if ( preg_match( '/day-?tickets?/i', $c[1] ) ) {
+			$url = $c[0];
+			break;
+		}
+	}
+	if ( '' === $url ) { // then the club's tickets page (where to buy: outlets and online), then any ticket page
+		foreach ( array( 'membership_url', 'booking_url' ) as $k ) {
+			if ( isset( $cands[ $k ] ) && preg_match( '/tickets?/i', $cands[ $k ][1] ) ) {
+				$url = $cands[ $k ][0];
+				break;
+			}
+		}
+	}
+	if ( '' === $url ) {
+		return '';
+	}
+	if ( function_exists( 'ukfd_closure_info' ) ) {
+		$ci = ukfd_closure_info( $r );
+		if ( $ci && 'full' === $ci['scope'] ) {
+			return '';
+		}
+	}
+	return $url;
+}
+
+function ukfd_dayticket_button( $r, $cls = '' ) {
+	$url = ukfd_dayticket_url( $r );
+	if ( ! $url ) {
+		return '';
+	}
+	static $n = 0;
+	$id = 'uf-dayn-' . ( ++$n );
+	return '<span class="uf-bookw uf-dayw ' . esc_attr( $cls ) . '"><a class="uf-btn uf-btn-day" href="' . esc_url( $url ) . '" rel="nofollow noopener" target="_blank" aria-describedby="' . $id . '">' . ukfd_icon( 'ticket' ) . 'Day tickets<span class="uf-sr"> (opens in a new tab)</span></a><span class="uf-booknote" id="' . $id . '">On the club’s site</span></span>';
+}

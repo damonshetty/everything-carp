@@ -4,12 +4,20 @@ defined( 'ABSPATH' ) || exit;
 
 function ukfd_home_description() {
 	$d = ukfd_home_data();
-	return sprintf( 'Find fishing venues across England: %d lakes, rivers, canals and trout fisheries. See day ticket prices, night fishing rules and contact details where each venue publishes them.', $d['total'] );
+	return sprintf( 'Find fishing venues across England: %s lakes, rivers, canals and trout fisheries. See day ticket prices, night fishing rules and contact details where each venue publishes them.', number_format_i18n( $d['total'] ) );
 }
 
 add_filter( 'pre_get_document_title', function ( $t ) {
 	return is_front_page() ? ukfd_site_name() . ' – find fishing venues, lakes and day tickets' : $t;
 }, 99 );
+
+/*
+ * 1.5.45 (REVIEW-1544 NICE-8): a title set through pre_get_document_title skips core's escaping, so venue / listing /
+ * location titles printed a raw "&" while club hubs printed "&amp;". Escape every one the same way, once.
+ */
+add_filter( 'pre_get_document_title', function ( $t ) {
+	return '' === (string) $t ? $t : esc_html( html_entity_decode( (string) $t, ENT_QUOTES, 'UTF-8' ) );
+}, PHP_INT_MAX );
 
 add_action( 'wp_head', function () {
 	if ( ! is_front_page() ) {

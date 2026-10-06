@@ -428,7 +428,9 @@ add_action( 'wp', function () {
 		$c = ukfd_listing_ctx();
 		printf( '<meta name="description" content="%s">' . "\n", esc_attr( ukfd_listing_meta_description() ) );
 		if ( ukfd_listing_indexable( $c ) ) {
-			printf( '<link rel="canonical" href="%s">' . "\n", esc_url( ukfd_listing_url( array( 'sort_by' => null ), $c['paged'] ) ) );
+			// 1.5.45 (REVIEW-1544 NICE-2): /places/england/ lists the same venues as /places/ (all are in England).
+			$cu = preg_replace( '#/places/england/(?=(?:page/\d+/)?(?:\?|$))#', '/places/', ukfd_listing_url( array( 'sort_by' => null ), $c['paged'] ) );
+			printf( '<link rel="canonical" href="%s">' . "\n", esc_url( $cu ) );
 		} else {
 			echo '<meta name="robots" content="noindex, follow">' . "\n";
 		}

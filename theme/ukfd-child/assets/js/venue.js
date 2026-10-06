@@ -21,7 +21,7 @@
 		var map = L.map( box, { scrollWheelZoom: false, zoomSnap: 0.25 } );
 		L.tileLayer( 'https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 18, attribution: 'Map data &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>' } ).addTo( map );
 		var pts = [ main ].concat( D.near.map( function ( n ) { return L.latLng( n[ 0 ], n[ 1 ] ); } ) );
-		map.fitBounds( L.latLngBounds( pts ), { padding: [ 46, 46 ], maxZoom: 14 } );
+		map.fitBounds( L.latLngBounds( pts ), { paddingTopLeft: [ 64, 60 ], paddingBottomRight: [ 40, 30 ], maxZoom: 14 } ); // 1.5.45 (REVIEW-1544 NICE-5): clear of the zoom buttons (top left)
 		/* main venue: large green pin with a fish, drawn above the nearby pins */
 		var mainIcon = L.divIcon( { className: '', html: '<div class="uf-vpin"><svg viewBox="-22 -58 44 60" aria-hidden="true"><path d="M0 0 C0 0 -19 -21 -19 -34 A19 19 0 0 1 19 -34 C19 -21 0 0 0 0Z" fill="#2f7a4a" stroke="#3a2a12" stroke-width="2.4"/><circle cx="0" cy="-34" r="13" fill="#fff" stroke="#3a2a12" stroke-width="1.4"/><path d="M-8 -34 C-4 -40 5 -40 9 -34 C5 -28 -4 -28 -8 -34Z M-8 -34 L-12 -38 L-12 -30Z" fill="#f2b632" stroke="#3a2a12" stroke-width="1.2"/></svg></div>', iconSize: [ 58, 78 ], iconAnchor: [ 29, 76 ] } );
 		L.marker( main, { icon: mainIcon, zIndexOffset: 3000, keyboard: false, title: D.main[ 2 ] } ).addTo( map );

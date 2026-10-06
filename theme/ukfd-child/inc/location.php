@@ -261,6 +261,11 @@ add_action( 'wp', function () {
 	if ( class_exists( 'GeoDir_SEO' ) ) {
 		remove_action( 'wp_head', array( 'GeoDir_SEO', 'output_description' ) );
 	}
+	// 1.5.45 (REVIEW-1544 NICE-1): ours below is the only canonical (core's and Location Manager's are dropped).
+	add_action( 'wp_head', function () {
+		remove_action( 'wp_head', 'rel_canonical' );
+		remove_action( 'wp_head', 'geodir_location_rel_canonical', 9 );
+	}, 0 );
 	// LM SEO titles / metas — our copy wins.
 	add_filter( 'pre_get_document_title', function () use ( $loc, $total ) {
 		return ukfd_location_title( $loc, $total );
@@ -468,7 +473,7 @@ function ukfd_render_location() {
 				esc_url( $c['url'] ),
 				esc_html( $name ),
 				esc_html( $loc['label'] ),
-				esc_html( number_format_i18n( $c['count'] ) )
+				esc_html( ukfd_venues( $c['count'] ) ) // 1.5.45: "7 venues", as on the England hub
 			);
 		}
 		$cat_html = '<section class="uf-loc-types" aria-labelledby="uf-loc-types-h"><h2 id="uf-loc-types-h">Browse by type in ' . esc_html( $loc['label'] ) . '</h2><div class="uf-loctypes">' . $tiles . '</div></section>';
@@ -545,8 +550,9 @@ function ukfd_render_location_country( $loc ) {
 
 	$list = '';
 	foreach ( $counties as $c ) {
+		// 1.5.45 (REVIEW-1544 SHOULD-7): the whole row is the link (44px+ tap target).
 		$list .= sprintf(
-			'<li><a href="%s">%s</a> <span class="uf-cty-n">%s</span></li>',
+			'<li><a href="%s"><span class="uf-cty-name">%s</span> <span class="uf-cty-n">%s</span></a></li>',
 			esc_url( $c['url'] ),
 			esc_html( $c['name'] ),
 			esc_html( ukfd_venues( $c['count'] ) )
@@ -562,7 +568,7 @@ function ukfd_render_location_country( $loc ) {
 				esc_url( $c['url'] ),
 				esc_html( html_entity_decode( $c['term']->name, ENT_QUOTES ) ),
 				esc_html( $loc['country'] ),
-				esc_html( number_format_i18n( $c['count'] ) )
+				esc_html( ukfd_venues( $c['count'] ) ) // 1.5.45 (REVIEW-1544 NICE-3): "868 venues"
 			);
 		}
 		$cat_html = '<section class="uf-loc-types" aria-labelledby="uf-loc-types-h"><h2 id="uf-loc-types-h">Browse by type in ' . esc_html( $loc['country'] ) . '</h2><div class="uf-loctypes">' . $tiles . '</div></section>';
@@ -583,6 +589,7 @@ function ukfd_render_location_country( $loc ) {
 		<nav class="uf-crumb" aria-label="Breadcrumb"><?php echo implode( ' <span aria-hidden="true">›</span> ', $bc ); // phpcs:ignore ?></nav>
 		<div class="uf-ttl"><span class="uf-ttl-ic" aria-hidden="true"><?php echo ukfd_icon( 'pin' ); ?></span><h1><?php echo esc_html( 'Fishing in ' . $loc['country'] ); ?></h1></div>
 		<p class="uf-intro"><?php printf( 'We list <b>%s</b> across %s in %s counties. Choose a county to see its venues, with day ticket prices, night fishing and contact details where each venue publishes them.', esc_html( ukfd_venues( $total ) ), esc_html( $loc['country'] ), esc_html( number_format_i18n( count( $counties ) ) ) ); ?></p>
+		<?php if ( 'england' === $loc['country_slug'] ) : // 1.5.45 (REVIEW-1544 SHOULD-6) ?><p class="uf-loc-soon">Wales, Scotland and Northern Ireland are coming soon.</p><?php endif; ?>
 		<p class="uf-count" id="uf-loc-count"><b><?php echo esc_html( ukfd_venues( $total ) ); ?></b> in <?php echo esc_html( $loc['country'] ); ?></p>
 
 		<p class="uf-skipmap"><a href="#uf-loc-list">Skip map · county list</a></p>
@@ -598,7 +605,8 @@ function ukfd_render_location_country( $loc ) {
 		<div id="uf-loc-list" class="uf-loc-list" tabindex="-1">
 			<h2 id="uf-loc-h2"><?php echo esc_html( sprintf( 'Counties in %s (%s)', $loc['country'], number_format_i18n( count( $counties ) ) ) ); ?></h2>
 			<ul class="uf-cty-list" aria-labelledby="uf-loc-h2"><?php echo $list; // phpcs:ignore ?></ul>
-			<p class="uf-loc-all"><a class="uf-btn green" href="<?php echo esc_url( $loc['places_url'] ); ?>">View all <?php echo esc_html( number_format_i18n( $total ) ); ?> venues</a> <a class="uf-loc-filt" href="<?php echo esc_url( $loc['places_url'] ); ?>">Browse with filters</a></p>
+			<?php // 1.5.45 (REVIEW-1544 NICE-2): one link, to the canonical /places/ (every venue is in England). ?>
+			<p class="uf-loc-all"><a class="uf-btn green" href="<?php echo esc_url( 'england' === $loc['country_slug'] ? ukfd_places_url() : $loc['places_url'] ); ?>">View all <?php echo esc_html( number_format_i18n( $total ) ); ?> venues, with filters</a></p>
 		</div>
 
 		<?php echo $cat_html; // phpcs:ignore ?>
@@ -717,13 +725,41 @@ add_action( 'template_redirect', function () {
 		wp_safe_redirect( $england, 301, 'UKFD' );
 		exit;
 	}
+	// 1.5.45 (REVIEW-1544 SHOULD-6): other countries (and /location/uk/ etc.) go straight to England in one 301.
+	if ( 'england' !== $parts[1] && ! in_array( $parts[1], array( 'near', 'me', 'page' ), true ) ) {
+		wp_safe_redirect( $england, 301, 'UKFD' );
+		exit;
+	}
 	if ( 'england' !== $parts[1] || count( $parts ) < 3 ) {
 		return;
 	}
 	$region = sanitize_title( $parts[2] );
 	$has_region = (bool) $wpdb->get_var( $wpdb->prepare( 'SELECT location_id FROM ' . GEODIR_LOCATIONS_TABLE . ' WHERE country_slug = %s AND region_slug = %s LIMIT 1', 'england', $region ) );
 	if ( ! $has_region ) {
-		wp_safe_redirect( $england, 301, 'UKFD' );
+		// 1.5.45 (REVIEW-1544 NICE-4): known aliases → the right county (one 301); anything else is a real 404.
+		$alias = array(
+			'county-durham'   => 'durham',
+			'co-durham'       => 'durham',
+			'london'          => 'greater-london',
+			'manchester'      => 'greater-manchester',
+			'east-yorkshire'  => 'east-riding-of-yorkshire',
+			'east-riding'     => 'east-riding-of-yorkshire',
+			'city-of-bristol' => 'bristol',
+		);
+		if ( isset( $alias[ $region ] ) ) {
+			$tail = ( count( $parts ) >= 4 && '' !== $parts[3] && 'page' !== $parts[3] ) ? '/' . sanitize_title( $parts[3] ) : '';
+			$tgt  = 'location/england/' . $alias[ $region ];
+			if ( $tail && ! $wpdb->get_var( $wpdb->prepare( 'SELECT location_id FROM ' . GEODIR_LOCATIONS_TABLE . ' WHERE country_slug = %s AND region_slug = %s AND city_slug = %s LIMIT 1', 'england', $alias[ $region ], ltrim( $tail, '/' ) ) ) ) {
+				$tail = '';
+			}
+			wp_safe_redirect( home_url( user_trailingslashit( $tgt . $tail ) ), 301, 'UKFD' );
+			exit;
+		}
+		global $wp_query;
+		$wp_query->set_404();
+		status_header( 404 );
+		nocache_headers();
+		include get_query_template( '404' );
 		exit;
 	}
 	if ( count( $parts ) >= 4 && '' !== $parts[3] && 'page' !== $parts[3] ) {

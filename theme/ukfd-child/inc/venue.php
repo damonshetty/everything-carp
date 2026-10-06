@@ -41,7 +41,14 @@ function ukfd_species_not_listed( $r ) {
 }
 function ukfd_venue_species( $r ) {
 	$src = ukfd_has( $r['species_tags'] ) ? $r['species_tags'] : $r['species'];
-	return ukfd_species_list( $src );
+	$out = ukfd_species_list( $src );
+	// 1.5.45 (REVIEW-1544 NICE-7): plain "Carp" is a filter tag; when named carp types are listed it only repeats them.
+	$l = explode( ', ', $out );
+	if ( preg_grep( '/^(?:common|mirror|ghost|f1|grass|koi|leather|linear)\s+carp$/i', $l ) ) {
+		$l   = array_values( array_filter( $l, function ( $x ) { return 0 !== strcasecmp( $x, 'carp' ); } ) );
+		$out = implode( ', ', $l );
+	}
+	return $out;
 }
 function ukfd_min_day( $r ) {
 	$v = array();
@@ -80,10 +87,19 @@ function ukfd_venue_prices( $r ) {
 		'membership_concession' => array( 'Membership, concession', 'Club' ),
 		'joining_fee'           => array( 'Joining fee', 'Club' ),
 	);
+	// 1.5.45 (REVIEW-1544 SHOULD-3): official wording where the club's page was read (post ID => field => label).
+	// Earl of Harrington AC tickets--outlets.html (read 6 Oct 2026): "Junior Day Ticket (age 12 - 16 years) £1.00";
+	// its 65+/disabled concession is a season rate, not a £1 day ticket.
+	$lbl = array(
+		641  => array( 'concession_price' => 'Junior day ticket (12–16)' ),
+		1183 => array( 'concession_price' => 'Junior day ticket (12–16)' ),
+		1184 => array( 'concession_price' => 'Junior day ticket (12–16)' ),
+	);
+	$pid  = (int) ( $r['post_id'] ?? 0 );
 	$rows = array();
 	foreach ( $f as $k => $d ) {
 		if ( ukfd_gbp( $r[ $k ] ?? null ) ) {
-			$rows[] = array( $d[0], ukfd_gbp( $r[ $k ] ), $d[1], $k );
+			$rows[] = array( $lbl[ $pid ][ $k ] ?? $d[0], ukfd_gbp( $r[ $k ] ), $d[1], $k );
 		}
 	}
 	// 1.5.4: on members-only waters with no real day ticket, the guest price gets its own "Guest ticket (with a member)" heading.
@@ -927,6 +943,11 @@ function ukfd_render_venue() {
 	if ( $bookb ) {
 		$acts = $bookb . $acts; // Book online stays first: the main action
 	}
+	// 1.5.45 (REVIEW-1544 SHOULD-2): club day-ticket page on file → "Day tickets" first (never with Book online).
+	$dayu = function_exists( 'ukfd_dayticket_url' ) ? ukfd_dayticket_url( $r ) : '';
+	if ( $dayu ) {
+		$acts = ukfd_dayticket_button( $r ) . $acts;
+	}
 	$bookm = $bookb . $clubb; // phones: header row is replaced by the bottom bar, so these show in the page
 
 	/* closure notice */
@@ -1079,6 +1100,9 @@ function ukfd_render_venue() {
 			// Same look as the header "Join the club online" button (item 11); a permits page is labelled as one.
 			if ( ! $mstat && ! $joinu && preg_match( '/permit/i', (string) wp_parse_url( trim( $r[ $k ] ), PHP_URL_PATH ) ) ) {
 				$lab = 'Club permits page';
+			}
+			if ( $dayu && trim( $r[ $k ] ) === $dayu ) {
+				$lab = 'Day tickets and membership (club site)'; // 1.5.45 (REVIEW-1544 SHOULD-2)
 			}
 			$links .= '<a class="uf-btn uf-btn-join" href="' . esc_url( trim( $r[ $k ] ) ) . '" rel="noopener" target="_blank">' . ukfd_icon( 'user' ) . esc_html( $lab ) . '<span class="uf-sr"> (opens in a new tab)</span></a>';
 		}
@@ -1263,12 +1287,14 @@ function ukfd_render_venue() {
 
 	/* mobile bar */
 	$mbar = '';
-	if ( $tel || $dir || $web ) {
-		$callb = $tel ? '<a class="' . ( $ci ? ( $cfull ? 'off' : '' ) : 'g' ) . '" href="' . esc_attr( $tel ) . '">' . ukfd_icon( 'phone' ) . 'Call</a>' : '';
+	if ( $tel || $dir || $web || $dayu ) {
+		// 1.5.45 (REVIEW-1544 SHOULD-2): "Day tickets" leads the bar (gold) when the club sells them through its ticket page.
+		$dayb  = $dayu ? '<a class="' . ( $ci ? '' : 'g' ) . '" href="' . esc_url( $dayu ) . '" rel="nofollow noopener" target="_blank">' . ukfd_icon( 'ticket' ) . 'Day tickets<span class="uf-sr"> (club site, opens in a new tab)</span></a>' : '';
+		$callb = $tel ? '<a class="' . ( $ci ? ( $cfull ? 'off' : '' ) : ( $dayu ? '' : 'g' ) ) . '" href="' . esc_attr( $tel ) . '">' . ukfd_icon( 'phone' ) . 'Call</a>' : '';
 		$dirb  = $dir ? '<a href="' . esc_url( $dir ) . '" rel="noopener" target="_blank">' . ukfd_icon( 'pin' ) . 'Directions<span class="uf-sr"> (opens in a new tab)</span></a>' : '';
 		$webb  = $web ? '<a' . ( $ci ? ' class="g"' : '' ) . ' href="' . esc_url( $web ) . '" rel="noopener" target="_blank">' . ukfd_icon( 'globe' ) . 'Website<span class="uf-sr"> (opens in a new tab)</span></a>' : '';
 		// With a closure notice the website (where the notice is) is the main action.
-		$mbar = '<nav class="uf-mbar" aria-label="Quick actions">' . ( $ci ? $webb . $dirb . $callb : $callb . $dirb . $webb ) . '</nav>';
+		$mbar = '<nav class="uf-mbar" aria-label="Quick actions">' . ( $ci ? $webb . $dayb . $dirb . $callb : $dayb . $callb . $dirb . $webb ) . '</nav>';
 	}
 
 	$addrline = trim( implode( ', ', array_filter( array_map( 'trim', array_map( 'strval', array( $r['street'] ?? '', $r['city'] ?? '', $r['county'] ?? '' ) ) ) ) ) . ' ' . trim( (string) ( $r['zip'] ?? '' ) ) );
@@ -1296,7 +1322,7 @@ function ukfd_render_venue() {
 				<aside class="uf-vside" aria-label="Key facts and contact"><?php echo $kfh . $cth; // phpcs:ignore ?></aside>
 			</div>
 			<?php if ( $nbh ) : ?>
-			<section class="uf-sec uf-nearby" aria-labelledby="uf-nb-h"><h2 id="uf-nb-h">Nearby venues (by distance)</h2><p class="uf-sub">Closest venues by straight-line distance, any owner. Club waters are listed under “Also on this membership”.</p><ol class="uf-nbs"><?php echo $nbh; // phpcs:ignore ?></ol></section>
+			<section class="uf-sec uf-nearby" aria-labelledby="uf-nb-h"><h2 id="uf-nb-h">Nearby venues (by distance)</h2><p class="uf-sub">Closest venues by straight-line distance, any owner.<?php if ( $alsoh ) { echo ' Other waters run by this club are listed under “' . ( ukfd_club_membership_confirmed( $r['club_or_owner'] ?? '' ) ? 'Also on this membership' : 'Also run by this club' ) . '”.'; } ?></p><ol class="uf-nbs"><?php echo $nbh; // phpcs:ignore ?></ol></section>
 			<?php endif; ?>
 		</div>
 		<?php echo $mbar; // phpcs:ignore ?>

@@ -199,9 +199,27 @@ function ukfd_club_also_html( $r ) {
 	}
 	// Names can contain commas and "and" ("Little Mill Pool, Cotebrook", "Westhorpe Lake and Ski Lake"), so a dot separates them.
 	$sep = '<span class="uf-also-sep" aria-hidden="true"> · </span><span class="uf-sr">, </span>';
-	$txt = implode( $sep, $l ) . ( $more ? ' <span class="uf-also-more">and ' . $more . ' more</span>' : '' );
-	$html = '<p class="uf-also">' . ukfd_icon( 'user' ) . '<span><b>Also on this membership:</b> ' . $txt . '</span></p>';
+	// 1.5.45 (REVIEW-1544 NICE-6): "and N more" links to the club hub when there is one.
+	$hub  = $more ? ukfd_club_hub_url( $r['club_or_owner'] ?? '' ) : '';
+	$hub  = ( $hub && isset( ukfd_club_hub_index()[ ukfd_club_slug_from_name( $r['club_or_owner'] ?? '' ) ] ) ) ? $hub : '';
+	$txt  = implode( $sep, $l ) . ( $more ? ' <span class="uf-also-more">' . ( $hub ? '<a href="' . esc_url( $hub ) . '">and ' . $more . ' more</a>' : 'and ' . $more . ' more' ) . '</span>' : '' );
+	// 1.5.45 (REVIEW-1544 SHOULD-1): "on this membership" only where the club's official site says one membership covers its waters.
+	$lab  = ukfd_club_membership_confirmed( $r['club_or_owner'] ?? '' ) ? 'Also on this membership:' : 'Also run by this club:';
+	$html = '<p class="uf-also">' . ukfd_icon( 'user' ) . '<span><b>' . $lab . '</b> ' . $txt . '</span></p>';
 	return apply_filters( 'ukfd_club_also_after', $html, $r );
+}
+
+/**
+ * 1.5.45 (REVIEW-1544 SHOULD-1): true only when the club's official site was read and states directly that one
+ * membership covers its waters (option ukfd_club_membership_confirmed: hub slug => source). Never derived from text.
+ */
+function ukfd_club_membership_confirmed( $club_or_slug ) {
+	$slug = (string) $club_or_slug;
+	if ( ! preg_match( '/^[a-z0-9-]+$/', $slug ) ) {
+		$slug = ukfd_club_slug_from_name( $slug );
+	}
+	$c = (array) get_option( 'ukfd_club_membership_confirmed', array() );
+	return '' !== $slug && isset( $c[ $slug ] );
 }
 
 /* ========== Club hub pages (/club/{slug}/) — 1.5.40 ==========
@@ -310,7 +328,9 @@ add_action( 'wp', function () {
 		$gi    = $idx[ $slug ];
 		$n     = count( $c['g'][ $gi ]['m'] );
 		$name  = ukfd_club_hub_display_name( $gi );
-		$desc  = sprintf( '%s fishing waters listed for %s. One membership covers these waters where the club says so.', number_format_i18n( $n ), $name );
+		$desc  = ukfd_club_membership_confirmed( $slug )
+			? sprintf( '%s fishing waters listed for %s. One club membership covers all of them.', number_format_i18n( $n ), $name )
+			: sprintf( '%s fishing waters listed for %s. One membership covers these waters where the club says so.', number_format_i18n( $n ), $name );
 		printf( '<meta name="description" content="%s">' . "\n", esc_attr( $desc ) );
 		printf( '<link rel="canonical" href="%s">' . "\n", esc_url( home_url( user_trailingslashit( 'club/' . $slug ) ) ) );
 		$items = array();
@@ -416,23 +436,22 @@ function ukfd_render_club_hub( $gi, $slug ) {
 	}
 	$cta_url = '' !== $mem ? $mem : $web;
 	$cta_lab = '' !== $mem ? 'Membership / join the club' : 'Official club website';
-	// Firm wording only when every listed water is members-only and the club's own text (recorded from its site) says one membership covers them.
-	$all_mem = (bool) $ordered;
-	$covers  = false;
+	// 1.5.45 (REVIEW-1544 SHOULD-1): firm wording only for clubs whose official site was read and states directly that one
+	// membership covers its waters (option ukfd_club_membership_confirmed). No automatic derivation from stored text.
+	$dayn = 0;
 	foreach ( $ordered as $oid ) {
-		if ( 'members_only' !== ( $rows[ $oid ]['booking_type'] ?? '' ) ) {
-			$all_mem = false;
-		}
-		if ( preg_match( '/one [^.]{0,40}membership covers/i', ( $rows[ $oid ]['membership_notes'] ?? '' ) . ' ' . ( $rows[ $oid ]['post_content'] ?? '' ) ) ) {
-			$covers = true;
+		if ( in_array( $rows[ $oid ]['booking_type'] ?? '', array( 'walk_up', 'prebook' ), true ) ) {
+			$dayn++;
 		}
 	}
-	// 1.5.42: clubs whose official site was checked and confirms one membership covers the listed waters (hub slug => source URL).
-	$confirmed = (array) get_option( 'ukfd_club_membership_confirmed', array() );
-	if ( isset( $confirmed[ $slug ] ) ) {
-		$covers = true;
+	if ( ukfd_club_membership_confirmed( $slug ) ) {
+		$intro_cover = 'One ' . $name . ' membership covers all of them.';
+		if ( $dayn ) {
+			$intro_cover .= ' Non-members can buy day tickets on ' . ( $dayn === $total ? 'all of them' : number_format_i18n( $dayn ) . ' of them' ) . '.';
+		}
+	} else {
+		$intro_cover = 'Where the club says so, one membership covers these waters.';
 	}
-	$intro_cover = ( $all_mem && $covers ) ? 'One ' . $name . ' membership covers these waters.' : 'Where the club says so, one membership covers these waters.';
 	$bc = array(
 		'<a href="' . esc_url( home_url( '/' ) ) . '">Home</a>',
 		'<a href="' . esc_url( ukfd_places_url() ) . '">Venues</a>',
@@ -509,6 +528,15 @@ add_action( 'template_redirect', function () {
 	}
 	$map = (array) get_option( 'ukfd_slug_redirects', array() );
 	$pid = 0;
+	// 1.5.45 (REVIEW-1544 SHOULD-4): old slugs of combined-club listings go to the club hub (target "club:{hub slug}"), one hop.
+	if ( isset( $map[ $slug ] ) && 0 === strpos( (string) $map[ $slug ], 'club:' ) ) {
+		$hs = substr( (string) $map[ $slug ], 5 );
+		if ( isset( ukfd_club_hub_index()[ $hs ] ) ) {
+			wp_safe_redirect( home_url( user_trailingslashit( 'club/' . $hs ) ), 301 );
+			exit;
+		}
+		unset( $map[ $slug ] ); // hub gone: fall back to _wp_old_slug below
+	}
 	if ( isset( $map[ $slug ] ) ) {
 		$tgt = $map[ $slug ];
 		$pid = is_numeric( $tgt ) ? (int) $tgt : 0;
