@@ -9,6 +9,9 @@
  *   ?stay=yes              "Places to stay": accommodation_types recorded (lodges / camping / caravans / hook-ups / cottages & holiday lets /
  *                          B&B & rooms / holiday park), on site only (off-site wording such as "within 500 yards" is not typed)
  *   ?night=yes             night_fishing_filter = Yes, excluding Membership closed / Syndicate / Residents only (homepage night count uses the same rule)
+ *   ?spec=yes             (1.5.50) Specimen waters (fishing_type includes Specimen)
+ *   ?book=yes             (1.5.50) Book online (vetted booking link, as the venue page button)
+ *   ?acc=camping,lodges   (1.5.50) places to stay of these types (accommodation_types)
  *   ?le10=yes             (1.5.49) £10 or less day ticket: lowest adult day-ticket price (day_per_angler / day_1rod..3rod) of £10 or less, walk-up or pre-book, not Residents only (?u10=yes from 1.5.48 still works)
  *   ?water=canal           water_type field equals the value (lake | reservoir | pond | canal | river; see ukfd_water_options) (1.5.18, all five 1.5.19)
  *   ?fac[]=parking ...     facility stored as available (parking, toilets, cafe, tackle_shop, disabled_access, showers, dogs)
@@ -47,7 +50,20 @@ function ukfd_water_options() {
 	return array( 'lake' => 'Lake', 'reservoir' => 'Reservoir', 'pond' => 'Pond', 'canal' => 'Canal', 'river' => 'River' );
 }
 function ukfd_fac_options() {
-	return array( 'parking' => 'Parking', 'toilets' => 'Toilets', 'cafe' => 'Café / food', 'tackle_shop' => 'Tackle shop', 'disabled_access' => 'Disabled access', 'showers' => 'Showers', 'dogs' => 'Dogs allowed' );
+	return array( 'parking' => 'Parking', 'toilets' => 'Toilets', 'cafe' => 'Café / food', 'tackle_shop' => 'Tackle shop', 'bait_on_site' => 'Bait on site', 'tackle_hire' => 'Tackle hire', 'disabled_access' => 'Disabled access', 'showers' => 'Showers', 'dogs' => 'Dogs allowed' ); // 1.5.50: + bait on site, tackle hire
+}
+/**
+ * 1.5.50: places to stay by type (accommodation_types, confirmed by the venue): URL key => array( label, stored word ).
+ * ?acc=camping or ?acc[]=camping&acc[]=lodges (every ticked type must be offered).
+ */
+function ukfd_acc_map() {
+	return array(
+		'camping'  => array( 'Camping', 'camping' ),
+		'caravans' => array( 'Caravans', 'caravans' ),
+		'hookups'  => array( 'Electric hook-ups', 'hook-ups' ),
+		'lodges'   => array( 'Lodges', 'lodges' ),
+		'cottages' => array( 'Cottages', 'cottages' ),
+	);
 }
 function ukfd_sort_options( $located, $keyword ) {
 	$o = array();
@@ -93,10 +109,22 @@ function ukfd_active_filters() {
 	if ( ( isset( $_GET['le10'] ) && 'yes' === $_GET['le10'] ) || ( isset( $_GET['u10'] ) && 'yes' === $_GET['u10'] ) ) { // 1.5.49: £10 or less day ticket (u10 = the 1.5.48 name)
 		$f['le10'] = 'yes';
 	}
+	foreach ( array( 'spec', 'book' ) as $k ) { // 1.5.50: specimen waters, book online
+		if ( isset( $_GET[ $k ] ) && 'yes' === $_GET[ $k ] ) {
+			$f[ $k ] = 'yes';
+		}
+	}
 	if ( ! empty( $_GET['fac'] ) && is_array( $_GET['fac'] ) ) {
 		$fac = array_values( array_intersect( array_map( 'sanitize_key', wp_unslash( $_GET['fac'] ) ), array_keys( ukfd_fac_options() ) ) );
 		if ( $fac ) {
 			$f['fac'] = $fac;
+		}
+	}
+	if ( ! empty( $_GET['acc'] ) ) { // 1.5.50
+		$raw = is_array( $_GET['acc'] ) ? wp_unslash( $_GET['acc'] ) : explode( ',', (string) wp_unslash( $_GET['acc'] ) );
+		$acc = array_values( array_unique( array_intersect( array_map( 'sanitize_key', $raw ), array_keys( ukfd_acc_map() ) ) ) );
+		if ( $acc ) {
+			$f['acc'] = $acc;
 		}
 	}
 	if ( ! empty( $_GET['type'] ) ) {
@@ -161,6 +189,16 @@ function ukfd_filter_sql( $f, $t ) {
 		}
 		$where .= " AND {$t}.booking_type IN ('walk_up','prebook') AND NOT FIND_IN_SET('Residents only', {$t}.post_tags) AND LEAST(" . implode( ', ', $m ) . ') <= 10';
 	}
+	if ( isset( $f['spec'] ) ) { // 1.5.50: venue lists Specimen among its fishing types
+		$where .= " AND FIND_IN_SET('Specimen', REPLACE({$t}.fishing_type, ' ', ''))";
+	}
+	if ( isset( $f['book'] ) ) { // 1.5.50: the same vetted booking links as the "Book online" button
+		$pairs = array();
+		foreach ( ( function_exists( 'ukfd_booking_vetted' ) ? ukfd_booking_vetted() : array() ) as $pid => $url ) {
+			$pairs[] = $wpdb->prepare( '%s', (int) $pid . '|' . $url );
+		}
+		$where .= $pairs ? " AND CONCAT({$t}.post_id, '|', {$t}.booking_url) IN (" . implode( ',', $pairs ) . ')' : ' AND 0';
+	}
 	if ( isset( $f['night'] ) ) {
 		$where .= ' AND ' . ukfd_night_where( $t );
 	}
@@ -170,6 +208,9 @@ function ukfd_filter_sql( $f, $t ) {
 	if ( isset( $f['stay'] ) ) {
 		$where .= " AND {$t}.accommodation_types IS NOT NULL AND {$t}.accommodation_types <> ''"; // places to stay on site, confirmed by the venue
 	}
+	foreach ( $f['acc'] ?? array() as $k ) { // 1.5.50: e.g. "camping, caravans, hook-ups"
+		$where .= $wpdb->prepare( " AND FIND_IN_SET(%s, REPLACE(LOWER({$t}.accommodation_types), ' ', ''))", ukfd_acc_map()[ $k ][1] );
+	}
 	foreach ( $f['fac'] ?? array() as $col ) {
 		$has = "({$t}.{$col} <> '' AND LOWER({$t}.{$col}) <> 'no')";
 		if ( 'parking' === $col ) { // venue page shows "Park behind peg" / "Drive to your peg" as the Parking row (from barrow_walk)
@@ -177,7 +218,7 @@ function ukfd_filter_sql( $f, $t ) {
 		} elseif ( 'disabled_access' === $col ) { // venue page shows the Disabled / Wheelchair access row when disabled_pegs is set
 			$has = "({$has} OR {$t}.disabled_pegs <> '')";
 		}
-		$where .= 'dogs' === $col ? " AND LOWER({$t}.dogs) = 'yes'" : " AND {$has}";
+		$where .= in_array( $col, array( 'parking', 'disabled_access' ), true ) ? " AND {$has}" : " AND LOWER({$t}.{$col}) = 'yes'"; // 1.5.50: yes/no fields count a confirmed 'yes' only
 	}
 	if ( isset( $f['town'] ) ) {
 		$where .= $wpdb->prepare( " AND {$t}.city = %s", $f['town'] );
@@ -267,6 +308,10 @@ add_action( 'parse_request', function ( $wp ) {
 	}
 	$GLOBALS['ukfd_geo_fail'] = '';
 	if ( isset( $_REQUEST['geodir_search'] ) ) {
+		// 1.5.50: "carp newton-le-willows", "cheap carp fishing", "fishing with toilets": place + filters + leftover words.
+		if ( function_exists( 'ukfd_sp_apply_intent' ) ) {
+			ukfd_sp_apply_intent( $wp );
+		}
 		// A postcode typed into the keyword box (no JavaScript): search near it instead.
 		$sq = trim( (string) wp_unslash( $_REQUEST['s'] ?? '' ) );
 		// 1.5.48: also a partial postcode ("OX29 7", "OX29 7XX").

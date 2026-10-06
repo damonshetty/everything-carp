@@ -56,6 +56,9 @@
 			}, { enableHighAccuracy: false, timeout: 10000, maximumAge: 600000 } );
 		} );
 	} );
+	/* 1.5.50: a typed "… near me" search asks for the location once, straight away (the visitor asked for it); nothing else does. */
+	var nauto = document.querySelector( '[data-uf-near-auto]' );
+	if ( nauto && ! /[?&]sgeo_lat=-?\d/.test( location.search ) ) { nauto.click(); }
 
 	/* 1.5.48 SEARCH-UPGRADE: a postcode typed in the search box is no longer looked up from the browser (postcodes.io);
 	   the form submits as normal and the server places it with its own postcode table (inc/search-plus.php), so the

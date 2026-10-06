@@ -63,6 +63,9 @@ function ukfd_pc_locate( $q ) {
 
 /** "0.4 miles away", "1 mile away", "12 miles away". */
 function ukfd_miles_away( $mi ) {
+	if ( $mi < 0.05 ) {
+		return 'Under 0.1 miles away'; // 1.5.50: not "0.0 miles"
+	}
 	$v = $mi < 10 ? round( $mi, 1 ) : round( $mi );
 	$s = $mi < 10 ? number_format( $v, 1 ) : number_format( $v );
 	return ( '1.0' === $s || '1' === $s ? '1 mile' : $s . ' miles' ) . ' away';
@@ -319,12 +322,12 @@ function ukfd_sp_vdata() {
 	if ( null !== $mem && $mem['v'] === $idx['v'] ) {
 		return $mem;
 	}
-	$fc = ukfd_fc_get( 'spv', $idx['v'] . 'k3' );
-	if ( $fc && ( $fc['v'] ?? '' ) === $idx['v'] && 3 === ( $fc['k'] ?? 0 ) ) {
+	$fc = ukfd_fc_get( 'spv', $idx['v'] . 'k4' );
+	if ( $fc && ( $fc['v'] ?? '' ) === $idx['v'] && 4 === ( $fc['k'] ?? 0 ) ) {
 		return $mem = $fc;
 	}
 	$c = get_transient( 'ukfd_sp_vocab' );
-	if ( ! is_array( $c ) || ( $c['v'] ?? '' ) !== $idx['v'] || 3 !== ( $c['k'] ?? 0 ) ) {
+	if ( ! is_array( $c ) || ( $c['v'] ?? '' ) !== $idx['v'] || 4 !== ( $c['k'] ?? 0 ) ) {
 		$set = array();
 		$add = function ( $s ) use ( &$set ) {
 			foreach ( ukfd_fz_tokens( $s, true ) as $w ) {
@@ -377,10 +380,10 @@ function ukfd_sp_vdata() {
 				}
 			}
 		}
-		$c = array( 'v' => $idx['v'], 'k' => 3, 't' => $set, 'n' => $np, 'nl' => $by( array_keys( $np ) ), 'tl' => $by( array_keys( $set ) ), 'an' => $an, 'lw' => $lw, 'll' => array_map( 'array_keys', $ll ) );
+		$c = array( 'v' => $idx['v'], 'k' => 4, 't' => $set, 'n' => $np, 'nl' => $by( array_keys( $np ) ), 'tl' => $by( array_keys( $set ) ), 'an' => $an, 'lw' => $lw, 'll' => array_map( 'array_keys', $ll ), 'rn' => array_map( function ( $row ) { return ' ' . ukfd_fz_norm( $row[1] ) . ' '; }, $idx['r'] ) );
 		set_transient( 'ukfd_sp_vocab', $c, DAY_IN_SECONDS );
 	}
-	ukfd_fc_put( 'spv', $idx['v'] . 'k3', $c );
+	ukfd_fc_put( 'spv', $idx['v'] . 'k4', $c );
 	return $mem = $c;
 }
 /** Venue-name word => row indices (loaded with ukfd_sp_vocab()). */
@@ -782,8 +785,8 @@ function ukfd_sp_no_results( $kw, $c = null ) {
 		$secs .= '<div class="uf-dym"><h2>' . esc_html( $h ) . '</h2><ul>' . $l . '</ul></div>';
 	}
 	$links = array();
-	if ( $c && ! empty( $c['f'] ) && array_intersect( array_keys( $c['f'] ), array( 'species', 'ticket', 'water', 'night', 'match', 'stay', 'fac', 'type', 'le10' ) ) ) {
-		$links[] = '<a class="uf-btn green" href="' . esc_url( ukfd_listing_url( array( 'species' => null, 'ticket' => null, 'water' => null, 'night' => null, 'match' => null, 'stay' => null, 'fac' => null, 'type' => null, 'le10' => null ) ) ) . '">Clear filters</a>';
+	if ( $c && ! empty( $c['f'] ) && array_intersect( array_keys( $c['f'] ), array( 'species', 'ticket', 'water', 'night', 'match', 'stay', 'fac', 'acc', 'type', 'le10', 'spec', 'book' ) ) ) {
+		$links[] = '<a class="uf-btn green" href="' . esc_url( ukfd_listing_url( array( 'species' => null, 'ticket' => null, 'water' => null, 'night' => null, 'match' => null, 'stay' => null, 'fac' => null, 'acc' => null, 'type' => null, 'le10' => null, 'spec' => null, 'book' => null ) ) ) . '">Clear filters</a>';
 	}
 	if ( $loc && isset( $c['dist'] ) && $c['dist'] < 50 ) {
 		$links[] = '<a class="uf-btn" href="' . esc_url( ukfd_listing_url( array( 'dist' => 50 ) ) ) . '">Search within 50 miles</a>';
@@ -815,4 +818,329 @@ function ukfd_quick_chips( $c = null ) {
 		$h .= '<a class="uf-qchip' . ( $x[2] ? ' on' : '' ) . '" href="' . esc_url( $x[3] ) . '"' . ( $x[2] ? ' aria-current="true"' : '' ) . '>' . ukfd_icon( $x[0] ) . '<span>' . esc_html( $x[1] ) . '</span>' . ( $x[2] ? '<span class="uf-sr"> (on, select to turn off)</span><span class="x" aria-hidden="true">✓</span>' : '' ) . '</a>';
 	}
 	return '<nav class="uf-qchips" aria-label="Quick filters">' . $h . '</nav>';
+}
+
+/* ---------- 7. Query intent (1.5.50): "carp newton-le-willows", "cheap carp fishing", "fishing with toilets" ---------- */
+
+/**
+ * Words anglers type, as normalised phrases (ukfd_fz_norm) => array( kind, value ).
+ * Kinds: fill (dropped), ign (dropped: no verified field for it), nm (near me), sp (species), ty (venue type), tk (ticket),
+ * yes (a yes/no filter: night, match, stay, le10), fac (facility, a confirmed 'yes' only), acc (accommodation type).
+ * The same table, cut down to the words, is in assets/js/search.js (UKFD_INTENT) for the suggestion row.
+ */
+function ukfd_sp_intent_words() {
+	static $w = null;
+	if ( null !== $w ) {
+		return $w;
+	}
+	$w   = array();
+	$set = function ( $kind, $value, $phrases ) use ( &$w ) {
+		foreach ( $phrases as $p ) {
+			$w[ $p ] = array( $kind, $value );
+		}
+	};
+	$set( 'fill', '', array( 'fishing', 'fish', 'fishery', 'fisheries', 'lakes', 'lake', 'venues', 'venue', 'places', 'place', 'spots', 'spot', 'best', 'good', 'top', 'uk', 'england', 'english', 'where', 'where to fish', 'to', 'for', 'with', 'in', 'near', 'around', 'at', 'a', 'an', 'the', 'and', 'of', 'angling', 'on', 'some', 'any', 'or' ) );
+	// No verified field to filter on (1.5.50): dropped, never guessed.
+	$set( 'ign', '', array( 'kids', 'kid', 'children', 'child', 'family', 'families', 'junior', 'juniors', 'bivvy', 'bivvies', 'silvers', 'silver', 'predator', 'predators', 'pole', 'pole fishing', 'float', 'float fishing', 'lure', 'lures', 'lure fishing', 'barbless', 'bbq', 'bbqs', 'barbecue', 'barbecues', 'free', 'free fishing' ) );
+	$set( 'nm', '', array( 'near me', 'nearby', 'near by', 'close to me', 'close by', 'around me', 'local' ) );
+	foreach ( array_keys( ukfd_species_options() ) as $sp ) {
+		$set( 'sp', $sp, array( $sp ) );
+	}
+	$set( 'sp', 'crucian', array( 'crucians', 'crucian carp' ) );
+	$set( 'sp', 'catfish', array( 'cats', 'cat', 'cat fish', 'wels' ) );
+	$set( 'spc', 'carp', array( 'specimen', 'specimens', 'specimen carp', 'big carp', '20lb', '30lb', '40lb', '20lb carp', '30lb carp', '40lb carp' ) ); // carp + Specimen waters
+	$set( 'yes', 'spec', array( 'big', 'specimen waters' ) );
+	$set( 'yes', 'book', array( 'book online', 'online booking', 'book', 'booking online' ) );
+	$set( 'wt', 'river', array( 'river', 'rivers' ) );
+	$set( 'wt', 'canal', array( 'canal', 'canals' ) );
+	$set( 'wt', 'reservoir', array( 'reservoir', 'reservoirs' ) );
+	$set( 'wt', 'pond', array( 'pond', 'ponds' ) );
+	$set( 'ty', 'club', array( 'club', 'clubs', 'club water', 'club waters', 'syndicate', 'syndicates', 'membership', 'memberships', 'season ticket', 'season tickets', 'season permit' ) );
+	$set( 'ty', 'commercial', array( 'coarse', 'commercial', 'commercials' ) );
+	$set( 'ty', 'trout', array( 'game', 'fly', 'fly fishing', 'game fishing' ) );
+	$set( 'tk', 'day', array( 'day ticket', 'day tickets', 'dayticket', 'daytickets', 'day permit' ) );
+	$set( 'tk', 'walk_up', array( 'walk up', 'walkup', 'walk on', 'no booking', 'no need to book', 'turn up' ) );
+	$set( 'tk', 'members', array( 'members', 'members only', 'member' ) );
+	$set( 'yes', 'night', array( 'night', 'nights', 'overnight', 'overnighter', '24 hour', '24 hours', '24hr', '24h', 'night fishing' ) );
+	$set( 'yes', 'match', array( 'match', 'matches', 'competition', 'competitions', 'comp', 'comps' ) );
+	$set( 'yes', 'stay', array( 'stay', 'accommodation', 'holiday', 'holidays', 'places to stay', 'place to stay' ) );
+	$set( 'yes', 'le10', array( 'cheap', 'cheapest', 'budget', 'under 10', 'under 10 pounds', '10 or less', 'less than 10', '10 or under' ) );
+	$set( 'fac', 'toilets', array( 'toilets', 'toilet', 'loo', 'loos', 'wc' ) );
+	$set( 'fac', 'cafe', array( 'cafe', 'cafes', 'food', 'restaurant', 'refreshments', 'breakfast' ) );
+	$set( 'fac', 'tackle_shop', array( 'tackle shop', 'tackle shops', 'tackle', 'shop' ) );
+	$set( 'fac', 'bait_on_site', array( 'bait', 'bait shop', 'bait on site' ) );
+	$set( 'fac', 'tackle_hire', array( 'tackle hire', 'rod hire', 'hire', 'beginners', 'beginner' ) );
+	$set( 'fac', 'parking', array( 'parking', 'car park' ) );
+	$set( 'fac', 'disabled_access', array( 'disabled', 'disabled access', 'wheelchair', 'wheelchair access', 'accessible' ) );
+	$set( 'fac', 'showers', array( 'showers', 'shower' ) );
+	$set( 'fac', 'dogs', array( 'dogs', 'dog', 'dog friendly', 'dogs allowed' ) );
+	$set( 'acc', 'camping', array( 'camping', 'camp', 'tent', 'tents', 'bivvy camping' ) );
+	$set( 'acc', 'caravans', array( 'caravan', 'caravans', 'campervan', 'campervans', 'motorhome', 'motorhomes' ) );
+	$set( 'acc', 'hookups', array( 'hook up', 'hook ups', 'hookup', 'hookups', 'electric', 'electric hook up', 'electric hook ups' ) );
+	$set( 'acc', 'lodges', array( 'lodge', 'lodges', 'cabin', 'cabins' ) );
+	$set( 'acc', 'cottages', array( 'cottage', 'cottages' ) );
+	return $w;
+}
+
+/** Area (town / county page) by normalised name: name => area row, counties first, then the town with most venues. */
+function ukfd_sp_area_names() {
+	static $m = null;
+	if ( null !== $m ) {
+		return $m;
+	}
+	$m   = array();
+	$idx = ukfd_search_index();
+	$AN  = ukfd_sp_vdata()['an'];
+	foreach ( $idx['a'] ?? array() as $i => $a ) {
+		$n = $AN[ $i ] ?? '';
+		if ( '' === $n ) {
+			continue;
+		}
+		if ( ! isset( $m[ $n ] ) || ( $m[ $n ][4] && ( ! $a[4] || $a[3] > $m[ $n ][3] ) ) ) {
+			$m[ $n ] = $a;
+		}
+	}
+	return $m;
+}
+
+/**
+ * Split a typed query into place, filters and leftover words. Returns null when the query should stay a plain keyword
+ * search: a single species or venue word ("carp", "oxlease"), a town on its own ("witney"), a postcode on its own, a search
+ * synonym ("game"), or a name search ("telford aa", "deardens carp": the whole query is in a venue or club name or a lake).
+ * Otherwise array( 'orig', 'kw', 'f' => GET filters, 'place' => array( type town|county|pc, label, lat, lon, area ) | null,
+ * 'nm' => near me, 'only_fill' ).
+ */
+function ukfd_sp_intent( $q ) {
+	static $memo = array();
+	$q = trim( preg_replace( '/\s+/', ' ', (string) $q ) );
+	if ( isset( $memo[ $q ] ) ) {
+		return $memo[ $q ];
+	}
+	$memo[ $q ] = null;
+	$n = ukfd_fz_norm( $q );
+	if ( '' === $n || mb_strlen( $q ) > 80 || ukfd_pc_parse( $q ) || isset( ukfd_sp_synonyms()[ $n ] ) ) {
+		return null;
+	}
+	$tk = explode( ' ', $n );
+	if ( count( $tk ) > 10 ) {
+		return null;
+	}
+	$W     = ukfd_sp_intent_words();
+	$A     = ukfd_sp_area_names();
+	$f     = array();
+	$kw    = array();
+	$place = null;
+	$nm    = false;
+	$nfill = 0;
+	$nign  = 0;
+	$spc   = '';
+	$nint  = 0;
+	$nt    = count( $tk );
+	for ( $i = 0; $i < $nt; ) {
+		// Postcode: "OX29", "OX29 7", "OX29 7XX" (only when the postcode table knows it).
+		if ( ! $place && preg_match( '/^[a-z]{1,2}\d[a-z\d]?$/', $tk[ $i ] ) ) {
+			$two = $i + 1 < $nt ? $tk[ $i ] . ' ' . $tk[ $i + 1 ] : '';
+			$use = ( '' !== $two && preg_match( '/^\d[a-z]{0,2}$/', $tk[ $i + 1 ] ) && ukfd_pc_locate( $two ) ) ? $two : ( ukfd_pc_locate( $tk[ $i ] ) ? $tk[ $i ] : '' );
+			if ( '' !== $use ) {
+				$g     = ukfd_pc_locate( $use );
+				$place = array( 'type' => 'pc', 'label' => $g[2], 'lat' => $g[0], 'lon' => $g[1] );
+				$i    += substr_count( $use, ' ' ) + 1;
+				continue;
+			}
+		}
+		// Longest phrase (up to 4 words) that is a place or a known word; a known word wins a tie ("hook up" over Hook).
+		$best = 0;
+		$kind = '';
+		for ( $l = min( 4, $nt - $i ); $l >= 1; $l-- ) {
+			$p = implode( ' ', array_slice( $tk, $i, $l ) );
+			if ( isset( $W[ $p ] ) ) {
+				$best = $l;
+				$kind = 'w';
+				break;
+			}
+			if ( ! $place && isset( $A[ $p ] ) ) {
+				$best = $l;
+				$kind = 'a';
+				break;
+			}
+		}
+		if ( ! $best ) {
+			$kw[] = $tk[ $i ];
+			++$i;
+			continue;
+		}
+		$p  = implode( ' ', array_slice( $tk, $i, $best ) );
+		$i += $best;
+		if ( 'a' === $kind ) {
+			$a = $A[ $p ];
+			$place = array( 'type' => $a[4] ? 'town' : 'county', 'label' => $a[0], 'area' => $a );
+			continue;
+		}
+		list( $k, $v ) = $W[ $p ];
+		if ( 'fill' === $k || 'ign' === $k ) {
+			++$nfill;
+			$nign += 'ign' === $k ? 1 : 0;
+			continue;
+		}
+		++$nint;
+		switch ( $k ) {
+			case 'nm':
+				$nm = true;
+				break;
+			case 'sp':
+				$f['species'] = $f['species'] ?? $v;
+				break;
+			case 'spc': // carp only when no other species is named ("specimen pike" = pike + specimen)
+				$spc       = $v;
+				$f['spec'] = 'yes';
+				break;
+			case 'wt':
+				$f['water'] = $f['water'] ?? $v;
+				break;
+			case 'ty':
+				$f['type'][ $v ] = $v;
+				break;
+			case 'tk':
+				if ( ! isset( $f['ticket'] ) || 'walk_up' === $v ) {
+					$f['ticket'] = $v;
+				}
+				break;
+			case 'yes':
+				$f[ $v ] = 'yes';
+				break;
+			case 'fac':
+				$f['fac'][ $v ] = $v;
+				break;
+			case 'acc':
+				$f['acc'][ $v ] = $v;
+				break;
+		}
+	}
+	if ( $nm && $place ) {
+		$nm = false; // "carp near me witney": the town wins
+	}
+	if ( '' !== $spc && ! isset( $f['species'] ) ) {
+		$f['species'] = $spc;
+	}
+	$kws = implode( ' ', $kw );
+	// Keep plain keyword searches as they are.
+	if ( 1 === $nt && ( isset( $f['species'] ) || isset( $f['type']['trout'] ) ) ) {
+		return null; // "carp", "trout", "fly"
+	}
+	if ( ! $place && ! $nm && ! $f && ( '' !== $kws || $nign ) ) {
+		return null; // only filler dropped ("linear fisheries", "oxlease lake"), or words we have no field for ("pole fishing", "silvers"): plain text search
+	}
+	if ( $place && ! $f && ! $nm && '' === $kws && ! $nfill ) {
+		return null; // a town or county on its own: area card + keyword search, as before
+	}
+	if ( '' !== $kws ) {
+		$pad = ' ' . $n . ' ';
+		foreach ( ukfd_sp_vdata()['rn'] as $rn ) {
+			if ( false !== strpos( $rn, $pad ) ) {
+				return null; // the whole query is in a venue name ("telford aa", "deardens carp")
+			}
+		}
+		if ( ( function_exists( 'ukfd_club_search_match' ) && ukfd_club_search_match( $q ) ) || ukfd_sp_lake_match( $q ) ) {
+			return null;
+		}
+	}
+	if ( $place && 'town' === $place['type'] ) {
+		global $wpdb;
+		$ll = $wpdb->get_row( $wpdb->prepare( "SELECT latitude, longitude FROM {$wpdb->prefix}geodir_post_locations WHERE city = %s AND region = %s AND latitude <> '' LIMIT 1", $place['area'][0], $place['area'][1] ), ARRAY_N );
+		if ( ! $ll ) {
+			$place = array( 'type' => 'county', 'label' => $place['area'][1], 'area' => null ); // no town centre: use its county
+		} else {
+			$place['lat'] = (float) $ll[0];
+			$place['lon'] = (float) $ll[1];
+		}
+	}
+	foreach ( array( 'type', 'fac', 'acc' ) as $k ) {
+		if ( isset( $f[ $k ] ) ) {
+			$f[ $k ] = array_values( $f[ $k ] );
+		}
+	}
+	return $memo[ $q ] = array(
+		'orig'      => $q,
+		'kw'        => $kws,
+		'f'         => $f,
+		'place'     => $place,
+		'nm'        => $nm,
+		'only_fill' => ! $place && ! $nm && ! $f && '' === $kws,
+	);
+}
+
+/**
+ * parse_request (inc/filters.php, before the postcode / near handling): apply ukfd_sp_intent() to ?s= as if the visitor had
+ * used the filters and location box. Filters already in the URL win. The original words stay in the search box.
+ */
+function ukfd_sp_apply_intent( $wp ) {
+	if ( ! empty( $_REQUEST['snear'] ) || ! empty( $_REQUEST['sgeo_lat'] ) || ! isset( $_REQUEST['s'] ) ) {
+		return;
+	}
+	$x = ukfd_sp_intent( wp_unslash( (string) $_REQUEST['s'] ) );
+	if ( ! $x ) {
+		return;
+	}
+	$set = function ( $k, $v ) {
+		$_GET[ $k ]     = $v;
+		$_REQUEST[ $k ] = $v;
+	};
+	foreach ( $x['f'] as $k => $v ) {
+		if ( 'type' === $k || 'acc' === $k ) {
+			$cur = isset( $_GET[ $k ] ) ? ( is_array( $_GET[ $k ] ) ? $_GET[ $k ] : explode( ',', (string) $_GET[ $k ] ) ) : array();
+			$set( $k, implode( ',', array_unique( array_filter( array_merge( $cur, $v ) ) ) ) );
+		} elseif ( 'fac' === $k ) {
+			$cur = isset( $_GET['fac'] ) && is_array( $_GET['fac'] ) ? $_GET['fac'] : array();
+			$set( 'fac', array_values( array_unique( array_merge( $cur, $v ) ) ) );
+		} elseif ( empty( $_GET[ $k ] ) ) {
+			$set( $k, $v );
+		}
+	}
+	$p = $x['place'];
+	if ( $p && 'county' === $p['type'] ) {
+		if ( empty( $_GET['county'] ) ) {
+			$set( 'county', $p['label'] );
+		}
+	} elseif ( $p ) {
+		$set( 'snear', $p['label'] );
+		$set( 'sgeo_lat', (string) round( $p['lat'], 5 ) );
+		$set( 'sgeo_lon', (string) round( $p['lon'], 5 ) );
+		if ( empty( $_GET['dist'] ) ) {
+			$set( 'dist', '25' );
+		}
+		foreach ( array( 'sgeo_lat', 'sgeo_lon', 'snear', 'dist' ) as $qv ) {
+			$wp->query_vars[ $qv ] = $_REQUEST[ $qv ];
+		}
+	}
+	$set( 's', $x['kw'] );
+	$wp->query_vars['s'] = $x['kw'];
+	$GLOBALS['ukfd_intent'] = $x;
+}
+
+/** A located search from a typed town: venues in the town itself first, then by distance. */
+add_action( 'geodir_after_pre_get_posts', function () {
+	if ( ! has_filter( 'posts_orderby', 'ukfd_sp_town_first' ) ) {
+		add_filter( 'posts_orderby', 'ukfd_sp_town_first', 30, 2 );
+	}
+} );
+function ukfd_sp_town_first( $orderby, $q ) {
+	$x = $GLOBALS['ukfd_intent'] ?? null;
+	if ( ! $x || ! $q->is_main_query() || empty( $x['place'] ) || 'town' !== $x['place']['type'] || ! in_array( $_REQUEST['sort_by'] ?? 'distance_asc', array( '', 'distance_asc' ), true ) ) {
+		return $orderby;
+	}
+	global $wpdb;
+	return $wpdb->prepare( 'CASE WHEN ' . ukfd_table() . '.city = %s THEN 0 ELSE 1 END ASC', $x['place']['label'] ) . ( '' !== trim( $orderby ) ? ', ' . $orderby : '' );
+}
+
+/** Under the search box: "Add a town or postcode" (no place given) or the Near me prompt ("fishing near me"). */
+function ukfd_sp_intent_note( $c, $keep ) {
+	$x = $GLOBALS['ukfd_intent'] ?? null;
+	if ( ! $x || ! empty( $c['loc'] ) || ! empty( $x['place'] ) ) {
+		return '';
+	}
+	if ( $x['nm'] ) {
+		return '<div class="uf-nearp uf-intentp"><p><b>Venues near you?</b> Tap Near me to sort these by distance. Your browser asks first, and your location is only used for this search.</p><button type="button" class="uf-btn green" data-uf-near data-uf-near-auto data-uf-keep="' . esc_attr( $keep ) . '">' . ukfd_icon( 'pin' ) . 'Near me</button></div>';
+	}
+	$sp = isset( $c['f']['species'] ) ? strtolower( ukfd_species_options()[ $c['f']['species'] ] ) . ' ' : '';
+	return '<p class="uf-nudge">Add a town or postcode to see the nearest first, for example “' . esc_html( $sp ) . 'Witney” or “' . esc_html( $sp ) . 'OX29”.</p>';
 }

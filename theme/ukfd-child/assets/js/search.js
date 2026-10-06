@@ -17,6 +17,85 @@
 		} ).catch( function () { loading = null; return null; } );
 		return loading;
 	}
+	/* 1.5.50: query intent for the suggestion row ("Carp venues near Newton-le-Willows"). The server does the real work
+	   (ukfd_sp_intent() in inc/search-plus.php); this is the same word table, cut down to what the row needs to say. */
+	var IW = ( function () {
+		var t = {}, add = function ( k, v, l, words ) { words.split( ',' ).forEach( function ( w ) { t[ w ] = [ k, v, l ]; } ); };
+		add( 'fill', '', '', 'fishing,fish,fishery,fisheries,lakes,lake,venues,venue,places,place,spots,spot,best,good,top,uk,england,english,where,where to fish,to,for,with,in,near,around,at,a,an,the,and,of,angling,on,some,any,or,kids,kid,children,child,family,families,junior,juniors,bivvy,bivvies,silvers,silver,predator,predators,pole,pole fishing,float,float fishing,lure,lures,lure fishing,barbless,bbq,bbqs,barbecue,barbecues,free,free fishing' );
+		add( 'nm', '', '', 'near me,nearby,near by,close to me,close by,around me,local' );
+		'carp,tench,bream,roach,perch,pike,rudd,chub,barbel,crucian,catfish,zander,trout,grayling'.split( ',' ).forEach( function ( sp ) { add( 'sp', sp, sp.charAt( 0 ).toUpperCase() + sp.slice( 1 ), sp ); } );
+		add( 'sp', 'crucian', 'Crucian', 'crucians,crucian carp' ); add( 'sp', 'catfish', 'Catfish', 'cats,cat,cat fish,wels' );
+		add( 'spc', 'carp', 'Carp', 'specimen,specimens,specimen carp,big carp,20lb,30lb,40lb,20lb carp,30lb carp,40lb carp' );
+		add( 'q', 'spec', 'with specimen fish', 'big,specimen waters' ); add( 'q', 'book', 'you can book online', 'book online,online booking,book,booking online' );
+		add( 'q', 'river', 'on rivers', 'river,rivers' ); add( 'q', 'canal', 'on canals', 'canal,canals' ); add( 'q', 'res', 'on reservoirs', 'reservoir,reservoirs' ); add( 'q', 'pond', 'on ponds', 'pond,ponds' );
+		add( 'ty', 'club', 'Club waters', 'club,clubs,club water,club waters,syndicate,syndicates,membership,memberships,season ticket,season tickets,season permit' );
+		add( 'ty', 'commercial', 'Coarse fisheries', 'coarse,commercial,commercials' );
+		add( 'ty', 'trout', 'Trout fisheries', 'game,fly,fly fishing,game fishing' );
+		add( 'q', 'day', 'with day tickets', 'day ticket,day tickets,dayticket,daytickets,day permit' );
+		add( 'q', 'walk', 'with walk-up tickets', 'walk up,walkup,walk on,no booking,no need to book,turn up' );
+		add( 'q', 'mem', 'members only', 'members,members only,member' );
+		add( 'q', 'night', 'with night fishing', 'night,nights,overnight,overnighter,24 hour,24 hours,24hr,24h,night fishing' );
+		add( 'q', 'match', 'with matches', 'match,matches,competition,competitions,comp,comps' );
+		add( 'q', 'stay', 'with places to stay', 'stay,accommodation,holiday,holidays,places to stay,place to stay' );
+		add( 'q', 'le10', '£10 or less', 'cheap,cheapest,budget,under 10,under 10 pounds,10 or less,less than 10,10 or under' );
+		add( 'q', 'wc', 'with toilets', 'toilets,toilet,loo,loos,wc' );
+		add( 'q', 'cafe', 'with a café', 'cafe,cafes,food,restaurant,refreshments,breakfast' );
+		add( 'q', 'shop', 'with a tackle shop', 'tackle shop,tackle shops,tackle,shop' );
+		add( 'q', 'bait', 'with bait on site', 'bait,bait shop,bait on site' );
+		add( 'q', 'hire', 'with tackle hire', 'tackle hire,rod hire,hire,beginners,beginner' );
+		add( 'q', 'park', 'with parking', 'parking,car park' );
+		add( 'q', 'dis', 'with disabled access', 'disabled,disabled access,wheelchair,wheelchair access,accessible' );
+		add( 'q', 'shw', 'with showers', 'showers,shower' );
+		add( 'q', 'dog', 'dogs allowed', 'dogs,dog,dog friendly,dogs allowed' );
+		add( 'q', 'camp', 'with camping', 'camping,camp,tent,tents,bivvy camping' );
+		add( 'q', 'car', 'with caravans', 'caravan,caravans,campervan,campervans,motorhome,motorhomes' );
+		add( 'q', 'hook', 'with electric hook-ups', 'hook up,hook ups,hookup,hookups,electric,electric hook up,electric hook ups' );
+		add( 'q', 'lodge', 'with lodges', 'lodge,lodges,cabin,cabins' );
+		add( 'q', 'cott', 'with cottages', 'cottage,cottages' );
+		return t;
+	} )();
+	var SYN = { 'game': 1, 'game fishing': 1, 'fly fishing': 1, 'trout': 1 };
+	function intent( p, q ) {
+		var n = F.norm( q ), tk = n ? n.split( ' ' ) : [];
+		if ( ! tk.length || tk.length > 10 || SYN[ n ] || POSTCODE.test( q.trim() ) ) { return null; }
+		if ( ! p.areaNames ) { /* normalised town / county name => [label, isTown], counties first */
+			p.areaNames = {};
+			( p.idx.a || [] ).forEach( function ( a ) { var k = F.norm( a[ 0 ] ); if ( ! p.areaNames[ k ] || ( p.areaNames[ k ][ 1 ] && a[ 1 ] < 0 ) ) { p.areaNames[ k ] = [ a[ 0 ], a[ 1 ] >= 0 ]; } } );
+		}
+		var place = null, nm = false, sp = '', ty = '', quals = [], seen = {}, kw = [], nf = 0, nint = 0;
+		for ( var i = 0; i < tk.length; ) {
+			if ( ! place && /^[a-z]{1,2}\d[a-z\d]?$/.test( tk[ i ] ) ) {
+				var two = i + 1 < tk.length && /^\d[a-z]{0,2}$/.test( tk[ i + 1 ] );
+				place = 'near ' + ( two ? tk[ i ] + ' ' + tk[ i + 1 ] : tk[ i ] ).toUpperCase(); i += two ? 2 : 1; continue;
+			}
+			var best = 0, hit = null, isA = false;
+			for ( var l = Math.min( 4, tk.length - i ); l >= 1; l-- ) {
+				var ph = tk.slice( i, i + l ).join( ' ' );
+				if ( IW[ ph ] ) { best = l; hit = IW[ ph ]; break; }
+				if ( ! place && p.areaNames[ ph ] ) { best = l; hit = p.areaNames[ ph ]; isA = true; break; }
+			}
+			if ( ! best ) { kw.push( tk[ i ] ); i++; continue; }
+			i += best;
+			if ( isA ) { place = ( hit[ 1 ] ? 'near ' : 'in ' ) + hit[ 0 ]; continue; }
+			if ( hit[ 0 ] === 'fill' ) { nf++; continue; }
+			nint++;
+			if ( hit[ 0 ] === 'nm' ) { nm = true; } else if ( hit[ 0 ] === 'sp' || hit[ 0 ] === 'spc' ) { sp = sp || hit[ 2 ]; if ( hit[ 0 ] === 'spc' && ! seen.spec ) { seen.spec = 1; quals.push( 'with specimen fish' ); } } else if ( hit[ 0 ] === 'ty' ) { ty = ty || hit[ 2 ]; } else if ( ! seen[ hit[ 1 ] ] ) { seen[ hit[ 1 ] ] = 1; quals.push( hit[ 2 ] ); }
+		}
+		if ( place ) { nm = false; }
+		var has = sp || ty || quals.length;
+		if ( tk.length === 1 && ( sp || ty === 'Trout fisheries' ) ) { return null; }
+		if ( ! place && ! nm && ! has ) { return null; } /* plain keyword (or only filler: no row needed) */
+		if ( place && ! has && ! nm && ! kw.length && ! nf ) { return null; } /* a town on its own: the Area row covers it */
+		if ( kw.length ) {
+			var pad = ' ' + n + ' ';
+			p.rn = p.rn || p.idx.r.map( function ( row ) { return ' ' + F.norm( row[ 1 ] ) + ' '; } );
+			for ( var r = 0; r < p.rn.length; r++ ) { if ( p.rn[ r ].indexOf( pad ) >= 0 ) { return null; } }
+		}
+		var noun = sp ? sp + ' venues' : ( ty || 'Venues' );
+		if ( sp && ty ) { quals.unshift( '(' + ty.toLowerCase() + ')' ); }
+		var qs = quals.map( function ( x, k ) { return k && /^with /.test( x ) && /^(with|and) /.test( quals[ k - 1 ] ) ? 'and ' + x.slice( 5 ) : x; } );
+		return { label: [ noun ].concat( qs, place ? [ place ] : [], nm ? [ 'near you' ] : [] ).join( ' ' ) + ( kw.length ? ' matching “' + kw.join( ' ' ) + '”' : '' ), kw: kw.length };
+	}
 	function esc( s ) { return String( s ).replace( /[&<>"']/g, function ( c ) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ c ]; } ); }
 	/* Bold the words of the name that match a typed word (exact or prefix only; fuzzy matches are shown plain). */
 	function mark( name, q ) {
@@ -94,9 +173,11 @@
 		}
 		function plural( n, one, many ) { return n + ' ' + ( n === 1 ? one : many ); }
 		/* 1.5.48: clubs first ("Club"), then town / county pages ("Area"), then venues (a lake-name match says "Has a lake called …") */
-		function render( q, venues, clubs, areas, lakeById ) {
+		function render( q, venues, clubs, areas, lakeById, it ) {
 			list.innerHTML = ''; items = []; active = -1; unattr( 'aria-activedescendant' );
 			var idx = P.idx, nq = F.norm( q );
+			/* 1.5.50: "carp newton-le-willows" => one row that runs the search as place + filters */
+			if ( it ) { addRow( 'is-pc is-intent', '', '<span class="nm">' + esc( it.label ) + '</span><span class="mt">Search with these filters<span class="ty pc">Search</span></span>' ); }
 			/* 1.5.48: search synonyms ("game", "fly fishing" ... => Trout fisheries), first */
 			( idx.sy || [] ).forEach( function ( s ) {
 				if ( s[ 0 ].indexOf( nq ) >= 0 ) { addRow( 'is-area is-type', s[ 2 ], '<span class="nm">' + esc( s[ 1 ] ) + '</span><span class="mt">' + esc( 'Game and fly fishing · ' + plural( s[ 3 ], 'venue', 'venues' ) ) + '<span class="ty area">Type</span></span>' ); }
@@ -117,7 +198,7 @@
 				var note = lk ? '<span class="lk">' + esc( ( lk.length > 1 ? 'Has lakes called ' + lk.slice( 0, 2 ).join( ' and ' ) : 'Has a lake called ' + lk[ 0 ] ) ) + '</span>' : '';
 				addRow( lk ? 'is-lake' : '', row[ 6 ] ? idx.b + encodeURIComponent( row[ 6 ] ) + '/' : '/?p=' + row[ 0 ], '<span class="nm">' + mark( row[ 1 ], q ) + '</span>' + note + '<span class="mt">' + esc( meta.join( ', ' ) ) + ( type ? '<span class="ty">' + esc( type ) + '</span>' : '' ) + '</span>' );
 			} );
-			var bits = [], nc = ( clubs || [] ).length, na = ( areas || [] ).length;
+			var bits = it ? [ 'a search with filters' ] : [], nc = ( clubs || [] ).length, na = ( areas || [] ).length;
 			if ( nc ) { bits.push( plural( nc, 'club', 'clubs' ) ); }
 			if ( na ) { bits.push( plural( na, 'area page', 'area pages' ) ); }
 			if ( venues.length ) { bits.push( plural( venues.length, 'venue suggestion', 'venue suggestions' ) ); }
@@ -160,7 +241,10 @@
 				res.forEach( function ( r ) { if ( r.score >= 0.7 ) { add( r.row ); } } ); /* good venue-name matches first, then lake names */
 				Object.keys( lakes ).forEach( function ( ri ) { var row = p.idx.r[ ri ]; lakeById[ row[ 0 ] ] = lakes[ ri ]; add( row ); } );
 				res.forEach( function ( r ) { add( r.row ); } );
-				render( q, venues.slice( 0, Math.max( 0, 8 - clubs.length - areas.length ) ), clubs, areas, lakeById );
+				var it = intent( p, q );
+				if ( it && it.kw && clubs.length ) { it = null; } /* "telford aa": a club, not a place + keyword */
+				if ( it ) { areas = areas.filter( function () { return false; } ); } /* the row already names the place */
+				render( q, venues.slice( 0, Math.max( 0, 8 - clubs.length - areas.length - ( it ? 1 : 0 ) ) ), clubs, areas, lakeById, it );
 			} );
 		}
 		input.addEventListener( 'focus', function () { load(); } );

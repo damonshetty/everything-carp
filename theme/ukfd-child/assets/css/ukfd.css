@@ -1149,3 +1149,4 @@ body:has(.uf-acct){background:var(--uf-cream)}
 .uf-areahit .uf-ticon{background:#e3eefc}
 .uf-fixq a,.uf-dymq a{color:var(--uf-green);text-decoration:underline;text-underline-offset:3px}
 @media (max-width:760px){.uf-lbar .uf-nearbtn{display:flex;width:100%;justify-content:center;border-radius:14px}} /* 1.5.48: Near me on phones too (was desktop only) */
+.uf-nudge{margin:12px 0 0;padding:10px 14px;border-radius:12px;background:#eef6ee;border:2px solid #b9d8bf;font-weight:700;font-size:15px;max-width:760px} /* 1.5.50 */
