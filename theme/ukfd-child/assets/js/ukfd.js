@@ -1,4 +1,4 @@
-/* Everything Carp: mobile menu, Near me, postcode search, lazy venue map. No dependencies. */
+/* Everything Carp: mobile menu, Near me, lazy venue map. No dependencies. (Postcodes: server side since 1.5.48.) */
 ( function () {
 	var C = window.UKFD || {};
 
@@ -57,20 +57,9 @@
 		} );
 	} );
 
-	/* Postcode in the search box: look up its centre (postcodes.io) and search near it; anything else is a normal keyword search */
-	var form = document.querySelector( '[data-uf-search]' );
-	if ( form ) {
-		form.addEventListener( 'submit', function ( e ) {
-			var q = ( form.elements.s.value || '' ).trim();
-			var full = /^[A-Z]{1,2}[0-9][A-Z0-9]?\s*[0-9][A-Z]{2}$/i.test( q ), outward = /^[A-Z]{1,2}[0-9][A-Z0-9]?$/i.test( q );
-			if ( ! full && ! outward ) { return; }
-			e.preventDefault();
-			var api = 'https://api.postcodes.io/' + ( full ? 'postcodes/' : 'outcodes/' ) + encodeURIComponent( q.replace( /\s+/g, '' ) );
-			fetch( api ).then( function ( r ) { return r.ok ? r.json() : null; } ).then( function ( j ) {
-				if ( j && j.result && j.result.latitude ) { window.location.href = nearUrl( j.result.latitude, j.result.longitude, q.toUpperCase() ); } else { form.submit(); }
-			} ).catch( function () { form.submit(); } );
-		} );
-	}
+	/* 1.5.48 SEARCH-UPGRADE: a postcode typed in the search box is no longer looked up from the browser (postcodes.io);
+	   the form submits as normal and the server places it with its own postcode table (inc/search-plus.php), so the
+	   postcode and the visitor's IP address go to no outside service. */
 
 	/* Venue map: Leaflet + markercluster loaded only when the map is near the viewport */
 	var box = document.querySelector( '[data-uf-map]' );

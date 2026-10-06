@@ -9,6 +9,7 @@
  *   ?stay=yes              "Places to stay": accommodation_types recorded (lodges / camping / caravans / hook-ups / cottages & holiday lets /
  *                          B&B & rooms / holiday park), on site only (off-site wording such as "within 500 yards" is not typed)
  *   ?night=yes             night_fishing_filter = Yes, excluding Membership closed / Syndicate / Residents only (homepage night count uses the same rule)
+ *   ?u10=yes              (1.5.48) Under £10 day ticket: lowest adult day-ticket price (day_per_angler / day_1rod..3rod) below £10, walk-up or pre-book, not Residents only
  *   ?water=canal           water_type field equals the value (lake | reservoir | pond | canal | river; see ukfd_water_options) (1.5.18, all five 1.5.19)
  *   ?fac[]=parking ...     facility stored as available (parking, toilets, cafe, tackle_shop, disabled_access, showers, dogs)
  *   ?town=Burghfield       city field equals the value
@@ -89,6 +90,9 @@ function ukfd_active_filters() {
 	if ( isset( $_GET['stay'] ) && 'yes' === $_GET['stay'] ) {
 		$f['stay'] = 'yes';
 	}
+	if ( isset( $_GET['u10'] ) && 'yes' === $_GET['u10'] ) { // 1.5.48: Under £10 day ticket
+		$f['u10'] = 'yes';
+	}
 	if ( ! empty( $_GET['fac'] ) && is_array( $_GET['fac'] ) ) {
 		$fac = array_values( array_intersect( array_map( 'sanitize_key', wp_unslash( $_GET['fac'] ) ), array_keys( ukfd_fac_options() ) ) );
 		if ( $fac ) {
@@ -150,6 +154,13 @@ function ukfd_filter_sql( $f, $t ) {
 	if ( isset( $f['water'] ) ) {
 		$where .= $wpdb->prepare( " AND {$t}.water_type = %s", $f['water'] );
 	}
+	if ( isset( $f['u10'] ) ) { // 1.5.48: lowest adult day-ticket price under £10 (same prices as the "Cheapest day ticket" sort) on a day-ticket venue
+		$m = array();
+		foreach ( array( 'day_per_angler', 'day_1rod', 'day_2rod', 'day_3rod' ) as $k ) {
+			$m[] = "IF({$t}.{$k} > 0, {$t}.{$k}, 999999)";
+		}
+		$where .= " AND {$t}.booking_type IN ('walk_up','prebook') AND NOT FIND_IN_SET('Residents only', {$t}.post_tags) AND LEAST(" . implode( ', ', $m ) . ') < 10';
+	}
 	if ( isset( $f['night'] ) ) {
 		$where .= ' AND ' . ukfd_night_where( $t );
 	}
@@ -188,6 +199,10 @@ function ukfd_geocode( $q ) {
 	$key = strtoupper( $q );
 	if ( '' === $q || mb_strlen( $q ) > 60 ) {
 		return null;
+	}
+	// 1.5.48 SEARCH-UPGRADE: postcodes (full, partial or outward) come from the local sector/district table, never postcodes.io.
+	if ( function_exists( 'ukfd_pc_parse' ) && ukfd_pc_parse( $q ) ) {
+		return ukfd_pc_locate( $q );
 	}
 	$cache = get_option( 'ukfd_geocode_cache', array() );
 	if ( isset( $cache[ $key ] ) && ( time() - $cache[ $key ]['t'] ) < ( $cache[ $key ]['r'] ? 30 : 1 ) * DAY_IN_SECONDS ) {
@@ -254,7 +269,8 @@ add_action( 'parse_request', function ( $wp ) {
 	if ( isset( $_REQUEST['geodir_search'] ) ) {
 		// A postcode typed into the keyword box (no JavaScript): search near it instead.
 		$sq = trim( (string) wp_unslash( $_REQUEST['s'] ?? '' ) );
-		if ( '' !== $sq && empty( $_REQUEST['snear'] ) && preg_match( '/^[A-Z]{1,2}\d[A-Z\d]?(?:\s*\d[A-Z]{2})?$/i', $sq ) ) {
+		// 1.5.48: also a partial postcode ("OX29 7", "OX29 7XX").
+		if ( '' !== $sq && empty( $_REQUEST['snear'] ) && ( function_exists( 'ukfd_pc_parse' ) ? ukfd_pc_parse( $sq ) : preg_match( '/^[A-Z]{1,2}\d[A-Z\d]?(?:\s*\d[A-Z]{2})?$/i', $sq ) ) ) {
 			$_REQUEST['snear'] = $_GET['snear'] = $sq;
 			$_REQUEST['s']     = $_GET['s'] = '';
 			if ( isset( $wp->query_vars['s'] ) ) {

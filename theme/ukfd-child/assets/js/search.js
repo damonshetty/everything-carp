@@ -7,7 +7,7 @@
 	var C = window.UKFDS || {}, F = window.UKFDFuzzy;
 	if ( ! F || ! C.url ) { return; }
 	var KEY = 'ukfd-sidx', MIN = 2, P = null, loading = null;
-	var POSTCODE = /^[A-Z]{1,2}[0-9][A-Z0-9]?(\s*[0-9][A-Z]{0,2})?$/i;
+	var POSTCODE = /^[A-Z]{1,2}[0-9][A-Z0-9]?(\s+[0-9][A-Z]{0,2}|[0-9][A-Z]{2})?$/i; /* full, partial ("OX29 7") or outward; same shapes as ukfd_pc_parse() */
 
 	function load() {
 		if ( loading ) { return loading; }
@@ -35,7 +35,7 @@
 		n++;
 		var lid = 'uf-sugg-' + n, sid = 'uf-sugg-st-' + n;
 		var list = document.createElement( 'ul' );
-		list.id = lid; list.className = 'uf-sugg'; list.setAttribute( 'role', 'listbox' ); list.setAttribute( 'aria-label', 'Suggested clubs and venues' ); list.hidden = true;
+		list.id = lid; list.className = 'uf-sugg'; list.setAttribute( 'role', 'listbox' ); list.setAttribute( 'aria-label', 'Suggested clubs, places and venues' ); list.hidden = true;
 		var status = document.createElement( 'p' );
 		status.id = sid; status.className = 'uf-sr'; status.setAttribute( 'role', 'status' ); status.setAttribute( 'aria-live', 'polite' );
 		form.classList.add( 'has-sugg' );
@@ -49,18 +49,22 @@
 		form.appendChild( hint );
 		input.setAttribute( 'aria-describedby', ( input.getAttribute( 'aria-describedby' ) ? input.getAttribute( 'aria-describedby' ) + ' ' : '' ) + hint.id );
 
-		var items = [], active = -1, lastQ = '', timer = 0, seq = 0;
+		var items = [], active = -1, lastQ = '', timer = 0, seq = 0, held = false, heldT = 0;
+		/* 1.5.48: touch the box's attributes only when they really change (rewriting them on every keystroke could make
+		   the browser / phone keyboard restart its key handling, which ended a held Backspace after one character). */
+		function attr( a, v ) { if ( input.getAttribute( a ) !== v ) { input.setAttribute( a, v ); } }
+		function unattr( a ) { if ( input.hasAttribute( a ) ) { input.removeAttribute( a ); } }
 		function setActive( i ) {
 			active = i;
 			items.forEach( function ( li, k ) { li.setAttribute( 'aria-selected', k === i ? 'true' : 'false' ); li.classList.toggle( 'is-active', k === i ); } );
 			if ( i >= 0 && items[ i ] ) {
-				input.setAttribute( 'aria-activedescendant', items[ i ].id );
+				attr( 'aria-activedescendant', items[ i ].id );
 				var li = items[ i ], top = li.offsetTop, bot = top + li.offsetHeight;
 				if ( top < list.scrollTop ) { list.scrollTop = top; } else if ( bot > list.scrollTop + list.clientHeight ) { list.scrollTop = bot - list.clientHeight; }
-			} else { input.removeAttribute( 'aria-activedescendant' ); }
+			} else { unattr( 'aria-activedescendant' ); }
 		}
 		function close() {
-			list.hidden = true; input.setAttribute( 'aria-expanded', 'false' ); setActive( -1 );
+			if ( ! list.hidden ) { list.hidden = true; } attr( 'aria-expanded', 'false' ); if ( active !== -1 || input.hasAttribute( 'aria-activedescendant' ) ) { setActive( -1 ); }
 		}
 		/* The list is position:fixed under the box, so the hero's overflow:hidden cannot clip it. */
 		function place() {
@@ -76,66 +80,106 @@
 		window.addEventListener( 'scroll', schedule, { passive: true } );
 		window.addEventListener( 'resize', schedule );
 		if ( window.visualViewport ) { window.visualViewport.addEventListener( 'resize', schedule ); }
-		function open() { if ( items.length ) { list.hidden = false; input.setAttribute( 'aria-expanded', 'true' ); place(); } }
-		function render( q, res, clubs ) {
-			list.innerHTML = ''; items = []; active = -1; input.removeAttribute( 'aria-activedescendant' );
-			var idx = P.idx;
-			/* 1.5.47: matching club hubs first, tagged "Club" */
-			( clubs || [] ).forEach( function ( r ) {
-				var e = r.club, k = items.length, li = document.createElement( 'li' );
-				li.id = lid + '-' + k; li.className = 'is-club'; li.setAttribute( 'role', 'option' ); li.setAttribute( 'aria-selected', 'false' );
-				li.setAttribute( 'data-href', e[ 3 ] );
-				li.innerHTML = '<span class="nm">' + mark( e[ 1 ], q ) + '</span><span class="mt">' + esc( 'Club page · ' + ( e[ 2 ] === 2 ? 'both waters' : 'all ' + e[ 2 ] + ' waters' ) + ( e[ 9 ] ? ' · ' + e[ 9 ] : '' ) ) + '<span class="ty club">Club</span></span>';
-				li.addEventListener( 'mousedown', function ( ev ) { ev.preventDefault(); } );
-				li.addEventListener( 'click', function () { go( k ); } );
-				li.addEventListener( 'mousemove', function () { if ( active !== k ) { setActive( k ); } } );
-				list.appendChild( li ); items.push( li );
+		function open() { if ( items.length ) { list.hidden = false; attr( 'aria-expanded', 'true' ); place(); } }
+		function addRow( cls, href, html ) {
+			var k = items.length, li = document.createElement( 'li' );
+			li.id = lid + '-' + k; li.setAttribute( 'role', 'option' ); li.setAttribute( 'aria-selected', 'false' );
+			if ( cls ) { li.className = cls; }
+			li.setAttribute( 'data-href', href );
+			li.innerHTML = html;
+			li.addEventListener( 'mousedown', function ( e ) { e.preventDefault(); } ); /* keep focus in the box */
+			li.addEventListener( 'click', function () { go( k ); } );
+			li.addEventListener( 'mousemove', function () { if ( active !== k ) { setActive( k ); } } );
+			list.appendChild( li ); items.push( li );
+		}
+		function plural( n, one, many ) { return n + ' ' + ( n === 1 ? one : many ); }
+		/* 1.5.48: clubs first ("Club"), then town / county pages ("Area"), then venues (a lake-name match says "Has a lake called …") */
+		function render( q, venues, clubs, areas, lakeById ) {
+			list.innerHTML = ''; items = []; active = -1; unattr( 'aria-activedescendant' );
+			var idx = P.idx, nq = F.norm( q );
+			/* 1.5.48: search synonyms ("game", "fly fishing" ... => Trout fisheries), first */
+			( idx.sy || [] ).forEach( function ( s ) {
+				if ( s[ 0 ].indexOf( nq ) >= 0 ) { addRow( 'is-area is-type', s[ 2 ], '<span class="nm">' + esc( s[ 1 ] ) + '</span><span class="mt">' + esc( 'Game and fly fishing · ' + plural( s[ 3 ], 'venue', 'venues' ) ) + '<span class="ty area">Type</span></span>' ); }
 			} );
-			var nclub = items.length;
-			res.forEach( function ( r, k0 ) {
-				var k = k0 + nclub;
-				var row = r.row, li = document.createElement( 'li' ), meta = [];
+			( clubs || [] ).forEach( function ( r ) {
+				var e = r.club;
+				addRow( 'is-club', e[ 3 ], '<span class="nm">' + mark( e[ 1 ], q ) + '</span><span class="mt">' + esc( 'Club page · ' + ( e[ 2 ] === 2 ? 'both waters' : 'all ' + e[ 2 ] + ' waters' ) + ( e[ 9 ] ? ' · ' + e[ 9 ] : '' ) ) + '<span class="ty club">Club</span></span>' );
+			} );
+			( areas || [] ).forEach( function ( r ) {
+				var a = r.area;
+				addRow( 'is-area', a[ 2 ], '<span class="nm">' + mark( a[ 0 ], q ) + '</span><span class="mt">' + esc( ( a[ 4 ] ? 'Town page · ' : 'County page · ' ) + plural( a[ 3 ], 'venue', 'venues' ) + ( a[ 1 ] ? ' · ' + a[ 1 ] : '' ) ) + '<span class="ty area">Area</span></span>' );
+			} );
+			venues.forEach( function ( row ) {
+				var meta = [], lk = lakeById[ row[ 0 ] ];
 				if ( row[ 2 ] ) { meta.push( row[ 2 ] ); }
 				if ( row[ 3 ] >= 0 && idx.c[ row[ 3 ] ] !== row[ 2 ] ) { meta.push( idx.c[ row[ 3 ] ] ); }
 				var type = row[ 5 ] >= 0 ? idx.t[ row[ 5 ] ] : '';
-				li.id = lid + '-' + k; li.setAttribute( 'role', 'option' ); li.setAttribute( 'aria-selected', 'false' );
-				li.setAttribute( 'data-href', row[ 6 ] ? idx.b + encodeURIComponent( row[ 6 ] ) + '/' : '/?p=' + row[ 0 ] );
-				li.innerHTML = '<span class="nm">' + mark( row[ 1 ], q ) + '</span><span class="mt">' + esc( meta.join( ', ' ) ) + ( type ? '<span class="ty">' + esc( type ) + '</span>' : '' ) + '</span>';
-				li.addEventListener( 'mousedown', function ( e ) { e.preventDefault(); } ); /* keep focus in the box */
-				li.addEventListener( 'click', function () { go( k ); } );
-				li.addEventListener( 'mousemove', function () { if ( active !== k ) { setActive( k ); } } );
-				list.appendChild( li ); items.push( li );
+				var note = lk ? '<span class="lk">' + esc( ( lk.length > 1 ? 'Has lakes called ' + lk.slice( 0, 2 ).join( ' and ' ) : 'Has a lake called ' + lk[ 0 ] ) ) + '</span>' : '';
+				addRow( lk ? 'is-lake' : '', row[ 6 ] ? idx.b + encodeURIComponent( row[ 6 ] ) + '/' : '/?p=' + row[ 0 ], '<span class="nm">' + mark( row[ 1 ], q ) + '</span>' + note + '<span class="mt">' + esc( meta.join( ', ' ) ) + ( type ? '<span class="ty">' + esc( type ) + '</span>' : '' ) + '</span>' );
 			} );
-			status.textContent = ( nclub ? nclub + ( nclub === 1 ? ' club' : ' clubs' ) + ( res.length ? ' and ' : ' ' ) : '' ) + ( res.length ? res.length + ( res.length === 1 ? ' venue suggestion' : ' venue suggestions' ) + ' available.' : ( nclub ? 'suggested.' : ( q.length >= MIN ? 'No venue suggestions.' : '' ) ) );
+			var bits = [], nc = ( clubs || [] ).length, na = ( areas || [] ).length;
+			if ( nc ) { bits.push( plural( nc, 'club', 'clubs' ) ); }
+			if ( na ) { bits.push( plural( na, 'area page', 'area pages' ) ); }
+			if ( venues.length ) { bits.push( plural( venues.length, 'venue suggestion', 'venue suggestions' ) ); }
+			status.textContent = bits.length ? bits.join( ', ' ) + ' available.' : ( q.length >= MIN ? 'No suggestions.' : '' );
 			if ( items.length ) { open(); } else { close(); }
+		}
+		/* 1.5.48: a postcode gets one row that runs the distance search (the server places it; nothing is sent elsewhere) */
+		function renderPostcode( q ) {
+			list.innerHTML = ''; items = []; active = -1; unattr( 'aria-activedescendant' );
+			addRow( 'is-pc', '', '<span class="nm">Venues near ' + esc( q.toUpperCase() ) + '</span><span class="mt">Nearest first, with the distance on each venue<span class="ty pc">Postcode</span></span>' );
+			status.textContent = 'Search near this postcode available.';
+			open();
 		}
 		function go( k ) {
 			var li = items[ k ]; if ( ! li ) { return; }
 			close();
+			if ( li.classList.contains( 'is-pc' ) ) { if ( form.requestSubmit ) { form.requestSubmit(); } else { form.submit(); } return; }
 			/* 1.5.32 stats: the typed words ride along in the #fragment (never sent to the server, not stored); the daily counter
 			   on the venue page reads them, adds 1 to that search term's daily total, and removes the fragment. */
 			var q = input.value.trim().slice( 0, 80 );
-			if ( li.classList.contains( 'is-club' ) ) { window.location.href = li.getAttribute( 'data-href' ); return; } /* club hub: no venue stats fragment */
+			if ( li.classList.contains( 'is-club' ) || li.classList.contains( 'is-area' ) ) { window.location.href = li.getAttribute( 'data-href' ); return; } /* club hub / area page: no venue stats fragment */
 			window.location.href = li.getAttribute( 'data-href' ) + ( q ? '#uf-q=' + encodeURIComponent( q ) : '' );
 		}
 		function update() {
 			var q = input.value.trim();
 			if ( q === lastQ ) { return; }
 			lastQ = q;
-			if ( q.length < MIN || ( POSTCODE.test( q ) && /\d/.test( q ) ) ) { items = []; list.innerHTML = ''; status.textContent = ''; close(); return; } /* postcodes: normal postcode search */
+			if ( q.length < MIN ) { items = []; list.innerHTML = ''; status.textContent = ''; close(); return; }
+			if ( POSTCODE.test( q ) && /\d/.test( q ) ) { ++seq; renderPostcode( q ); return; } /* postcodes: distance search */
 			var my = ++seq;
 			load().then( function ( p ) {
 				if ( ! p || my !== seq ) { return; }
 				var res = F.search( p, q, 8, q.length < 4 ? 0.8 : 0.5 ), top = res.length ? res[ 0 ].score : 0;
 				var clubs = F.clubSearch ? F.clubSearch( p.idx.k, q, true ) : [];
+				var areas = F.areaSearch ? F.areaSearch( p, q, true, 2 ) : [];
+				var lakes = F.lakeSearch ? F.lakeSearch( p, q, true ) : {};
 				res = res.filter( function ( r ) { return r.score >= top - 0.15; } ); /* drop weak tail matches */
-				render( q, clubs.length ? res.slice( 0, 8 - clubs.length ) : res, clubs );
+				var lakeById = {}, seen = {}, venues = [];
+				function add( row ) { if ( ! seen[ row[ 0 ] ] ) { seen[ row[ 0 ] ] = 1; venues.push( row ); } }
+				res.forEach( function ( r ) { if ( r.score >= 0.7 ) { add( r.row ); } } ); /* good venue-name matches first, then lake names */
+				Object.keys( lakes ).forEach( function ( ri ) { var row = p.idx.r[ ri ]; lakeById[ row[ 0 ] ] = lakes[ ri ]; add( row ); } );
+				res.forEach( function ( r ) { add( r.row ); } );
+				render( q, venues.slice( 0, Math.max( 0, 8 - clubs.length - areas.length ) ), clubs, areas, lakeById );
 			} );
 		}
 		input.addEventListener( 'focus', function () { load(); } );
-		input.addEventListener( 'input', function () { clearTimeout( timer ); timer = setTimeout( update, 60 ); } );
+		/* 1.5.48: holding Backspace / Delete deletes continuously. The list is not rebuilt between key repeats (only once
+		   the key is let go), and deleting on a phone keyboard waits a little longer before refreshing it. */
+		function release() { if ( ! held ) { return; } held = false; clearTimeout( heldT ); clearTimeout( timer ); timer = setTimeout( update, 60 ); }
+		input.addEventListener( 'input', function ( e ) {
+			clearTimeout( timer );
+			if ( held ) { return; }
+			timer = setTimeout( update, e && e.inputType && e.inputType.indexOf( 'delete' ) === 0 ? 250 : 60 );
+		} );
+		input.addEventListener( 'keyup', function ( e ) { if ( held && ( e.key === 'Backspace' || e.key === 'Delete' || e.key === 'Del' ) ) { release(); } } );
 		input.addEventListener( 'keydown', function ( e ) {
 			var k = e.key;
+			if ( k === 'Backspace' || k === 'Delete' || k === 'Del' ) {
+				held = true; clearTimeout( heldT ); heldT = setTimeout( release, 3000 ); /* in case the key-up is never seen */
+				return;
+			}
+			if ( held ) { release(); }
 			if ( k === 'ArrowDown' || k === 'Down' ) {
 				if ( list.hidden ) { lastQ = ''; update(); open(); if ( items.length ) { setActive( 0 ); } } else { setActive( active + 1 >= items.length ? 0 : active + 1 ); }
 				e.preventDefault();
@@ -147,7 +191,7 @@
 				if ( ! list.hidden ) { e.preventDefault(); e.stopPropagation(); close(); } else if ( input.value ) { input.value = ''; lastQ = ''; }
 			} else if ( k === 'Tab' ) { close(); }
 		} );
-		input.addEventListener( 'blur', function () { setTimeout( close, 120 ); } );
+		input.addEventListener( 'blur', function () { if ( held ) { held = false; clearTimeout( heldT ); } setTimeout( close, 120 ); } );
 		document.addEventListener( 'click', function ( e ) { if ( ! form.contains( e.target ) ) { close(); } } );
 	} );
 } )();

@@ -192,6 +192,75 @@
 		var top = out[ 0 ].score;
 		return out.filter( function ( x ) { return x.score >= top - 0.1; } ).slice( 0, 2 );
 	}
-	var api = { norm: norm, tokens: tokens, osa: osa, sim: sim, prepare: prepare, search: search, clubSearch: clubSearch };
+	/* 1.5.48 lake names. Same rules as ukfd_sp_lake_match() in inc/search-plus.php.
+	   idx.l = [[row index, lake name, the part of a combined name it stands for (0 = the whole name)]], idx.lg = ignored lake words. Returns { rowIndex: [lake names] } ({} when more than 6 venues). */
+	function lwm( t, w, prefix ) {
+		if ( t === w ) { return true; }
+		var lt = t.length, lw = w.length;
+		if ( prefix && lt >= 3 && lw > lt && w.lastIndexOf( t, 0 ) === 0 ) { return true; }
+		return lt >= 6 && t[ 0 ] === w[ 0 ] && Math.abs( lt - lw ) <= 1 && osa( t, w, 1 ) <= 1;
+	}
+	function lakeSearch( P, q, suggest ) {
+		var idx = P.idx, out = {}, n = 0;
+		if ( ! idx.l || ! idx.l.length ) { return out; }
+		if ( ! P.lg ) {
+			P.lg = {}; ( idx.lg || [] ).forEach( function ( w ) { P.lg[ w ] = 1; } );
+			/* distinctive words of each lake name (same as ukfd_sp_lake_rows(): not ignored, 3+ letters, no digits, sorted, once each) */
+			P.lc = idx.l.map( function ( e ) {
+				var seen = {}, c = [];
+				tokens( e[ 2 ] ? e[ 2 ] : e[ 1 ] ).forEach( function ( w ) { if ( ! P.lg[ w ] && w.length >= 3 && ! DIGIT.test( w ) && ! seen[ w ] ) { seen[ w ] = 1; c.push( w ); } } );
+				return c.sort();
+			} );
+		}
+		var qt0 = tokens( q ), qc = qt0.filter( function ( t ) { return ! P.lg[ t ]; } ), nq = qc.length;
+		suggest = suggest && nq > 0 && qt0[ qt0.length - 1 ] === qc[ nq - 1 ]; /* a prefix only for the word still being typed */
+		if ( ! nq || nq > 4 || ! qc.some( function ( t ) { return t.length >= ( suggest ? 3 : 4 ); } ) ) { return out; }
+		idx.l.forEach( function ( e, k ) {
+			var lc = P.lc[ k ], i, j, ok = true, vt = null;
+			for ( j = 0; j < lc.length && ok; j++ ) {
+				var hit = false;
+				for ( i = 0; i < nq; i++ ) { if ( lwm( qc[ i ], lc[ j ], suggest && i === nq - 1 ) ) { hit = true; break; } }
+				ok = hit;
+			}
+			for ( i = 0; i < nq && ok; i++ ) {
+				var t = qc[ i ], p = suggest && i === nq - 1, h = false;
+				for ( j = 0; j < lc.length; j++ ) { if ( lwm( t, lc[ j ], p ) ) { h = true; break; } }
+				if ( ! h ) {
+					if ( ! vt ) { var row = idx.r[ e[ 0 ] ]; vt = tokens( row[ 1 ] ).concat( tokens( row[ 2 ] ) ); }
+					for ( j = 0; j < vt.length; j++ ) { if ( t === vt[ j ] || ( p && t.length >= 2 && vt[ j ].lastIndexOf( t, 0 ) === 0 ) ) { h = true; break; } }
+				}
+				ok = h;
+			}
+			if ( ok ) { if ( ! out[ e[ 0 ] ] ) { out[ e[ 0 ] ] = []; n++; } out[ e[ 0 ] ].push( e[ 1 ] ); }
+		} );
+		if ( n > 6 ) { return {}; }
+		var qt = tokens( q );
+		Object.keys( out ).forEach( function ( ri ) { /* "brasenose two": keep the names that contain every typed word */
+			var full = out[ ri ].filter( function ( nm ) { var nt = tokens( nm ); return qt.every( function ( t ) { return nt.indexOf( t ) >= 0; } ); } );
+			if ( full.length ) { out[ ri ] = full; }
+		} );
+		return out;
+	}
+	/* 1.5.48 town and county pages. Same rules as ukfd_sp_area_match(). idx.a = [[name, county row or -1, slug, venues]], idx.ab = path base.
+	   Returns [{ area: [name, county, path, venues, 0 county / 1 town], score }]. */
+	function areaSearch( P, q, suggest, max ) {
+		var idx = P.idx, n = tokens( q, true ).join( ' ' ), ln = n.length, out = [];
+		if ( ln < 3 || ! idx.a || ! idx.a.length ) { return out; }
+		if ( ! P.areas ) { /* expand [name, county row or -1, slug, venues] to [name, county, path, venues, 0 county / 1 town] */
+			var A = idx.a, ab = idx.ab || '/location/england/';
+			var sl = function ( a ) { return a[ 2 ] === 0 ? norm( a[ 0 ] ).replace( / /g, '-' ) : a[ 2 ]; }; /* slug 0 = name in lower case with hyphens */
+			P.areas = A.map( function ( a ) { return a[ 1 ] < 0 ? [ a[ 0 ], '', ab + sl( a ) + '/', a[ 3 ], 0 ] : [ a[ 0 ], A[ a[ 1 ] ][ 0 ], ab + sl( A[ a[ 1 ] ] ) + '/' + sl( a ) + '/', a[ 3 ], 1 ]; } );
+			P.an = P.areas.map( function ( a ) { return tokens( a[ 0 ], true ).join( ' ' ); } );
+		}
+		P.areas.forEach( function ( a, k ) {
+			var an = P.an[ k ], s = 0, mx = ln >= 9 ? 2 : 1;
+			if ( an === n ) { s = 1; } else if ( suggest && ln >= 4 && an.length > ln && an.lastIndexOf( n, 0 ) === 0 ) { s = 0.9; } else if ( ln >= 5 && an[ 0 ] === n[ 0 ] && osa( n, an, mx ) <= mx ) { s = 0.8; }
+			if ( s ) { out.push( { area: a, score: s } ); }
+		} );
+		if ( out.some( function ( x ) { return x.score === 1; } ) ) { out = out.filter( function ( x ) { return x.score === 1; } ); }
+		out.sort( function ( x, y ) { return ( y.score - x.score ) || ( x.area[ 4 ] - y.area[ 4 ] ) || ( y.area[ 3 ] - x.area[ 3 ] ); } );
+		return out.slice( 0, max || 3 );
+	}
+	var api = { norm: norm, tokens: tokens, osa: osa, sim: sim, prepare: prepare, search: search, clubSearch: clubSearch, lakeSearch: lakeSearch, areaSearch: areaSearch };
 	if ( typeof module === 'object' && module.exports ) { module.exports = api; } else { root.UKFDFuzzy = api; }
 } )( this );

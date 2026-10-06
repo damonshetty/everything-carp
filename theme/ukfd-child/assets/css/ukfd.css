@@ -1125,3 +1125,27 @@ body:has(.uf-acct){background:var(--uf-cream)}
 .uf-sugg li.is-club .nm{color:var(--uf-ink)}
 .uf-sugg .ty.club{background:#fff1c4;color:#6b4a00}
 @media (max-width:760px){.uf-clubhits{margin-bottom:4px}}
+/* 1.5.48 SEARCH-UPGRADE: quick filter chips, lake-name note, close-spelling note, Area / Postcode suggestions, no-results help */
+.uf-qchips{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 2px}
+.uf-qchip{display:inline-flex;align-items:center;gap:7px;min-height:44px;box-sizing:border-box;padding:5px 14px 5px 8px;border:2.5px solid var(--uf-line);border-radius:999px;background:#fff;box-shadow:0 2px 0 var(--uf-line);font:800 14.5px/1.2 "Nunito",Arial,sans-serif;color:var(--uf-ink)!important;text-decoration:none!important}
+.uf-qchip .fi{width:24px;height:24px;flex:none}
+.uf-qchip:hover{background:#fff7dc}
+.uf-qchip.on{background:var(--uf-green);color:#fff!important}
+.uf-qchip.on .fi{filter:brightness(0) invert(1)}
+.uf-qchip .x{font-weight:900;margin-left:2px}
+.uf-qchip:focus-visible{outline:3px solid #1b66c9;outline-offset:3px}
+@media (max-width:600px){.uf-qchips{gap:8px}.uf-qchip{font-size:14px;padding:5px 12px 5px 7px}.uf-qchip .fi{width:22px;height:22px}}
+.uf-lakehit{display:flex;align-items:center;gap:6px;margin:4px 0 0!important;font-size:14.5px;font-weight:700;color:#1f5a3a}
+.uf-lakehit .fi{width:20px;height:20px;flex:none}
+.uf-fixq{margin:0 0 10px!important;padding:10px 14px;border-radius:12px;background:#fff7dc;border:2px solid #f2d27a;font-weight:700;font-size:15px}
+.uf-sugg .lk{font-size:14px;font-weight:700;color:#1f5a3a}
+.uf-sugg .ty.area{background:#e3eefc;color:#1b4f91}
+.uf-sugg .ty.pc{background:#efe8fb;color:#4b2d84}
+.uf-dymq{font-size:18px;font-weight:800;margin:0 0 6px!important}
+.uf-nores-links{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px!important}
+.uf-nores-links .uf-btn{min-height:44px;display:inline-flex;align-items:center}
+.uf-nores .uf-dym li a{display:inline-block;padding:4px 0}
+@media (max-width:600px){.uf-nores-t{text-align:left;width:100%}.uf-nores-h{text-align:center}.uf-nores-links{justify-content:center}}
+.uf-areahit .uf-ticon{background:#e3eefc}
+.uf-fixq a,.uf-dymq a{color:var(--uf-green);text-decoration:underline;text-underline-offset:3px}
+@media (max-width:760px){.uf-lbar .uf-nearbtn{display:flex;width:100%;justify-content:center;border-radius:14px}} /* 1.5.48: Near me on phones too (was desktop only) */

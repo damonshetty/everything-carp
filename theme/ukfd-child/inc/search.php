@@ -4,13 +4,15 @@
  *
  * - Compact JSON index of published venues: /wp-json/ukfd/v1/search-index?v=<sig>
  *   { v, b (venue URL base), c [counties], t [type labels], r [[id, name, town, county#, outward postcode, type#, slug], ...],
- *     k (1.5.47 club hubs: { tw, ta, gw, l [[slug, name, waters, hub path, core, alt, type words, type initials, abbreviations, counties]] }) }
+ *     k (1.5.47 club hubs: { tw, ta, gw, l [[slug, name, waters, hub path, core, alt, type words, type initials, abbreviations, counties]] }),
+ *     l (1.5.48 lakes: [[row index, lake name, distinctive words]]), lg (ignored lake words), a (1.5.48 areas: [[name, county, path, venues, 0 county / 1 town]]) }
  *   Built live from the database and cached (transient). The version <sig> is a checksum of the indexed columns of every
  *   published venue, re-checked at most once a minute and immediately when a venue is saved/deleted, so venues added by any
  *   route (admin, import, WP-CLI or SQL) appear without a manual rebuild. Browsers cache the index per version (HTTP cache only since 1.5.31).
  * - assets/js/fuzzy.js (matcher, no library) + assets/js/search.js (as-you-type suggestions, ARIA combobox) in both search boxes.
  * - ukfd_fuzzy_suggest(): the same matcher in PHP, used for "Did you mean …?" on a search with no results.
  * Postcode, town and near-me search are untouched: the suggestions only act when the user picks one.
+ * 1.5.48 (inc/search-plus.php): lake names, typo matches, areas and local postcode lookup.
  */
 defined( 'ABSPATH' ) || exit;
 
@@ -22,10 +24,10 @@ function ukfd_sidx_sig() {
 	}
 	global $wpdb;
 	$J   = ukfd_join();
-	$row = $wpdb->get_row( "SELECT COUNT(*) AS n, BIT_XOR(CRC32(CONCAT_WS('|', p.ID, p.post_title, p.post_name, d.city, d.county, d.zip, d.venue_type))) AS x FROM $J", ARRAY_A );
+	$row = $wpdb->get_row( "SELECT COUNT(*) AS n, BIT_XOR(CRC32(CONCAT_WS('|', p.ID, p.post_title, p.post_name, d.city, d.county, d.zip, d.venue_type, d.lake_names, d.region))) AS x FROM $J", ARRAY_A );
 	// 1.5.47: the club index (club hubs, inc/club-search.php) rides in the same file, so its checksum is part of the version.
 	$ch  = function_exists( 'ukfd_club_search_index' ) ? ukfd_club_search_index()['h'] : '';
-	$sig = substr( md5( ( $row['n'] ?? 0 ) . ':' . ( $row['x'] ?? 0 ) . ':2:' . $ch ), 0, 10 );
+	$sig = substr( md5( ( $row['n'] ?? 0 ) . ':' . ( $row['x'] ?? 0 ) . ':4:' . $ch ), 0, 10 ); // 1.5.48: ':4:' = index with lakes, areas and search synonyms
 	set_transient( 'ukfd_sidx_sig', $sig, MINUTE_IN_SECONDS );
 	return $sig;
 }
@@ -44,15 +46,63 @@ function ukfd_outward( $zip ) {
 	return preg_match( '/^([A-Z]{1,2}\d[A-Z\d]?)(\d[A-Z]{2})$/', $z, $m ) ? $m[1] : ( preg_match( '/^[A-Z]{1,2}\d[A-Z\d]?$/', $z ) ? $z : '' );
 }
 
+/**
+ * 1.5.48: file copy of a cached table, as a PHP file under wp-content/cache/ukfd/ named by its version, so PHP's opcode
+ * cache keeps it in memory and a search page reads it almost free (unserializing the transient took 3+ ms per table).
+ * Falls back to the transient when the folder is not writable. Old versions are deleted when a new one is written.
+ */
+function ukfd_fc_file( $name, $ver ) {
+	return WP_CONTENT_DIR . '/cache/ukfd/' . $name . '-' . preg_replace( '/[^a-z0-9]/', '', strtolower( (string) $ver ) ) . '.php';
+}
+function ukfd_fc_get( $name, $ver ) {
+	$f = ukfd_fc_file( $name, $ver );
+	if ( is_file( $f ) ) {
+		$d = include $f;
+		if ( is_array( $d ) ) {
+			return $d;
+		}
+	}
+	return null;
+}
+function ukfd_fc_put( $name, $ver, $data ) {
+	$dir = WP_CONTENT_DIR . '/cache/ukfd';
+	if ( ! wp_mkdir_p( $dir ) || ! is_writable( $dir ) ) {
+		return;
+	}
+	if ( ! is_file( $dir . '/index.php' ) ) {
+		@file_put_contents( $dir . '/index.php', "<?php\n// Silence is golden.\n" ); // phpcs:ignore
+	}
+	$f   = ukfd_fc_file( $name, $ver );
+	$tmp = $f . '.' . wp_generate_password( 6, false, false ) . '.tmp';
+	if ( false === @file_put_contents( $tmp, "<?php\ndefined( 'ABSPATH' ) || exit;\nreturn " . var_export( $data, true ) . ";\n" ) ) { // phpcs:ignore
+		return;
+	}
+	@rename( $tmp, $f ); // phpcs:ignore
+	foreach ( (array) glob( $dir . '/' . $name . '-*.php' ) as $old ) {
+		if ( $old !== $f ) {
+			@unlink( $old ); // phpcs:ignore
+		}
+	}
+}
+
 function ukfd_search_index() {
-	$sig    = ukfd_sidx_sig();
+	static $mem = null; // 1.5.48: once per request, from the opcode-cached file copy when there is one
+	$sig = ukfd_sidx_sig();
+	if ( null !== $mem && $mem['v'] === $sig ) {
+		return $mem;
+	}
+	$fc = ukfd_fc_get( 'sidx', $sig );
+	if ( $fc && ( $fc['v'] ?? '' ) === $sig ) {
+		return $mem = $fc;
+	}
 	$cached = get_transient( 'ukfd_search_index' );
 	if ( is_array( $cached ) && ( $cached['v'] ?? '' ) === $sig ) {
-		return $cached;
+		ukfd_fc_put( 'sidx', $sig, $cached );
+		return $mem = $cached;
 	}
 	global $wpdb;
 	$J     = ukfd_join();
-	$rows  = $wpdb->get_results( "SELECT p.ID, p.post_title, p.post_name, d.city, d.county, d.zip, d.venue_type FROM $J ORDER BY p.post_title ASC, p.ID ASC", ARRAY_A );
+	$rows  = $wpdb->get_results( "SELECT p.ID, p.post_title, p.post_name, d.city, d.county, d.zip, d.venue_type, d.lake_names FROM $J ORDER BY p.post_title ASC, p.ID ASC", ARRAY_A );
 	$types = array( 'commercial_fishery' => 'Commercial fishery', 'club_water' => 'Club water', 'council_water' => 'Council water', 'canal_crt' => 'Canal & River Trust', 'river_stretch' => 'River stretch', 'trout_fishery' => 'Trout fishery' );
 	$c     = array();
 	$t     = array();
@@ -78,13 +128,19 @@ function ukfd_search_index() {
 	}
 	$base = trailingslashit( wp_make_link_relative( get_post_type_archive_link( 'gd_place' ) ?: home_url( '/places/' ) ) );
 	$idx  = array( 'v' => $sig, 'b' => $base, 'c' => array_keys( $c ), 't' => array_keys( $t ), 'r' => $r );
+	if ( function_exists( 'ukfd_sp_lake_rows' ) ) { // 1.5.48 SEARCH-UPGRADE: lakes (l, lg) and town/county pages (a), inc/search-plus.php
+		$idx['l']  = ukfd_sp_lake_rows( $rows );
+		$idx['lg'] = ukfd_sp_lake_generic();
+		$idx['a']  = ukfd_sp_area_rows();
+	}
 	if ( function_exists( 'ukfd_club_search_index' ) ) { // 1.5.47: club hubs for the suggestions ("Club" rows)
 		$k = ukfd_club_search_index();
 		unset( $k['h'] );
 		$idx['k'] = $k;
 	}
 	set_transient( 'ukfd_search_index', $idx, DAY_IN_SECONDS );
-	return $idx;
+	ukfd_fc_put( 'sidx', $sig, $idx );
+	return $mem = $idx;
 }
 
 /** Venue URL from an index row (permalinks are /places/<slug>/; falls back to get_permalink for anything else). */
@@ -98,7 +154,7 @@ add_action( 'rest_api_init', function () {
 		'permission_callback' => '__return_true',
 		'callback'            => function ( $req ) {
 			$idx = ukfd_search_index();
-			$res = new WP_REST_Response( $idx );
+			$res = new WP_REST_Response( function_exists( 'ukfd_sp_js_index' ) ? ukfd_sp_js_index( $idx ) : $idx ); // 1.5.48: compact lakes / areas for the browser
 			// Versioned URL: cache for a long time when ?v= is the current version, otherwise briefly.
 			$res->header( 'Cache-Control', $req->get_param( 'v' ) === $idx['v'] ? 'public, max-age=2592000, immutable' : 'public, max-age=60' );
 			$res->header( 'Vary', 'Accept-Encoding' );
@@ -394,8 +450,11 @@ function ukfd_did_you_mean( $kw ) {
 	return '<div class="uf-dym"><h2>Did you mean…?</h2><ul>' . $li . '</ul></div>';
 }
 
-/** Empty results: mascot + short message (+ "Did you mean" for a keyword search). */
-function ukfd_no_results( $kw ) {
+/** Empty results: mascot + short message (+ "Did you mean" for a keyword search). 1.5.48: ukfd_sp_no_results() (spelling, areas, nearest/popular venues). */
+function ukfd_no_results( $kw, $c = null ) {
+	if ( function_exists( 'ukfd_sp_no_results' ) ) {
+		return ukfd_sp_no_results( $kw, $c );
+	}
 	$im = UKFD_URI . '/assets/img/';
 	return '<div class="uf-empty uf-nores">'
 		. '<img class="uf-mascot" src="' . esc_url( $im . 'mascot-noresults.webp' ) . '" srcset="' . esc_url( $im . 'mascot-noresults.webp' ) . ' 1x, ' . esc_url( $im . 'mascot-noresults-2x.webp' ) . ' 2x" width="280" height="316" alt="" loading="lazy" decoding="async">'
@@ -442,7 +501,7 @@ add_filter( 'pre_get_document_title', function ( $t ) {
  * mixed Charity Farm with every other "… Farm" venue. Put venues in tiers first — whole phrase in the title, then
  * whole phrase in the description, then every word in the title — and keep GeoDirectory's score (then A–Z) inside a tier.
  */
-add_filter( 'posts_orderby', function ( $orderby, $q ) {
+function ukfd_kw_tier_orderby( $orderby, $q ) {
 	if ( is_admin() || ! $q->is_main_query() || ! isset( $_GET['geodir_search'] ) ) {
 		return $orderby;
 	}
@@ -464,7 +523,24 @@ add_filter( 'posts_orderby', function ( $orderby, $q ) {
 	foreach ( $words as $w ) {
 		$all[] = $wpdb->prepare( "{$wpdb->posts}.post_title LIKE %s", '%' . $wpdb->esc_like( $w ) . '%' );
 	}
-	$tier = $wpdb->prepare( "CASE WHEN {$wpdb->posts}.post_title LIKE %s THEN 3 WHEN {$wpdb->posts}.post_content LIKE %s THEN 2", $like, $like )
+	// 1.5.48: venues found through a lake name or a close spelling (inc/search-plus.php) rank just below a title match.
+	//         Close spellings of a venue name first, then lake names.
+	$xt    = function_exists( 'ukfd_kw_extra' ) ? ukfd_kw_extra( $kw ) : array( 'typo' => array(), 'lake' => array() );
+	$typo  = array_map( 'intval', array_merge( array_keys( $xt['typo'] ), array_keys( $xt['syn'] ?? array() ) ) ); // + synonym venues ("game" => trout fisheries)
+	$lake  = array_map( 'intval', array_keys( $xt['lake'] ) );
+	$tier  = $wpdb->prepare( "CASE WHEN {$wpdb->posts}.post_title LIKE %s THEN 5", $like )
+		. ( $typo ? " WHEN {$wpdb->posts}.ID IN (" . implode( ',', $typo ) . ') THEN 4' : '' )
+		. ( $lake ? " WHEN {$wpdb->posts}.ID IN (" . implode( ',', $lake ) . ') THEN 3' : '' )
+		// One word: GeoDirectory's WHERE already matched it in the title or description, so a description tier adds
+		// nothing but cost (a LIKE over every matching description); keep it for phrases ("charity farm").
+		. ( false !== strpos( $kw, ' ' ) ? $wpdb->prepare( " WHEN {$wpdb->posts}.post_content LIKE %s THEN 2", $like ) : '' )
 		. ( count( $all ) > 1 ? ' WHEN ' . implode( ' AND ', $all ) . ' THEN 1' : '' ) . ' ELSE 0 END DESC';
 	return $tier . ( '' !== trim( $orderby ) ? ', ' . $orderby : '' ) . ", {$wpdb->posts}.post_title ASC";
-}, 20, 2 );
+}
+// 1.5.48: GeoDirectory's pre_get_posts runs remove_all_filters( 'posts_orderby' ), which had been dropping this filter on
+// the search page since it was added; attach it after GeoDirectory has set up its own (as the price sort does).
+add_action( 'geodir_after_pre_get_posts', function () {
+	if ( ! has_filter( 'posts_orderby', 'ukfd_kw_tier_orderby' ) ) {
+		add_filter( 'posts_orderby', 'ukfd_kw_tier_orderby', 20, 2 );
+	}
+} );
