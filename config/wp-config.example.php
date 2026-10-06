@@ -100,8 +100,9 @@ define( 'WP_DEBUG_LOG', true );
 define( 'WP_DEBUG_DISPLAY', false );
 define( 'WP_POST_REVISIONS', 10 );
 
-/* Who receives "Report a change" emails (optional; read by the child theme's inc/reports.php). */
-// define( 'UKFD_REPORT_TO', 'you@example.com' );
+/* Who receives "Report a change" emails (optional; read by the child theme's inc/reports.php, never shown on the site).
+   Without it, reports go to the WordPress admin email. The older UKFD_REPORT_TO name still works. */
+// define( 'UKFD_REPORT_EMAIL', 'reports@everythingcarp.co.uk' );
 /* That's all, stop editing! Happy publishing. */
 
 /** Absolute path to the WordPress directory. */

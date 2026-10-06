@@ -139,6 +139,17 @@ function ukfd_compare_ids() {
 	}
 	return $ids;
 }
+/** Short, consistent venue label for the phone compare view: "Sankey Brook (Newton-le-Willows AA)" -> "Sankey Brook". */
+function ukfd_short_venue( $name ) {
+	$s = trim( preg_replace( '/\s*\([^)]*\)\s*$/u', '', (string) $name ) );
+	$s = '' !== $s ? $s : (string) $name;
+	if ( mb_strlen( $s ) > 22 ) {
+		$cut = mb_substr( $s, 0, 21 );
+		$sp  = mb_strrpos( $cut, ' ' );
+		$s   = rtrim( ( $sp > 8 ? mb_substr( $cut, 0, $sp ) : $cut ), ' ,:;&–-' ) . '…';
+	}
+	return $s;
+}
 function ukfd_yn_cell( $v ) {
 	$v = strtolower( trim( (string) $v ) );
 	return 'yes' === $v ? 'Yes' : ( 'no' === $v ? 'No' : '' );
@@ -234,8 +245,32 @@ function ukfd_render_compare() {
 		}
 		$body .= '</tr>';
 	}
+	// 1.5.52: phones (under 600px) get the same facts stacked by fact, one line per venue, numbered 1-3 to match the venue list
+	// and the sticky key, so nothing is cut off and no sideways swipe is needed. The table stays for wider screens.
+	$vl  = '';
+	$key = '';
+	foreach ( $cols as $i => $x ) {
+		$r     = $x['r'];
+		$num   = $i + 1;
+		$name  = html_entity_decode( $r['title'], ENT_QUOTES );
+		$place = implode( ', ', array_filter( array( $r['city'], $r['county'] ) ) );
+		$vl   .= '<li class="uf-cmv"><span class="uf-cmb b' . $num . '" aria-hidden="true">' . $num . '</span><div class="uf-cmvt"><a class="uf-cvn" href="' . esc_url( get_permalink( $x['id'] ) ) . '"><span class="uf-sr">Venue ' . $num . ': </span>' . esc_html( $name ) . '</a>' . ( $place ? '<span class="uf-cvl">' . esc_html( $place ) . '</span>' : '' ) . '</div>'
+			. '<button type="button" class="uf-cvx" data-uf-cmp-rm="' . (int) $x['id'] . '">Remove<span class="uf-sr"> ' . esc_html( $name ) . '</span></button></li>';
+		$key  .= '<li><span class="uf-cmb b' . $num . '">' . $num . '</span>' . esc_html( ukfd_short_venue( $name ) ) . '</li>';
+	}
+	$facts = '';
+	foreach ( $rows as $k => $lab ) {
+		$facts .= '<section class="uf-cmf"><h2>' . esc_html( $lab ) . '</h2><ul>';
+		foreach ( $cols as $i => $x ) {
+			$v      = (string) ( $x['c'][ $k ] ?? '' );
+			$facts .= '<li><span class="uf-cmb b' . ( $i + 1 ) . '" aria-hidden="true">' . ( $i + 1 ) . '</span><span class="uf-cmt"><span class="uf-cmn">' . esc_html( ukfd_short_venue( html_entity_decode( $x['r']['title'], ENT_QUOTES ) ) ) . '</span><span class="uf-cmval">' . ( '' !== trim( wp_strip_all_tags( $v ) ) ? $v : $nl ) . '</span></span></li>';
+		}
+		$facts .= '</ul></section>';
+	}
 	$h  = '<p class="uf-lead">From each venue\'s official website or club, as listed on our venue pages. “Not listed” means we don\'t have it yet, so check with the venue.</p>';
-	$h .= $n > 1 ? '<p class="uf-cswipe" aria-hidden="true">Swipe the table sideways to see every venue.</p>' : '<p class="uf-note-box">Add one or two more venues to compare them side by side.</p>';
+	$h .= $n > 1 ? '' : '<p class="uf-note-box">Add one or two more venues to compare them side by side.</p>';
+	$h .= '<div class="uf-cmstack"><ol class="uf-cmvl" aria-label="Venues being compared">' . $vl . '</ol>'
+		. ( $n > 1 ? '<div class="uf-cmkey" aria-hidden="true"><ul>' . $key . '</ul></div>' : '' ) . $facts . '</div>';
 	$h .= '<div class="uf-ctwrap" role="region" aria-label="Venue comparison table" tabindex="0"><table class="uf-ctbl n' . $n . '"><caption class="uf-sr">Comparing ' . $n . ' venue' . ( 1 === $n ? '' : 's' ) . '</caption><thead>' . $head . '</thead><tbody>' . $body . '</tbody></table></div>';
 	$h .= '<p class="uf-abtns"><a class="uf-btn" href="' . esc_url( ukfd_places_url() ) . '">Add another venue</a><button type="button" class="uf-btn" data-uf-cmp-clear>Clear comparison</button></p>';
 	return ukfd_tool_shell( 'Compare venues', $h, 'compare', 'is-compare' );

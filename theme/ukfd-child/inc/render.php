@@ -208,7 +208,7 @@ function ukfd_render_home_night() {
 	return ob_get_clean();
 }
 
-/* ---------------- Recently updated ---------------- */
+/* ---------------- Recently checked ---------------- */
 function ukfd_card( $r ) {
 	list( $ic, $cls ) = ukfd_type_icon( $r );
 	$rows             = ukfd_price_rows( $r );
@@ -239,10 +239,13 @@ function ukfd_card( $r ) {
 		}
 	}
 	$place = implode( ', ', array_filter( array( $r['city'], $r['county'] ) ) );
+	// 1.5.52: the recorded "info last checked" month, never post_modified; no date at all when none is recorded.
+	$cd  = function_exists( 'ukfd_checked_date' ) ? ukfd_checked_date( (int) $r['ID'] ) : '';
+	$chk = $cd ? '<span class="uf-upd">Checked <time datetime="' . esc_attr( substr( $cd, 0, 7 ) ) . '">' . esc_html( ukfd_month_label( $cd ) ) . '</time></span>' : '<span></span>';
 	return sprintf(
-		'<a class="uf-card" href="%s"><div class="uf-uh"><span class="uf-ticon %s" aria-hidden="true">%s</span><div><h3>%s</h3><p>%s</p></div></div><div class="uf-tags">%s</div><dl class="uf-kv">%s</dl><div class="uf-cf"><span class="uf-upd">Updated <time datetime="%s">%s</time></span><span class="uf-vlink">View venue ›</span></div></a>',
+		'<a class="uf-card" href="%s"><div class="uf-uh"><span class="uf-ticon %s" aria-hidden="true">%s</span><div><h3>%s</h3><p>%s</p></div></div><div class="uf-tags">%s</div><dl class="uf-kv">%s</dl><div class="uf-cf">%s<span class="uf-vlink">View venue ›</span></div></a>',
 		esc_url( get_permalink( $r['ID'] ) ), $cls, ukfd_icon( $ic ), esc_html( html_entity_decode( $r['post_title'], ENT_QUOTES ) ), esc_html( $place ), $chips, $kv,
-		esc_attr( mysql2date( 'Y-m-d', $r['post_modified'] ) ), esc_html( mysql2date( 'j M Y', $r['post_modified'] ) )
+		$chk
 	);
 }
 function ukfd_render_home_recent() {
@@ -251,7 +254,7 @@ function ukfd_render_home_recent() {
 	foreach ( $d['recent'] as $r ) {
 		$h .= ukfd_card( $r );
 	}
-	return '<section class="uf uf-wrap uf-sec"><h2>Recently updated</h2><p class="uf-sub">Venues whose details were checked or changed most recently</p><div class="uf-cards">' . $h . '</div></section>';
+	return '<section class="uf uf-wrap uf-sec"><h2>Recently checked</h2><p class="uf-sub">Venues whose details we most recently checked against their official website or club</p><div class="uf-cards">' . $h . '</div></section>';
 }
 
 /* ---------------- Counties and towns ---------------- */

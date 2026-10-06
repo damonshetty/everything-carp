@@ -1262,3 +1262,29 @@ body.uf-hascbar .uf-foot{padding-bottom:90px}
 .uf-tool .uf-ttl h1{font-family:"Baloo 2","Nunito",sans-serif;font-size:40px;line-height:1.1;font-weight:800;color:var(--uf-dark)}
 .uf-tool .uf-lead{text-align:left;font-weight:600}
 @media (max-width:760px){ .uf-tool .uf-ttl h1{font-size:32px} .uf-tool .uf-lead{font-size:16px} }
+/* 1.5.52: phone compare = stacked by fact (under 600px); the table stays from 600px up */
+.uf-cmstack{display:none}
+.uf-cmb{display:inline-flex;align-items:center;justify-content:center;flex:none;width:28px;height:28px;border-radius:50%;border:2.5px solid var(--uf-line);font:900 14px/1 "Nunito",Arial,sans-serif;color:var(--uf-ink);background:#fff}
+.uf-cmb.b1{background:#ffd54a}.uf-cmb.b2{background:#9be08f}.uf-cmb.b3{background:#9fd6f0}
+@media (max-width:599px){
+ .uf-tool.is-compare .uf-ctwrap,.uf-tool.is-compare .uf-cswipe{display:none}
+ .uf-cmstack{display:block;margin-top:14px}
+ .uf-cmvl{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+ .uf-cmv{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:10px;background:#fff;border:3px solid var(--uf-line);border-radius:18px;box-shadow:0 3px 0 var(--uf-line);padding:10px 12px}
+ .uf-cmvt{min-width:0}
+ .uf-cmv .uf-cvn{font-size:17px;overflow-wrap:anywhere}
+ .uf-cmv .uf-cvx{margin-top:0}
+ .uf-cmkey{position:sticky;top:0;z-index:5;margin:14px -16px 0;padding:8px 16px;background:#fffaf0;border-bottom:2px solid #e6dcc4;box-shadow:0 4px 6px -4px rgba(58,42,18,.25)}
+ .uf-cmkey ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px 12px}
+ .uf-cmkey li{display:flex;align-items:center;gap:6px;font-weight:800;font-size:14px;min-width:0}
+ .uf-cmkey .uf-cmb{width:24px;height:24px;font-size:13px}
+ .uf-cmf{background:#fff;border:3px solid var(--uf-line);border-radius:18px;box-shadow:0 3px 0 var(--uf-line);margin-top:12px;overflow:hidden}
+ .uf-cmf h2{margin:0;padding:8px 14px;background:#fff4cc;border-bottom:2px solid var(--uf-line);font:900 16px/1.3 "Nunito",Arial,sans-serif;color:var(--uf-dark)}
+ .uf-cmf ul{list-style:none;margin:0;padding:0}
+ .uf-cmf li{display:flex;align-items:flex-start;gap:10px;padding:9px 14px;border-top:2px dashed #e6dcc4;font-size:15px;line-height:1.4}
+ .uf-cmf li:first-child{border-top:0}
+ .uf-cmt{min-width:0;flex:1}
+ .uf-cmn{display:block;font-size:12.5px;font-weight:800;color:#5a6456;text-transform:none}
+ .uf-cmval{display:block;overflow-wrap:anywhere}
+ .uf-cmval small{color:#5a6456}
+}

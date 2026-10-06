@@ -9,12 +9,23 @@
  *   short-lived transient, never on the report), WordPress nonce. Cloudflare Turnstile switches on with the same
  *   UKFD_TURNSTILE_SITE / UKFD_TURNSTILE_SECRET constants as the sign-up form; extra checks can hook
  *   the 'ukfd_report_spam_ok' filter and the 'ukfd_report_form_extra' action.
- * - Each report emails UKFD_REPORT_TO (locally captured by mu-plugins/ukfd-local-mail-log.php).
+ * - Each report emails ukfd_report_recipient() (UKFD_REPORT_EMAIL in wp-config.php, else admin email; locally captured by mu-plugins/ukfd-local-mail-log.php).
  */
 defined( 'ABSPATH' ) || exit;
 
-if ( ! defined( 'UKFD_REPORT_TO' ) ) {
-	define( 'UKFD_REPORT_TO', get_option( 'admin_email' ) ); // 1.5.17: site admin email (Settings > General) unless wp-config.php defines UKFD_REPORT_TO
+/**
+ * 1.5.52: who receives report-a-change emails. Set it in wp-config.php on the live site, e.g.
+ *   define( 'UKFD_REPORT_EMAIL', 'reports@example.co.uk' );
+ * Falls back to the older UKFD_REPORT_TO constant, then the site admin email. Only ever used as the
+ * wp_mail() recipient: never printed on a page, in markup, JSON, headers sent to the visitor or the report record.
+ */
+function ukfd_report_recipient() {
+	foreach ( array( 'UKFD_REPORT_EMAIL', 'UKFD_REPORT_TO' ) as $c ) {
+		if ( defined( $c ) && is_email( trim( (string) constant( $c ) ) ) ) {
+			return trim( (string) constant( $c ) );
+		}
+	}
+	return (string) get_option( 'admin_email' );
 }
 const UKFD_REPORT_MIN_SECS  = 4;   // minimum time from page load to submit
 const UKFD_REPORT_RATE_HOUR = 5;   // reports per IP per hour
@@ -322,7 +333,7 @@ add_action( 'template_redirect', function () {
 		return;
 	}
 	ukfd_report_rate_ok( true );
-	ukfd_mail( UKFD_REPORT_TO, '[' . ukfd_site_name() . '] Change reported: ' . html_entity_decode( get_the_title( $venue ), ENT_QUOTES ), array(
+	ukfd_mail( ukfd_report_recipient(), '[' . ukfd_site_name() . '] Change reported: ' . html_entity_decode( get_the_title( $venue ), ENT_QUOTES ), array(
 		'Someone has reported a change on a venue page. Check it against the venue\'s official website before changing anything.',
 		'Venue: ' . html_entity_decode( get_the_title( $venue ), ENT_QUOTES ) . ' (#' . $vid . ")\n" . get_permalink( $venue ),
 		"What's changed: " . implode( ', ', $labels ),

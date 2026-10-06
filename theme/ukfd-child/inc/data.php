@@ -32,6 +32,7 @@ function ukfd_join() {
 function ukfd_flush_cache() {
 	delete_transient( 'ukfd_home_data' );
 	delete_transient( 'ukfd_home_data_v2' );
+	delete_transient( 'ukfd_home_data_v3' );
 	delete_transient( 'ukfd_map_points' );
 	delete_transient( 'ukfd_map_points_v2' );
 	delete_transient( 'ukfd_club_groups_v1' ); // 1.5.28 CLUB-ALSO
@@ -59,7 +60,7 @@ function ukfd_night_where( $a ) {
 }
 
 function ukfd_home_data() {
-	$cached = get_transient( 'ukfd_home_data_v2' );
+	$cached = get_transient( 'ukfd_home_data_v3' );
 	if ( is_array( $cached ) ) {
 		return $cached;
 	}
@@ -85,8 +86,18 @@ function ukfd_home_data() {
 	$d['counties'] = $wpdb->get_results( "SELECT d.county AS name, COUNT(*) AS n FROM $J WHERE d.county <> '' GROUP BY d.county ORDER BY n DESC, d.county ASC LIMIT 12", ARRAY_A );
 	$d['towns']    = $wpdb->get_results( "SELECT d.city AS name, MAX(d.county) AS county, COUNT(*) AS n FROM $J WHERE d.city <> '' GROUP BY d.city ORDER BY n DESC, d.city ASC LIMIT 12", ARRAY_A );
 
-	// Recently updated: newest post_modified, one venue per venue type so the three cards show different kinds of water.
-	$rows   = $wpdb->get_results( "SELECT p.ID, p.post_title, p.post_content, p.post_modified, d.* FROM $J ORDER BY p.post_modified DESC, p.ID DESC LIMIT 60", ARRAY_A );
+	// Recently checked (1.5.52): newest recorded "info last checked" date (inc/data/last-checked.php, never post_modified),
+	// ties broken by most recent edit, one venue per venue type so the three cards show different kinds of water.
+	$map = function_exists( 'ukfd_checked_map' ) ? ukfd_checked_map() : array();
+	arsort( $map, SORT_STRING );
+	$ids  = array_map( 'intval', array_slice( array_keys( $map ), 0, 300 ) );
+	$rows = $ids ? $wpdb->get_results( "SELECT p.ID, p.post_title, p.post_content, p.post_modified, d.* FROM $J WHERE p.ID IN (" . implode( ',', $ids ) . ')', ARRAY_A ) : array();
+	usort(
+		$rows,
+		function ( $a, $b ) use ( $map ) {
+			return array( $map[ $b['ID'] ] ?? '', $b['post_modified'], (int) $b['ID'] ) <=> array( $map[ $a['ID'] ] ?? '', $a['post_modified'], (int) $a['ID'] );
+		}
+	);
 	$recent = array();
 	$seen   = array();
 	foreach ( $rows as $r ) {
@@ -107,7 +118,7 @@ function ukfd_home_data() {
 		}
 	}
 	$d['recent'] = $recent;
-	set_transient( 'ukfd_home_data_v2', $d, 12 * HOUR_IN_SECONDS );
+	set_transient( 'ukfd_home_data_v3', $d, 12 * HOUR_IN_SECONDS );
 	return $d;
 }
 
