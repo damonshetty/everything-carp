@@ -77,7 +77,13 @@ function ukfd_weather_box( $r ) {
 	if ( ! is_numeric( $r['latitude'] ?? '' ) || ! is_numeric( $r['longitude'] ?? '' ) ) {
 		return '';
 	}
-	$fx = ukfd_weather_forecast( $r['latitude'], $r['longitude'] );
+	$lat = (float) $r['latitude'];
+	$lon = (float) $r['longitude'];
+	// Guard empty / null-island pins (no useful forecast).
+	if ( abs( $lat ) < 0.01 && abs( $lon ) < 0.01 ) {
+		return '';
+	}
+	$fx = ukfd_weather_forecast( $lat, $lon );
 	if ( ! $fx || empty( $fx['days'] ) ) {
 		return '';
 	}
