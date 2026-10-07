@@ -1321,3 +1321,4 @@ body.uf-hascbar .uf-foot{padding-bottom:90px}
 .uf-wx-lab{font-weight:500}
 .uf-wx-meta{font-size:.9em;color:var(--uf-muted,#64748b)}
 .uf-status{font-weight:600}
+.uf-wx-press{margin:0 0 .5rem;display:flex;flex-wrap:wrap;gap:.25rem .4rem;align-items:baseline}.uf-wx-trend{font-weight:600}.uf-wx-rising{color:#166534}.uf-wx-falling{color:#9a3412}.uf-wx-steady{color:#334155}.uf-wx-chg{font-weight:400;color:var(--uf-muted,#64748b);font-size:.9em}.uf-wx-mb{text-decoration:none;color:var(--uf-muted,#64748b)}.uf-wx-note{margin:0 0 .6rem}

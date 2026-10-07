@@ -33,7 +33,7 @@ function ukfd_weather_forecast( $lat, $lon ) {
 	$cell = round( $lat, 1 ) . '_' . round( $lon, 1 ); // ~11 km cells — enough for fishing
 	$key  = 'ukfd_wx_' . md5( $cell );
 	$hit  = get_transient( $key );
-	if ( is_array( $hit ) && ! empty( $hit['days'] ) ) {
+	if ( is_array( $hit ) && ! empty( $hit['days'] ) && array_key_exists( 'pressure', $hit ) ) {
 		return $hit;
 	}
 	$url = add_query_arg(
@@ -41,12 +41,16 @@ function ukfd_weather_forecast( $lat, $lon ) {
 			'latitude'                   => round( $lat, 3 ),
 			'longitude'                  => round( $lon, 3 ),
 			'daily'                      => 'weathercode,temperature_2m_max,temperature_2m_min,precipitation_probability_max,windspeed_10m_max',
+			'hourly'                     => 'pressure_msl',
+			'past_hours'                 => 4,
+			'forecast_hours'             => 1,
+			'current'                    => 'pressure_msl',
 			'forecast_days'              => 3,
 			'timezone'                   => 'Europe/London',
 		),
 		'https://api.open-meteo.com/v1/forecast'
 	);
-	$res = wp_remote_get( $url, array( 'timeout' => 4, 'user-agent' => 'EverythingCarp/1.5.58 (venue forecast; contact via site)' ) );
+	$res = wp_remote_get( $url, array( 'timeout' => 4, 'user-agent' => 'EverythingCarp/1.5.62 (venue forecast; contact via site)' ) );
 	if ( is_wp_error( $res ) || 200 !== (int) wp_remote_retrieve_response_code( $res ) ) {
 		return is_array( $hit ) ? $hit : null; // keep stale if any
 	}
@@ -67,9 +71,47 @@ function ukfd_weather_forecast( $lat, $lon ) {
 			'wind'  => isset( $d['windspeed_10m_max'][ $i ] ) ? round( (float) $d['windspeed_10m_max'][ $i ] ) : null,
 		);
 	}
-	$out = array( 'days' => $days, 'fetched' => gmdate( 'c' ) );
+	$out = array( 'days' => $days, 'pressure' => ukfd_weather_pressure( $j ), 'fetched' => gmdate( 'c' ) );
 	set_transient( $key, $out, 3 * HOUR_IN_SECONDS );
 	return $out;
+}
+
+/**
+ * Current MSL pressure + 3-hour trend from Open-Meteo response. Null if missing.
+ * @return array{hpa:int,change:float|null,trend:string|null}|null
+ */
+function ukfd_weather_pressure( $j ) {
+	$now = isset( $j['current']['pressure_msl'] ) && is_numeric( $j['current']['pressure_msl'] ) ? (float) $j['current']['pressure_msl'] : null;
+	$vals = array();
+	$times = $j['hourly']['time'] ?? array();
+	foreach ( (array) ( $j['hourly']['pressure_msl'] ?? array() ) as $i => $v ) {
+		if ( is_numeric( $v ) && isset( $times[ $i ] ) ) {
+			$vals[ $times[ $i ] ] = (float) $v;
+		}
+	}
+	if ( null === $now && $vals ) {
+		$now = end( $vals );
+	}
+	if ( null === $now ) {
+		return null;
+	}
+	$change = null;
+	$trend  = null;
+	$ct = $j['current']['time'] ?? '';
+	if ( $vals && $ct ) {
+		// Hourly value nearest to 3 hours before the current reading.
+		$target = strtotime( $ct ) - 3 * HOUR_IN_SECONDS;
+		$best = null; $bd = PHP_INT_MAX;
+		foreach ( $vals as $t => $v ) {
+			$d = abs( strtotime( $t ) - $target );
+			if ( $d < $bd ) { $bd = $d; $best = $v; }
+		}
+		if ( null !== $best && $bd <= 45 * MINUTE_IN_SECONDS ) {
+			$change = round( $now - $best, 1 );
+			$trend  = $change >= 1 ? 'Rising' : ( $change <= -1 ? 'Falling' : 'Steady' );
+		}
+	}
+	return array( 'hpa' => (int) round( $now ), 'change' => $change, 'trend' => $trend );
 }
 
 /** HTML weather box for a venue row, or '' if no coords / fetch failed. */
@@ -99,9 +141,25 @@ function ukfd_weather_box( $r ) {
 	}
 	return '<section class="uf-box uf-wx" aria-labelledby="uf-wx-h">'
 		. '<h2 id="uf-wx-h">' . ( function_exists( 'ukfd_icon' ) ? ukfd_icon( 'clock' ) : '' ) . 'Weather near the water</h2>'
+		. ukfd_weather_pressure_html( $fx['pressure'] ?? null )
 		. '<ul class="uf-wx-days">' . $lis . '</ul>'
-		. '<p class="uf-meta">3-day forecast from <a href="https://open-meteo.com/" rel="noopener" target="_blank">Open-Meteo<span class="uf-sr"> (opens in a new tab)</span></a>, cached on our server. Check conditions before you travel.</p>'
+		. '<p class="uf-meta">3-day forecast and pressure from <a href="https://open-meteo.com/" rel="noopener" target="_blank">Open-Meteo<span class="uf-sr"> (opens in a new tab)</span></a>, cached on our server. Check conditions before you travel.</p>'
 		. '</section>';
+}
+
+/** Pressure line HTML, or '' when no data. */
+function ukfd_weather_pressure_html( $p ) {
+	if ( ! is_array( $p ) || ! isset( $p['hpa'] ) ) {
+		return '';
+	}
+	$arrow = array( 'Rising' => '↑', 'Falling' => '↓', 'Steady' => '→' );
+	$tr = '';
+	if ( ! empty( $p['trend'] ) ) {
+		$sign = $p['change'] > 0 ? '+' : ( $p['change'] < 0 ? '−' : '±' );
+		$tr = ' <span class="uf-wx-trend uf-wx-' . esc_attr( strtolower( $p['trend'] ) ) . '"><span aria-hidden="true">' . $arrow[ $p['trend'] ] . '</span> ' . esc_html( $p['trend'] ) . ' <span class="uf-wx-chg">(' . esc_html( $sign . number_format( abs( $p['change'] ), 1 ) ) . ' hPa in 3 hours)</span></span>';
+	}
+	return '<p class="uf-wx-press"><span class="uf-wx-plab">Air pressure now:</span> <strong>' . esc_html( $p['hpa'] ) . ' hPa</strong> <abbr title="millibars" class="uf-wx-mb">(mb)</abbr>' . $tr . '</p>'
+		. '<p class="uf-meta uf-wx-note">Many anglers note pressure changes alongside their catches. It\'s a guide only, not a prediction.</p>';
 }
 
 /**
