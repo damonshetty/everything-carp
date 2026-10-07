@@ -42,6 +42,10 @@ function ukfd_listing_ctx() {
 		$sql = str_replace( array( 'SQL_CALC_FOUND_ROWS', "{$wpdb->posts}.*", "{$t}.*" ), array( '', "{$wpdb->posts}.ID", "{$t}.latitude" ), $sql );
 		$ids = array_map( 'intval', (array) $wpdb->get_col( $sql ) );
 	}
+	// 1.5.59: ambiguous place only (two Bangors) — area cards stay; no fuzzy free-text venue list.
+	if ( ! empty( $GLOBALS['ukfd_intent']['ambig_only'] ) ) {
+		$ids = array();
+	}
 	$total = count( $ids );
 
 	// Stats for the intro (only stored facts).

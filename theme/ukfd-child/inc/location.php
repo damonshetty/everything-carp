@@ -749,6 +749,7 @@ add_action( 'shutdown', function () {
 /**
  * 1.5.55: the four UK nations with venue counts, the current one marked (country hubs and the home page).
  * Only nations with at least one published venue are linked.
+ * 1.5.59: always from live ukfd_country_counts() (same source as home uf-nations) — not the 12h home_data cache.
  */
 function ukfd_country_switcher( $current = '', $label = 'UK nations' ) {
 	$li = '';
@@ -801,9 +802,14 @@ add_action( 'template_redirect', function () {
 	$country = sanitize_title( $parts[1] );
 	$known   = array_map( 'strval', (array) $wpdb->get_col( 'SELECT DISTINCT country_slug FROM ' . GEODIR_LOCATIONS_TABLE ) );
 	if ( ! in_array( $country, $known, true ) ) {
+		// 1.5.59: /location/uk/ (and bare UK aliases) → home country browse, not England.
+		if ( in_array( $country, array( 'uk', 'united-kingdom', 'great-britain', 'gb' ), true ) ) {
+			wp_safe_redirect( home_url( '/' ), 301, 'UKFD' );
+			exit;
+		}
 		$calias = array( 'ni' => 'northern-ireland', 'n-ireland' => 'northern-ireland', 'cymru' => 'wales', 'alba' => 'scotland' );
 		$to     = isset( $calias[ $country ] ) && in_array( $calias[ $country ], $known, true ) ? home_url( user_trailingslashit( 'location/' . $calias[ $country ] ) ) : $england;
-		wp_safe_redirect( $to, 301, 'UKFD' ); // 1.5.45: /location/uk/ etc. go to England in one 301
+		wp_safe_redirect( $to, 301, 'UKFD' );
 		exit;
 	}
 	if ( count( $parts ) < 3 || '' === $parts[2] || 'page' === $parts[2] ) {

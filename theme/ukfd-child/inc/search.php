@@ -28,7 +28,7 @@ function ukfd_sidx_sig() {
 	// 1.5.47: the club index (club hubs, inc/club-search.php) rides in the same file, so its checksum is part of the version.
 	$ch  = function_exists( 'ukfd_club_search_index' ) ? ukfd_club_search_index()['h'] : '';
 	$gz  = UKFD_DIR . '/inc/data/uk-places-nations.php'; // 1.5.55: the places gazetteer rides in the index too
-	$sig = substr( md5( ( $row['n'] ?? 0 ) . ':' . ( $row['x'] ?? 0 ) . ':5:' . $ch . ':' . ( is_file( $gz ) ? filemtime( $gz ) : 0 ) ), 0, 10 ); // 1.5.48: ':4:' = index with lakes, areas and search synonyms; 1.5.55 ':5:' = areas in all four nations
+	$sig = substr( md5( ( $row['n'] ?? 0 ) . ':' . ( $row['x'] ?? 0 ) . ':6:' . $ch . ':' . ( is_file( $gz ) ? filemtime( $gz ) : 0 ) ), 0, 10 ); // 1.5.48: ':4:' = index with lakes, areas and search synonyms; 1.5.55 ':6:' = 1.5.59 NI short county aliases (Down, Antrim)
 	set_transient( 'ukfd_sidx_sig', $sig, MINUTE_IN_SECONDS );
 	return $sig;
 }

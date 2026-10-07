@@ -446,10 +446,22 @@ function ukfd_render_club_hub( $gi, $slug ) {
 			$dayn++;
 		}
 	}
-	if ( ukfd_club_membership_confirmed( $slug ) ) {
+	// 1.5.59: also firm when every listed water is the same club and members_only (no day-ticket waters).
+	$all_mo = $total > 0 && 0 === $dayn;
+	if ( $all_mo ) {
+		foreach ( $ordered as $oid ) {
+			if ( 'members_only' !== ( $rows[ $oid ]['booking_type'] ?? '' ) ) {
+				$all_mo = false;
+				break;
+			}
+		}
+	}
+	if ( ukfd_club_membership_confirmed( $slug ) || $all_mo ) {
 		$intro_cover = 'One ' . $name . ' membership covers all of them.';
 		if ( $dayn ) {
 			$intro_cover .= ' Non-members can buy day tickets on ' . ( $dayn === $total ? 'all of them' : number_format_i18n( $dayn ) . ' of them' ) . '.';
+		} elseif ( $all_mo ) {
+			$intro_cover .= ' These waters are members only.';
 		}
 	} else {
 		$intro_cover = 'Where the club says so, one membership covers these waters.';

@@ -185,16 +185,38 @@ function ukfd_sp_area_rows() {
 	}
 	foreach ( $alias as $al ) {
 		$k = $key( $al[0], $al[2] );
-		if ( null === $al[1] || isset( $at[ $k ] ) ) {
-			continue; // no target (no venues there yet) or the name is already a row of its own
+		if ( null === $al[1] ) {
+			continue; // no target (no venues there yet)
+		}
+		$t = $out[ $al[1] ];
+		// 1.5.59: NI short county aliases beat a same-named town/place row ("Antrim" town vs County Antrim).
+		if ( isset( $at[ $k ] ) ) {
+			$exist = $out[ $at[ $k ] ];
+			if ( ukfd_sp_area_rank( $t ) >= ukfd_sp_area_rank( $exist ) ) {
+				continue; // existing row is equal or better (country/county/town page)
+			}
+			// Replace the weaker row's slot in the name map with an alias pointing at the county.
+			$at[ $k ] = count( $out );
+			$out[]    = array( $al[0], $t[1], $t[2], $t[3], $t[4], $t[5], $t[6] ?? null, $t[7] ?? null, $t[0], $al[1] );
+			continue;
 		}
 		$at[ $k ] = count( $out );
-		$t        = $out[ $al[1] ];
 		$out[]    = array( $al[0], $t[1], $t[2], $t[3], $t[4], $t[5], $t[6] ?? null, $t[7] ?? null, $t[0], $al[1] );
 	}
 	return $out;
 }
 /** 1.5.57: alias => array( target name, country ). Country typos, Ireland→NI, NI county forms, Welsh names. "Derry"/"Londonderry" alone stay the city (gazetteer). */
+
+/** 1.5.59: bare NI county tokens that must resolve to the county hub (not a same-named town). */
+function ukfd_sp_ni_short_counties() {
+	return array(
+		'down' => 'County Down',
+		'antrim' => 'County Antrim',
+		'armagh' => 'County Armagh',
+		'tyrone' => 'County Tyrone',
+		'fermanagh' => 'County Fermanagh',
+	);
+}
 function ukfd_sp_area_aliases() {
 	$ni = 'Northern Ireland';
 	$derry = 'County Derry / Londonderry';
@@ -234,6 +256,7 @@ function ukfd_sp_area_aliases() {
 		'Armagh'              => array( 'County Armagh', $ni ),
 		'Co Armagh'           => array( 'County Armagh', $ni ),
 		'Co. Armagh'          => array( 'County Armagh', $ni ),
+		'Down'                => array( 'County Down', $ni ),
 		'Co Down'             => array( 'County Down', $ni ),
 		'Co. Down'            => array( 'County Down', $ni ),
 		'Fermanagh'           => array( 'County Fermanagh', $ni ),
@@ -971,9 +994,10 @@ function ukfd_sp_no_results( $kw, $c = null ) {
 	$kw   = trim( (string) $kw );
 	$im   = UKFD_URI . '/assets/img/';
 	$secs = '';
+	$ambig = ! empty( $GLOBALS['ukfd_intent']['ambig_only'] );
 	$surl = function ( $s ) { return add_query_arg( array( 'geodir_search' => 1, 'stype' => 'gd_place', 's' => rawurlencode( $s ) ), ukfd_search_url() ); };
 	$li   = function ( $url, $name, $meta ) { return '<li><a href="' . esc_url( $url ) . '">' . esc_html( $name ) . '</a>' . ( '' !== $meta ? ' <span>' . esc_html( $meta ) . '</span>' : '' ) . '</li>'; };
-	if ( '' !== $kw ) {
+	if ( '' !== $kw && ! $ambig ) {
 		$fix = ukfd_sp_spell( $kw );
 		if ( '' !== $fix ) {
 			$secs .= '<p class="uf-dymq">Did you mean <a href="' . esc_url( $surl( $fix ) ) . '">' . esc_html( $fix ) . '</a>?</p>';
@@ -1029,9 +1053,10 @@ function ukfd_sp_no_results( $kw, $c = null ) {
 			$nat[] = '<a href="' . esc_url( ukfd_country_url( $name ) ) . '">' . esc_html( $name ) . '</a>';
 		}
 	}
+	$empty_h = $ambig ? 'Pick one of the places above to see its venues.' : 'No bites here. Try a different spelling or widen your filters.';
 	return '<div class="uf-empty uf-nores">'
 		. '<img class="uf-mascot" src="' . esc_url( $im . 'mascot-noresults.webp' ) . '" srcset="' . esc_url( $im . 'mascot-noresults.webp' ) . ' 280w, ' . esc_url( $im . 'mascot-noresults-400.webp' ) . ' 400w, ' . esc_url( $im . 'mascot-noresults-2x.webp' ) . ' 560w" sizes="(max-width: 600px) 170px, 200px" width="280" height="316" alt="" decoding="async">'
-		. '<div class="uf-nores-t"><p class="uf-nores-h">No bites here. Try a different spelling or widen your filters.</p>'
+		. '<div class="uf-nores-t"><p class="uf-nores-h">' . esc_html( $empty_h ) . '</p>'
 		. $secs
 		. '<p class="uf-nores-links">' . implode( ' ', $links ) . '</p>'
 		. ( $nat ? '<p class="uf-nores-nat">Browse by county or council area: ' . implode( ' · ', $nat ) . '</p>' : '' ) . '</div></div>';
@@ -1188,6 +1213,18 @@ function ukfd_sp_area_resolve( $norm ) {
 		return null;
 	}
 	$A = ukfd_sp_area_names();
+	// 1.5.59: bare NI county token always prefers the county hub row.
+	$ni_short = ukfd_sp_ni_short_counties();
+	if ( isset( $ni_short[ $norm ] ) ) {
+		$want = implode( ' ', ukfd_fz_tokens( $ni_short[ $norm ], true ) );
+		if ( isset( $A[ $want ] ) ) {
+			$a = $A[ $want ];
+			if ( $want !== $norm ) {
+				$GLOBALS['ukfd_area_fuzzy'] = array( $norm, $a[8] ?? $a[0] );
+			}
+			return $a;
+		}
+	}
 	if ( isset( $A[ $norm ] ) ) {
 		$a   = $A[ $norm ];
 		$can = implode( ' ', ukfd_fz_tokens( $a[8] ?? $a[0], true ) );
@@ -1287,7 +1324,8 @@ function ukfd_sp_intent( $q ) {
 				break;
 			}
 			// 1.5.57: close spelling of a country / county / town (or ambiguous Bangor-style hits).
-			if ( ! $place && ( $l > 1 || strlen( $p ) >= 5 ) ) {
+			// 1.5.59: also exact short NI county tokens ("Down", "Antrim") — strlen 4–7 singles.
+			if ( ! $place && ( $l > 1 || strlen( $p ) >= 5 || isset( ukfd_sp_ni_short_counties()[ $p ] ) || ( 1 === $l && strlen( $p ) >= 4 && isset( $A[ $p ] ) ) ) ) {
 				$ra = ukfd_sp_area_resolve( $p );
 				if ( $ra || ! empty( $GLOBALS['ukfd_area_fuzzy_ambig'] ) ) {
 					$best = $l;
@@ -1386,7 +1424,8 @@ function ukfd_sp_intent( $q ) {
 	if ( 1 === $nt && isset( $f['type']['trout'] ) && in_array( $n, array( 'trout', 'fly', 'game' ), true ) ) {
 		return null;
 	}
-	if ( ! $place && ! $nm && ! $f && ( '' !== $kws || $nign ) ) {
+	// 1.5.59: keep intent for ambiguous place names ("Bangor") so ambig_only can suppress fuzzy free-text.
+	if ( ! $place && ! $nm && ! $f && ( '' !== $kws || $nign ) && ! $amb_p ) {
 		return null; // only filler dropped ("linear fisheries", "oxlease lake"), or words we have no field for ("pole fishing", "silvers"): plain text search
 	}
 	if ( $place && ! $f && ! $nm && '' === $kws && ! $nfill && 'country' !== $place['type'] ) { // a nation name is always the nation ("England", not "Forestry England")
@@ -1429,6 +1468,8 @@ function ukfd_sp_intent( $q ) {
 		}
 	}
 	$fuzzy = $GLOBALS['ukfd_area_fuzzy'] ?? null;
+	// 1.5.59: whole query is an ambiguous place name (two Bangors) — show area cards only, no fuzzy free-text venues.
+	$ambig_only = $amb_p && ! $place && ! $nm && ! $f && '' !== $kws && ! $nint;
 	return $memo[ $q ] = array(
 		'orig'       => $q,
 		'kw'         => $kws,
@@ -1438,6 +1479,7 @@ function ukfd_sp_intent( $q ) {
 		'only_fill'  => ! $place && ! $nm && ! $f && '' === $kws,
 		'card'       => $place && ! empty( $place['area'] ) && in_array( $place['type'], array( 'county', 'town', 'country' ), true ) ? $place['label'] : '',
 		'place_fix' => ( $fuzzy && $place ) ? array( 'from' => $q, 'to' => $place['label'] ) : null,
+		'ambig_only' => $ambig_only,
 	);
 }
 
@@ -1499,6 +1541,20 @@ add_action( 'geodir_after_pre_get_posts', function () {
 		add_filter( 'posts_orderby', 'ukfd_sp_town_first', 30, 2 );
 	}
 } );
+/** 1.5.59: ambiguous place name only (two Bangors) — show area cards, suppress fuzzy free-text venue list. */
+add_filter( 'the_posts', function ( $posts, $q ) {
+	$x = $GLOBALS['ukfd_intent'] ?? null;
+	if ( ! $x || empty( $x['ambig_only'] ) || ! $q instanceof WP_Query ) {
+		return $posts;
+	}
+	if ( ! $q->get( 'geodir_search' ) && empty( $_GET['geodir_search'] ) ) {
+		return $posts;
+	}
+	$q->found_posts   = 0;
+	$q->post_count    = 0;
+	$q->max_num_pages = 0;
+	return array();
+}, 50, 2 );
 function ukfd_sp_town_first( $orderby, $q ) {
 	$x = $GLOBALS['ukfd_intent'] ?? null;
 	if ( ! $x || ! $q->is_main_query() || empty( $x['place'] ) || ! in_array( $x['place']['type'], array( 'town', 'place' ), true ) || ! in_array( $_REQUEST['sort_by'] ?? 'distance_asc', array( '', 'distance_asc' ), true ) ) {
@@ -1513,6 +1569,9 @@ function ukfd_sp_intent_note( $c, $keep ) {
 	$x = $GLOBALS['ukfd_intent'] ?? null;
 	if ( ! $x || ! empty( $c['loc'] ) || ! empty( $x['place'] ) ) {
 		return '';
+	}
+	if ( ! empty( $x['ambig_only'] ) ) {
+		return '<p class="uf-nudge">More than one place matches that name — pick one of the areas above to see its venues.</p>';
 	}
 	if ( $x['nm'] ) {
 		return '<div class="uf-nearp uf-intentp"><p><b>Venues near you?</b> Tap Near me to sort these by distance. Your browser asks first, and your location is only used for this search.</p><button type="button" class="uf-btn green" data-uf-near data-uf-near-auto data-uf-keep="' . esc_attr( $keep ) . '">' . ukfd_icon( 'pin' ) . 'Near me</button></div>';

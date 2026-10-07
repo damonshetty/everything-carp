@@ -118,6 +118,8 @@ function ukfd_home_data() {
 		}
 	}
 	$d['recent'] = $recent;
+	// 1.5.59: same live nation counts as hub uf-nations strip (snapshot with this cache).
+	$d['nations'] = function_exists( 'ukfd_country_counts' ) ? ukfd_country_counts() : array();
 	set_transient( 'ukfd_home_data_v3', $d, 12 * HOUR_IN_SECONDS );
 	return $d;
 }

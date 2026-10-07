@@ -1094,8 +1094,15 @@ body:has(.uf-acct){background:var(--uf-cream)}
  .uf-mbar:has(> a:nth-child(4)){gap:6px;padding-left:8px;padding-right:8px}
  .uf-mbar:has(> a:nth-child(4)) a{font-size:13px;padding:6px 2px;letter-spacing:-.01em}
 }
-/* SHOULD-5: the Key button no longer sits on a two-line map caption */
+/* 1.5.59 REVIEW-1557 SHOULD-6: Key on its own row under the caption on phones (no overlap with two-line captions) */
 .uf-loc-mapwrap .uf-loc-mapcap{padding-right:72px;min-height:28px}
+@media (max-width:760px){
+ .uf-loc-mapwrap{display:flex;flex-direction:column}
+ .uf-loc-mapwrap .uf-loc-mapcap{padding-right:0;order:1;min-height:0}
+ .uf-loc-mapwrap .uf-keyb{position:static;align-self:flex-end;order:2;margin:0 0 8px;top:auto;right:auto}
+ .uf-loc-mapwrap .uf-key{position:static;align-self:flex-end;order:3;top:auto;right:auto;margin:0 0 8px}
+ .uf-loc-mapwrap .uf-lmap,.uf-loc-mapwrap .uf-loc-map{order:4}
+}
 /* SHOULD-10: club hub skip-map link matches the location hubs */
 .uf-club-page .uf-skipmap{margin:0 0 10px}
 .uf-club-page .uf-skipmap a{font-weight:800;font-size:14px;color:#1f5a35;text-decoration:underline}

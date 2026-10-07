@@ -10,7 +10,7 @@
  */
 defined( 'ABSPATH' ) || exit;
 
-define( 'UKFD_VER', '1.5.58' );
+define( 'UKFD_VER', '1.5.59' );
 define( 'UKFD_DIR', get_stylesheet_directory() );
 define( 'UKFD_URI', get_stylesheet_directory_uri() );
 
@@ -26,7 +26,7 @@ require_once UKFD_DIR . '/inc/notes.php';
 require_once UKFD_DIR . '/inc/venue.php';
 require_once UKFD_DIR . '/inc/clubs.php';
 require_once UKFD_DIR . '/inc/booking.php';
-require_once UKFD_DIR . '/inc/weather.php'; // 1.5.58 weather box + status badges
+require_once UKFD_DIR . '/inc/weather.php'; // 1.5.59 weather box + status badges
 require_once UKFD_DIR . '/inc/account.php';
 require_once UKFD_DIR . '/inc/reports.php';
 require_once UKFD_DIR . '/inc/search.php';
