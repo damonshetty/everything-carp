@@ -194,30 +194,69 @@ function ukfd_sp_area_rows() {
 	}
 	return $out;
 }
-/** 1.5.55+: alias => array( target name, country ). NI county display name is "County Derry / Londonderry"; "Derry" / "Londonderry" alone stay the city (gazetteer). */
+/** 1.5.57: alias => array( target name, country ). Country typos, Ireland→NI, NI county forms, Welsh names. "Derry"/"Londonderry" alone stay the city (gazetteer). */
 function ukfd_sp_area_aliases() {
 	$ni = 'Northern Ireland';
 	$derry = 'County Derry / Londonderry';
+	$w = 'Wales';
+	$s = 'Scotland';
+	$e = 'England';
 	return array(
-		'NI'                 => array( $ni, $ni ),
-		'N Ireland'          => array( $ni, $ni ),
-		'Norn Iron'          => array( $ni, $ni ),
-		'Cymru'              => array( 'Wales', 'Wales' ),
-		'Alba'               => array( 'Scotland', 'Scotland' ),
-		'Co Antrim'          => array( 'County Antrim', $ni ),
-		'Armagh'             => array( 'County Armagh', $ni ),
-		'Co Armagh'          => array( 'County Armagh', $ni ),
-		'Co Down'            => array( 'County Down', $ni ),
-		'Fermanagh'          => array( 'County Fermanagh', $ni ),
-		'Co Fermanagh'       => array( 'County Fermanagh', $ni ),
-		'Tyrone'             => array( 'County Tyrone', $ni ),
-		'Co Tyrone'          => array( 'County Tyrone', $ni ),
-		'County Londonderry' => array( $derry, $ni ),
-		'Co Londonderry'     => array( $derry, $ni ),
-		'County Derry'       => array( $derry, $ni ),
-		'Co Derry'           => array( $derry, $ni ),
-		'Ynys Mon'           => array( 'Isle of Anglesey', 'Wales' ),
-		'Anglesey'           => array( 'Isle of Anglesey', 'Wales' ),
+		'NI'                  => array( $ni, $ni ),
+		'N Ireland'           => array( $ni, $ni ),
+		'N. Ireland'          => array( $ni, $ni ),
+		'Norn Iron'           => array( $ni, $ni ),
+		'Ireland'             => array( $ni, $ni ),
+		'Northern Irland'     => array( $ni, $ni ),
+		'Nothern Ireland'     => array( $ni, $ni ),
+		'Northen Ireland'     => array( $ni, $ni ),
+		'Nortern Ireland'     => array( $ni, $ni ),
+		'Northern Ireleand'   => array( $ni, $ni ),
+		'Northern Irelands'   => array( $ni, $ni ),
+		'Nothren Ireland'     => array( $ni, $ni ),
+		'Scottland'           => array( $s, $s ),
+		'Scotalnd'            => array( $s, $s ),
+		'Scotand'             => array( $s, $s ),
+		'Scotladn'            => array( $s, $s ),
+		'Walse'               => array( $w, $w ),
+		'Walesa'              => array( $w, $w ),
+		'Waels'               => array( $w, $w ),
+		'Engand'              => array( $e, $e ),
+		'Englnd'              => array( $e, $e ),
+		'Engalnd'             => array( $e, $e ),
+		'Enlgand'             => array( $e, $e ),
+		'Cymru'               => array( $w, $w ),
+		'Alba'                => array( $s, $s ),
+		'Antrim'              => array( 'County Antrim', $ni ),
+		'Co Antrim'           => array( 'County Antrim', $ni ),
+		'Co. Antrim'          => array( 'County Antrim', $ni ),
+		'Antrimm'             => array( 'County Antrim', $ni ),
+		'Armagh'              => array( 'County Armagh', $ni ),
+		'Co Armagh'           => array( 'County Armagh', $ni ),
+		'Co. Armagh'          => array( 'County Armagh', $ni ),
+		'Co Down'             => array( 'County Down', $ni ),
+		'Co. Down'            => array( 'County Down', $ni ),
+		'Fermanagh'           => array( 'County Fermanagh', $ni ),
+		'Co Fermanagh'        => array( 'County Fermanagh', $ni ),
+		'Co. Fermanagh'       => array( 'County Fermanagh', $ni ),
+		'Fermanaugh'          => array( 'County Fermanagh', $ni ),
+		'Tyrone'              => array( 'County Tyrone', $ni ),
+		'Co Tyrone'           => array( 'County Tyrone', $ni ),
+		'Co. Tyrone'          => array( 'County Tyrone', $ni ),
+		'County Londonderry'  => array( $derry, $ni ),
+		'Co Londonderry'      => array( $derry, $ni ),
+		'Co. Londonderry'     => array( $derry, $ni ),
+		'County Derry'        => array( $derry, $ni ),
+		'Co Derry'            => array( $derry, $ni ),
+		'Co. Derry'           => array( $derry, $ni ),
+		'Ynys Mon'            => array( 'Isle of Anglesey', $w ),
+		'Ynys Môn'            => array( 'Isle of Anglesey', $w ),
+		'Anglesey'            => array( 'Isle of Anglesey', $w ),
+		'Caerdydd'            => array( 'Cardiff', $w ),
+		'Abertawe'            => array( 'Swansea', $w ),
+		'Gwwynedd'            => array( 'Gwynedd', $w ),
+		'Gwyned'              => array( 'Gwynedd', $w ),
+		'Highlands'           => array( 'Highland', $s ),
 	);
 }
 /** 1.5.55: gazetteer rows [name, kind, parent, country, lat, lon, aliases] (inc/data/uk-places-nations.php). */
@@ -751,9 +790,20 @@ function ukfd_sp_lake_note( $pid, $c ) {
 	return '<p class="uf-lakehit">' . ukfd_icon( 'lake' ) . '<span>' . ( 1 === count( $names ) ? 'Has a lake called ' : 'Has lakes called ' ) . '<b>' . implode( '</b> and <b>', array_map( 'esc_html', $names ) ) . '</b></span></p>';
 }
 
-/** Above the results: "Includes close spellings, such as “linear”." */
+/** Above the results: place typo note, synonym note, or venue-name close spellings. */
 function ukfd_sp_fix_note( $c ) {
-	if ( empty( $c['search'] ) || '' === (string) ( $c['kw'] ?? '' ) || 1 !== (int) ( $c['paged'] ?? 1 ) ) {
+	if ( 1 !== (int) ( $c['paged'] ?? 1 ) ) {
+		return '';
+	}
+	$ix = $GLOBALS['ukfd_intent'] ?? null;
+	if ( ! empty( $ix['place_fix'] ) ) {
+		$from = $ix['place_fix']['from'];
+		$to   = $ix['place_fix']['to'];
+		if ( ukfd_fz_norm( $from ) !== ukfd_fz_norm( $to ) ) {
+			return '<p class="uf-fixq">Showing results for <b>' . esc_html( $to ) . '</b> (from “' . esc_html( $from ) . '”).</p>';
+		}
+	}
+	if ( empty( $c['search'] ) || '' === (string) ( $c['kw'] ?? '' ) ) {
 		return '';
 	}
 	$x = ukfd_kw_extra( $c['kw'] );
@@ -796,7 +846,7 @@ function ukfd_sp_area_match_run( $q, $suggest, $max ) {
 			$s = 1;
 		} elseif ( $suggest && $ln >= 4 && strlen( $an ) > $ln && 0 === strncmp( $an, $n, $ln ) ) {
 			$s = 0.9;
-		} elseif ( $ln >= 5 && $an[0] === $n[0] && ukfd_fz_osa( $n, $an, $ln >= 9 ? 2 : 1 ) <= ( $ln >= 9 ? 2 : 1 ) ) {
+		} elseif ( $ln >= 5 && ( $an[0] === $n[0] || ( isset( $an[1], $n[1] ) && $an[1] === $n[1] ) ) && ukfd_fz_osa( $n, $an, $ln >= 7 ? 2 : 1 ) <= ( $ln >= 7 ? 2 : 1 ) ) {
 			$s = 0.8;
 		}
 		if ( $s ) {
@@ -819,11 +869,21 @@ function ukfd_sp_area_match_run( $q, $suggest, $max ) {
  */
 function ukfd_sp_area_cards( $kw, $args = array(), $skip = '' ) {
 	$hits = array_filter( ukfd_sp_area_match( $kw, false, 3 ), function ( $x ) { return 1 === $x[1]; } );
-	if ( ! $hits ) { // 1.5.55: "carp bangor" => both Bangors
+	if ( ! $hits ) {
 		$amb = ukfd_sp_area_ambig();
 		foreach ( ukfd_fz_tokens( $kw, true ) as $t ) {
 			foreach ( $amb[ $t ] ?? array() as $a ) {
 				$hits[] = array( $a, 1 );
+			}
+		}
+	}
+	if ( ! $hits ) { // 1.5.57: unique or ambiguous close spellings ("Enniskilen", "Bangorr")
+		$a = ukfd_sp_area_resolve( implode( ' ', ukfd_fz_tokens( $kw, true ) ) );
+		if ( $a ) {
+			$hits[] = array( $a, 0.8 );
+		} elseif ( ! empty( $GLOBALS['ukfd_area_fuzzy_ambig'] ) ) {
+			foreach ( $GLOBALS['ukfd_area_fuzzy_ambig'] as $row ) {
+				$hits[] = array( $row, 0.8 );
 			}
 		}
 	}
@@ -1025,6 +1085,8 @@ function ukfd_sp_intent_words() {
 	}
 	$set( 'sp', 'crucian', array( 'crucians', 'crucian carp' ) );
 	$set( 'sp', 'catfish', array( 'cats', 'cat', 'cat fish', 'wels' ) );
+	$set( 'sp', 'carp', array( 'carping', 'carps' ) );
+	$set( 'sp', 'pike', array( 'piking' ) );
 	$set( 'spc', 'carp', array( 'specimen', 'specimens', 'specimen carp', 'big carp', '20lb', '30lb', '40lb', '20lb carp', '30lb carp', '40lb carp' ) ); // carp + Specimen waters
 	$set( 'yes', 'spec', array( 'big', 'specimen waters' ) );
 	$set( 'yes', 'book', array( 'book online', 'online booking', 'book', 'booking online' ) );
@@ -1041,7 +1103,7 @@ function ukfd_sp_intent_words() {
 	$set( 'yes', 'night', array( 'night', 'nights', 'overnight', 'overnighter', '24 hour', '24 hours', '24hr', '24h', 'night fishing' ) );
 	$set( 'yes', 'match', array( 'match', 'matches', 'competition', 'competitions', 'comp', 'comps' ) );
 	$set( 'yes', 'stay', array( 'stay', 'accommodation', 'holiday', 'holidays', 'places to stay', 'place to stay' ) );
-	$set( 'yes', 'le10', array( 'cheap', 'cheapest', 'budget', 'under 10', 'under 10 pounds', '10 or less', 'less than 10', '10 or under' ) );
+	$set( 'yes', 'le10', array( 'cheap', 'cheapest', 'budget', 'under 10', 'under 10 pounds', 'under ten', '10 or less', 'less than 10', '10 or under', '£10 or less', 'under £10' ) );
 	$set( 'fac', 'toilets', array( 'toilets', 'toilet', 'loo', 'loos', 'wc' ) );
 	$set( 'fac', 'cafe', array( 'cafe', 'cafes', 'food', 'restaurant', 'refreshments', 'breakfast' ) );
 	$set( 'fac', 'tackle_shop', array( 'tackle shop', 'tackle shops', 'tackle', 'shop' ) );
@@ -1114,6 +1176,60 @@ function ukfd_sp_area_ambig() {
  * Otherwise array( 'orig', 'kw', 'f' => GET filters, 'place' => array( type town|county|pc, label, lat, lon, area ) | null,
  * 'nm' => near me, 'only_fill' ).
  */
+
+/**
+ * 1.5.57: resolve a normalised place phrase to one area row.
+ * Exact name first; else a unique high-confidence fuzzy hit (score >= 0.8).
+ * Returns null when ambiguous (e.g. two Bangors). Sets $GLOBALS['ukfd_area_fuzzy'] when corrected.
+ */
+function ukfd_sp_area_resolve( $norm ) {
+	$norm = trim( (string) $norm );
+	if ( '' === $norm || strlen( $norm ) < 3 ) {
+		return null;
+	}
+	$A = ukfd_sp_area_names();
+	if ( isset( $A[ $norm ] ) ) {
+		$a   = $A[ $norm ];
+		$can = implode( ' ', ukfd_fz_tokens( $a[8] ?? $a[0], true ) );
+		if ( $can !== $norm ) {
+			$GLOBALS['ukfd_area_fuzzy'] = array( $norm, $a[8] ?? $a[0] );
+		}
+		return $a;
+	}
+	if ( strlen( $norm ) < 5 && false === strpos( $norm, ' ' ) ) {
+		return null;
+	}
+	$hits = array_values( array_filter( ukfd_sp_area_match( $norm, false, 6 ), function ( $x ) {
+		return $x[1] >= 0.8;
+	} ) );
+	if ( ! $hits ) {
+		return null;
+	}
+	$top  = $hits[0][1];
+	$tops = array_values( array_filter( $hits, function ( $x ) use ( $top ) {
+		return abs( $x[1] - $top ) < 0.01;
+	} ) );
+	$by = array();
+	foreach ( $tops as $h ) {
+		$a          = $h[0];
+		$key        = ( $a[8] ?? $a[0] ) . '|' . $a[5] . '|' . (int) $a[4];
+		$by[ $key ] = $a;
+	}
+	if ( 1 === count( $by ) ) {
+		$a = reset( $by );
+		$GLOBALS['ukfd_area_fuzzy'] = array( $norm, $a[8] ?? $a[0] );
+		return $a;
+	}
+	$names = array_unique( array_map( function ( $a ) {
+		return implode( ' ', ukfd_fz_tokens( $a[8] ?? $a[0], true ) );
+	}, array_values( $by ) ) );
+	if ( 1 === count( $names ) ) {
+		$GLOBALS['ukfd_area_fuzzy_ambig'] = array_values( $by );
+		$GLOBALS['ukfd_area_fuzzy']         = array( $norm, reset( $names ) );
+	}
+	return null;
+}
+
 function ukfd_sp_intent( $q ) {
 	static $memo = array();
 	$q = trim( preg_replace( '/\s+/', ' ', (string) $q ) );
@@ -1121,6 +1237,7 @@ function ukfd_sp_intent( $q ) {
 		return $memo[ $q ];
 	}
 	$memo[ $q ] = null;
+	unset( $GLOBALS['ukfd_area_fuzzy'], $GLOBALS['ukfd_area_fuzzy_ambig'] );
 	$n = ukfd_fz_norm( $q );
 	if ( '' === $n || mb_strlen( $q ) > 80 || ukfd_pc_parse( $q ) || isset( ukfd_sp_synonyms()[ $n ] ) ) {
 		return null;
@@ -1169,6 +1286,15 @@ function ukfd_sp_intent( $q ) {
 				$kind = 'a';
 				break;
 			}
+			// 1.5.57: close spelling of a country / county / town (or ambiguous Bangor-style hits).
+			if ( ! $place && ( $l > 1 || strlen( $p ) >= 5 ) ) {
+				$ra = ukfd_sp_area_resolve( $p );
+				if ( $ra || ! empty( $GLOBALS['ukfd_area_fuzzy_ambig'] ) ) {
+					$best = $l;
+					$kind = 'af';
+					break;
+				}
+			}
 		}
 		if ( ! $best ) {
 			$kw[] = $tk[ $i ];
@@ -1177,19 +1303,32 @@ function ukfd_sp_intent( $q ) {
 		}
 		$p  = implode( ' ', array_slice( $tk, $i, $best ) );
 		$i += $best;
-		if ( 'a' === $kind ) {
+		if ( 'a' === $kind || 'af' === $kind ) {
 			if ( isset( $AMB[ $p ] ) ) {
 				$kw[]  = $p;
 				$amb_p = true;
 				continue;
 			}
-			$a = $A[ $p ];
-			// 1.5.55: kinds 0 county / council area, 1 town page, 2 country (the nation filter), 3 place without a page (25 miles)
-			$place = array( 'type' => array( 'county', 'town', 'country', 'place' )[ (int) $a[4] ], 'label' => $a[8] ?? $a[0], 'area' => $a );
+			$a = ( 'af' === $kind ) ? ukfd_sp_area_resolve( $p ) : ( $A[ $p ] ?? null );
+			if ( ! $a ) {
+				if ( ! empty( $GLOBALS['ukfd_area_fuzzy_ambig'] ) ) {
+					$kw[]  = $p;
+					$amb_p = true;
+					continue;
+				}
+				$kw[] = $p;
+				continue;
+			}
+			$label = $a[8] ?? $a[0];
+			if ( implode( ' ', ukfd_fz_tokens( $label, true ) ) !== $p ) {
+				$GLOBALS['ukfd_area_fuzzy'] = array( $p, $label );
+			}
+			// 1.5.55/1.5.57: county / town / country / place
+			$place = array( 'type' => array( 'county', 'town', 'country', 'place' )[ (int) $a[4] ], 'label' => $label, 'area' => $a );
 			if ( 'place' === $place['type'] ) {
 				$place['lat']  = (float) $a[6];
 				$place['lon']  = (float) $a[7];
-				$place['dist'] = (int) $a[3] ?: 25; // 50 for the biggest areas (Dyfed, Highland ...)
+				$place['dist'] = (int) $a[3] ?: 25;
 			}
 			continue;
 		}
@@ -1241,8 +1380,11 @@ function ukfd_sp_intent( $q ) {
 	}
 	$kws = implode( ' ', $kw );
 	// Keep plain keyword searches as they are.
-	if ( 1 === $nt && ( isset( $f['species'] ) || isset( $f['type']['trout'] ) ) ) {
-		return null; // "carp", "trout", "fly"
+	if ( 1 === $nt && isset( $f['species'] ) && ( $n === $f['species'] || isset( ukfd_species_options()[ $n ] ) ) ) {
+		return null; // "carp" alone stays keyword; "carping" keeps the carp filter
+	}
+	if ( 1 === $nt && isset( $f['type']['trout'] ) && in_array( $n, array( 'trout', 'fly', 'game' ), true ) ) {
+		return null;
 	}
 	if ( ! $place && ! $nm && ! $f && ( '' !== $kws || $nign ) ) {
 		return null; // only filler dropped ("linear fisheries", "oxlease lake"), or words we have no field for ("pole fishing", "silvers"): plain text search
@@ -1286,14 +1428,16 @@ function ukfd_sp_intent( $q ) {
 			$f[ $k ] = array_values( $f[ $k ] );
 		}
 	}
+	$fuzzy = $GLOBALS['ukfd_area_fuzzy'] ?? null;
 	return $memo[ $q ] = array(
-		'orig'      => $q,
-		'kw'        => $kws,
-		'f'         => $f,
-		'place'     => $place,
-		'nm'        => $nm,
-		'only_fill' => ! $place && ! $nm && ! $f && '' === $kws,
-		'card'      => $place && ! empty( $place['area'] ) && in_array( $place['type'], array( 'county', 'town', 'country' ), true ) ? $place['label'] : '', // 1.5.55
+		'orig'       => $q,
+		'kw'         => $kws,
+		'f'          => $f,
+		'place'      => $place,
+		'nm'         => $nm,
+		'only_fill'  => ! $place && ! $nm && ! $f && '' === $kws,
+		'card'       => $place && ! empty( $place['area'] ) && in_array( $place['type'], array( 'county', 'town', 'country' ), true ) ? $place['label'] : '',
+		'place_fix' => ( $fuzzy && $place ) ? array( 'from' => $q, 'to' => $place['label'] ) : null,
 	);
 }
 

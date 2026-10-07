@@ -272,8 +272,8 @@
 		if ( ln < 3 || ! idx.a || ! idx.a.length ) { return out; }
 		areaList( P );
 		P.areas.forEach( function ( a, k ) {
-			var an = P.an[ k ], s = 0, mx = ln >= 9 ? 2 : 1;
-			if ( an === n ) { s = 1; } else if ( suggest && ln >= 4 && an.length > ln && an.lastIndexOf( n, 0 ) === 0 ) { s = 0.9; } else if ( ln >= 5 && an[ 0 ] === n[ 0 ] && osa( n, an, mx ) <= mx ) { s = 0.8; }
+			var an = P.an[ k ], s = 0, mx = ln >= 7 ? 2 : 1;
+			if ( an === n ) { s = 1; } else if ( suggest && ln >= 4 && an.length > ln && an.lastIndexOf( n, 0 ) === 0 ) { s = 0.9; } else if ( ln >= 5 && ( an[ 0 ] === n[ 0 ] || ( an[ 1 ] && n[ 1 ] && an[ 1 ] === n[ 1 ] ) ) && osa( n, an, mx ) <= mx ) { s = 0.8; }
 			if ( s ) { out.push( { area: a, score: s } ); }
 		} );
 		if ( out.some( function ( x ) { return x.score === 1; } ) ) { out = out.filter( function ( x ) { return x.score === 1; } ); }
