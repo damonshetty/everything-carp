@@ -194,9 +194,10 @@ function ukfd_sp_area_rows() {
 	}
 	return $out;
 }
-/** 1.5.55: alias => array( target name, country ) for countries and the six NI counties (Derry names go to County Londonderry; "Derry" / "Londonderry" alone are the city, from the gazetteer). */
+/** 1.5.55+: alias => array( target name, country ). NI county display name is "County Derry / Londonderry"; "Derry" / "Londonderry" alone stay the city (gazetteer). */
 function ukfd_sp_area_aliases() {
 	$ni = 'Northern Ireland';
+	$derry = 'County Derry / Londonderry';
 	return array(
 		'NI'                 => array( $ni, $ni ),
 		'N Ireland'          => array( $ni, $ni ),
@@ -211,9 +212,10 @@ function ukfd_sp_area_aliases() {
 		'Co Fermanagh'       => array( 'County Fermanagh', $ni ),
 		'Tyrone'             => array( 'County Tyrone', $ni ),
 		'Co Tyrone'          => array( 'County Tyrone', $ni ),
-		'Co Londonderry'     => array( 'County Londonderry', $ni ),
-		'County Derry'       => array( 'County Londonderry', $ni ),
-		'Co Derry'           => array( 'County Londonderry', $ni ),
+		'County Londonderry' => array( $derry, $ni ),
+		'Co Londonderry'     => array( $derry, $ni ),
+		'County Derry'       => array( $derry, $ni ),
+		'Co Derry'           => array( $derry, $ni ),
 		'Ynys Mon'           => array( 'Isle of Anglesey', 'Wales' ),
 		'Anglesey'           => array( 'Isle of Anglesey', 'Wales' ),
 	);

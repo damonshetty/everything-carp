@@ -182,7 +182,7 @@ return array(
 	array( 'Antrim', 'town', 'County Antrim', 'Northern Ireland', 54.7151, -6.2192, array(), 25 ),
 	array( 'Dungannon', 'town', 'County Tyrone', 'Northern Ireland', 54.5039, -6.7704, array(), 25 ),
 	array( 'Strabane', 'town', 'County Tyrone', 'Northern Ireland', 54.8261, -7.4628, array(), 25 ),
-	array( 'Magherafelt', 'town', 'County Londonderry', 'Northern Ireland', 54.7545, -6.6078, array(), 25 ),
+	array( 'Magherafelt', 'town', 'County Derry / Londonderry', 'Northern Ireland', 54.7545, -6.6078, array(), 25 ),
 	array( 'Portrush', 'town', 'County Antrim', 'Northern Ireland', 55.2045, -6.6529, array(), 25 ),
 	array( 'Ballymoney', 'town', 'County Antrim', 'Northern Ireland', 55.0703, -6.5173, array(), 25 ),
 	array( 'Kilkeel', 'town', 'County Down', 'Northern Ireland', 54.0627, -6.006, array(), 25 ),
@@ -190,7 +190,7 @@ return array(
 	array( 'Comber', 'town', 'County Down', 'Northern Ireland', 54.5498, -5.7454, array(), 25 ),
 	array( 'Lisnaskea', 'town', 'County Fermanagh', 'Northern Ireland', 54.2519, -7.4425, array(), 25 ),
 	array( 'Irvinestown', 'town', 'County Fermanagh', 'Northern Ireland', 54.472, -7.6335, array(), 25 ),
-	array( 'Dungiven', 'town', 'County Londonderry', 'Northern Ireland', 54.9266, -6.9237, array(), 25 ),
+	array( 'Dungiven', 'town', 'County Derry / Londonderry', 'Northern Ireland', 54.9266, -6.9237, array(), 25 ),
 	array( 'Castlederg', 'town', 'County Tyrone', 'Northern Ireland', 54.7088, -7.5931, array(), 25 ),
 	array( 'Newtownabbey', 'town', 'County Antrim', 'Northern Ireland', 54.6779, -5.9249, array(), 25 ),
 );
