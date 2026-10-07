@@ -109,6 +109,18 @@ function ukfd_booking_vetted() {
 		1239 => 'https://www.fishingpassport.co.uk/fishing/reservoirs/talybont-reservoir', // Talybont Reservoir – Fishing Passport; read 7 Oct 2026
 		1241 => 'https://www.fishingpassport.co.uk/fishing/reservoirs/usk-reservoir', // Usk Reservoir – Fishing Passport; read 7 Oct 2026
 		1242 => 'https://www.llyncoronfishery.co.uk/product/day-permit/', // Llyn Coron – own WooCommerce day permit; read 7 Oct 2026
+		1140 => 'https://swimbooker.com/fishery/11343', // Heath Pond, Petersfield – Swimbooker, linked from petersfield-tc.gov.uk/fishing/; deep-link audit 7 Oct 2026 Part 8
+		// Overnight Part 9 (7 Oct 2026): Telford AA sibling venues — official club pages link Clubmate (same vetted URL as 746)
+		1188 => 'https://telfordanglingassociation.clubmate.co.uk/', // Castle, Dandy & Wide Waters (Telford AA) – Clubmate; official site links clubmate; Part 9 audit
+		1189 => 'https://telfordanglingassociation.clubmate.co.uk/', // Blue Pool & Randlay Pool (Telford AA)
+		1190 => 'https://telfordanglingassociation.clubmate.co.uk/', // Tee Lake & Dothill Pool (Telford AA)
+		1191 => 'https://telfordanglingassociation.clubmate.co.uk/', // Holmer Lake (Telford AA)
+		1192 => 'https://telfordanglingassociation.clubmate.co.uk/', // Horsehay Pool (Telford AA)
+		1193 => 'https://telfordanglingassociation.clubmate.co.uk/', // Little Apley Pool (Telford AA)
+		1194 => 'https://telfordanglingassociation.clubmate.co.uk/', // Mad Brook Pools (Telford AA)
+		1195 => 'https://telfordanglingassociation.clubmate.co.uk/', // Middle Pool (Telford AA)
+		1196 => 'https://telfordanglingassociation.clubmate.co.uk/', // Priorslee Flash (Telford AA)
+		1197 => 'https://telfordanglingassociation.clubmate.co.uk/', // Trench Pool (Telford AA)
 	);
 }
 
