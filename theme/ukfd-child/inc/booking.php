@@ -101,6 +101,14 @@ function ukfd_booking_vetted() {
 		865 => 'https://www.bigwellflyfishery.co.uk/book-your-days-fishing/', // Bigwell Fly Fishery – own booking page; REREAD-B3 link, reopened 30 Sep 2026; step JOIN-BTN-ROLLOUT
 		727 => 'https://www.gocatch.fish/profile/a695c580-2461-4a4d-ba02-ad42ad7631e1', // Gwinear Fishing Lakes – Catch ("Gwinear Fishery", TR8 5JX, 01637 210045, ticket booking); gwinear.com links only to the gocatch.fish homepage, so approved by Damon as an exception 1 Oct 2026, step DAMON-EXCEPTION
 		716 => 'https://www.penvosefarm.co.uk/book-fishing/', // Penvose Farm Fishing Lakes – own Book Fishing page (adult £10, child £7 day tickets), linked from penvosefarm.co.uk; read 1 Oct 2026; Damon approved 2 Oct 2026; step PENVOSE-BOOK
+		// Overnight 7 Oct 2026 — nations official booking pages confirmed on venue's own site (no invented deep links)
+		1243 => 'https://www.bangourtroutfishery.com/', // Bangour Trout Fishery – own site with Book Now booking calendars; read 7 Oct 2026
+		1250 => 'http://harperrig.com/day-permits', // Harperrig Reservoir – own Day Permits page (phone/card); read 7 Oct 2026
+		1252 => 'https://www.newmillfishery.com/fishing', // Newmill Trout Fishery – own fishing/prices page; read 7 Oct 2026
+		1232 => 'https://www.fishingpassport.co.uk/fishing/reservoirs/llwyn-on-reservoir', // Llwyn On – Fishing Passport reservoir booking; official passport page; read 7 Oct 2026
+		1239 => 'https://www.fishingpassport.co.uk/fishing/reservoirs/talybont-reservoir', // Talybont Reservoir – Fishing Passport; read 7 Oct 2026
+		1241 => 'https://www.fishingpassport.co.uk/fishing/reservoirs/usk-reservoir', // Usk Reservoir – Fishing Passport; read 7 Oct 2026
+		1242 => 'https://www.llyncoronfishery.co.uk/product/day-permit/', // Llyn Coron – own WooCommerce day permit; read 7 Oct 2026
 	);
 }
 

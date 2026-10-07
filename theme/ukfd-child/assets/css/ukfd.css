@@ -1306,3 +1306,11 @@ body.uf-hascbar .uf-foot{padding-bottom:90px}
 .comment-form .comment-form-cookies-consent .custom-control-input{flex:none;width:24px;height:24px;margin:0;float:none;position:static;opacity:1;cursor:pointer;accent-color:var(--uf-green)}
 .comment-form .comment-form-cookies-consent .custom-control-label{flex:1;min-width:0;margin:0;padding:1px 0 0;font-size:.9rem;line-height:1.5;font-weight:500;cursor:pointer}
 .comment-form .comment-form-cookies-consent .custom-control-label::before,.comment-form .comment-form-cookies-consent .custom-control-label::after{content:none}
+
+/* 1.5.58 — weather box + status badges */
+.uf-wx .uf-wx-days{list-style:none;margin:0;padding:0;display:grid;gap:.55rem}
+.uf-wx .uf-wx-days li{display:grid;grid-template-columns:5.5rem 1fr;grid-template-rows:auto auto;gap:.1rem .75rem;padding:.45rem .55rem;border:1px solid var(--uf-line,#e5e7eb);border-radius:8px;background:#fafbfc}
+.uf-wx-day{font-weight:600;grid-row:1/3;align-self:center}
+.uf-wx-lab{font-weight:500}
+.uf-wx-meta{font-size:.9em;color:var(--uf-muted,#64748b)}
+.uf-status{font-weight:600}

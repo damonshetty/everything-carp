@@ -932,6 +932,7 @@ function ukfd_render_venue() {
 	$cfull   = $ci && 'full' === $ci['scope'];
 	$dayt    = in_array( $r['booking_type'], array( 'walk_up', 'prebook' ), true );
 	$chips   = ukfd_closure_chip( $r ) . ukfd_membership_chip( $r );
+	$chips  .= function_exists( 'ukfd_status_badge_html' ) ? ukfd_status_badge_html( $r ) : ''; // 1.5.58 status badge
 	if ( ukfd_vtype( $r ) ) {
 		$vtl    = ( 'club_water' === $r['venue_type'] && $dayt ) ? 'Club water – day tickets for non-members' : ukfd_vtype( $r );
 		$chips .= '<span class="uf-chip g">' . esc_html( $vtl ) . '</span>';
@@ -1367,7 +1368,7 @@ function ukfd_render_venue() {
 					<div class="uf-banner" role="img" aria-label="Illustration of a fishing lake"><span class="uf-illus">Illustration – no photos of this venue yet</span></div>
 					<?php echo $abouth . $fach . $nfh . $rulesh . $tickh . $gaph . $loch . $rev; // phpcs:ignore ?>
 				</div>
-				<aside class="uf-vside" aria-label="Key facts and contact"><?php echo $kfh . $cth; // phpcs:ignore ?></aside>
+				<aside class="uf-vside" aria-label="Key facts and contact"><?php echo $kfh . $cth . ( function_exists( 'ukfd_weather_box' ) ? ukfd_weather_box( $r ) : '' ); // phpcs:ignore ?></aside>
 			</div>
 			<?php if ( $nbh ) : ?>
 			<section class="uf-sec uf-nearby" aria-labelledby="uf-nb-h"><h2 id="uf-nb-h">Nearby venues (by distance)</h2><p class="uf-sub">Closest venues by straight-line distance, any owner.<?php if ( $alsoh ) { echo ' Other waters run by this club are listed under “' . ( ukfd_club_membership_confirmed( $r['club_or_owner'] ?? '' ) ? 'Also on this membership' : 'Also run by this club' ) . '”.'; } ?></p><ol class="uf-nbs"><?php echo $nbh; // phpcs:ignore ?></ol></section>
