@@ -297,7 +297,7 @@ add_action( 'template_redirect', function () {
 	} elseif ( mb_strlen( $det ) > 3000 ) {
 		ukfd_report_e( 'details', 'Please keep the details under 3,000 characters.' );
 	}
-	if ( '' !== $src && ( ! wp_http_validate_url( $src ) || ! preg_match( '#^https?://#i', $src ) || mb_strlen( $src ) > 500 ) ) {
+	if ( '' !== $src && ( ! ukfd_url_ok( $src ) || ! preg_match( '#^https?://#i', $src ) || mb_strlen( $src ) > 500 ) ) {
 		ukfd_report_e( 'source', 'Enter a full web address starting with https://, or leave this empty.' );
 	}
 	if ( ! in_array( $own, array( 'yes', 'no' ), true ) ) {

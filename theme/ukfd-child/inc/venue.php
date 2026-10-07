@@ -20,6 +20,20 @@ function ukfd_venue_row( $id = 0 ) {
 	return $cache[ $id ];
 }
 
+/**
+ * 1.5.63: format-only URL check for links we print. ukfd_url_ok() does a live DNS lookup and rejects
+ * hosts that resolve to private/reserved IPs, so behind a proxy/fake-IP DNS it failed for every venue and hid
+ * every Official website link (and cost a DNS lookup per link per page view). We never fetch these URLs.
+ */
+function ukfd_url_ok( $u ) {
+	$u = trim( (string) $u );
+	if ( '' === $u || strlen( $u ) > 2000 || ! preg_match( '#^https?://#i', $u ) || preg_match( '/\s/', $u ) ) {
+		return false;
+	}
+	$h = wp_parse_url( $u, PHP_URL_HOST );
+	return is_string( $h ) && (bool) preg_match( '/^([a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.)+[a-z]{2,}$/i', $h );
+}
+
 function ukfd_has( $v ) {
 	return null !== $v && '' !== trim( (string) $v );
 }
@@ -481,7 +495,7 @@ function ukfd_venue_jsonld( $r ) {
 	}
 	$same = array();
 	foreach ( array( 'website', 'facebook', 'social_instagram' ) as $k ) {
-		if ( ukfd_has( $r[ $k ] ) && wp_http_validate_url( trim( $r[ $k ] ) ) ) {
+		if ( ukfd_has( $r[ $k ] ) && ukfd_url_ok( trim( $r[ $k ] ) ) ) {
 			$same[] = trim( $r[ $k ] );
 		}
 	}
@@ -704,7 +718,7 @@ function ukfd_onsite_rows( $r ) {
 	$m = strtolower( $v( 'match_fishing' ) );
 	if ( '' !== $m ) {
 		$link = '';
-		if ( '' !== $v( 'match_calendar_url' ) && wp_http_validate_url( $v( 'match_calendar_url' ) ) ) {
+		if ( '' !== $v( 'match_calendar_url' ) && ukfd_url_ok( $v( 'match_calendar_url' ) ) ) {
 			$link = '<a class="uf-oslink" href="' . esc_url( $v( 'match_calendar_url' ) ) . '" rel="noopener" target="_blank">Match dates<span class="uf-sr"> (venue website, opens in a new tab)</span></a>';
 		}
 		$add( 'trophy', 'yes', 'Matches & comps', ukfd_match_types_text( $m ), $link, 'match' );
@@ -969,7 +983,7 @@ function ukfd_render_venue() {
 	}
 
 	/* contact / actions */
-	$web   = ukfd_has( $r['website'] ) && wp_http_validate_url( trim( $r['website'] ) ) ? trim( $r['website'] ) : '';
+	$web   = ukfd_has( $r['website'] ) && ukfd_url_ok( trim( $r['website'] ) ) ? trim( $r['website'] ) : '';
 	$tel   = ukfd_tel( $r['phone'] );
 	$dir   = ukfd_directions_url( $r );
 	$acts  = '';
@@ -1147,7 +1161,7 @@ function ukfd_render_venue() {
 	$hjoin = function_exists( 'ukfd_join_button' ) && '' !== ukfd_join_url( $r ) . ukfd_join_url( $r, 'permit_online_url' ) && ! ukfd_booking_url( $r ); // header already shows Join / permit online
 	$hjoin = $hjoin || '' !== $clubb; // 1.5.9: header shows "Join the club", so no second join button in Tickets
 	foreach ( array( 'membership_url' => 'Club membership page' ) as $k => $lab ) { // booking_url: see the checked "Book online" button in the header
-		if ( ! $hjoin && ukfd_has( $r[ $k ] ) && wp_http_validate_url( trim( $r[ $k ] ) ) ) {
+		if ( ! $hjoin && ukfd_has( $r[ $k ] ) && ukfd_url_ok( trim( $r[ $k ] ) ) ) {
 			// Same look as the header "Join the club online" button (item 11); a permits page is labelled as one.
 			if ( ! $mstat && ! $joinu && preg_match( '/permit/i', (string) wp_parse_url( trim( $r[ $k ] ), PHP_URL_PATH ) ) ) {
 				$lab = 'Club permits page';
@@ -1157,6 +1171,13 @@ function ukfd_render_venue() {
 			}
 			$links .= '<a class="uf-btn uf-btn-join" href="' . esc_url( trim( $r[ $k ] ) ) . '" rel="noopener" target="_blank">' . ukfd_icon( 'user' ) . esc_html( $lab ) . '<span class="uf-sr"> (opens in a new tab)</span></a>';
 		}
+	}
+	// 1.5.63: a booking/prices page on file that is not a vetted "Book online" link still gets a plain link here,
+	// but only when it is on the venue's own official website host (third-party booking hosts stay allowlist-only).
+	$bku = trim( (string) ( $r['booking_url'] ?? '' ) );
+	if ( '' !== $bku && ! ukfd_booking_url( $r ) && ukfd_url_ok( $bku ) && $web && ! $cfull && $bku !== $dayu
+		&& ukfd_domain( $bku ) === ukfd_domain( $web ) && untrailingslashit( $bku ) !== untrailingslashit( $web ) ) {
+		$links .= '<a class="uf-btn" href="' . esc_url( $bku ) . '" rel="noopener" target="_blank">' . ukfd_icon( 'ticket' ) . 'Prices and booking<span class="uf-sr"> (venue website, opens in a new tab)</span></a>';
 	}
 	$alsoh = function_exists( 'ukfd_club_also_html' ) ? ukfd_club_also_html( $r ) : ''; // 1.5.28 (CLUB-ALSO): other waters on the same club membership
 	// 1.5.30 (ROD-LICENCE-LINE), 1.5.46 (ROD-LICENCE-COUNTRY): one plain line under the Membership and tickets box,
@@ -1276,7 +1297,7 @@ function ukfd_render_venue() {
 	}
 	$soc = array();
 	foreach ( array( 'facebook' => 'Facebook', 'social_instagram' => 'Instagram' ) as $k => $lab ) {
-		if ( ukfd_has( $r[ $k ] ) && wp_http_validate_url( trim( $r[ $k ] ) ) ) {
+		if ( ukfd_has( $r[ $k ] ) && ukfd_url_ok( trim( $r[ $k ] ) ) ) {
 			$soc[] = '<a href="' . esc_url( trim( $r[ $k ] ) ) . '" rel="noopener" target="_blank">' . $lab . '<span class="uf-sr"> (opens in a new tab)</span></a>';
 		}
 	}

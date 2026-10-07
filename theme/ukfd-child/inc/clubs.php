@@ -428,11 +428,11 @@ function ukfd_render_club_hub( $gi, $slug ) {
 	$mem = '';
 	foreach ( $ordered as $oid ) {
 		$mu = trim( (string) ( $rows[ $oid ]['membership_url'] ?? '' ) );
-		if ( '' === $mem && '' !== $mu && wp_http_validate_url( $mu ) ) {
+		if ( '' === $mem && '' !== $mu && ukfd_url_ok( $mu ) ) {
 			$mem = $mu;
 		}
 		$wu = trim( (string) ( $rows[ $oid ]['website'] ?? '' ) );
-		if ( '' === $web && '' !== $wu && wp_http_validate_url( $wu ) ) {
+		if ( '' === $web && '' !== $wu && ukfd_url_ok( $wu ) ) {
 			$web = $wu;
 		}
 	}

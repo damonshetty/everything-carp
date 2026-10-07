@@ -129,7 +129,7 @@ function ukfd_booking_url( $r ) {
 	$id  = (int) ( $r['post_id'] ?? 0 );
 	$url = trim( (string) ( $r['booking_url'] ?? '' ) );
 	$v   = ukfd_booking_vetted();
-	if ( ! $id || '' === $url || ! isset( $v[ $id ] ) || $v[ $id ] !== $url || ! wp_http_validate_url( $url ) ) {
+	if ( ! $id || '' === $url || ! isset( $v[ $id ] ) || $v[ $id ] !== $url || ! ukfd_url_ok( $url ) ) {
 		return '';
 	}
 	if ( function_exists( 'ukfd_closure_info' ) ) {
@@ -173,7 +173,7 @@ function ukfd_booking_button( $r, $cls = '' ) {
  */
 function ukfd_join_url( $r, $field = 'join_online_url' ) {
 	$url = trim( (string) ( $r[ $field ] ?? '' ) );
-	if ( '' === $url || 'members_only' !== ( $r['booking_type'] ?? '' ) || ! wp_http_validate_url( $url ) ) {
+	if ( '' === $url || 'members_only' !== ( $r['booking_type'] ?? '' ) || ! ukfd_url_ok( $url ) ) {
 		return '';
 	}
 	$h = strtolower( (string) wp_parse_url( $url, PHP_URL_HOST ) );
@@ -238,7 +238,7 @@ function ukfd_joinclub_url( $r ) {
 			$url = $mu;
 		}
 	}
-	if ( '' === $url || ! wp_http_validate_url( $url ) || ! preg_match( '#^https?://#i', $url ) ) {
+	if ( '' === $url || ! ukfd_url_ok( $url ) || ! preg_match( '#^https?://#i', $url ) ) {
 		return '';
 	}
 	if ( function_exists( 'ukfd_membership_status' ) && ukfd_membership_status( $r ) ) {
@@ -298,7 +298,7 @@ function ukfd_dayticket_url( $r ) {
 	$cands = array();
 	foreach ( array( 'booking_url', 'membership_url' ) as $k ) {
 		$u = trim( (string) ( $r[ $k ] ?? '' ) );
-		if ( '' !== $u && 'NULL' !== $u && preg_match( '#^https?://#i', $u ) && wp_http_validate_url( $u ) ) {
+		if ( '' !== $u && 'NULL' !== $u && preg_match( '#^https?://#i', $u ) && ukfd_url_ok( $u ) ) {
 			$cands[ $k ] = array( $u, (string) wp_parse_url( $u, PHP_URL_PATH ) );
 		}
 	}
