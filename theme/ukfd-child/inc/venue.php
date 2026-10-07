@@ -106,6 +106,12 @@ function ukfd_venue_prices( $r ) {
 		1184 => array( 'concession_price' => 'Junior day ticket (12–16)' ),
 		// 1.5.46 (TROUT-RESERVOIRS): Sutton Bingham (Wessex Water page, read 6 Oct 2026) sells trout and coarse tickets side by side.
 		1215 => array( 'day_per_angler' => 'Trout day ticket (5 fish)', 'concession_price' => 'Trout concession day', 'day_1rod' => 'Coarse day ticket, 1 rod', 'day_2rod' => 'Coarse day ticket, 2 rods', 'season_ticket' => 'Trout season (100 fish)' ),
+		// 1.5.59 REVIEW-1557: Straid Fishery Facilities & Prices (straidfishery.com, read 7 Oct 2026).
+		1399 => array(
+			'season_ticket'    => 'Main Lake annual, boat and bank',
+			'membership_adult' => 'Horsetail Retreat annual',
+			'day_per_angler'   => 'Discovery Lake family session (90 min)',
+		),
 	);
 	$pid  = (int) ( $r['post_id'] ?? 0 );
 	if ( ukfd_is_daera_pae( $r ) ) {
@@ -121,6 +127,17 @@ function ukfd_venue_prices( $r ) {
 		if ( ukfd_gbp( $r[ $k ] ?? null ) ) {
 			$rows[] = array( $lbl[ $pid ][ $k ] ?? $d[0], ukfd_gbp( $r[ $k ] ), $d[1], $k );
 		}
+	}
+	// 1.5.59: Straid Main Lake bank-only annual (£270) — no second season field; official Facilities & Prices.
+	if ( 1399 === $pid ) {
+		$ins = array();
+		foreach ( $rows as $row ) {
+			$ins[] = $row;
+			if ( 'season_ticket' === ( $row[3] ?? '' ) ) {
+				$ins[] = array( 'Main Lake annual, bank only', ukfd_gbp( 270 ), 'Season', 'straid_bank_only' );
+			}
+		}
+		$rows = $ins;
 	}
 	if ( ukfd_ni_licence_area( $r ) ) { // 1.5.55: the separate Northern Ireland rod licence, with its own heading
 		foreach ( ukfd_ni_licence_rows( $r ) as $x ) {
