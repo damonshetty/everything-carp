@@ -121,6 +121,12 @@ function ukfd_booking_vetted() {
 		1195 => 'https://telfordanglingassociation.clubmate.co.uk/', // Middle Pool (Telford AA)
 		1196 => 'https://telfordanglingassociation.clubmate.co.uk/', // Priorslee Flash (Telford AA)
 		1197 => 'https://telfordanglingassociation.clubmate.co.uk/', // Trench Pool (Telford AA)
+		// 1.5.64 (7 Oct 2026, approved by Damon): stored booking_url, linked from each venue's official site
+		950 => 'https://www.gocatch.fish/profile/1b09f55f-95f4-4ed4-813a-ecab7bde58fb', // Willow Park Fishery – Catch
+		956 => 'https://pillatonhallfarm.digitickets.co.uk/event-tickets/59024?catID=57283&', // Pillaton Hall Farm – DigiTickets
+		559 => 'https://woldfarmfishing.co.uk/book-fishing/', // Wold Farm – own booking site
+		878 => 'https://bookwhen.com/watersideparksnorth', // Balderhead Reservoir – Bookwhen (Waterside Parks)
+		952 => 'https://events.liveit.io/chiddingstone-castle/chiddingstone-castle-2026/', // Chiddingstone Castle – 2026 ticket page
 	);
 }
 
