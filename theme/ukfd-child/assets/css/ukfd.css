@@ -1099,8 +1099,16 @@ body:has(.uf-acct){background:var(--uf-cream)}
 /* SHOULD-10: club hub skip-map link matches the location hubs */
 .uf-club-page .uf-skipmap{margin:0 0 10px}
 .uf-club-page .uf-skipmap a{font-weight:800;font-size:14px;color:#1f5a35;text-decoration:underline}
-/* SHOULD-6: plain "coming soon" line on the England hub */
-.uf-loc-soon{margin:-4px 0 12px;font-size:15px;color:#4a5446}
+/* 1.5.55 NATIONS: the four-nation switcher (country hubs, home page); replaces the "coming soon" line on the England hub */
+.uf-nations{margin:0 0 14px}
+.uf-nations-h{font-weight:800;font-size:15px;color:#4a5446;margin:0 0 6px}
+.uf-nations ul{list-style:none;display:flex;flex-wrap:wrap;gap:8px;margin:0;padding:0}
+.uf-nations li a,.uf-nations li>span{display:inline-flex;align-items:baseline;gap:6px;min-height:44px;box-sizing:border-box;padding:10px 14px;border:1px solid #d9d3bd;border-radius:999px;background:#fff;color:var(--uf-dark);text-decoration:none;font-size:15px}
+.uf-nations li a:hover,.uf-nations li a:focus-visible{border-color:var(--uf-green);text-decoration:underline}
+.uf-nations li>span[aria-current]{background:#eef4ea;border-color:var(--uf-green)}
+.uf-nations .uf-cty-n{font-size:13px;color:#4a5446;font-weight:700}
+.uf-nores-nat{margin-top:10px;font-size:15px}
+@media (max-width:760px){.uf-nations li a,.uf-nations li>span{padding:10px 12px;font-size:14px}}
 /* SHOULD-7: whole county row is the link, 44px+ tall; two columns on phones */
 .uf-cty-list li{display:block;padding:0}
 .uf-cty-list a{display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:44px;padding:6px 2px;text-decoration:none}

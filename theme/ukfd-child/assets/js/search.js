@@ -21,7 +21,7 @@
 	   (ukfd_sp_intent() in inc/search-plus.php); this is the same word table, cut down to what the row needs to say. */
 	var IW = ( function () {
 		var t = {}, add = function ( k, v, l, words ) { words.split( ',' ).forEach( function ( w ) { t[ w ] = [ k, v, l ]; } ); };
-		add( 'fill', '', '', 'fishing,fish,fishery,fisheries,lakes,lake,venues,venue,places,place,spots,spot,best,good,top,uk,england,english,where,where to fish,to,for,with,in,near,around,at,a,an,the,and,of,angling,on,some,any,or,kids,kid,children,child,family,families,junior,juniors,bivvy,bivvies,silvers,silver,predator,predators,pole,pole fishing,float,float fishing,lure,lures,lure fishing,barbless,bbq,bbqs,barbecue,barbecues,free,free fishing' );
+		add( 'fill', '', '', 'fishing,fish,fishery,fisheries,lakes,lake,venues,venue,places,place,spots,spot,best,good,top,uk,united kingdom,britain,great britain,english,where,where to fish,to,for,with,in,near,around,at,a,an,the,and,of,angling,on,some,any,or,kids,kid,children,child,family,families,junior,juniors,bivvy,bivvies,silvers,silver,predator,predators,pole,pole fishing,float,float fishing,lure,lures,lure fishing,barbless,bbq,bbqs,barbecue,barbecues,free,free fishing' );
 		add( 'nm', '', '', 'near me,nearby,near by,close to me,close by,around me,local' );
 		'carp,tench,bream,roach,perch,pike,rudd,chub,barbel,crucian,catfish,zander,trout,grayling'.split( ',' ).forEach( function ( sp ) { add( 'sp', sp, sp.charAt( 0 ).toUpperCase() + sp.slice( 1 ), sp ); } );
 		add( 'sp', 'crucian', 'Crucian', 'crucians,crucian carp' ); add( 'sp', 'catfish', 'Catfish', 'cats,cat,cat fish,wels' );
@@ -58,11 +58,17 @@
 	function intent( p, q ) {
 		var n = F.norm( q ), tk = n ? n.split( ' ' ) : [];
 		if ( ! tk.length || tk.length > 10 || SYN[ n ] || POSTCODE.test( q.trim() ) ) { return null; }
-		if ( ! p.areaNames ) { /* normalised town / county name => [label, isTown], counties first */
-			p.areaNames = {};
-			( p.idx.a || [] ).forEach( function ( a ) { var k = F.norm( a[ 0 ] ); if ( ! p.areaNames[ k ] || ( p.areaNames[ k ][ 1 ] && a[ 1 ] < 0 ) ) { p.areaNames[ k ] = [ a[ 0 ], a[ 1 ] >= 0 ]; } } );
+		if ( ! p.areaNames ) { /* 1.5.55: normalised name => [label, near (town / place), ambiguous]; country, county, town, place */
+			p.areaNames = {}; var by = {};
+			( F.areaList ? F.areaList( p ) : [] ).forEach( function ( a ) { var k = F.norm( a[ 0 ] ); ( by[ k ] = by[ k ] || [] ).push( a ); } );
+			Object.keys( by ).forEach( function ( k ) {
+				var rows = by[ k ].slice().sort( function ( x, y ) { return ( F.areaRank( x ) - F.areaRank( y ) ) || ( y[ 3 ] - x[ 3 ] ); } ), b = rows[ 0 ], nat = {};
+				rows.forEach( function ( a ) { nat[ a[ 5 ] ] = 1; } );
+				var amb = Object.keys( nat ).length > 1 && ! rows.some( function ( a ) { return a[ 4 ] === 0 || a[ 4 ] === 2; } ); /* "Bangor": Wales and NI */
+				p.areaNames[ k ] = [ b[ 8 ] || b[ 0 ], b[ 4 ] === 1 || b[ 4 ] === 3, amb ];
+			} );
 		}
-		var place = null, nm = false, sp = '', ty = '', quals = [], seen = {}, kw = [], nf = 0, nint = 0;
+		var place = null, nm = false, sp = '', ty = '', quals = [], seen = {}, kw = [], nf = 0, nint = 0, amb = false;
 		for ( var i = 0; i < tk.length; ) {
 			if ( ! place && /^[a-z]{1,2}\d[a-z\d]?$/.test( tk[ i ] ) ) {
 				var two = i + 1 < tk.length && /^\d[a-z]{0,2}$/.test( tk[ i + 1 ] );
@@ -76,6 +82,7 @@
 			}
 			if ( ! best ) { kw.push( tk[ i ] ); i++; continue; }
 			i += best;
+			if ( isA && hit[ 2 ] ) { amb = true; kw.push( tk.slice( i - best, i ).join( ' ' ) ); continue; } /* both Bangors are shown as Area rows */
 			if ( isA ) { place = ( hit[ 1 ] ? 'near ' : 'in ' ) + hit[ 0 ]; continue; }
 			if ( hit[ 0 ] === 'fill' ) { nf++; continue; }
 			nint++;
@@ -85,7 +92,7 @@
 		var has = sp || ty || quals.length;
 		if ( tk.length === 1 && ( sp || ty === 'Trout fisheries' ) ) { return null; }
 		if ( ! place && ! nm && ! has ) { return null; } /* plain keyword (or only filler: no row needed) */
-		if ( place && ! has && ! nm && ! kw.length && ! nf ) { return null; } /* a town on its own: the Area row covers it */
+		if ( place && ! has && ! nm && ! kw.length && ! nf ) { return null; } /* a place on its own: the Area row covers it */
 		if ( kw.length ) {
 			var pad = ' ' + n + ' ';
 			p.rn = p.rn || p.idx.r.map( function ( row ) { return ' ' + F.norm( row[ 1 ] ) + ' '; } );
@@ -94,7 +101,7 @@
 		var noun = sp ? sp + ' venues' : ( ty || 'Venues' );
 		if ( sp && ty ) { quals.unshift( '(' + ty.toLowerCase() + ')' ); }
 		var qs = quals.map( function ( x, k ) { return k && /^with /.test( x ) && /^(with|and) /.test( quals[ k - 1 ] ) ? 'and ' + x.slice( 5 ) : x; } );
-		return { label: [ noun ].concat( qs, place ? [ place ] : [], nm ? [ 'near you' ] : [] ).join( ' ' ) + ( kw.length ? ' matching “' + kw.join( ' ' ) + '”' : '' ), kw: kw.length };
+		return { label: [ noun ].concat( qs, place ? [ place ] : [], nm ? [ 'near you' ] : [] ).join( ' ' ) + ( kw.length ? ' matching “' + kw.join( ' ' ) + '”' : '' ), kw: kw.length, amb: amb };
 	}
 	function esc( s ) { return String( s ).replace( /[&<>"']/g, function ( c ) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ c ]; } ); }
 	/* Bold the words of the name that match a typed word (exact or prefix only; fuzzy matches are shown plain). */
@@ -187,8 +194,18 @@
 				addRow( 'is-club', e[ 3 ], '<span class="nm">' + mark( e[ 1 ], q ) + '</span><span class="mt">' + esc( 'Club page · ' + ( e[ 2 ] === 2 ? 'both waters' : 'all ' + e[ 2 ] + ' waters' ) + ( e[ 9 ] ? ' · ' + e[ 9 ] : '' ) ) + '<span class="ty club">Club</span></span>' );
 			} );
 			( areas || [] ).forEach( function ( r ) {
-				var a = r.area;
-				addRow( 'is-area', a[ 2 ], '<span class="nm">' + mark( a[ 0 ], q ) + '</span><span class="mt">' + esc( ( a[ 4 ] ? 'Town page · ' : 'County page · ' ) + plural( a[ 3 ], 'venue', 'venues' ) + ( a[ 1 ] ? ' · ' + a[ 1 ] : '' ) ) + '<span class="ty area">Area</span></span>' );
+				/* 1.5.55: every nation. "Town page · 3 venues · Gwynedd, Wales"; a place without a page searches within 25 miles */
+				var a = r.area, where = [], nm = a[ 8 ] ? a[ 8 ] + ' (' + a[ 0 ] + ')' : a[ 0 ], href = a[ 2 ], kind;
+				if ( a[ 4 ] !== 2 && a[ 1 ] ) { where.push( a[ 1 ] ); }
+				if ( a[ 4 ] !== 2 && a[ 5 ] && a[ 5 ] !== 'England' ) { where.push( a[ 5 ] ); }
+				if ( a[ 4 ] === 3 ) {
+					var su = idx.su || '/';
+					href = su + ( su.indexOf( '?' ) >= 0 ? '&' : '?' ) + 'geodir_search=1&stype=gd_place&s=&snear=' + encodeURIComponent( ( a[ 8 ] || a[ 0 ] ) + ( a[ 1 ] ? ', ' + a[ 1 ] : '' ) ) + '&sgeo_lat=' + a[ 6 ] + '&sgeo_lon=' + a[ 7 ] + '&dist=' + ( a[ 3 ] || 25 );
+					kind = 'Search within ' + ( a[ 3 ] || 25 ) + ' miles';
+				} else {
+					kind = ( a[ 4 ] === 2 ? 'Country page' : ( a[ 4 ] === 1 ? 'Town page' : ( a[ 5 ] === 'Scotland' ? 'Council area page' : 'County page' ) ) ) + ' · ' + plural( a[ 3 ], 'venue', 'venues' );
+				}
+				addRow( 'is-area', href, '<span class="nm">' + mark( nm, q ) + '</span><span class="mt">' + esc( kind + ( where.length ? ' · ' + where.join( ', ' ) : '' ) ) + '<span class="ty area">Area</span></span>' );
 			} );
 			venues.forEach( function ( row ) {
 				var meta = [], lk = lakeById[ row[ 0 ] ];
@@ -233,7 +250,9 @@
 				if ( ! p || my !== seq ) { return; }
 				var res = F.search( p, q, 8, q.length < 4 ? 0.8 : 0.5 ), top = res.length ? res[ 0 ].score : 0;
 				var clubs = F.clubSearch ? F.clubSearch( p.idx.k, q, true ) : [];
-				var areas = F.areaSearch ? F.areaSearch( p, q, true, 2 ) : [];
+				var areas = F.areaSearch ? F.areaSearch( p, q, true, 3 ) : [], aseen = {};
+				areas = areas.filter( function ( r ) { var a = r.area, k = ( a[ 8 ] || a[ 0 ] ) + '|' + a[ 2 ] + '|' + a[ 6 ]; if ( aseen[ k ] ) { return false; } aseen[ k ] = 1; return true; } ).slice( 0, 2 ); /* an alias and its place once */
+
 				var lakes = F.lakeSearch ? F.lakeSearch( p, q, true ) : {};
 				res = res.filter( function ( r ) { return r.score >= top - 0.15; } ); /* drop weak tail matches */
 				var lakeById = {}, seen = {}, venues = [];
@@ -243,7 +262,7 @@
 				res.forEach( function ( r ) { add( r.row ); } );
 				var it = intent( p, q );
 				if ( it && it.kw && clubs.length ) { it = null; } /* "telford aa": a club, not a place + keyword */
-				if ( it ) { areas = areas.filter( function () { return false; } ); } /* the row already names the place */
+				if ( it && ! it.amb ) { areas = []; } /* the row already names the place (1.5.55: not when it could be either Bangor) */
 				render( q, venues.slice( 0, Math.max( 0, 8 - clubs.length - areas.length - ( it ? 1 : 0 ) ) ), clubs, areas, lakeById, it );
 			} );
 		}

@@ -29,6 +29,9 @@ function ukfd_date( $s ) {
 }
 function ukfd_venue_source( $r ) {
 	$m = array( 'official_fishery' => 'official website', 'official_club' => 'club website', 'official_council' => 'council website', 'official_crt' => 'Canal & River Trust website' );
+	if ( false !== strpos( (string) ( $r['source_urls'] ?? '' ), 'daera-ni.gov.uk' ) && 0 === strpos( trim( (string) $r['source_urls'] ), 'https://www.daera-ni.gov.uk' ) ) {
+		return 'DAERA (NI government) website'; // 1.5.55: DAERA is a government department, not a council
+	}
 	return $m[ $r['source_type'] ?? '' ] ?? '';
 }
 function ukfd_domain( $url ) {
@@ -51,6 +54,9 @@ function ukfd_venue_species( $r ) {
 	return $out;
 }
 function ukfd_min_day( $r ) {
+	if ( function_exists( 'ukfd_is_daera_pae' ) && ukfd_is_daera_pae( $r ) ) {
+		return null; // 1.5.55: a DAERA 3-day permit is not a day ticket (ukfd_daera_permit())
+	}
 	$v = array();
 	foreach ( array( 'day_per_angler', 'day_1rod', 'day_2rod', 'day_3rod' ) as $k ) {
 		if ( is_numeric( $r[ $k ] ) && (float) $r[ $k ] > 0 ) {
@@ -58,6 +64,10 @@ function ukfd_min_day( $r ) {
 		}
 	}
 	return $v ? min( $v ) : null;
+}
+/** 1.5.55: the DAERA 3-day permit price (day_per_angler on a DAERA Public Angling Estate water), or null. */
+function ukfd_daera_permit( $r ) {
+	return ( ukfd_is_daera_pae( $r ) && is_numeric( $r['day_per_angler'] ?? '' ) && (float) $r['day_per_angler'] > 0 ) ? (float) $r['day_per_angler'] : null;
 }
 function ukfd_night_price( $r ) {
 	foreach ( array( 'night_24h' => '24h', 'night_session' => 'night', 'night_48h' => '48h' ) as $k => $lab ) {
@@ -98,10 +108,23 @@ function ukfd_venue_prices( $r ) {
 		1215 => array( 'day_per_angler' => 'Trout day ticket (5 fish)', 'concession_price' => 'Trout concession day', 'day_1rod' => 'Coarse day ticket, 1 rod', 'day_2rod' => 'Coarse day ticket, 2 rods', 'season_ticket' => 'Trout season (100 fish)' ),
 	);
 	$pid  = (int) ( $r['post_id'] ?? 0 );
+	if ( ukfd_is_daera_pae( $r ) ) {
+		// 1.5.55: DAERA Public Angling Estate (nidirect permit prices, read 7 Oct 2026). Labels exactly as approved:
+		// "3-day permit £6"; the season permit shown as the membership-style price.
+		$f['day_per_angler']        = array( '3-day permit', 'Permit' );
+		$f['membership_adult']      = array( 'Season permit (19–59)', 'SeasonPermit' );
+		$f['membership_junior']     = array( 'Season permit, under 19', 'SeasonPermit' );
+		$f['membership_concession'] = array( 'Season permit, 60+ and disability', 'SeasonPermit' );
+	}
 	$rows = array();
 	foreach ( $f as $k => $d ) {
 		if ( ukfd_gbp( $r[ $k ] ?? null ) ) {
 			$rows[] = array( $lbl[ $pid ][ $k ] ?? $d[0], ukfd_gbp( $r[ $k ] ), $d[1], $k );
+		}
+	}
+	if ( ukfd_ni_licence_area( $r ) ) { // 1.5.55: the separate Northern Ireland rod licence, with its own heading
+		foreach ( ukfd_ni_licence_rows( $r ) as $x ) {
+			$rows[] = array( $x[0], $x[1], 'NILicence', $x[2] );
 		}
 	}
 	// 1.5.4: on members-only waters with no real day ticket, the guest price gets its own "Guest ticket (with a member)" heading.
@@ -280,6 +303,8 @@ function ukfd_venue_title_for( $r ) {
 	} elseif ( $ms ) {
 		$fact   = $ms['label'];
 		$status = true;
+	} elseif ( null !== ukfd_daera_permit( $r ) ) {
+		$fact = '3-day permit ' . ukfd_gbp( ukfd_daera_permit( $r ) ); // 1.5.55
 	} elseif ( null !== $md ) {
 		$fact = 'Day ticket ' . ukfd_gbp( $md );
 	} elseif ( 'members_only' === $r['booking_type'] ) {
@@ -305,7 +330,7 @@ function ukfd_venue_description() {
 		return '';
 	}
 	$name  = html_entity_decode( $r['title'], ENT_QUOTES );
-	$where = implode( ', ', array_filter( array( $r['city'], $r['county'] ) ) );
+	$where = ukfd_place_line( $r ); // 1.5.55: adds the nation outside England
 	$vt    = ukfd_vtype( $r );
 	$vt    = 'canal_crt' === $r['venue_type'] ? $vt . ' water' : $vt;
 	$acc   = ukfd_access_override( $r, 'desc' );
@@ -317,7 +342,9 @@ function ukfd_venue_description() {
 	}
 	$md    = ukfd_min_day( $r );
 	$np    = ukfd_night_price( $r );
-	if ( null !== $md ) {
+	if ( null !== ukfd_daera_permit( $r ) ) {
+		$s .= ' 3-day permit ' . ukfd_gbp( ukfd_daera_permit( $r ) ) . ( ukfd_gbp( $r['membership_adult'] ?? '' ) ? ', season permit ' . ukfd_gbp( $r['membership_adult'] ) : '' ) . ', plus an NI rod licence.'; // 1.5.55
+	} elseif ( null !== $md ) {
 		$s .= ' Day tickets from ' . ukfd_gbp( $md ) . ( $np ? ', night ' . $np[0] . ' (' . $np[1] . ')' : '' ) . '.';
 	} elseif ( ukfd_membership_status( $r ) ) {
 		$s .= 'syndicate' === ukfd_membership_status( $r )['kind'] ? ' Syndicate water: no day tickets.' : ( 'residents' === ukfd_membership_status( $r )['kind'] ? ' Residents only: no day tickets.' : ' ' . ukfd_membership_status( $r )['label'] . ': not open to new members.' . ( ukfd_gbp( $r['membership_adult'] ) ? ' Latest listed adult membership ' . ukfd_gbp( $r['membership_adult'] ) . '.' : '' ) );
@@ -346,8 +373,11 @@ function ukfd_venue_description() {
 
 function ukfd_venue_crumbs( $r ) {
 	$c = array( array( 'Home', home_url( '/' ) ), array( 'Venues', ukfd_places_url() ) );
+	if ( ukfd_has( $r['country'] ?? '' ) && 'England' !== $r['country'] ) {
+		$c[] = array( $r['country'], ukfd_country_url( $r['country'] ) ); // 1.5.55: Venues > nation > county outside England
+	}
 	if ( ukfd_has( $r['county'] ) ) {
-		$u = ukfd_county_url( $r['county'] );
+		$u = ukfd_county_url( $r['county'], $r['country'] ?? '' );
 		$c[] = array( $r['county'], $u ? $u : '' );
 	}
 	$c[] = array( html_entity_decode( $r['title'], ENT_QUOTES ), get_permalink( $r['post_id'] ) );
@@ -876,7 +906,9 @@ function ukfd_render_venue() {
 	$strip = array();
 	$md    = ukfd_min_day( $r );
 	$np    = ukfd_night_price( $r );
-	if ( null !== $md ) {
+	if ( null !== ukfd_daera_permit( $r ) ) {
+		$strip[] = '3-day permit ' . ukfd_gbp( ukfd_daera_permit( $r ) ); // 1.5.55
+	} elseif ( null !== $md ) {
 		$strip[] = 'Day from ' . ukfd_gbp( $md );
 	} elseif ( $mstat ) {
 		$strip[] = $mstat['label'];
@@ -1132,7 +1164,7 @@ function ukfd_render_venue() {
 		$g  = '';
 		foreach ( $prices as $p ) {
 			if ( $p[2] !== $g ) {
-				$gl = array( 'Day' => 'Day tickets', 'Guest' => 'Guest ticket (with a member)', 'Night' => 'Night fishing', 'Season' => 'Season', 'Club' => $mstat ? ( 'syndicate' === $mstat['kind'] ? 'Syndicate (latest listed)' : 'Club membership (latest listed)' ) : 'Club membership' );
+				$gl = array( 'Day' => 'Day tickets', 'Guest' => 'Guest ticket (with a member)', 'Night' => 'Night fishing', 'Season' => 'Season', 'Club' => $mstat ? ( 'syndicate' === $mstat['kind'] ? 'Syndicate (latest listed)' : 'Club membership (latest listed)' ) : 'Club membership', 'Permit' => 'DAERA permit', 'SeasonPermit' => 'DAERA season permit (all DAERA waters)', 'NILicence' => 'loughs' === ukfd_ni_licence_area( $r ) ? 'Rod licence: Loughs Agency area' : 'Northern Ireland rod licence (DAERA area)' ); // 1.5.55
 				$ph .= '<tr class="uf-pg"><th colspan="2" scope="colgroup">' . esc_html( $gl[ $p[2] ] ) . '</th></tr>';
 				$g   = $p[2];
 			}
@@ -1312,7 +1344,7 @@ function ukfd_render_venue() {
 		$mbar = '<nav class="uf-mbar" aria-label="Quick actions">' . ( $ci ? $webb . $dayb . $dirb . $callb : $dayb . $callb . $dirb . $webb ) . '</nav>';
 	}
 
-	$addrline = trim( implode( ', ', array_filter( array_map( 'trim', array_map( 'strval', array( $r['street'] ?? '', $r['city'] ?? '', $r['county'] ?? '' ) ) ) ) ) . ' ' . trim( (string) ( $r['zip'] ?? '' ) ) );
+	$addrline = trim( implode( ', ', array_filter( array_map( 'trim', array_map( 'strval', array( $r['street'] ?? '', $r['city'] ?? '', $r['county'] ?? '', ( 'England' !== ( $r['country'] ?? 'England' ) ) ? $r['country'] : '' ) ) ) ) ) . ' ' . trim( (string) ( $r['zip'] ?? '' ) ) ); // 1.5.55: nation outside England
 
 	ob_start();
 	?>
@@ -1356,6 +1388,9 @@ function ukfd_render_venue() {
  *  - GOV.UK "Fishing in Scotland and Northern Ireland": no licence anywhere in Scotland except the Border Esk region;
  *    Northern Ireland needs a rod licence and angling permit from a Northern Irish agency (DAERA or Loughs Agency; ages differ).
  * No prices are shown. Scotland returns '' (a Border Esk venue would need the England and Wales line by hand).
+ * 1.5.55 (NATIONS, approved by Damon 7 Oct 2026): Scotland gets a positive line ("No rod licence is needed in Scotland, but you
+ * must have the fishery's permit"); Northern Ireland names the licence area (DAERA or Loughs Agency, from key_rules) and the
+ * price table lists the NI licence (ukfd_ni_licence_rows()).
  */
 function ukfd_rod_licence_line( $r ) {
 	$c   = strtolower( trim( (string) ( $r['country'] ?? '' ) ) );
@@ -1376,13 +1411,21 @@ function ukfd_rod_licence_line( $r ) {
 		$txt = 'You also need a rod licence (age 13+) – the England and Wales licence, sold on GOV.UK.';
 		$url = $gov;
 		$lnk = 'Buy on GOV.UK';
+	} elseif ( 'northern ireland' === $c && 'loughs' === ukfd_ni_licence_area( $r ) ) {
+		$txt = 'This water is in the Loughs Agency licence area: you need a Loughs Agency rod licence, or a DAERA full season game rod licence with a £1 Loughs Agency endorsement, at any age, as well as the permit.';
+		$url = 'https://www.nidirect.gov.uk/articles/endorsements-fish-both-daera-and-loughs-agency';
+		$lnk = 'Check on nidirect';
 	} elseif ( 'northern ireland' === $c ) {
-		$txt = 'You also need a Northern Ireland rod licence and permit – England and Wales licences aren’t valid in NI.';
+		$txt = 'This water is in the DAERA licence area: you also need a Northern Ireland rod licence (age 12+) as well as the permit or day ticket – England and Wales licences aren’t valid in NI.';
 		$url = 'https://www.nidirect.gov.uk/articles/angling-rod-licences-explained';
 		$lnk = 'Check on nidirect';
+	} elseif ( 'scotland' === $c ) {
+		$txt = 'No rod licence is needed in Scotland, but you must have the fishery’s permit.';
+		$url = 'https://www.gov.uk/fishing-licences/fishing-in-scotland-and-northern-ireland';
+		$lnk = 'Check on GOV.UK';
 	}
 	if ( '' === $txt ) {
-		return ''; // Scotland (and anything unknown): no line
+		return ''; // anything unknown: no line
 	}
 	return '<p class="uf-licline">' . esc_html( $txt ) . ' <a href="' . esc_url( $url ) . '" rel="noopener" target="_blank">' . esc_html( $lnk ) . $ext . '</a></p>';
 }

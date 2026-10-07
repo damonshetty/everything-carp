@@ -73,7 +73,7 @@ function ukfd_home_data() {
 	$d = array(
 		'total'  => (int) $wpdb->get_var( "SELECT COUNT(*) FROM $J" ),
 		'carp'   => (int) $wpdb->get_var( "SELECT COUNT(*) FROM $J WHERE " . ukfd_carp_where( 'd' ) ),
-		'day'    => (int) $wpdb->get_var( "SELECT COUNT(*) FROM $J WHERE d.booking_type IN ('walk_up','prebook')" ),
+		'day'    => (int) $wpdb->get_var( "SELECT COUNT(*) FROM $J WHERE d.booking_type IN ('walk_up','prebook') AND IFNULL(d.club_or_owner, '') NOT LIKE 'DAERA Public Angling Estate%'" ), // 1.5.55: same rule as ?ticket=day
 		'night'  => (int) $wpdb->get_var( "SELECT COUNT(*) FROM $J WHERE " . ukfd_night_where( 'd' ) ),
 		'trout'  => $cat( 'trout-fishery' ),
 		'rivers' => $cat( 'river-fishing' ),
@@ -84,7 +84,7 @@ function ukfd_home_data() {
 	);
 	$d['carp_venues'] = $d['carp']; // homepage stat pill; same rule as the ?species=carp listing
 	$d['counties'] = $wpdb->get_results( "SELECT d.county AS name, COUNT(*) AS n FROM $J WHERE d.county <> '' GROUP BY d.county ORDER BY n DESC, d.county ASC LIMIT 12", ARRAY_A );
-	$d['towns']    = $wpdb->get_results( "SELECT d.city AS name, MAX(d.county) AS county, COUNT(*) AS n FROM $J WHERE d.city <> '' GROUP BY d.city ORDER BY n DESC, d.city ASC LIMIT 12", ARRAY_A );
+	$d['towns']    = $wpdb->get_results( "SELECT d.city AS name, d.county AS county, COUNT(*) AS n FROM $J WHERE d.city <> '' GROUP BY d.city, d.county ORDER BY n DESC, d.city ASC LIMIT 12", ARRAY_A ); // 1.5.55: same-name towns in different counties / nations stay apart
 
 	// Recently checked (1.5.52): newest recorded "info last checked" date (inc/data/last-checked.php, never post_modified),
 	// ties broken by most recent edit, one venue per venue type so the three cards show different kinds of water.
@@ -217,31 +217,76 @@ function ukfd_term_url( $slug, $tax ) {
 	$l = get_term_link( $t );
 	return is_wp_error( $l ) ? ukfd_places_url() : $l;
 }
+/* ---------- 1.5.55 NATIONS: the four UK nations (Location Manager countries) ---------- */
+/** "Town, County" on cards; outside England the nation is added ("Holywood, County Down, Northern Ireland"). */
+function ukfd_place_line( $r ) {
+	$c = trim( (string) ( $r['country'] ?? '' ) );
+	return implode( ', ', array_filter( array( $r['city'] ?? '', $r['county'] ?? '', ( '' !== $c && 'England' !== $c ) ? $c : '' ) ) );
+}
+/** Location Manager country slug => name, in the order shown on the site. */
+function ukfd_countries() {
+	return array( 'england' => 'England', 'wales' => 'Wales', 'scotland' => 'Scotland', 'northern-ireland' => 'Northern Ireland' );
+}
+function ukfd_country_slug( $name ) {
+	$k = array_search( (string) $name, ukfd_countries(), true );
+	return false === $k ? sanitize_title( (string) $name ) : $k;
+}
+/** What a nation calls its areas: Scotland has council areas; England, Wales and Northern Ireland counties. */
+function ukfd_area_word( $country, $plural = true, $n = null ) {
+	$sc = 'Scotland' === $country;
+	if ( null !== $n ) {
+		$plural = 1 !== (int) $n;
+	}
+	return $sc ? ( $plural ? 'council areas' : 'council area' ) : ( $plural ? 'counties' : 'county' );
+}
+/** Published venues per country (once per request): name => count, in ukfd_countries() order, zero-venue nations left out. */
+function ukfd_country_counts() {
+	static $out = null;
+	if ( null !== $out ) {
+		return $out;
+	}
+	global $wpdb;
+	$raw = array();
+	foreach ( (array) $wpdb->get_results( 'SELECT d.country, COUNT(*) AS n FROM ' . ukfd_join() . " WHERE d.country <> '' GROUP BY d.country", ARRAY_A ) as $r ) {
+		$raw[ $r['country'] ] = (int) $r['n'];
+	}
+	$out = array();
+	foreach ( ukfd_countries() as $name ) {
+		if ( ! empty( $raw[ $name ] ) ) {
+			$out[ $name ] = $raw[ $name ];
+		}
+	}
+	return $out;
+}
+/** Country hub URL (/location/{country}/). */
+function ukfd_country_url( $country ) {
+	return home_url( user_trailingslashit( 'location/' . ukfd_country_slug( $country ) ) );
+}
 /**
- * County page URL via Location Manager (/location/england/{county-slug}/).
- * Falls back to the old places filter if that county is not in the locations table yet.
+ * County / council area page URL via Location Manager (/location/{country}/{area-slug}/).
+ * $country narrows the lookup (area names are unique across the UK today, so it is optional).
+ * Falls back to the old places filter if that area is not in the locations table yet.
  * Tag pages under /places/tags/{county}/ still exist but are not linked from the site.
  */
-function ukfd_county_url( $county ) {
+function ukfd_county_url( $county, $country = '' ) {
 	global $wpdb;
 	$county = trim( (string) $county );
 	if ( '' === $county ) {
 		return ukfd_places_url();
 	}
-	$slug = $wpdb->get_var( $wpdb->prepare(
-		'SELECT region_slug FROM ' . $wpdb->prefix . 'geodir_post_locations' . ' WHERE country_slug = %s AND region = %s LIMIT 1',
-		'england',
-		$county
-	) );
-	if ( $slug ) {
-		return home_url( user_trailingslashit( 'location/england/' . $slug ) );
+	$row = '' !== $country
+		? $wpdb->get_row( $wpdb->prepare( 'SELECT country_slug, region_slug FROM ' . $wpdb->prefix . 'geodir_post_locations WHERE region = %s AND country = %s LIMIT 1', $county, $country ) )
+		: $wpdb->get_row( $wpdb->prepare( 'SELECT country_slug, region_slug FROM ' . $wpdb->prefix . 'geodir_post_locations WHERE region = %s ORDER BY country_slug = %s DESC LIMIT 1', $county, 'england' ) );
+	if ( $row && $row->region_slug ) {
+		return home_url( user_trailingslashit( 'location/' . $row->country_slug . '/' . $row->region_slug ) );
 	}
 	return ukfd_places_url( array( 'county' => $county ) );
 }
 
 /**
- * Town page URL via Location Manager (/location/england/{county-slug}/{town-slug}/).
- * $county is the English county (region) the town sits in.
+ * Town page URL via Location Manager (/location/{country}/{area-slug}/{town-slug}/).
+ * $county is the county / council area (region) the town sits in: it keeps towns with the same name apart
+ * (Bangor, Gwynedd and Bangor, County Down).
  */
 function ukfd_town_url( $town, $county = '' ) {
 	global $wpdb;
@@ -251,16 +296,15 @@ function ukfd_town_url( $town, $county = '' ) {
 	}
 	if ( '' !== trim( (string) $county ) ) {
 		$row = $wpdb->get_row( $wpdb->prepare(
-			'SELECT country_slug, region_slug, city_slug FROM ' . $wpdb->prefix . 'geodir_post_locations' . ' WHERE country_slug = %s AND region = %s AND city = %s LIMIT 1',
-			'england',
+			'SELECT country_slug, region_slug, city_slug FROM ' . $wpdb->prefix . 'geodir_post_locations' . ' WHERE region = %s AND city = %s LIMIT 1',
 			$county,
 			$town
 		) );
 	} else {
 		$row = $wpdb->get_row( $wpdb->prepare(
-			'SELECT country_slug, region_slug, city_slug FROM ' . $wpdb->prefix . 'geodir_post_locations' . ' WHERE country_slug = %s AND city = %s LIMIT 1',
-			'england',
-			$town
+			'SELECT country_slug, region_slug, city_slug FROM ' . $wpdb->prefix . 'geodir_post_locations' . ' WHERE city = %s ORDER BY country_slug = %s DESC LIMIT 1',
+			$town,
+			'england'
 		) );
 	}
 	if ( $row && $row->city_slug ) {
@@ -298,7 +342,7 @@ function ukfd_gbp( $v ) {
 	return floor( $f ) == $f ? '£' . (int) $f : '£' . number_format( $f, 2 );
 }
 function ukfd_vtype( $r ) {
-	$vt = array( 'commercial_fishery' => 'Commercial fishery', 'club_water' => 'Club water', 'council_water' => 'Council water', 'canal_crt' => 'Canal & River Trust', 'river_stretch' => 'River stretch', 'trout_fishery' => 'Trout fishery' );
+	$vt = array( 'commercial_fishery' => 'Commercial fishery', 'club_water' => 'Club water', 'council_water' => 'Council water', 'canal_crt' => 'Canal & River Trust', 'river_stretch' => 'River stretch', 'trout_fishery' => 'Trout fishery', 'public_water' => 'Public angling water' ); // 1.5.55: public_water = DAERA Public Angling Estate (NI)
 	return $vt[ $r['venue_type'] ] ?? '';
 }
 /**
@@ -323,7 +367,47 @@ function ukfd_access_overrides() {
 		753 => array( 'chip' => 'Book ahead for Willows Pool', 'desc' => 'walk-up, Willows Pool booked ahead' ), // Willows Specimen Pool "Bookings essential"; other pools "no booking required"; official site re-read 1 Oct 2026, step WALKUP-FIX
 	);
 }
+/**
+ * 1.5.55 NATIONS: Northern Ireland DAERA Public Angling Estate waters (club_or_owner "DAERA Public Angling Estate").
+ * day_per_angler holds the DAERA 3-day permit, membership_adult / _junior / _concession the DAERA season permit
+ * (nidirect permit price pages, read 7 Oct 2026).
+ */
+function ukfd_is_daera_pae( $r ) {
+	return 0 === strpos( (string) ( $r['club_or_owner'] ?? '' ), 'DAERA Public Angling Estate' );
+}
+/** NI rod licence area for a venue: 'loughs' (Loughs Agency: Foyle and Carlingford), 'daera', or '' outside NI. */
+function ukfd_ni_licence_area( $r ) {
+	if ( 'Northern Ireland' !== ( $r['country'] ?? '' ) ) {
+		return '';
+	}
+	return false !== stripos( (string) ( $r['key_rules'] ?? '' ), 'Loughs Agency area' ) ? 'loughs' : 'daera';
+}
+/**
+ * NI rod licence prices (nidirect DAERA game / coarse / short-term rod licence price pages and the endorsement page,
+ * read 7 Oct 2026): array( label, £, key ). In the Loughs Agency area a DAERA licence works only as a full season game
+ * licence with the £1 Loughs Agency endorsement (or buy a Loughs Agency licence).
+ */
+function ukfd_ni_licence_rows( $r ) {
+	if ( 'loughs' === ukfd_ni_licence_area( $r ) ) {
+		return array(
+			array( 'DAERA season game licence (19–59)', '£17', 'nil_season' ),
+			array( 'DAERA season game licence, 12–18', '£2', 'nil_junior' ),
+			array( 'DAERA season game licence, 60+ and disability', '£5', 'nil_conc' ),
+			array( 'Loughs Agency endorsement (added to it)', '£1', 'nil_endorse' ),
+		);
+	}
+	return array(
+		array( '3-day rod licence', '£3.50', 'nil_3day' ),
+		array( '14-day rod licence', '£9', 'nil_14day' ),
+		array( 'Season rod licence (19–59)', '£17', 'nil_season' ),
+		array( 'Season rod licence, 12–18', '£2', 'nil_junior' ),
+		array( 'Season rod licence, 60+ and disability', '£5', 'nil_conc' ),
+	);
+}
 function ukfd_access_override( $r, $k ) {
+	if ( 'desc' === $k && ukfd_is_daera_pae( $r ) ) {
+		return 'DAERA permit and NI rod licence bought before fishing';
+	}
 	$o = ukfd_access_overrides();
 	$id = (int) ( $r['post_id'] ?? 0 );
 	return isset( $o[ $id ][ $k ] ) ? $o[ $id ][ $k ] : null;
@@ -331,6 +415,9 @@ function ukfd_access_override( $r, $k ) {
 function ukfd_book( $r ) {
 	if ( null !== ( $ov = ukfd_access_override( $r, 'chip' ) ) ) {
 		return $ov;
+	}
+	if ( ukfd_is_daera_pae( $r ) ) {
+		return 'DAERA permit + rod licence'; // 1.5.55: no booking, but both are bought before fishing
 	}
 	$bk = array( 'walk_up' => 'Walk-up', 'prebook' => 'Pre-book', 'members_only' => 'Members only', 'group_only' => 'Group booking only' );
 	return $bk[ $r['booking_type'] ] ?? '';
@@ -406,6 +493,16 @@ function ukfd_membership_chip( $r ) {
 /** Price rows: day ticket / members access / night ticket; one neutral line when nothing is stored. */
 function ukfd_price_rows( $r ) {
 	$out = array();
+	if ( ukfd_is_daera_pae( $r ) ) { // 1.5.55: '3-day permit £6', the season permit and the NI rod licence
+		if ( ukfd_gbp( $r['day_per_angler'] ?? '' ) ) {
+			$out[] = array( 'Permit', '3-day permit ' . ukfd_gbp( $r['day_per_angler'] ) );
+		}
+		if ( ukfd_gbp( $r['membership_adult'] ?? '' ) ) {
+			$out[] = array( 'Season permit', ukfd_gbp( $r['membership_adult'] ) . ' <small>(age 19–59)</small>' );
+		}
+		$out[] = array( 'Rod licence', 'loughs' === ukfd_ni_licence_area( $r ) ? 'Loughs Agency area <small>(see venue)</small>' : 'NI licence from £3.50 <small>(3-day)</small>' );
+		return $out;
+	}
 	foreach ( array( 'day_per_angler' => 'per angler', 'day_1rod' => '1 rod', 'day_2rod' => '2 rods', 'day_3rod' => '3 rods' ) as $k => $lab ) {
 		if ( ukfd_gbp( $r[ $k ] ?? '' ) ) {
 			$out[] = array( 'Day ticket', ( 'day_per_angler' === $k ? '' : 'from ' ) . ukfd_gbp( $r[ $k ] ) . ' <small>(' . $lab . ')</small>' );

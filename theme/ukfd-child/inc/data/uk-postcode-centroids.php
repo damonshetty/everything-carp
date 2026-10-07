@@ -4,6 +4,9 @@
  * Source: Doogal postcode district / sector CSV downloads (https://www.doogal.co.uk/), built from the ONS Postcode Directory.
  * Contains OS data © Crown copyright and database right; contains Royal Mail data © Royal Mail copyright and database right;
  * contains National Statistics data © Crown copyright and database right (Open Government Licence v3.0).
+ * 1.5.55 NATIONS: Northern Ireland (BT) rows: Contains LPS Intellectual Property © Crown copyright and database right 2026.
+ * BT postcode data is NOT under the Open Government Licence: ONS says commercial use needs a separate licence from Land &
+ * Property Services (LPS). Flagged to Damon as a licence decision before launch (ONS "Postcode products" licences page, 7 Oct 2026).
  * Downloaded 2026-10-06. d = district (outward code) => [lat, lon]; s = sector (outward code + first inward digit, no space; active sectors only).
  * Loaded only when a postcode is searched (opcache keeps it compiled).
  */

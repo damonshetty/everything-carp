@@ -27,7 +27,8 @@ function ukfd_sidx_sig() {
 	$row = $wpdb->get_row( "SELECT COUNT(*) AS n, BIT_XOR(CRC32(CONCAT_WS('|', p.ID, p.post_title, p.post_name, d.city, d.county, d.zip, d.venue_type, d.lake_names, d.region))) AS x FROM $J", ARRAY_A );
 	// 1.5.47: the club index (club hubs, inc/club-search.php) rides in the same file, so its checksum is part of the version.
 	$ch  = function_exists( 'ukfd_club_search_index' ) ? ukfd_club_search_index()['h'] : '';
-	$sig = substr( md5( ( $row['n'] ?? 0 ) . ':' . ( $row['x'] ?? 0 ) . ':4:' . $ch ), 0, 10 ); // 1.5.48: ':4:' = index with lakes, areas and search synonyms
+	$gz  = UKFD_DIR . '/inc/data/uk-places-nations.php'; // 1.5.55: the places gazetteer rides in the index too
+	$sig = substr( md5( ( $row['n'] ?? 0 ) . ':' . ( $row['x'] ?? 0 ) . ':5:' . $ch . ':' . ( is_file( $gz ) ? filemtime( $gz ) : 0 ) ), 0, 10 ); // 1.5.48: ':4:' = index with lakes, areas and search synonyms; 1.5.55 ':5:' = areas in all four nations
 	set_transient( 'ukfd_sidx_sig', $sig, MINUTE_IN_SECONDS );
 	return $sig;
 }
@@ -103,7 +104,7 @@ function ukfd_search_index() {
 	global $wpdb;
 	$J     = ukfd_join();
 	$rows  = $wpdb->get_results( "SELECT p.ID, p.post_title, p.post_name, d.city, d.county, d.zip, d.venue_type, d.lake_names FROM $J ORDER BY p.post_title ASC, p.ID ASC", ARRAY_A );
-	$types = array( 'commercial_fishery' => 'Commercial fishery', 'club_water' => 'Club water', 'council_water' => 'Council water', 'canal_crt' => 'Canal & River Trust', 'river_stretch' => 'River stretch', 'trout_fishery' => 'Trout fishery' );
+	$types = array( 'commercial_fishery' => 'Commercial fishery', 'club_water' => 'Club water', 'council_water' => 'Council water', 'canal_crt' => 'Canal & River Trust', 'river_stretch' => 'River stretch', 'trout_fishery' => 'Trout fishery', 'public_water' => 'Public angling water' );
 	$c     = array();
 	$t     = array();
 	$r     = array();

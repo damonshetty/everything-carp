@@ -116,33 +116,151 @@ function ukfd_sp_lake_rows( $rows ) {
 	return array_values( array_filter( $cand, function ( $e ) use ( $df ) { return $df[ $e[2] ] <= 4; } ) );
 }
 
-/** Areas with a location page: [name, county ('' for a county), path, venues, 0 county / 1 town]. */
+/**
+ * Areas: [0 name, 1 county ('' for a county or country; for a place, its council area / county), 2 path ('' for a place),
+ * 3 venues (for a place without a page: the search radius in miles), 4 kind, 5 country, 6 lat, 7 lon, 8 canonical name and
+ * 9 target row (alias rows only)].
+ * Kinds: 0 county / council area page, 1 town page, 2 country page (1.5.55), 3 place without a page (1.5.55 gazetteer:
+ * inc/data/uk-places-nations.php; searched within 25 miles of its centre). An alias row ("Ynys Môn", "Co. Fermanagh",
+ * "Caerdydd") is a copy of its target row with the alias as the name, the target's name in [8] and its row in [9].
+ */
 function ukfd_sp_area_rows() {
 	global $wpdb;
 	$J   = ukfd_join();
 	$cnt = array();
 	$cc  = array();
-	foreach ( $wpdb->get_results( "SELECT d.region, d.city, COUNT(*) AS n FROM $J GROUP BY d.region, d.city", ARRAY_A ) as $r ) {
-		$cnt[ strtolower( $r['region'] ) . '|' . strtolower( $r['city'] ) ] = (int) $r['n'];
-		$cc[ strtolower( $r['region'] ) ] = ( $cc[ strtolower( $r['region'] ) ] ?? 0 ) + (int) $r['n'];
+	$nc  = array();
+	foreach ( $wpdb->get_results( "SELECT d.country, d.region, d.city, COUNT(*) AS n FROM $J GROUP BY d.country, d.region, d.city", ARRAY_A ) as $r ) {
+		$rk = strtolower( $r['country'] . '|' . $r['region'] );
+		$cnt[ $rk . '|' . strtolower( $r['city'] ) ] = (int) $r['n'];
+		$cc[ $rk ] = ( $cc[ $rk ] ?? 0 ) + (int) $r['n'];
+		$nc[ strtolower( $r['country'] ) ] = ( $nc[ strtolower( $r['country'] ) ] ?? 0 ) + (int) $r['n'];
 	}
+	$rel  = function ( $p ) { return wp_make_link_relative( home_url( user_trailingslashit( 'location/' . $p ) ) ); };
 	$out  = array();
 	$done = array();
-	$locs = $wpdb->get_results( "SELECT region, region_slug, city, city_slug FROM {$wpdb->prefix}geodir_post_locations WHERE country_slug = 'england' ORDER BY region, city", ARRAY_A );
+	foreach ( ukfd_countries() as $slug => $name ) {
+		if ( ! empty( $nc[ strtolower( $name ) ] ) ) {
+			$out[] = array( $name, '', $rel( $slug ), $nc[ strtolower( $name ) ], 2, $name );
+		}
+	}
+	$locs = $wpdb->get_results( "SELECT country, country_slug, region, region_slug, city, city_slug FROM {$wpdb->prefix}geodir_post_locations WHERE country_slug IN ('england','wales','scotland','northern-ireland') ORDER BY FIELD(country_slug,'england','wales','scotland','northern-ireland'), region, city", ARRAY_A );
 	foreach ( $locs as $l ) {
-		$rk = strtolower( $l['region'] );
+		$rk = strtolower( $l['country'] . '|' . $l['region'] );
 		if ( ! isset( $done[ $rk ] ) && ! empty( $cc[ $rk ] ) && '' !== $l['region_slug'] ) {
 			$done[ $rk ] = 1;
-			$out[]       = array( $l['region'], '', wp_make_link_relative( home_url( user_trailingslashit( 'location/england/' . $l['region_slug'] ) ) ), $cc[ $rk ], 0 );
+			$out[]       = array( $l['region'], '', $rel( $l['country_slug'] . '/' . $l['region_slug'] ), $cc[ $rk ], 0, $l['country'] );
 		}
 	}
 	foreach ( $locs as $l ) {
-		$n = $cnt[ strtolower( $l['region'] ) . '|' . strtolower( $l['city'] ) ] ?? 0;
+		$n = $cnt[ strtolower( $l['country'] . '|' . $l['region'] . '|' . $l['city'] ) ] ?? 0;
 		if ( $n && '' !== $l['city_slug'] ) {
-			$out[] = array( $l['city'], $l['region'], wp_make_link_relative( home_url( user_trailingslashit( 'location/england/' . $l['region_slug'] . '/' . $l['city_slug'] ) ) ), $n, 1 );
+			$out[] = array( $l['city'], $l['region'], $rel( $l['country_slug'] . '/' . $l['region_slug'] . '/' . $l['city_slug'] ), $n, 1, $l['country'] );
 		}
 	}
+	// 1.5.55: places in Wales, Scotland and Northern Ireland without a page of their own, and the aliases.
+	$key = function ( $name, $country ) { return implode( ' ', ukfd_fz_tokens( $name, true ) ) . '|' . $country; };
+	$at  = array(); // name|country => row index (pages win; then towns, then council areas)
+	foreach ( $out as $i => $a ) {
+		$k = $key( $a[0], $a[5] );
+		if ( ! isset( $at[ $k ] ) ) {
+			$at[ $k ] = $i;
+		}
+	}
+	$alias = array();
+	$gz    = function_exists( 'ukfd_uk_places' ) ? ukfd_uk_places() : array();
+	usort( $gz, function ( $x, $y ) { return ( 'town' === $y[1] ) <=> ( 'town' === $x[1] ); } );
+	foreach ( $gz as $g ) { // [name, kind, parent, country, lat, lon, aliases]
+		$k = $key( $g[0], $g[3] );
+		if ( ! isset( $at[ $k ] ) ) {
+			$at[ $k ] = count( $out );
+			$out[]    = array( $g[0], (string) $g[2], '', (int) ( $g[7] ?? 25 ), 3, $g[3], (float) $g[4], (float) $g[5] );
+		}
+		foreach ( (array) ( $g[6] ?? array() ) as $al ) {
+			$alias[] = array( $al, $at[ $k ], $g[3] );
+		}
+	}
+	foreach ( ukfd_sp_area_aliases() as $al => $to ) { // countries and NI counties ("NI", "Cymru", "Co. Fermanagh")
+		$alias[] = array( $al, $at[ $key( $to[0], $to[1] ) ] ?? null, $to[1] );
+	}
+	foreach ( $alias as $al ) {
+		$k = $key( $al[0], $al[2] );
+		if ( null === $al[1] || isset( $at[ $k ] ) ) {
+			continue; // no target (no venues there yet) or the name is already a row of its own
+		}
+		$at[ $k ] = count( $out );
+		$t        = $out[ $al[1] ];
+		$out[]    = array( $al[0], $t[1], $t[2], $t[3], $t[4], $t[5], $t[6] ?? null, $t[7] ?? null, $t[0], $al[1] );
+	}
 	return $out;
+}
+/** 1.5.55: alias => array( target name, country ) for countries and the six NI counties (Derry names go to County Londonderry; "Derry" / "Londonderry" alone are the city, from the gazetteer). */
+function ukfd_sp_area_aliases() {
+	$ni = 'Northern Ireland';
+	return array(
+		'NI'                 => array( $ni, $ni ),
+		'N Ireland'          => array( $ni, $ni ),
+		'Norn Iron'          => array( $ni, $ni ),
+		'Cymru'              => array( 'Wales', 'Wales' ),
+		'Alba'               => array( 'Scotland', 'Scotland' ),
+		'Co Antrim'          => array( 'County Antrim', $ni ),
+		'Armagh'             => array( 'County Armagh', $ni ),
+		'Co Armagh'          => array( 'County Armagh', $ni ),
+		'Co Down'            => array( 'County Down', $ni ),
+		'Fermanagh'          => array( 'County Fermanagh', $ni ),
+		'Co Fermanagh'       => array( 'County Fermanagh', $ni ),
+		'Tyrone'             => array( 'County Tyrone', $ni ),
+		'Co Tyrone'          => array( 'County Tyrone', $ni ),
+		'Co Londonderry'     => array( 'County Londonderry', $ni ),
+		'County Derry'       => array( 'County Londonderry', $ni ),
+		'Co Derry'           => array( 'County Londonderry', $ni ),
+		'Ynys Mon'           => array( 'Isle of Anglesey', 'Wales' ),
+		'Anglesey'           => array( 'Isle of Anglesey', 'Wales' ),
+	);
+}
+/** 1.5.55: gazetteer rows [name, kind, parent, country, lat, lon, aliases] (inc/data/uk-places-nations.php). */
+function ukfd_uk_places() {
+	static $d = null;
+	if ( null === $d ) {
+		$f = UKFD_DIR . '/inc/data/uk-places-nations.php';
+		$d = is_file( $f ) ? (array) include $f : array();
+	}
+	return $d;
+}
+/** 1.5.55: rank for sorting areas: country, county, town page, place without a page. */
+function ukfd_sp_area_rank( $a ) {
+	return array( 1, 2, 0, 3 )[ (int) $a[4] ] ?? 4;
+}
+/** 1.5.55: where an area row leads: its page, or for a place without one a search within 25 miles of it (with $args). */
+function ukfd_sp_area_url( $a, $args = array() ) {
+	if ( '' !== (string) $a[2] ) {
+		return home_url( $a[2] );
+	}
+	return add_query_arg( array_merge( array( 'geodir_search' => 1, 'stype' => 'gd_place', 's' => '', 'snear' => rawurlencode( ( $a[8] ?? $a[0] ) . ( '' !== (string) $a[1] ? ', ' . $a[1] : '' ) ), 'sgeo_lat' => round( (float) $a[6], 4 ), 'sgeo_lon' => round( (float) $a[7], 4 ), 'dist' => (int) $a[3] ?: 25 ), $args ), ukfd_search_url() );
+}
+/** 1.5.55: "Gwynedd, Wales" style context for an area row (county / parent and the nation outside England). */
+function ukfd_sp_area_where( $a ) {
+	$bits = array();
+	if ( 2 !== (int) $a[4] && '' !== (string) $a[1] ) {
+		$bits[] = $a[1];
+	}
+	if ( 2 !== (int) $a[4] && 'England' !== $a[5] ) {
+		$bits[] = $a[5];
+	}
+	return implode( ', ', $bits );
+}
+/** 1.5.55: what kind of page / search an area row is, in words. */
+function ukfd_sp_area_kind( $a ) {
+	switch ( (int) $a[4] ) {
+		case 2:
+			return 'Country';
+		case 0:
+			return ucfirst( ukfd_area_word( $a[5], false ) );
+		case 1:
+			return 'Town';
+		default:
+			return 'Place';
+	}
 }
 
 /**
@@ -154,25 +272,46 @@ function ukfd_sp_js_index( $idx ) {
 		return $idx;
 	}
 	$idx['l'] = array_map( function ( $e ) { return array( $e[0], $e[1], ( $e[3] ?? $e[1] ) === $e[1] ? 0 : $e[3] ); }, $idx['l'] ?? array() );
-	$base     = wp_make_link_relative( home_url( user_trailingslashit( 'location/england' ) ) );
-	$base     = trailingslashit( $base );
-	$crow     = array();
-	$a        = array();
-	foreach ( $idx['a'] ?? array() as $e ) {
-		$rest = substr( untrailingslashit( $e[2] ), strlen( $base ) );
-		$slug = 0 === $e[4] ? $rest : substr( $rest, strrpos( $rest, '/' ) + 1 );
-		if ( str_replace( ' ', '-', ukfd_fz_norm( $e[0] ) ) === $slug ) {
-			$slug = 0; // fuzzy.js rebuilds it from the name
+	// 1.5.55: all four nations. Countries [name, -2, slug|0, venues]; counties [name, -1, slug|0, venues(, country row
+	// when not England)]; towns [name, county row, slug|0, venues]; places without a page [name, -3, parent, 0, lat, lon,
+	// country row] (venues = the search radius); aliases [alias, -4, target row]. Paths are ab + country / county / town slugs.
+	$base = trailingslashit( wp_make_link_relative( home_url( user_trailingslashit( 'location' ) ) ) );
+	$a    = array();
+	$map  = array(); // server row => browser row
+	$crow = array(); // country name => row
+	$krow = array(); // country|county => row
+	$sl   = function ( $name, $slug ) { return str_replace( ' ', '-', ukfd_fz_norm( $name ) ) === $slug ? 0 : $slug; };
+	foreach ( $idx['a'] ?? array() as $i => $e ) {
+		if ( isset( $e[8] ) ) {
+			continue; // aliases last
 		}
-		if ( 0 === $e[4] ) {
-			$crow[ $e[0] ] = count( $a );
-			$a[]           = array( $e[0], -1, $slug, $e[3] );
-		} elseif ( isset( $crow[ $e[1] ] ) ) {
-			$a[] = array( $e[0], $crow[ $e[1] ], $slug, $e[3] );
+		$parts = explode( '/', trim( substr( untrailingslashit( (string) $e[2] ), strlen( $base ) - 1 ), '/' ) );
+		if ( 2 === $e[4] ) {
+			$crow[ $e[0] ] = $map[ $i ] = count( $a );
+			$a[]           = array( $e[0], -2, $sl( $e[0], $parts[0] ), $e[3] );
+		} elseif ( 0 === $e[4] && isset( $crow[ $e[5] ] ) ) {
+			$krow[ $e[5] . '|' . $e[0] ] = $map[ $i ] = count( $a );
+			$row = array( $e[0], -1, $sl( $e[0], $parts[1] ?? '' ), $e[3] );
+			if ( 'England' !== $e[5] ) {
+				$row[] = $crow[ $e[5] ];
+			}
+			$a[] = $row;
+		} elseif ( 1 === $e[4] && isset( $krow[ $e[5] . '|' . $e[1] ] ) ) {
+			$map[ $i ] = count( $a );
+			$a[]       = array( $e[0], $krow[ $e[5] . '|' . $e[1] ], $sl( $e[0], $parts[2] ?? '' ), $e[3] );
+		} elseif ( 3 === $e[4] ) {
+			$map[ $i ] = count( $a );
+			$a[]       = array( $e[0], -3, $e[1], $e[3], round( $e[6], 3 ), round( $e[7], 3 ), $crow[ $e[5] ] ?? -1 );
+		}
+	}
+	foreach ( $idx['a'] ?? array() as $e ) {
+		if ( isset( $e[8], $map[ $e[9] ] ) ) {
+			$a[] = array( $e[0], -4, $map[ $e[9] ] );
 		}
 	}
 	$idx['a']  = $a;
 	$idx['ab'] = $base;
+	$idx['su'] = wp_make_link_relative( ukfd_search_url() );
 	// Search synonyms for the suggestions: [[queries], label, type page path, venues].
 	$sy = array();
 	foreach ( array_unique( ukfd_sp_synonyms() ) as $type ) {
@@ -322,12 +461,12 @@ function ukfd_sp_vdata() {
 	if ( null !== $mem && $mem['v'] === $idx['v'] ) {
 		return $mem;
 	}
-	$fc = ukfd_fc_get( 'spv', $idx['v'] . 'k4' );
-	if ( $fc && ( $fc['v'] ?? '' ) === $idx['v'] && 4 === ( $fc['k'] ?? 0 ) ) {
+	$fc = ukfd_fc_get( 'spv', $idx['v'] . 'k5' );
+	if ( $fc && ( $fc['v'] ?? '' ) === $idx['v'] && 5 === ( $fc['k'] ?? 0 ) ) {
 		return $mem = $fc;
 	}
 	$c = get_transient( 'ukfd_sp_vocab' );
-	if ( ! is_array( $c ) || ( $c['v'] ?? '' ) !== $idx['v'] || 4 !== ( $c['k'] ?? 0 ) ) {
+	if ( ! is_array( $c ) || ( $c['v'] ?? '' ) !== $idx['v'] || 5 !== ( $c['k'] ?? 0 ) ) {
 		$set = array();
 		$add = function ( $s ) use ( &$set ) {
 			foreach ( ukfd_fz_tokens( $s, true ) as $w ) {
@@ -380,10 +519,10 @@ function ukfd_sp_vdata() {
 				}
 			}
 		}
-		$c = array( 'v' => $idx['v'], 'k' => 4, 't' => $set, 'n' => $np, 'nl' => $by( array_keys( $np ) ), 'tl' => $by( array_keys( $set ) ), 'an' => $an, 'lw' => $lw, 'll' => array_map( 'array_keys', $ll ), 'rn' => array_map( function ( $row ) { return ' ' . ukfd_fz_norm( $row[1] ) . ' '; }, $idx['r'] ) );
+		$c = array( 'v' => $idx['v'], 'k' => 5, 't' => $set, 'n' => $np, 'nl' => $by( array_keys( $np ) ), 'tl' => $by( array_keys( $set ) ), 'an' => $an, 'lw' => $lw, 'll' => array_map( 'array_keys', $ll ), 'rn' => array_map( function ( $row ) { return ' ' . ukfd_fz_norm( $row[1] ) . ' '; }, $idx['r'] ) );
 		set_transient( 'ukfd_sp_vocab', $c, DAY_IN_SECONDS );
 	}
-	ukfd_fc_put( 'spv', $idx['v'] . 'k4', $c );
+	ukfd_fc_put( 'spv', $idx['v'] . 'k5', $c );
 	return $mem = $c;
 }
 /** Venue-name word => row indices (loaded with ukfd_sp_vocab()). */
@@ -666,29 +805,58 @@ function ukfd_sp_area_match_run( $q, $suggest, $max ) {
 		$out = array_filter( $out, function ( $x ) { return 1 === $x[1]; } );
 	}
 	usort( $out, function ( $x, $y ) {
-		return $y[1] <=> $x[1] ?: ( $x[0][4] <=> $y[0][4] ?: $y[0][3] <=> $x[0][3] );
+		return $y[1] <=> $x[1] ?: ( ukfd_sp_area_rank( $x[0] ) <=> ukfd_sp_area_rank( $y[0] ) ?: $y[0][3] <=> $x[0][3] ); // 1.5.55: country, county, town, place
 	} );
 	return array_slice( array_values( $out ), 0, $max );
 }
 
-/** Results page, page 1: a card for a town or county page whose name is the whole query ("Kent", "Witney"), after any club card. */
-function ukfd_sp_area_cards( $kw ) {
-	$hits = array_filter( ukfd_sp_area_match( $kw, false, 2 ), function ( $x ) { return 1 === $x[1]; } );
+/**
+ * Results page, page 1: a card for a country, county or town page whose name is the whole query ("Kent", "Witney", "Wales"),
+ * after any club card. 1.5.55: places without a page ("Bangor") get a card that searches within 25 miles of them, with the
+ * nation named, so the two Bangors (Gwynedd, Wales and County Down, Northern Ireland) stay apart. $args ride along on those.
+ */
+function ukfd_sp_area_cards( $kw, $args = array(), $skip = '' ) {
+	$hits = array_filter( ukfd_sp_area_match( $kw, false, 3 ), function ( $x ) { return 1 === $x[1]; } );
+	if ( ! $hits ) { // 1.5.55: "carp bangor" => both Bangors
+		$amb = ukfd_sp_area_ambig();
+		foreach ( ukfd_fz_tokens( $kw, true ) as $t ) {
+			foreach ( $amb[ $t ] ?? array() as $a ) {
+				$hits[] = array( $a, 1 );
+			}
+		}
+	}
 	if ( ! $hits ) {
 		return '';
 	}
 	$li = '';
 	foreach ( $hits as $h ) {
-		$a   = $h[0];
+		$a     = $h[0];
+		$where = ukfd_sp_area_where( $a );
+		$name  = $a[8] ?? $a[0];
+		if ( '' !== $skip && $skip === ukfd_sp_area_url( $a ) ) {
+			continue; // the page already shows this place's search
+		}
+		if ( 3 === (int) $a[4] ) {
+			$title = $name . ( '' !== $where ? ', ' . $where : '' ) . ': venues within ' . ( (int) $a[3] ?: 25 ) . ' miles';
+			$sub   = 'Search within ' . ( (int) $a[3] ?: 25 ) . ' miles of ' . $name . ( '' !== $where ? ' (' . $where . ')' : '' );
+			$cta   = 'Search here ›';
+		} else {
+			$title = $name . ': ' . strtolower( ukfd_sp_area_kind( $a ) ) . ' page with ' . ( 1 === (int) $a[3] ? 'its 1 venue' : 'all ' . number_format_i18n( $a[3] ) . ' venues' );
+			$sub   = 2 === (int) $a[4] ? 'Every venue in ' . $name . ', UK, by ' . ukfd_area_word( $a[5], false ) . ', with a map'
+				: ( 1 === (int) $a[4] ? $name . ', ' . $where . ': venues, map and nearby towns' : 'Every venue in ' . $name . ( 'England' !== $a[5] ? ', ' . $a[5] : '' ) . ', by town, with a map' );
+			$cta   = 'View area ›';
+		}
 		$li .= sprintf(
-			'<li class="uf-row uf-clubhit uf-areahit"><div class="uf-rh"><span class="uf-ticon" aria-hidden="true">%1$s</span><div class="uf-tt"><div class="uf-top"><h2><a class="uf-rlink" href="%2$s">%3$s: %4$s page with %5$s</a></h2></div><p class="uf-rloc">%6$s</p></div></div><div class="uf-tags"><span class="uf-chip g">Area</span></div><div class="uf-rf"><span class="uf-vlink" aria-hidden="true">View area ›</span></div></li>',
+			'<li class="uf-row uf-clubhit uf-areahit"><div class="uf-rh"><span class="uf-ticon" aria-hidden="true">%1$s</span><div class="uf-tt"><div class="uf-top"><h2><a class="uf-rlink" href="%2$s">%3$s</a></h2></div><p class="uf-rloc">%4$s</p></div></div><div class="uf-tags"><span class="uf-chip g">Area</span></div><div class="uf-rf"><span class="uf-vlink" aria-hidden="true">%5$s</span></div></li>',
 			ukfd_icon( 'pin' ),
-			esc_url( home_url( $a[2] ) ),
-			esc_html( $a[0] ),
-			$a[4] ? 'town' : 'county',
-			esc_html( 1 === (int) $a[3] ? 'its 1 venue' : 'all ' . number_format_i18n( $a[3] ) . ' venues' ),
-			esc_html( $a[4] ? $a[0] . ', ' . $a[1] . ': venues, map and nearby towns' : 'Every venue in ' . $a[0] . ', by town, with a map' )
+			esc_url( 3 === (int) $a[4] ? ukfd_sp_area_url( $a, $args ) : ukfd_sp_area_url( $a ) ),
+			esc_html( $title ),
+			esc_html( $sub ),
+			esc_html( $cta )
 		);
+	}
+	if ( '' === $li ) {
+		return '';
 	}
 	return '<section class="uf-clubhits uf-areahits" aria-label="Matching ' . ( count( $hits ) > 1 ? 'places' : 'place' ) . '"><ul class="uf-list">' . $li . '</ul></section>';
 }
@@ -765,7 +933,8 @@ function ukfd_sp_no_results( $kw, $c = null ) {
 			$l = '';
 			foreach ( $areas as $a ) {
 				$a  = $a[0];
-				$l .= $li( home_url( $a[2] ), $a[0], ( $a[4] ? 'Town in ' . $a[1] . ' · ' : 'County · ' ) . ukfd_venues( $a[3] ) );
+				$w  = ukfd_sp_area_where( $a ); // 1.5.55: every nation; places without a page search within 25 miles
+				$l .= $li( ukfd_sp_area_url( $a ), $a[8] ?? $a[0], 3 === (int) $a[4] ? 'Within ' . ( (int) $a[3] ?: 25 ) . ' miles' . ( '' !== $w ? ' · ' . $w : '' ) : ukfd_sp_area_kind( $a ) . ( '' !== $w ? ' in ' . $w : '' ) . ' · ' . ukfd_venues( $a[3] ) );
 			}
 			$secs .= '<div class="uf-dym"><h2>Places with a similar name</h2><ul>' . $l . '</ul></div>';
 		}
@@ -792,12 +961,18 @@ function ukfd_sp_no_results( $kw, $c = null ) {
 		$links[] = '<a class="uf-btn" href="' . esc_url( ukfd_listing_url( array( 'dist' => 50 ) ) ) . '">Search within 50 miles</a>';
 	}
 	$links[] = '<a class="uf-btn" href="' . esc_url( ukfd_places_url() ) . '">See all venues</a>';
-	$links[] = '<a class="uf-btn" href="' . esc_url( home_url( '/location/england/' ) ) . '">Browse by county</a>';
+	$nat = array(); // 1.5.55: browse by area in all four nations
+	foreach ( ukfd_countries() as $slug => $name ) {
+		if ( ukfd_country_counts()[ $name ] ?? 0 ) {
+			$nat[] = '<a href="' . esc_url( ukfd_country_url( $name ) ) . '">' . esc_html( $name ) . '</a>';
+		}
+	}
 	return '<div class="uf-empty uf-nores">'
 		. '<img class="uf-mascot" src="' . esc_url( $im . 'mascot-noresults.webp' ) . '" srcset="' . esc_url( $im . 'mascot-noresults.webp' ) . ' 280w, ' . esc_url( $im . 'mascot-noresults-400.webp' ) . ' 400w, ' . esc_url( $im . 'mascot-noresults-2x.webp' ) . ' 560w" sizes="(max-width: 600px) 170px, 200px" width="280" height="316" alt="" decoding="async">'
 		. '<div class="uf-nores-t"><p class="uf-nores-h">No bites here. Try a different spelling or widen your filters.</p>'
 		. $secs
-		. '<p class="uf-nores-links">' . implode( ' ', $links ) . '</p></div></div>';
+		. '<p class="uf-nores-links">' . implode( ' ', $links ) . '</p>'
+		. ( $nat ? '<p class="uf-nores-nat">Browse by county or council area: ' . implode( ' · ', $nat ) . '</p>' : '' ) . '</div></div>';
 }
 
 /* ---------- 4. Quick filter chips ---------- */
@@ -839,7 +1014,7 @@ function ukfd_sp_intent_words() {
 			$w[ $p ] = array( $kind, $value );
 		}
 	};
-	$set( 'fill', '', array( 'fishing', 'fish', 'fishery', 'fisheries', 'lakes', 'lake', 'venues', 'venue', 'places', 'place', 'spots', 'spot', 'best', 'good', 'top', 'uk', 'england', 'english', 'where', 'where to fish', 'to', 'for', 'with', 'in', 'near', 'around', 'at', 'a', 'an', 'the', 'and', 'of', 'angling', 'on', 'some', 'any', 'or' ) );
+	$set( 'fill', '', array( 'fishing', 'fish', 'fishery', 'fisheries', 'lakes', 'lake', 'venues', 'venue', 'places', 'place', 'spots', 'spot', 'best', 'good', 'top', 'uk', 'united kingdom', 'britain', 'great britain', 'english', 'where', 'where to fish', 'to', 'for', 'with', 'in', 'near', 'around', 'at', 'a', 'an', 'the', 'and', 'of', 'angling', 'on', 'some', 'any', 'or' ) );
 	// No verified field to filter on (1.5.50): dropped, never guessed.
 	$set( 'ign', '', array( 'kids', 'kid', 'children', 'child', 'family', 'families', 'junior', 'juniors', 'bivvy', 'bivvies', 'silvers', 'silver', 'predator', 'predators', 'pole', 'pole fishing', 'float', 'float fishing', 'lure', 'lures', 'lure fishing', 'barbless', 'bbq', 'bbqs', 'barbecue', 'barbecues', 'free', 'free fishing' ) );
 	$set( 'nm', '', array( 'near me', 'nearby', 'near by', 'close to me', 'close by', 'around me', 'local' ) );
@@ -882,7 +1057,10 @@ function ukfd_sp_intent_words() {
 	return $w;
 }
 
-/** Area (town / county page) by normalised name: name => area row, counties first, then the town with most venues. */
+/**
+ * Area by normalised name: name => area row. 1.5.55: country first, then county, then the town page with most venues, then
+ * a place without a page. ukfd_sp_area_ambig() lists names that are towns / places in more than one nation ("Bangor").
+ */
 function ukfd_sp_area_names() {
 	static $m = null;
 	if ( null !== $m ) {
@@ -896,8 +1074,32 @@ function ukfd_sp_area_names() {
 		if ( '' === $n ) {
 			continue;
 		}
-		if ( ! isset( $m[ $n ] ) || ( $m[ $n ][4] && ( ! $a[4] || $a[3] > $m[ $n ][3] ) ) ) {
+		if ( ! isset( $m[ $n ] ) || ukfd_sp_area_rank( $a ) < ukfd_sp_area_rank( $m[ $n ] ) || ( ukfd_sp_area_rank( $a ) === ukfd_sp_area_rank( $m[ $n ] ) && $a[3] > $m[ $n ][3] ) ) {
 			$m[ $n ] = $a;
+		}
+	}
+	return $m;
+}
+/** 1.5.55: normalised name => rows, for names that are a town or place (no county / country of that name) in more than one nation. */
+function ukfd_sp_area_ambig() {
+	static $m = null;
+	if ( null !== $m ) {
+		return $m;
+	}
+	$all = array();
+	$idx = ukfd_search_index();
+	$AN  = ukfd_sp_vdata()['an'];
+	foreach ( $idx['a'] ?? array() as $i => $a ) {
+		if ( '' !== ( $AN[ $i ] ?? '' ) ) {
+			$all[ $AN[ $i ] ][] = $a;
+		}
+	}
+	$m = array();
+	foreach ( $all as $n => $rows ) {
+		$nations = array_unique( array_column( $rows, 5 ) );
+		$top     = array_filter( $rows, function ( $a ) { return in_array( (int) $a[4], array( 0, 2 ), true ); } );
+		if ( count( $nations ) > 1 && ! $top ) {
+			$m[ $n ] = $rows;
 		}
 	}
 	return $m;
@@ -927,6 +1129,7 @@ function ukfd_sp_intent( $q ) {
 	}
 	$W     = ukfd_sp_intent_words();
 	$A     = ukfd_sp_area_names();
+	$AMB   = ukfd_sp_area_ambig(); // 1.5.55: "Bangor" (Gwynedd, Wales and County Down, NI) stays a word; both are offered as cards
 	$f     = array();
 	$kw    = array();
 	$place = null;
@@ -935,6 +1138,7 @@ function ukfd_sp_intent( $q ) {
 	$nign  = 0;
 	$spc   = '';
 	$nint  = 0;
+	$amb_p = false;
 	$nt    = count( $tk );
 	for ( $i = 0; $i < $nt; ) {
 		// Postcode: "OX29", "OX29 7", "OX29 7XX" (only when the postcode table knows it).
@@ -972,8 +1176,19 @@ function ukfd_sp_intent( $q ) {
 		$p  = implode( ' ', array_slice( $tk, $i, $best ) );
 		$i += $best;
 		if ( 'a' === $kind ) {
+			if ( isset( $AMB[ $p ] ) ) {
+				$kw[]  = $p;
+				$amb_p = true;
+				continue;
+			}
 			$a = $A[ $p ];
-			$place = array( 'type' => $a[4] ? 'town' : 'county', 'label' => $a[0], 'area' => $a );
+			// 1.5.55: kinds 0 county / council area, 1 town page, 2 country (the nation filter), 3 place without a page (25 miles)
+			$place = array( 'type' => array( 'county', 'town', 'country', 'place' )[ (int) $a[4] ], 'label' => $a[8] ?? $a[0], 'area' => $a );
+			if ( 'place' === $place['type'] ) {
+				$place['lat']  = (float) $a[6];
+				$place['lon']  = (float) $a[7];
+				$place['dist'] = (int) $a[3] ?: 25; // 50 for the biggest areas (Dyfed, Highland ...)
+			}
 			continue;
 		}
 		list( $k, $v ) = $W[ $p ];
@@ -1030,8 +1245,18 @@ function ukfd_sp_intent( $q ) {
 	if ( ! $place && ! $nm && ! $f && ( '' !== $kws || $nign ) ) {
 		return null; // only filler dropped ("linear fisheries", "oxlease lake"), or words we have no field for ("pole fishing", "silvers"): plain text search
 	}
-	if ( $place && ! $f && ! $nm && '' === $kws && ! $nfill ) {
-		return null; // a town or county on its own: area card + keyword search, as before
+	if ( $place && ! $f && ! $nm && '' === $kws && ! $nfill && 'country' !== $place['type'] ) { // a nation name is always the nation ("England", not "Forestry England")
+		// 1.5.55 NATIONS: a place on its own ("Fife", "Wales", "Kent", "Belfast") runs the place search (country / county
+		// filter, or within 25 miles of a town), with the area card on top, unless the words are a venue, club or lake name.
+		$pad = ' ' . $n . ' ';
+		foreach ( ukfd_sp_vdata()['rn'] as $rn ) {
+			if ( false !== strpos( $rn, $pad ) ) {
+				return null;
+			}
+		}
+		if ( ( function_exists( 'ukfd_club_search_match' ) && ukfd_club_search_match( $q ) ) || ukfd_sp_lake_match( $q ) ) {
+			return null;
+		}
 	}
 	if ( '' !== $kws ) {
 		$pad = ' ' . $n . ' ';
@@ -1040,13 +1265,13 @@ function ukfd_sp_intent( $q ) {
 				return null; // the whole query is in a venue name ("telford aa", "deardens carp")
 			}
 		}
-		if ( ( function_exists( 'ukfd_club_search_match' ) && ukfd_club_search_match( $q ) ) || ukfd_sp_lake_match( $q ) ) {
-			return null;
+		if ( ! $amb_p && ( ( function_exists( 'ukfd_club_search_match' ) && ukfd_club_search_match( $q ) ) || ukfd_sp_lake_match( $q ) ) ) {
+			return null; // 1.5.55: not for "carp bangor" (a close lake name must not hide the two Bangor cards)
 		}
 	}
 	if ( $place && 'town' === $place['type'] ) {
 		global $wpdb;
-		$ll = $wpdb->get_row( $wpdb->prepare( "SELECT latitude, longitude FROM {$wpdb->prefix}geodir_post_locations WHERE city = %s AND region = %s AND latitude <> '' LIMIT 1", $place['area'][0], $place['area'][1] ), ARRAY_N );
+		$ll = $wpdb->get_row( $wpdb->prepare( "SELECT latitude, longitude FROM {$wpdb->prefix}geodir_post_locations WHERE city = %s AND region = %s AND country = %s AND latitude <> '' LIMIT 1", $place['area'][8] ?? $place['area'][0], $place['area'][1], $place['area'][5] ), ARRAY_N );
 		if ( ! $ll ) {
 			$place = array( 'type' => 'county', 'label' => $place['area'][1], 'area' => null ); // no town centre: use its county
 		} else {
@@ -1066,6 +1291,7 @@ function ukfd_sp_intent( $q ) {
 		'place'     => $place,
 		'nm'        => $nm,
 		'only_fill' => ! $place && ! $nm && ! $f && '' === $kws,
+		'card'      => $place && ! empty( $place['area'] ) && in_array( $place['type'], array( 'county', 'town', 'country' ), true ) ? $place['label'] : '', // 1.5.55
 	);
 }
 
@@ -1097,7 +1323,11 @@ function ukfd_sp_apply_intent( $wp ) {
 		}
 	}
 	$p = $x['place'];
-	if ( $p && 'county' === $p['type'] ) {
+	if ( $p && 'country' === $p['type'] ) { // 1.5.55: "Wales", "NI", "carp Scotland" => ?nation=
+		if ( empty( $_GET['nation'] ) ) {
+			$set( 'nation', ukfd_country_slug( $p['label'] ) );
+		}
+	} elseif ( $p && 'county' === $p['type'] ) {
 		if ( empty( $_GET['county'] ) ) {
 			$set( 'county', $p['label'] );
 		}
@@ -1106,7 +1336,7 @@ function ukfd_sp_apply_intent( $wp ) {
 		$set( 'sgeo_lat', (string) round( $p['lat'], 5 ) );
 		$set( 'sgeo_lon', (string) round( $p['lon'], 5 ) );
 		if ( empty( $_GET['dist'] ) ) {
-			$set( 'dist', '25' );
+			$set( 'dist', (string) ( $p['dist'] ?? 25 ) );
 		}
 		foreach ( array( 'sgeo_lat', 'sgeo_lon', 'snear', 'dist' ) as $qv ) {
 			$wp->query_vars[ $qv ] = $_REQUEST[ $qv ];
@@ -1125,7 +1355,7 @@ add_action( 'geodir_after_pre_get_posts', function () {
 } );
 function ukfd_sp_town_first( $orderby, $q ) {
 	$x = $GLOBALS['ukfd_intent'] ?? null;
-	if ( ! $x || ! $q->is_main_query() || empty( $x['place'] ) || 'town' !== $x['place']['type'] || ! in_array( $_REQUEST['sort_by'] ?? 'distance_asc', array( '', 'distance_asc' ), true ) ) {
+	if ( ! $x || ! $q->is_main_query() || empty( $x['place'] ) || ! in_array( $x['place']['type'], array( 'town', 'place' ), true ) || ! in_array( $_REQUEST['sort_by'] ?? 'distance_asc', array( '', 'distance_asc' ), true ) ) {
 		return $orderby;
 	}
 	global $wpdb;

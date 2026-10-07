@@ -1,0 +1,2435 @@
+{
+"Isle of Anglesey|Wales|area": [
+{
+"lat": "53.2781603",
+"lon": "-4.3478711",
+"cls": "boundary",
+"type": "administrative",
+"dn": "Ynys M\u00f4n / Isle of Anglesey, Cymru / Wales, United Kingdom"
+},
+{
+"lat": "53.2500000",
+"lon": "-4.3333330",
+"cls": "place",
+"type": "county",
+"dn": "Sir Ynys M\u00f4n, Cymru / Wales, LL77 7YR, United Kingdom"
+}
+],
+"Gwynedd|Wales|area": [
+{
+"lat": "52.9089585",
+"lon": "-3.8335244",
+"cls": "boundary",
+"type": "administrative",
+"dn": "Gwynedd, Cymru / Wales, United Kingdom"
+}
+],
+"Conwy|Wales|area": [
+{
+"lat": "53.2893194",
+"lon": "-3.5982944",
+"cls": "landuse",
+"type": "commercial",
+"dn": "North Wales Business Park, Abergele, Conwy, Cymru / Wales, United Kingdom"
+},
+{
+"lat": "53.2881659",
+"lon": "-3.8832779",
+"cls": "highway",
+"type": "trunk",
+"dn": "Gwibffordd Gogledd Cymru / North Wales Expressway, Penmaenmawr, Capelulo, Conwy, Cymru / Wales, United Kingdom"
+},
+{
+"lat": "53.2886848",
+"lon": "-3.8540795",
+"cls": "highway",
+"type": "trunk",
+"dn": "Gwibffordd Gogledd Cymru / North Wales Expressway, Conwy Marina Village, Conwy, Cymru / Wales, LL32 8HH, United Kingdom"
+}
+],
+"Denbighshire|Wales|area": [
+{
+"lat": "53.1097895",
+"lon": "-3.3671284",
+"cls": "boundary",
+"type": "administrative",
+"dn": "Denbighshire, Cymru / Wales, United Kingdom"
+}
+],
+"Flintshire|Wales|area": [
+{
+"lat": "53.2165096",
+"lon": "-3.1402189",
+"cls": "boundary",
+"type": "administrative",
+"dn": "Flintshire, Cymru / Wales, United Kingdom"
+}
+],
+"Wrexham|Wales|area": [
+{
+"lat": "53.0534759",
+"lon": "-3.0047901",
+"cls": "amenity",
+"type": "university",
+"dn": "Wrexham University, Mold Road, Alltami, Buckley, Wrexham, Flintshire, Cymru / Wales, LL11 2AW, United Kingdom"
+},
+{
+"lat": "53.0115219",
+"lon": "-3.0568787",
+"cls": "amenity",
+"type": "place_of_worship",
+"dn": "St David, Church in Wales, Broad Street, Rhosllanerchrugog, Wrexham, Cymru / Wales, LL14 1DJ, United Kingdom"
+},
+{
+"lat": "53.0486136",
+"lon": "-2.9952261",
+"cls": "amenity",
+"type": "place_of_worship",
+"dn": "Trinity Presbyterian Church of Wales, King Street, City Centre, Rhosddu, Stansty, Wrexham, Cymru / Wales, LL11 1LA, United Kingdom"
+}
+],
+"Powys|Wales|area": [
+{
+"lat": "52.3271500",
+"lon": "-3.3553352",
+"cls": "boundary",
+"type": "administrative",
+"dn": "Powys, Cymru / Wales, United Kingdom"
+}
+],
+"Ceredigion|Wales|area": [
+{
+"lat": "52.2945764",
+"lon": "-3.9527810",
+"cls": "boundary",
+"type": "administrative",
+"dn": "Ceredigion, Cymru / Wales, United Kingdom"
+}
+],
+"Pembrokeshire|Wales|area": [
+{
+"lat": "51.8339209",
+"lon": "-4.9166670",
+"cls": "boundary",
+"type": "administrative",
+"dn": "Pembrokeshire, Cymru / Wales, United Kingdom"
+}
+],
+"Carmarthenshire|Wales|area": [
+{
+"lat": "51.8936698",
+"lon": "-4.2172827",
+"cls": "boundary",
+"type": "administrative",
+"dn": "Sir Gaerfyrddin, Cymru / Wales, United Kingdom"
+}
+],
+"Swansea|Wales|area": [
+{
+"lat": "51.6075114",
+"lon": "-3.9887725",
+"cls": "leisure",
+"type": "swimming_pool",
+"dn": "Wales National Pool, Sketty Lane, Singleton, Sketty, Swansea, Cymru / Wales, SA2 8QA, United Kingdom"
+},
+{
+"lat": "51.6189280",
+"lon": "-3.9241887",
+"cls": "water",
+"type": "basin",
+"dn": "Prince of Wales Dock, SA1 Swansea Waterfront, Waterfront, Swansea, Cymru / Wales, SA1 8PL, United Kingdom"
+},
+{
+"lat": "51.6282361",
+"lon": "-3.9408052",
+"cls": "highway",
+"type": "residential",
+"dn": "Prince Of Wales Road, Waun-wen, Castle, Swansea, Cymru / Wales, SA1 2EX, United Kingdom"
+}
+],
+"Neath Port Talbot|Wales|area": [
+{
+"lat": "51.6689557",
+"lon": "-3.7218272",
+"cls": "boundary",
+"type": "administrative",
+"dn": "Neath Port Talbot, Cymru / Wales, United Kingdom"
+}
+],
+"Bridgend|Wales|area": [
+{
+"lat": "51.4990920",
+"lon": "-3.5654947",
+"cls": "amenity",
+"type": "police",
+"dn": "South Wales Police Headquaters, Cowbridge Road, Hencastel, Coychurch Lower, Bridgend, Cymru / Wales, CF31 3SR, United Kingdom"
+},
+{
+"lat": "51.5179800",
+"lon": "-3.5709022",
+"cls": "amenity",
+"type": "hospital",
+"dn": "Princess of Wales Hospital, Llys Gwyn, Litchard, Coity Higher, Bridgend, Cymru / Wales, CF31 1LD, United Kingdom"
+},
+{
+"lat": "51.5224441",
+"lon": "-3.7257973",
+"cls": "amenity",
+"type": "pub",
+"dn": "Prince of Wales, Heol Gorllewin, Cornelly, Kenfig, Bridgend, Cymru / Wales, CF33 4PR, United Kingdom"
+}
+],
+"Vale of Glamorgan|Wales|area": [
+{
+"lat": "51.4470646",
+"lon": "-3.3988831",
+"cls": "boundary",
+"type": "administrative",
+"dn": "Vale of Glamorgan, Cymru / Wales, United Kingdom"
+}
+],
+"Cardiff|Wales|area": [
+{
+"lat": "51.5031690",
+"lon": "-3.1785765",
+"cls": "landuse",
+"type": "industrial",
+"dn": "Cardiff County Council Park Services, Maindy, Cathays, Cardiff, Cymru / Wales, United Kingdom"
+},
+{
+"lat": "51.4528110",
+"lon": "-3.1872538",
+"cls": "office",
+"type": "government",
+"dn": "Cardiff County Council, Dunleavy Drive, Windsor Quay, Cardiff International Sports Village, Grangetown, Cardiff, Cymru / Wales, CF11 0BA, Un"
+},
+{
+"lat": "51.4790718",
+"lon": "-3.1804783",
+"cls": "club",
+"type": "social",
+"dn": "Cardiff & County Club, Westgate Street, Crockherbtown, Castle Quarter, Castle, Cardiff, Cymru / Wales, CF10 1NS, United Kingdom"
+}
+],
+"Rhondda Cynon Taf|Wales|area": [
+{
+"lat": "51.6651636",
+"lon": "-3.4577558",
+"cls": "boundary",
+"type": "administrative",
+"dn": "Rhondda Cynon Taf, Cymru / Wales, United Kingdom"
+}
+],
+"Merthyr Tydfil|Wales|area": [
+{
+"lat": "51.7444793",
+"lon": "-3.3773565",
+"cls": "railway",
+"type": "station",
+"dn": "Merthyr Tydfil, Masonic Street, Cae-draw, Town, Merthyr Tydfil, Cymru / Wales, CF47 0AG, United Kingdom"
+},
+{
+"lat": "51.7470641",
+"lon": "-3.3831539",
+"cls": "amenity",
+"type": "fire_station",
+"dn": "Merthyr Tydfil Fire Station, Penry Street, Ynysfach, Park, Merthyr Tydfil, Cymru / Wales, CF48 1BA, United Kingdom"
+},
+{
+"lat": "51.7665406",
+"lon": "-3.3693014",
+"cls": "shop",
+"type": "printing",
+"dn": "creative signs wales, Rocky Road, Pen-y-wern, Dowlais, Merthyr Tydfil, Cymru / Wales, CF47 9JB, United Kingdom"
+}
+],
+"Caerphilly|Wales|area": [
+{
+"lat": "51.6390796",
+"lon": "-3.1614363",
+"cls": "landuse",
+"type": "recreation_ground",
+"dn": "South Wales 2000, Abercarn, West End, Caerphilly, Cymru / Wales, United Kingdom"
+},
+{
+"lat": "51.6455574",
+"lon": "-3.1369417",
+"cls": "landuse",
+"type": "industrial",
+"dn": "Prince of Wales Industrial Estate, Llan-fach, Abercarn, West End, Caerphilly, Cymru / Wales, United Kingdom"
+},
+{
+"lat": "51.5882060",
+"lon": "-3.2236173",
+"cls": "building",
+"type": "yes",
+"dn": "Wales Probation, Unit 1, De Clare Court, De Clare Business Park, St Martins, Caerphilly, Cymru / Wales, CF83 3HQ, United Kingdom"
+}
+],
+"Blaenau Gwent|Wales|area": [
+{
+"lat": "51.7533711",
+"lon": "-3.1848444",
+"cls": "boundary",
+"type": "administrative",
+"dn": "Blaenau Gwent, Cymru / Wales, United Kingdom"
+}
+],
+"Torfaen|Wales|area": [
+{
+"lat": "51.7014800",
+"lon": "-3.0520503",
+"cls": "boundary",
+"type": "administrative",
+"dn": "Torfaen, Cymru / Wales, United Kingdom"
+}
+],
+"Monmouthshire|Wales|area": [
+{
+"lat": "51.7501058",
+"lon": "-2.8333331",
+"cls": "boundary",
+"type": "administrative",
+"dn": "Monmouthshire, Cymru / Wales, United Kingdom"
+}
+],
+"Newport|Wales|area": [
+{
+"lat": "51.5867266",
+"lon": "-2.9935637",
+"cls": "shop",
+"type": "sports",
+"dn": "Newport County AFC club shop, Unit 17, Friars Walk, Friars Walk Shopping Centre, Baneswell, Stow Hill, Newport, Cymru / Wales, NP20 1DR, Uni"
+}
+],
+"Clwyd|Wales|preserved": [
+{
+"lat": "52.4799149",
+"lon": "-4.0472210",
+"cls": "highway",
+"type": "service",
+"dn": "Clwyd, Glan-y-wern, Borth, Ceredigion, Cymru / Wales, SY24 5LT, United Kingdom"
+},
+{
+"lat": "52.4795149",
+"lon": "-4.0482535",
+"cls": "highway",
+"type": "service",
+"dn": "Clwyd, Glan-y-wern, Borth, Ceredigion, Cymru / Wales, SY24 5LR, United Kingdom"
+},
+{
+"lat": "52.4795275",
+"lon": "-4.0473998",
+"cls": "highway",
+"type": "service",
+"dn": "Clwyd, Glan-y-wern, Borth, Ceredigion, Cymru / Wales, SY24 5LS, United Kingdom"
+}
+],
+"Dyfed|Wales|preserved": [
+{
+"lat": "52.4765243",
+"lon": "-4.0463220",
+"cls": "highway",
+"type": "service",
+"dn": "Dyfed, Glan-y-wern, Borth, Ceredigion, Cymru / Wales, SY24 5LS, United Kingdom"
+},
+{
+"lat": "52.2074531",
+"lon": "-4.3496968",
+"cls": "highway",
+"type": "service",
+"dn": "Dyfed, New Quay, Ceredigion, Cymru / Wales, SA45 9SB, United Kingdom"
+}
+],
+"Gwent|Wales|preserved": [
+{
+"lat": "51.6666717",
+"lon": "-3.0000070",
+"cls": "place",
+"type": "preserved_county",
+"dn": "Gwent, Llangybi, Monmouthshire, Cymru / Wales, NP44 2BZ, United Kingdom"
+},
+{
+"lat": "52.4754051",
+"lon": "-4.0439527",
+"cls": "highway",
+"type": "service",
+"dn": "Gwent, Glan-y-wern, Borth, Ceredigion, Cymru / Wales, SY24 5NB, United Kingdom"
+},
+{
+"lat": "52.4754939",
+"lon": "-4.0453515",
+"cls": "highway",
+"type": "service",
+"dn": "Gwent, Glan-y-wern, Borth, Ceredigion, Cymru / Wales, SY24 5LS, United Kingdom"
+}
+],
+"Mid Glamorgan|Wales|preserved": [
+{
+"lat": "51.5000000",
+"lon": "-3.4500000",
+"cls": "place",
+"type": "county",
+"dn": "Mid Glamorgan, Cymru / Wales, CF72 9JY, United Kingdom"
+}
+],
+"South Glamorgan|Wales|preserved": [
+{
+"lat": "51.4696677",
+"lon": "-3.3820617",
+"cls": "boundary",
+"type": "ceremonial",
+"dn": "South Glamorgan, Vale of Glamorgan, Cymru / Wales, United Kingdom"
+}
+],
+"West Glamorgan|Wales|preserved": [
+{
+"lat": "51.5833330",
+"lon": "-3.7500000",
+"cls": "place",
+"type": "county",
+"dn": "Gorllewin Morgannwg / West Glamorgan, Cymru / Wales, SA13 2LF, United Kingdom"
+}
+],
+"Aberdeen City|Scotland|area": [
+{
+"lat": "57.1482429",
+"lon": "-2.0928095",
+"cls": "boundary",
+"type": "administrative",
+"dn": "Aberdeen City, Alba / Scotland, United Kingdom"
+}
+],
+"Aberdeenshire|Scotland|area": [
+{
+"lat": "57.1666670",
+"lon": "-2.6666670",
+"cls": "boundary",
+"type": "administrative",
+"dn": "Aberdeenshire, Alba / Scotland, United Kingdom"
+}
+],
+"Angus|Scotland|area": [
+{
+"lat": "56.6666670",
+"lon": "-2.9166670",
+"cls": "boundary",
+"type": "administrative",
+"dn": "Angus, Alba / Scotland, United Kingdom"
+}
+],
+"Argyll and Bute|Scotland|area": [
+{
+"lat": "56.4603494",
+"lon": "-5.8618419",
+"cls": "boundary",
+"type": "administrative",
+"dn": "Argyll and Bute, Alba / Scotland, United Kingdom"
+}
+],
+"City of Edinburgh|Scotland|area": [
+{
+"lat": "55.9533456",
+"lon": "-3.1883749",
+"cls": "boundary",
+"type": "administrative",
+"dn": "City of Edinburgh, Alba / Scotland, United Kingdom"
+}
+],
+"Clackmannanshire|Scotland|area": [
+{
+"lat": "56.1663950",
+"lon": "-3.7513968",
+"cls": "boundary",
+"type": "administrative",
+"dn": "Clackmannanshire, Alba / Scotland, United Kingdom"
+}
+],
+"Dumfries and Galloway|Scotland|area": [
+{
+"lat": "55.0833330",
+"lon": "-3.8333330",
+"cls": "boundary",
+"type": "administrative",
+"dn": "Dumfries and Galloway, Alba / Scotland, United Kingdom"
+}
+],
+"Dundee City|Scotland|area": [
+{
+"lat": "56.4738460",
+"lon": "-2.9664190",
+"cls": "boundary",
+"type": "administrative",
+"dn": "Dundee City, Alba / Scotland, United Kingdom"
+}
+],
+"East Ayrshire|Scotland|area": [
+{
+"lat": "55.5000000",
+"lon": "-4.2500000",
+"cls": "boundary",
+"type": "administrative",
+"dn": "East Ayrshire, Alba / Scotland, United Kingdom"
+}
+],
+"East Dunbartonshire|Scotland|area": [
+{
+"lat": "55.9333330",
+"lon": "-4.2000000",
+"cls": "boundary",
+"type": "administrative",
+"dn": "East Dunbartonshire, Alba / Scotland, United Kingdom"
+}
+],
+"East Lothian|Scotland|area": [
+{
+"lat": "55.9157970",
+"lon": "-2.7511952",
+"cls": "boundary",
+"type": "administrative",
+"dn": "East Lothian, Alba / Scotland, United Kingdom"
+}
+],
+"East Renfrewshire|Scotland|area": [
+{
+"lat": "55.7494793",
+"lon": "-4.3606592",
+"cls": "boundary",
+"type": "administrative",
+"dn": "East Renfrewshire, Alba / Scotland, United Kingdom"
+}
+],
+"Falkirk|Scotland|area": [
+{
+"lat": "55.9991959",
+"lon": "-3.7843760",
+"cls": "place",
+"type": "town",
+"dn": "Falkirk, Alba / Scotland, United Kingdom"
+},
+{
+"lat": "56.0020351",
+"lon": "-3.7496250",
+"cls": "boundary",
+"type": "administrative",
+"dn": "Falkirk, Alba / Scotland, United Kingdom"
+}
+],
+"Fife|Scotland|area": [
+{
+"lat": "56.3333331",
+"lon": "-3.0000001",
+"cls": "boundary",
+"type": "administrative",
+"dn": "Fife, Alba / Scotland, United Kingdom"
+}
+],
+"Glasgow City|Scotland|area": [
+{
+"lat": "55.8555116",
+"lon": "-4.2262307",
+"cls": "boundary",
+"type": "administrative",
+"dn": "Glasgow City, Alba / Scotland, United Kingdom"
+}
+],
+"Highland|Scotland|area": [
+{
+"lat": "57.5066357",
+"lon": "-5.0038367",
+"cls": "boundary",
+"type": "administrative",
+"dn": "Highland, Alba / Scotland, United Kingdom"
+}
+],
+"Inverclyde|Scotland|area": [
+{
+"lat": "55.9000000",
+"lon": "-4.7500000",
+"cls": "boundary",
+"type": "administrative",
+"dn": "Inverclyde, Alba / Scotland, United Kingdom"
+}
+],
+"Midlothian|Scotland|area": [
+{
+"lat": "55.8333330",
+"lon": "-3.0833330",
+"cls": "boundary",
+"type": "administrative",
+"dn": "Midlothian, Alba / Scotland, United Kingdom"
+}
+],
+"Moray|Scotland|area": [
+{
+"lat": "57.4166670",
+"lon": "-3.2500000",
+"cls": "boundary",
+"type": "administrative",
+"dn": "Moray, Alba / Scotland, United Kingdom"
+}
+],
+"Na h-Eileanan Siar|Scotland|area": [
+{
+"lat": "57.6666670",
+"lon": "-7.1666670",
+"cls": "boundary",
+"type": "administrative",
+"dn": "Na h-Eileanan Siar, Alba / Scotland, United Kingdom"
+}
+],
+"North Ayrshire|Scotland|area": [
+{
+"lat": "55.7278508",
+"lon": "-4.7271767",
+"cls": "boundary",
+"type": "administrative",
+"dn": "North Ayrshire, Alba / Scotland, United Kingdom"
+}
+],
+"North Lanarkshire|Scotland|area": [
+{
+"lat": "55.8830507",
+"lon": "-3.9461551",
+"cls": "boundary",
+"type": "administrative",
+"dn": "North Lanarkshire, Alba / Scotland, United Kingdom"
+}
+],
+"Orkney Islands|Scotland|area": [
+{
+"lat": "58.9418231",
+"lon": "-3.1296944",
+"cls": "boundary",
+"type": "administrative",
+"dn": "Orkney Islands, Alba / Scotland, United Kingdom"
+},
+{
+"lat": "58.8520573",
+"lon": "-3.2869398",
+"cls": "place",
+"type": "archipelago",
+"dn": "Orkney Islands, Alba / Scotland, United Kingdom"
+}
+],
+"Perth and Kinross|Scotland|area": [
+{
+"lat": "56.5000000",
+"lon": "-3.7500000",
+"cls": "boundary",
+"type": "administrative",
+"dn": "Perth and Kinross, Alba / Scotland, United Kingdom"
+}
+],
+"Renfrewshire|Scotland|area": [
+{
+"lat": "55.8333330",
+"lon": "-4.5000000",
+"cls": "boundary",
+"type": "administrative",
+"dn": "Renfrewshire, Alba / Scotland, United Kingdom"
+}
+],
+"Scottish Borders|Scotland|area": [
+{
+"lat": "55.5833330",
+"lon": "-2.8333330",
+"cls": "boundary",
+"type": "administrative",
+"dn": "Scottish Borders, Alba / Scotland, United Kingdom"
+}
+],
+"Shetland Islands|Scotland|area": [
+{
+"lat": "60.3333330",
+"lon": "-1.3333330",
+"cls": "boundary",
+"type": "administrative",
+"dn": "Shetland Islands, Alba / Scotland, United Kingdom"
+}
+],
+"South Ayrshire|Scotland|area": [
+{
+"lat": "55.2998180",
+"lon": "-4.6459884",
+"cls": "boundary",
+"type": "administrative",
+"dn": "South Ayrshire, Alba / Scotland, United Kingdom"
+}
+],
+"South Lanarkshire|Scotland|area": [
+{
+"lat": "55.5831634",
+"lon": "-3.8332212",
+"cls": "boundary",
+"type": "administrative",
+"dn": "South Lanarkshire, Alba / Scotland, United Kingdom"
+}
+],
+"Stirling|Scotland|area": [
+{
+"lat": "56.1181242",
+"lon": "-3.9360012",
+"cls": "place",
+"type": "city",
+"dn": "Stirling, Alba / Scotland, FK8 2DD, United Kingdom"
+},
+{
+"lat": "56.2513771",
+"lon": "-4.3373858",
+"cls": "boundary",
+"type": "administrative",
+"dn": "Stirling, Alba / Scotland, United Kingdom"
+}
+],
+"West Dunbartonshire|Scotland|area": [
+{
+"lat": "55.9666670",
+"lon": "-4.5333330",
+"cls": "boundary",
+"type": "administrative",
+"dn": "West Dunbartonshire, Alba / Scotland, United Kingdom"
+}
+],
+"West Lothian|Scotland|area": [
+{
+"lat": "55.9166670",
+"lon": "-3.5000000",
+"cls": "boundary",
+"type": "administrative",
+"dn": "West Lothian, Alba / Scotland, United Kingdom"
+}
+],
+"Antrim and Newtownabbey|Northern Ireland|district": [
+{
+"lat": "54.6898872",
+"lon": "-6.1713686",
+"cls": "boundary",
+"type": "administrative",
+"dn": "Antrim and Newtownabbey District, County Antrim, Northern Ireland / Tuaisceart \u00c9ireann, United Kingdom"
+}
+],
+"Ards and North Down|Northern Ireland|district": [
+{
+"lat": "54.5019733",
+"lon": "-5.6485503",
+"cls": "boundary",
+"type": "administrative",
+"dn": "Ards and North Down District, Northern Ireland / Tuaisceart \u00c9ireann, United Kingdom"
+}
+],
+"Armagh City, Banbridge and Craigavon|Northern Ireland|district": [
+{
+"lat": "54.3481977",
+"lon": "-6.6540432",
+"cls": "place",
+"type": "city",
+"dn": "Armagh, Armagh City, Banbridge and Craigavon District, County Armagh, Northern Ireland / Tuaisceart \u00c9ireann, BT61 7BU, United Kingdom"
+}
+],
+"Belfast|Northern Ireland|district": [
+{
+"lat": "54.5963910",
+"lon": "-5.9301829",
+"cls": "boundary",
+"type": "administrative",
+"dn": "Belfast City District, County Antrim, Northern Ireland / Tuaisceart \u00c9ireann, United Kingdom"
+}
+],
+"Causeway Coast and Glens|Northern Ireland|district": [
+{
+"lat": "55.0361299",
+"lon": "-6.5909449",
+"cls": "boundary",
+"type": "administrative",
+"dn": "Causeway Coast and Glens District, County Londonderry, Northern Ireland / Tuaisceart \u00c9ireann, United Kingdom"
+}
+],
+"Derry City and Strabane|Northern Ireland|district": [
+{
+"lat": "54.9978678",
+"lon": "-7.3213056",
+"cls": "place",
+"type": "city",
+"dn": "Derry/Londonderry, Derry and Strabane District, County Londonderry, Northern Ireland / Tuaisceart \u00c9ireann, BT48 6BU, United Kingdom"
+}
+],
+"Fermanagh and Omagh|Northern Ireland|district": [
+{
+"lat": "54.4936363",
+"lon": "-7.5369519",
+"cls": "boundary",
+"type": "administrative",
+"dn": "Fermanagh and Omagh District, Northern Ireland / Tuaisceart \u00c9ireann, United Kingdom"
+}
+],
+"Lisburn and Castlereagh|Northern Ireland|district": [
+{
+"lat": "54.4974026",
+"lon": "-6.0330739",
+"cls": "boundary",
+"type": "administrative",
+"dn": "Lisburn and Castlereagh District, County Down, Northern Ireland / Tuaisceart \u00c9ireann, United Kingdom"
+}
+],
+"Mid and East Antrim|Northern Ireland|district": [
+{
+"lat": "54.8725745",
+"lon": "-6.1502460",
+"cls": "boundary",
+"type": "administrative",
+"dn": "Mid and East Antrim District, County Antrim, Northern Ireland / Tuaisceart \u00c9ireann, United Kingdom"
+}
+],
+"Mid Ulster|Northern Ireland|district": [
+{
+"lat": "54.6385574",
+"lon": "-6.6925810",
+"cls": "boundary",
+"type": "administrative",
+"dn": "Mid-Ulster District, County Londonderry, Northern Ireland / Tuaisceart \u00c9ireann, United Kingdom"
+}
+],
+"Newry, Mourne and Down|Northern Ireland|district": [
+{
+"lat": "54.1775283",
+"lon": "-6.3375060",
+"cls": "place",
+"type": "city",
+"dn": "Newry, County Down, Northern Ireland / Tuaisceart \u00c9ireann, BT34 1BT, United Kingdom"
+}
+],
+"Cardiff|Wales|town": [
+{
+"lat": "51.4816546",
+"lon": "-3.1791934",
+"cls": "place",
+"type": "city",
+"dn": "Cardiff, Cymru / Wales, CF10 2AF, United Kingdom"
+}
+],
+"Swansea|Wales|town": [
+{
+"lat": "51.6195955",
+"lon": "-3.9459248",
+"cls": "place",
+"type": "city",
+"dn": "Swansea, Cymru / Wales, SA1 3BN, United Kingdom"
+}
+],
+"Newport|Wales|town": [
+{
+"lat": "51.5882332",
+"lon": "-2.9974967",
+"cls": "place",
+"type": "city",
+"dn": "Newport, Cymru / Wales, NP20 1GF, United Kingdom"
+}
+],
+"Wrexham|Wales|town": [
+{
+"lat": "53.0465084",
+"lon": "-2.9937869",
+"cls": "place",
+"type": "city",
+"dn": "Wrexham, Cymru / Wales, LL11 1AP, United Kingdom"
+}
+],
+"Bangor|Wales|town": [
+{
+"lat": "53.2277163",
+"lon": "-4.1268822",
+"cls": "boundary",
+"type": "administrative",
+"dn": "Bangor, Gwynedd, Cymru / Wales, United Kingdom"
+}
+],
+"Aberystwyth|Wales|town": [
+{
+"lat": "52.4143113",
+"lon": "-4.0816846",
+"cls": "place",
+"type": "town",
+"dn": "Aberystwyth, Ceredigion, Cymru / Wales, SY23 1LH, United Kingdom"
+},
+{
+"lat": "52.4122454",
+"lon": "-4.0809713",
+"cls": "boundary",
+"type": "administrative",
+"dn": "Aberystwyth, Ceredigion, Cymru / Wales, United Kingdom"
+}
+],
+"Carmarthen|Wales|town": [
+{
+"lat": "51.8591257",
+"lon": "-4.3115907",
+"cls": "place",
+"type": "town",
+"dn": "Carmarthen, Sir Gaerfyrddin, Cymru / Wales, SA31 1RT, United Kingdom"
+},
+{
+"lat": "51.8559728",
+"lon": "-4.3379523",
+"cls": "boundary",
+"type": "administrative",
+"dn": "Carmarthen, Sir Gaerfyrddin, Cymru / Wales, United Kingdom"
+}
+],
+"Llandudno|Wales|town": [
+{
+"lat": "53.3224750",
+"lon": "-3.8243251",
+"cls": "place",
+"type": "town",
+"dn": "Llandudno, Conwy, Cymru / Wales, LL30 1AH, United Kingdom"
+},
+{
+"lat": "53.3153687",
+"lon": "-3.8083574",
+"cls": "boundary",
+"type": "administrative",
+"dn": "Llandudno, Llanrhos, Llandudno, Conwy, Cymru / Wales, United Kingdom"
+}
+],
+"Colwyn Bay|Wales|town": [
+{
+"lat": "53.2953269",
+"lon": "-3.7262534",
+"cls": "place",
+"type": "town",
+"dn": "Colwyn Bay, Conwy, Cymru / Wales, LL29 8GA, United Kingdom"
+},
+{
+"lat": "53.2968237",
+"lon": "-3.7258927",
+"cls": "railway",
+"type": "station",
+"dn": "Colwyn Bay, Gwibffordd Gogledd Cymru / North Wales Expressway, Colwyn Bay, Conwy, Cymru / Wales, LL29 8DF, United Kingdom"
+},
+{
+"lat": "53.2846351",
+"lon": "-3.7333466",
+"cls": "boundary",
+"type": "administrative",
+"dn": "Colwyn Bay, Conwy, Cymru / Wales, United Kingdom"
+}
+],
+"Rhyl|Wales|town": [
+{
+"lat": "53.3207425",
+"lon": "-3.4907258",
+"cls": "place",
+"type": "town",
+"dn": "Rhyl, Denbighshire, Cymru / Wales, LL18 1RG, United Kingdom"
+},
+{
+"lat": "53.3181979",
+"lon": "-3.4887917",
+"cls": "railway",
+"type": "station",
+"dn": "Rhyl, Elwy Street, Rhyl, Denbighshire, Cymru / Wales, LL18 1BY, United Kingdom"
+},
+{
+"lat": "53.3189907",
+"lon": "-3.4709552",
+"cls": "boundary",
+"type": "administrative",
+"dn": "Rhyl, Denbighshire, Cymru / Wales, United Kingdom"
+}
+],
+"Llanelli|Wales|town": [
+{
+"lat": "51.6797331",
+"lon": "-4.1620223",
+"cls": "place",
+"type": "town",
+"dn": "Llanelli, Sir Gaerfyrddin, Cymru / Wales, SA15 1SA, United Kingdom"
+},
+{
+"lat": "51.6707278",
+"lon": "-4.1612209",
+"cls": "boundary",
+"type": "administrative",
+"dn": "Llanelli, Sir Gaerfyrddin, Cymru / Wales, United Kingdom"
+}
+],
+"Neath|Wales|town": [
+{
+"lat": "51.6628422",
+"lon": "-3.8039117",
+"cls": "boundary",
+"type": "administrative",
+"dn": "Neath, Neath Port Talbot, Cymru / Wales, United Kingdom"
+},
+{
+"lat": "51.6620303",
+"lon": "-3.8073972",
+"cls": "railway",
+"type": "station",
+"dn": "Neath, Commercial Street, Cimla, Neath, Neath Port Talbot, Cymru / Wales, SA11 1RY, United Kingdom"
+}
+],
+"Port Talbot|Wales|town": [
+{
+"lat": "51.5952353",
+"lon": "-3.7824148",
+"cls": "boundary",
+"type": "administrative",
+"dn": "Port Talbot, Neath Port Talbot, Cymru / Wales, United Kingdom"
+}
+],
+"Bridgend|Wales|town": [
+{
+"lat": "51.5049859",
+"lon": "-3.5756674",
+"cls": "place",
+"type": "town",
+"dn": "Bridgend, Cymru / Wales, CF31 1DB, United Kingdom"
+},
+{
+"lat": "51.5071098",
+"lon": "-3.5752586",
+"cls": "railway",
+"type": "station",
+"dn": "Bridgend, Station Hill, Hencastel, Bridgend, Cymru / Wales, CF31 1EA, United Kingdom"
+},
+{
+"lat": "51.5033732",
+"lon": "-3.5769729",
+"cls": "boundary",
+"type": "administrative",
+"dn": "Bridgend, Cymru / Wales, United Kingdom"
+}
+],
+"Pontypridd|Wales|town": [
+{
+"lat": "51.6001047",
+"lon": "-3.3449362",
+"cls": "place",
+"type": "town",
+"dn": "Pontypridd, Rhondda Cynon Taf, Cymru / Wales, CF37 1LE, United Kingdom"
+},
+{
+"lat": "51.5992956",
+"lon": "-3.3418374",
+"cls": "railway",
+"type": "station",
+"dn": "Pontypridd, High Street, Pontypridd, Rhondda Cynon Taf, Cymru / Wales, CF37 1DT, United Kingdom"
+},
+{
+"lat": "51.5991319",
+"lon": "-3.3341312",
+"cls": "boundary",
+"type": "administrative",
+"dn": "Pontypridd, Rhondda Cynon Taf, Cymru / Wales, United Kingdom"
+}
+],
+"Barry|Wales|town": [
+{
+"lat": "51.4065052",
+"lon": "-3.2666925",
+"cls": "boundary",
+"type": "administrative",
+"dn": "Barry, Vale of Glamorgan, Cymru / Wales, United Kingdom"
+},
+{
+"lat": "51.3969039",
+"lon": "-3.2848689",
+"cls": "railway",
+"type": "station",
+"dn": "Barry, Broad Street, The Knap, Barry, Vale of Glamorgan, Cymru / Wales, CF62 7AP, United Kingdom"
+}
+],
+"Haverfordwest|Wales|town": [
+{
+"lat": "51.8021275",
+"lon": "-4.9684249",
+"cls": "boundary",
+"type": "administrative",
+"dn": "Haverfordwest, Pembrokeshire, Cymru / Wales, United Kingdom"
+},
+{
+"lat": "51.8026795",
+"lon": "-4.9602320",
+"cls": "railway",
+"type": "station",
+"dn": "Haverfordwest, Station Yard, Withybush, Haverfordwest, Pembrokeshire, Cymru / Wales, SA61 1TY, United Kingdom"
+}
+],
+"Pembroke|Wales|town": [
+{
+"lat": "51.6740410",
+"lon": "-4.9086740",
+"cls": "boundary",
+"type": "administrative",
+"dn": "Pembroke, Pembrokeshire, Cymru / Wales, United Kingdom"
+},
+{
+"lat": "51.6730613",
+"lon": "-4.9064447",
+"cls": "railway",
+"type": "station",
+"dn": "Pembroke, Lower Lamphey Road, Monkton, Pembroke, Pembrokeshire, Cymru / Wales, SA71 4AG, United Kingdom"
+}
+],
+"Brecon|Wales|town": [
+{
+"lat": "51.9472048",
+"lon": "-3.3916960",
+"cls": "place",
+"type": "town",
+"dn": "Brecon, Powys, Cymru / Wales, LD3 7DG, United Kingdom"
+},
+{
+"lat": "51.9476844",
+"lon": "-3.3826812",
+"cls": "boundary",
+"type": "administrative",
+"dn": "Brecon, Powys, Cymru / Wales, United Kingdom"
+}
+],
+"Llandrindod Wells|Wales|town": [
+{
+"lat": "52.2405222",
+"lon": "-3.3793614",
+"cls": "place",
+"type": "town",
+"dn": "Llandrindod, Powys, Cymru / Wales, LD1 5ET, United Kingdom"
+},
+{
+"lat": "52.2415440",
+"lon": "-3.3683740",
+"cls": "boundary",
+"type": "administrative",
+"dn": "Llandrindod Wells, Llandrindod, Powys, Cymru / Wales, United Kingdom"
+}
+],
+"Builth Wells|Wales|town": [
+{
+"lat": "52.1493287",
+"lon": "-3.4058015",
+"cls": "place",
+"type": "town",
+"dn": "Builth Wells, Powys, Cymru / Wales, LD2 3AP, United Kingdom"
+}
+],
+"Welshpool|Wales|town": [
+{
+"lat": "52.6600742",
+"lon": "-3.1474212",
+"cls": "place",
+"type": "town",
+"dn": "Welshpool, Powys, Cymru / Wales, SY21 7SD, United Kingdom"
+},
+{
+"lat": "52.6580323",
+"lon": "-3.1394424",
+"cls": "railway",
+"type": "station",
+"dn": "Welshpool, A483, Bronybuckley, Welshpool, Powys, Cymru / Wales, SY21 7BG, United Kingdom"
+},
+{
+"lat": "52.6626813",
+"lon": "-3.1558492",
+"cls": "boundary",
+"type": "administrative",
+"dn": "Welshpool, Powys, Cymru / Wales, United Kingdom"
+}
+],
+"Newtown|Wales|town": [
+{
+"lat": "52.5135785",
+"lon": "-3.3143710",
+"cls": "place",
+"type": "town",
+"dn": "Newtown, Powys, Cymru / Wales, SY16 1AQ, United Kingdom"
+}
+],
+"Machynlleth|Wales|town": [
+{
+"lat": "52.5905191",
+"lon": "-3.8518104",
+"cls": "place",
+"type": "town",
+"dn": "Machynlleth, Powys, Cymru / Wales, SY20 8EB, United Kingdom"
+},
+{
+"lat": "52.5951801",
+"lon": "-3.8548131",
+"cls": "railway",
+"type": "station",
+"dn": "Machynlleth, Dyfi Eco Park, Machynlleth, Powys, Cymru / Wales, SY20 8BL, United Kingdom"
+},
+{
+"lat": "52.5897322",
+"lon": "-3.8527767",
+"cls": "boundary",
+"type": "administrative",
+"dn": "Machynlleth, Powys, Cymru / Wales, United Kingdom"
+}
+],
+"Bala|Wales|town": [
+{
+"lat": "52.9112205",
+"lon": "-3.5994700",
+"cls": "place",
+"type": "town",
+"dn": "Y Bala, Gwynedd, Cymru / Wales, LL23 7UT, United Kingdom"
+},
+{
+"lat": "52.9109746",
+"lon": "-3.6056173",
+"cls": "boundary",
+"type": "administrative",
+"dn": "Bala, Y Bala, Gwynedd, Cymru / Wales, United Kingdom"
+}
+],
+"Dolgellau|Wales|town": [
+{
+"lat": "52.7426873",
+"lon": "-3.8855673",
+"cls": "place",
+"type": "town",
+"dn": "Dolgellau, Gwynedd, Cymru / Wales, LL40 1PS, United Kingdom"
+},
+{
+"lat": "52.7288516",
+"lon": "-3.8800589",
+"cls": "boundary",
+"type": "administrative",
+"dn": "Dolgellau, Gwynedd, Cymru / Wales, United Kingdom"
+}
+],
+"Caernarfon|Wales|town": [
+{
+"lat": "53.1394364",
+"lon": "-4.2769751",
+"cls": "place",
+"type": "town",
+"dn": "Caernarfon, Gwynedd, Cymru / Wales, LL55 2AU, United Kingdom"
+},
+{
+"lat": "53.1393454",
+"lon": "-4.2768444",
+"cls": "tourism",
+"type": "attraction",
+"dn": "Castell Caernarfon, Allt y Castell, Caernarfon, Gwynedd, Cymru / Wales, LL55 2AU, United Kingdom"
+},
+{
+"lat": "53.1402995",
+"lon": "-4.2644108",
+"cls": "boundary",
+"type": "administrative",
+"dn": "Caernarfon, Caeathro, Caernarfon, Gwynedd, Cymru / Wales, United Kingdom"
+}
+],
+"Pwllheli|Wales|town": [
+{
+"lat": "52.8879082",
+"lon": "-4.4187565",
+"cls": "place",
+"type": "town",
+"dn": "Pwllheli, Gwynedd, Cymru / Wales, LL53 5DA, United Kingdom"
+},
+{
+"lat": "52.8881946",
+"lon": "-4.4161558",
+"cls": "railway",
+"type": "station",
+"dn": "Pwllheli, L\u00f4n Dywod, Pwllheli, Gwynedd, Cymru / Wales, LL53 5HG, United Kingdom"
+},
+{
+"lat": "52.8869582",
+"lon": "-4.4185741",
+"cls": "boundary",
+"type": "administrative",
+"dn": "Pwllheli, Gwynedd, Cymru / Wales, United Kingdom"
+}
+],
+"Holyhead|Wales|town": [
+{
+"lat": "53.3106715",
+"lon": "-4.6330966",
+"cls": "place",
+"type": "town",
+"dn": "Holyhead, Ynys M\u00f4n / Isle of Anglesey, Cymru / Wales, LL65 1UL, United Kingdom"
+},
+{
+"lat": "53.3073739",
+"lon": "-4.6312147",
+"cls": "railway",
+"type": "station",
+"dn": "Holyhead, Llanfawr Road, Porth-y-Felin, Holyhead, Ynys M\u00f4n / Isle of Anglesey, Cymru / Wales, LL65 2BU, United Kingdom"
+},
+{
+"lat": "53.3104467",
+"lon": "-4.6481618",
+"cls": "boundary",
+"type": "administrative",
+"dn": "Holyhead, Penrhosfeilw, Holyhead, Ynys M\u00f4n / Isle of Anglesey, Cymru / Wales, United Kingdom"
+}
+],
+"Abergavenny|Wales|town": [
+{
+"lat": "51.8213212",
+"lon": "-3.0147935",
+"cls": "place",
+"type": "town",
+"dn": "Abergavenny, Monmouthshire, Cymru / Wales, NP7 5NQ, United Kingdom"
+},
+{
+"lat": "51.8174352",
+"lon": "-3.0090126",
+"cls": "railway",
+"type": "station",
+"dn": "Abergavenny, Station Road, Abergavenny, Monmouthshire, Cymru / Wales, NP7 5HS, United Kingdom"
+},
+{
+"lat": "51.8394084",
+"lon": "-3.0559929",
+"cls": "boundary",
+"type": "administrative",
+"dn": "Abergavenny, Monmouthshire, Cymru / Wales, United Kingdom"
+}
+],
+"Chepstow|Wales|town": [
+{
+"lat": "51.6409342",
+"lon": "-2.6766946",
+"cls": "place",
+"type": "town",
+"dn": "Chepstow, Monmouthshire, Cymru / Wales, NP16 5LL, United Kingdom"
+},
+{
+"lat": "51.6399688",
+"lon": "-2.6710757",
+"cls": "railway",
+"type": "station",
+"dn": "Chepstow, Station Road, Chepstow, Monmouthshire, Cymru / Wales, NP16 5PD, United Kingdom"
+},
+{
+"lat": "51.6300842",
+"lon": "-2.6738385",
+"cls": "boundary",
+"type": "administrative",
+"dn": "Chepstow, Monmouthshire, Cymru / Wales, United Kingdom"
+}
+],
+"Cwmbran|Wales|town": [
+{
+"lat": "51.6536438",
+"lon": "-3.0208217",
+"cls": "place",
+"type": "town",
+"dn": "Cwmbr\u00e2n, Torfaen, Cymru / Wales, NP44 1PS, United Kingdom"
+}
+],
+"Pontypool|Wales|town": [
+{
+"lat": "51.7016878",
+"lon": "-3.0405374",
+"cls": "place",
+"type": "town",
+"dn": "Pontypool, Torfaen, Cymru / Wales, NP4 6YE, United Kingdom"
+}
+],
+"Ebbw Vale|Wales|town": [
+{
+"lat": "51.7812925",
+"lon": "-3.2084383",
+"cls": "place",
+"type": "town",
+"dn": "Ebbw Vale, Blaenau Gwent, Cymru / Wales, NP23 6JQ, United Kingdom"
+}
+],
+"Cardigan|Wales|town": [
+{
+"lat": "52.0839973",
+"lon": "-4.6604224",
+"cls": "place",
+"type": "town",
+"dn": "Aberteifi / Cardigan, Ceredigion, Cymru / Wales, SA43 1JR, United Kingdom"
+},
+{
+"lat": "52.0842653",
+"lon": "-4.6586703",
+"cls": "boundary",
+"type": "administrative",
+"dn": "Cardigan, Aberteifi / Cardigan, Ceredigion, Cymru / Wales, United Kingdom"
+}
+],
+"Lampeter|Wales|town": [
+{
+"lat": "52.1130523",
+"lon": "-4.0787610",
+"cls": "place",
+"type": "town",
+"dn": "Lampeter, Ceredigion, Cymru / Wales, SA48 7DX, United Kingdom"
+},
+{
+"lat": "52.1175765",
+"lon": "-4.0832331",
+"cls": "boundary",
+"type": "administrative",
+"dn": "Lampeter, Ceredigion, Cymru / Wales, United Kingdom"
+}
+],
+"Llangollen|Wales|town": [
+{
+"lat": "52.9694033",
+"lon": "-3.1711111",
+"cls": "place",
+"type": "town",
+"dn": "Llangollen, Denbighshire, Cymru / Wales, LL20 8PS, United Kingdom"
+},
+{
+"lat": "52.9689901",
+"lon": "-3.1566920",
+"cls": "boundary",
+"type": "administrative",
+"dn": "Llangollen, Denbighshire, Cymru / Wales, United Kingdom"
+}
+],
+"Denbigh|Wales|town": [
+{
+"lat": "53.1853776",
+"lon": "-3.4178289",
+"cls": "place",
+"type": "town",
+"dn": "Denbigh, Denbighshire, Cymru / Wales, LL16 3UN, United Kingdom"
+},
+{
+"lat": "53.1876679",
+"lon": "-3.4099537",
+"cls": "boundary",
+"type": "administrative",
+"dn": "Denbigh, Denbighshire, Cymru / Wales, United Kingdom"
+}
+],
+"Ruthin|Wales|town": [
+{
+"lat": "53.1115513",
+"lon": "-3.3052405",
+"cls": "place",
+"type": "town",
+"dn": "Ruthin, Denbighshire, Cymru / Wales, LL15 1BU, United Kingdom"
+},
+{
+"lat": "53.1113616",
+"lon": "-3.3149191",
+"cls": "boundary",
+"type": "administrative",
+"dn": "Ruthin, Denbighshire, Cymru / Wales, United Kingdom"
+}
+],
+"Mold|Wales|town": [
+{
+"lat": "53.1666274",
+"lon": "-3.1414228",
+"cls": "place",
+"type": "town",
+"dn": "Mold, Flintshire, Cymru / Wales, CH7 1ER, United Kingdom"
+},
+{
+"lat": "53.1701813",
+"lon": "-3.1459313",
+"cls": "boundary",
+"type": "administrative",
+"dn": "Mold, Flintshire, Cymru / Wales, United Kingdom"
+}
+],
+"Llandovery|Wales|town": [
+{
+"lat": "51.9954586",
+"lon": "-3.7977071",
+"cls": "place",
+"type": "town",
+"dn": "Llandovery, Sir Gaerfyrddin, Cymru / Wales, SA20 0EE, United Kingdom"
+},
+{
+"lat": "51.9953596",
+"lon": "-3.8029237",
+"cls": "railway",
+"type": "station",
+"dn": "Llandovery, Railway Terrace, Llandovery, Sir Gaerfyrddin, Cymru / Wales, SA20 0BG, United Kingdom"
+},
+{
+"lat": "52.0104953",
+"lon": "-3.7880117",
+"cls": "boundary",
+"type": "administrative",
+"dn": "Llandovery, Sir Gaerfyrddin, Cymru / Wales, United Kingdom"
+}
+],
+"Glasgow|Scotland|town": [
+{
+"lat": "55.8611550",
+"lon": "-4.2501687",
+"cls": "place",
+"type": "city",
+"dn": "Glasgow, Glasgow City, Alba / Scotland, G2 1AL, United Kingdom"
+}
+],
+"Edinburgh|Scotland|town": [
+{
+"lat": "55.9519018",
+"lon": "-3.1904199",
+"cls": "railway",
+"type": "station",
+"dn": "Edinburgh Waverley, South Ramp, Abbeyhill, Old Town, City of Edinburgh, Alba / Scotland, EH1 1QB, United Kingdom"
+},
+{
+"lat": "55.9440765",
+"lon": "-3.1883736",
+"cls": "amenity",
+"type": "university",
+"dn": "University of Edinburgh, St Patrick Square, Pleasance, Southside, City of Edinburgh, Alba / Scotland, EH8 9ET, United Kingdom"
+},
+{
+"lat": "55.9374191",
+"lon": "-3.1788129",
+"cls": "building",
+"type": "office",
+"dn": "Historic Environment Scotland, Salisbury Place, Mayfield, Southside, City of Edinburgh, Alba / Scotland, EH9 1SH, United Kingdom"
+}
+],
+"Aberdeen|Scotland|town": [
+{
+"lat": "57.1426487",
+"lon": "-2.0976346",
+"cls": "railway",
+"type": "station",
+"dn": "Aberdeen, Guild Street, City Centre, Aberdeen City, Alba / Scotland, AB11 6LX, United Kingdom"
+},
+{
+"lat": "57.1645542",
+"lon": "-2.1018424",
+"cls": "amenity",
+"type": "university",
+"dn": "University of Aberdeen, Bedford Road, Powis, Kittybrewster, Froghall, Powis and Sunnybank, Aberdeen City, Alba / Scotland, AB24 3AA, United "
+},
+{
+"lat": "57.1424066",
+"lon": "-2.0977287",
+"cls": "railway",
+"type": "stop",
+"dn": "Aberdeen, Union Square West Service Yard, City Centre, Aberdeen City, Alba / Scotland, AB11 5PN, United Kingdom"
+}
+],
+"Dundee|Scotland|town": [
+{
+"lat": "56.4605938",
+"lon": "-2.9701900",
+"cls": "place",
+"type": "city",
+"dn": "Dundee, Dundee City, Alba / Scotland, DD1 1SA, United Kingdom"
+}
+],
+"Inverness|Scotland|town": [
+{
+"lat": "57.4790124",
+"lon": "-4.2257390",
+"cls": "place",
+"type": "city",
+"dn": "Inverness, Highland, Alba / Scotland, IV1 1AN, United Kingdom"
+}
+],
+"Perth|Scotland|town": [
+{
+"lat": "56.3958757",
+"lon": "-3.4303103",
+"cls": "place",
+"type": "city",
+"dn": "Perth, Perth and Kinross, Alba / Scotland, PH1 5TZ, United Kingdom"
+}
+],
+"Stirling|Scotland|town": [
+{
+"lat": "56.1181242",
+"lon": "-3.9360012",
+"cls": "place",
+"type": "city",
+"dn": "Stirling, Alba / Scotland, FK8 2DD, United Kingdom"
+}
+],
+"Ayr|Scotland|town": [
+{
+"lat": "55.4628044",
+"lon": "-4.6302502",
+"cls": "place",
+"type": "town",
+"dn": "Ayr, South Ayrshire, Alba / Scotland, KA7 1NE, United Kingdom"
+},
+{
+"lat": "55.4582668",
+"lon": "-4.6258275",
+"cls": "railway",
+"type": "station",
+"dn": "Ayr, Station Road, Wallacetown, Ayr, South Ayrshire, Alba / Scotland, KA7 3AU, United Kingdom"
+}
+],
+"Kilmarnock|Scotland|town": [
+{
+"lat": "55.6100589",
+"lon": "-4.4964652",
+"cls": "place",
+"type": "town",
+"dn": "Kilmarnock, East Ayrshire, Alba / Scotland, KA1 1HZ, United Kingdom"
+},
+{
+"lat": "55.6125595",
+"lon": "-4.4994085",
+"cls": "railway",
+"type": "station",
+"dn": "Kilmarnock, Bonnyton Road, Hillhead, Altonhill, Kilmarnock, East Ayrshire, Alba / Scotland, KA1 2AF, United Kingdom"
+}
+],
+"Paisley|Scotland|town": [
+{
+"lat": "55.8455828",
+"lon": "-4.4239646",
+"cls": "place",
+"type": "town",
+"dn": "Paisley, Renfrewshire, Alba / Scotland, PA1 1BY, United Kingdom"
+}
+],
+"Falkirk|Scotland|town": [
+{
+"lat": "55.9991959",
+"lon": "-3.7843760",
+"cls": "place",
+"type": "town",
+"dn": "Falkirk, Alba / Scotland, United Kingdom"
+}
+],
+"Dumfries|Scotland|town": [
+{
+"lat": "55.0691831",
+"lon": "-3.6106856",
+"cls": "place",
+"type": "town",
+"dn": "Dumfries, Dumfries and Galloway, Alba / Scotland, DG1 1BL, United Kingdom"
+}
+],
+"Stranraer|Scotland|town": [
+{
+"lat": "54.9044332",
+"lon": "-5.0262040",
+"cls": "place",
+"type": "town",
+"dn": "Stranraer, Dumfries and Galloway, Alba / Scotland, DG9 7RT, United Kingdom"
+},
+{
+"lat": "54.9092782",
+"lon": "-5.0246884",
+"cls": "railway",
+"type": "station",
+"dn": "Stranraer, Harbour Street, Stranraer, Dumfries and Galloway, Alba / Scotland, DG9 7HS, United Kingdom"
+}
+],
+"Oban|Scotland|town": [
+{
+"lat": "56.4120166",
+"lon": "-5.4723731",
+"cls": "place",
+"type": "town",
+"dn": "Oban, Argyll and Bute, Alba / Scotland, PA34 4AT, United Kingdom"
+},
+{
+"lat": "56.4122069",
+"lon": "-5.4745782",
+"cls": "railway",
+"type": "station",
+"dn": "Oban, Shore Street, Town Centre, Oban, Argyll and Bute, Alba / Scotland, PA34 4LW, United Kingdom"
+}
+],
+"Fort William|Scotland|town": [
+{
+"lat": "56.8178257",
+"lon": "-5.1109516",
+"cls": "place",
+"type": "town",
+"dn": "Fort William, Highland, Alba / Scotland, PH33 6AJ, United Kingdom"
+},
+{
+"lat": "56.8205581",
+"lon": "-5.1053126",
+"cls": "railway",
+"type": "station",
+"dn": "Fort William, Nevis Terrace, The Parade, An \u00c0ird, Fort William, Highland, Alba / Scotland, PH33 6TQ, United Kingdom"
+}
+],
+"Aviemore|Scotland|town": [
+{
+"lat": "57.1937471",
+"lon": "-3.8289348",
+"cls": "place",
+"type": "town",
+"dn": "Aviemore, Highland, Alba / Scotland, PH22 1RN, United Kingdom"
+},
+{
+"lat": "57.1882780",
+"lon": "-3.8288803",
+"cls": "railway",
+"type": "station",
+"dn": "Aviemore, Grampian Road, Aviemore, Highland, Alba / Scotland, PH22 1PF, United Kingdom"
+}
+],
+"Thurso|Scotland|town": [
+{
+"lat": "58.5947443",
+"lon": "-3.5205770",
+"cls": "place",
+"type": "town",
+"dn": "Thurso, Highland, Alba / Scotland, United Kingdom"
+},
+{
+"lat": "58.5897358",
+"lon": "-3.5278692",
+"cls": "railway",
+"type": "station",
+"dn": "Thurso, Lovers Lane, Mount Vernon, Thurso, Highland, Alba / Scotland, KW14 7EQ, United Kingdom"
+},
+{
+"lat": "58.5901577",
+"lon": "-3.5276192",
+"cls": "railway",
+"type": "stop",
+"dn": "Thurso, Lovers Lane, Mount Vernon, Thurso, Highland, Alba / Scotland, KW14 7EQ, United Kingdom"
+}
+],
+"Wick|Scotland|town": [
+{
+"lat": "58.4425516",
+"lon": "-3.0915827",
+"cls": "place",
+"type": "town",
+"dn": "Wick, Highland, Alba / Scotland, KW1 4NB, United Kingdom"
+},
+{
+"lat": "58.4417398",
+"lon": "-3.0985270",
+"cls": "railway",
+"type": "station",
+"dn": "Wick, Creamery Road, Town Centre, Wick, Highland, Alba / Scotland, KW1 5LB, United Kingdom"
+}
+],
+"Dingwall|Scotland|town": [
+{
+"lat": "57.5954797",
+"lon": "-4.4284337",
+"cls": "place",
+"type": "town",
+"dn": "Dingwall, Highland, Alba / Scotland, IV15 9RY, United Kingdom"
+},
+{
+"lat": "57.5941965",
+"lon": "-4.4221990",
+"cls": "railway",
+"type": "station",
+"dn": "Dingwall, Ferry Road, Pitglassie, Dingwall, Highland, Alba / Scotland, IV15 9JD, United Kingdom"
+}
+],
+"Nairn|Scotland|town": [
+{
+"lat": "57.5850133",
+"lon": "-3.8681503",
+"cls": "place",
+"type": "town",
+"dn": "Nairn, Highland, Alba / Scotland, IV12 4BW, United Kingdom"
+},
+{
+"lat": "57.5802452",
+"lon": "-3.8718304",
+"cls": "railway",
+"type": "station",
+"dn": "Nairn, Balblair Road, Firhall, Nairn, Highland, Alba / Scotland, IV12 4QS, United Kingdom"
+}
+],
+"Elgin|Scotland|town": [
+{
+"lat": "57.6487891",
+"lon": "-3.3148459",
+"cls": "place",
+"type": "town",
+"dn": "Elgin, Moray, Alba / Scotland, IV30 1EA, United Kingdom"
+},
+{
+"lat": "57.6427907",
+"lon": "-3.3111359",
+"cls": "railway",
+"type": "station",
+"dn": "Elgin, Station Road, New Elgin, Elgin, Moray, Alba / Scotland, IV30 1QJ, United Kingdom"
+}
+],
+"Peterhead|Scotland|town": [
+{
+"lat": "57.5052909",
+"lon": "-1.7813194",
+"cls": "place",
+"type": "town",
+"dn": "Peterhead, Aberdeenshire, Alba / Scotland, AB42 1PT, United Kingdom"
+}
+],
+"Fraserburgh|Scotland|town": [
+{
+"lat": "57.6935974",
+"lon": "-2.0051497",
+"cls": "place",
+"type": "town",
+"dn": "Fraserburgh, Aberdeenshire, Alba / Scotland, AB43 9DA, United Kingdom"
+}
+],
+"Huntly|Scotland|town": [
+{
+"lat": "57.4474806",
+"lon": "-2.7864246",
+"cls": "place",
+"type": "town",
+"dn": "Huntly, Aberdeenshire, Alba / Scotland, AB54 8AE, United Kingdom"
+},
+{
+"lat": "57.4445079",
+"lon": "-2.7757306",
+"cls": "railway",
+"type": "station",
+"dn": "Huntly, Aberdeen Road, Pirriesmill, Huntly, Aberdeenshire, Alba / Scotland, AB54 6JE, United Kingdom"
+}
+],
+"Turriff|Scotland|town": [
+{
+"lat": "57.5374820",
+"lon": "-2.4640839",
+"cls": "place",
+"type": "town",
+"dn": "Turriff, Aberdeenshire, Alba / Scotland, AB53 4EL, United Kingdom"
+}
+],
+"Livingston|Scotland|town": [
+{
+"lat": "55.8829582",
+"lon": "-3.5175773",
+"cls": "place",
+"type": "town",
+"dn": "Livingston, West Lothian, Alba / Scotland, EH54 6GS, United Kingdom"
+}
+],
+"East Kilbride|Scotland|town": [
+{
+"lat": "55.7605737",
+"lon": "-4.1776630",
+"cls": "place",
+"type": "town",
+"dn": "East Kilbride, South Lanarkshire, Alba / Scotland, G74 1LJ, United Kingdom"
+},
+{
+"lat": "55.7660974",
+"lon": "-4.1797164",
+"cls": "railway",
+"type": "station",
+"dn": "East Kilbride, Torrance Road, Whitemoss, The Village, East Kilbride, South Lanarkshire, Alba / Scotland, G74 4AN, United Kingdom"
+}
+],
+"Hamilton|Scotland|town": [
+{
+"lat": "55.7759095",
+"lon": "-4.0334420",
+"cls": "place",
+"type": "town",
+"dn": "Hamilton, South Lanarkshire, Alba / Scotland, ML3 7AW, United Kingdom"
+}
+],
+"Motherwell|Scotland|town": [
+{
+"lat": "55.7893512",
+"lon": "-3.9904173",
+"cls": "place",
+"type": "town",
+"dn": "Motherwell, North Lanarkshire, Alba / Scotland, ML1 1RB, United Kingdom"
+},
+{
+"lat": "55.7918900",
+"lon": "-3.9946663",
+"cls": "railway",
+"type": "station",
+"dn": "Motherwell, Muir Street, Watsonville, Motherwell, North Lanarkshire, Alba / Scotland, ML1 1BN, United Kingdom"
+}
+],
+"Kirkcaldy|Scotland|town": [
+{
+"lat": "56.1110218",
+"lon": "-3.1582296",
+"cls": "place",
+"type": "town",
+"dn": "Kirkcaldy, Fife, Alba / Scotland, KY1 1JA, United Kingdom"
+},
+{
+"lat": "56.1120419",
+"lon": "-3.1670184",
+"cls": "railway",
+"type": "station",
+"dn": "Kirkcaldy, Station Road, Linktown, Kirkcaldy West, Kirkcaldy, Fife, Alba / Scotland, KY1 1AN, United Kingdom"
+}
+],
+"Glenrothes|Scotland|town": [
+{
+"lat": "56.1961905",
+"lon": "-3.1716324",
+"cls": "place",
+"type": "town",
+"dn": "Glenrothes, Fife, Alba / Scotland, KY7 5NN, United Kingdom"
+}
+],
+"Galashiels|Scotland|town": [
+{
+"lat": "55.6156505",
+"lon": "-2.8061618",
+"cls": "place",
+"type": "town",
+"dn": "Galashiels, Scottish Borders, Alba / Scotland, TD1 3AA, United Kingdom"
+},
+{
+"lat": "55.6178479",
+"lon": "-2.8057195",
+"cls": "railway",
+"type": "station",
+"dn": "Galashiels, Ladhope Vale, Town Centre, Galashiels, Scottish Borders, Alba / Scotland, TD1 1BY, United Kingdom"
+},
+{
+"lat": "55.6276809",
+"lon": "-2.8082827",
+"cls": "boundary",
+"type": "administrative",
+"dn": "Galashiels, Scottish Borders, Alba / Scotland, United Kingdom"
+}
+],
+"Hawick|Scotland|town": [
+{
+"lat": "55.4225640",
+"lon": "-2.7866951",
+"cls": "place",
+"type": "town",
+"dn": "Hawick, Scottish Borders, Alba / Scotland, TD9 9EF, United Kingdom"
+}
+],
+"Peebles|Scotland|town": [
+{
+"lat": "55.6517553",
+"lon": "-3.1885456",
+"cls": "place",
+"type": "town",
+"dn": "Peebles, Scottish Borders, Alba / Scotland, EH45 8SL, United Kingdom"
+}
+],
+"Kelso|Scotland|town": [
+{
+"lat": "55.5983788",
+"lon": "-2.4338366",
+"cls": "place",
+"type": "town",
+"dn": "Kelso, Scottish Borders, Alba / Scotland, TD5 7HG, United Kingdom"
+}
+],
+"Kirkwall|Scotland|town": [
+{
+"lat": "58.9816605",
+"lon": "-2.9603089",
+"cls": "place",
+"type": "town",
+"dn": "Kirkwall, Orkney Islands, Alba / Scotland, KW15 1DH, United Kingdom"
+}
+],
+"Lerwick|Scotland|town": [
+{
+"lat": "60.1531110",
+"lon": "-1.1427068",
+"cls": "boundary",
+"type": "administrative",
+"dn": "Lerwick, Shetland Islands, Alba / Scotland, United Kingdom"
+}
+],
+"Stornoway|Scotland|town": [
+{
+"lat": "58.2199511",
+"lon": "-6.4069633",
+"cls": "place",
+"type": "region",
+"dn": "Ste\u00f2rnabhagh, Tolm, Na h-Eileanan Siar, Alba / Scotland, United Kingdom"
+},
+{
+"lat": "58.2084053",
+"lon": "-6.3881174",
+"cls": "place",
+"type": "town",
+"dn": "Ste\u00f2rnabhagh, Na h-Eileanan Siar, Alba / Scotland, HS1 2DB, United Kingdom"
+},
+{
+"lat": "58.2167659",
+"lon": "-6.3946962",
+"cls": "place",
+"type": "region",
+"dn": "St\u00e8ornabhagh, Ste\u00f2rnabhagh, Na h-Eileanan Siar, Alba / Scotland, HS1 2QZ, United Kingdom"
+}
+],
+"Pitlochry|Scotland|town": [
+{
+"lat": "56.7036239",
+"lon": "-3.7355093",
+"cls": "place",
+"type": "town",
+"dn": "Pitlochry, Perth and Kinross, Alba / Scotland, PH16 5AB, United Kingdom"
+},
+{
+"lat": "56.7023642",
+"lon": "-3.7356400",
+"cls": "railway",
+"type": "station",
+"dn": "Pitlochry, Station Road, Pitlochry, Perth and Kinross, Alba / Scotland, PH16 5AN, United Kingdom"
+}
+],
+"Crieff|Scotland|town": [
+{
+"lat": "56.3727170",
+"lon": "-3.8397453",
+"cls": "place",
+"type": "town",
+"dn": "Crieff, Perth and Kinross, Alba / Scotland, PH7 3BS, United Kingdom"
+}
+],
+"Callander|Scotland|town": [
+{
+"lat": "56.2436941",
+"lon": "-4.2148033",
+"cls": "place",
+"type": "town",
+"dn": "Callander, Stirling, Alba / Scotland, FK17 8, United Kingdom"
+}
+],
+"Greenock|Scotland|town": [
+{
+"lat": "55.9473423",
+"lon": "-4.7564721",
+"cls": "place",
+"type": "town",
+"dn": "Greenock, Inverclyde, Alba / Scotland, PA15 1LS, United Kingdom"
+}
+],
+"Irvine|Scotland|town": [
+{
+"lat": "55.6131309",
+"lon": "-4.6696399",
+"cls": "place",
+"type": "town",
+"dn": "Irvine, North Ayrshire, Alba / Scotland, KA12 8EL, United Kingdom"
+},
+{
+"lat": "55.6111945",
+"lon": "-4.6747819",
+"cls": "railway",
+"type": "station",
+"dn": "Irvine, Harbour Road, Irvine Harbour, Fullarton, Irvine, North Ayrshire, Alba / Scotland, KA12 8BT, United Kingdom"
+}
+],
+"Arbroath|Scotland|town": [
+{
+"lat": "56.5586729",
+"lon": "-2.5815669",
+"cls": "place",
+"type": "town",
+"dn": "Arbroath, Angus, Alba / Scotland, DD11 1HL, United Kingdom"
+},
+{
+"lat": "56.5593376",
+"lon": "-2.5892737",
+"cls": "railway",
+"type": "station",
+"dn": "Arbroath, Keptie Street, West Port, Arbroath, Angus, Alba / Scotland, DD11 3AF, United Kingdom"
+}
+],
+"Forfar|Scotland|town": [
+{
+"lat": "56.6443013",
+"lon": "-2.8882120",
+"cls": "boundary",
+"type": "administrative",
+"dn": "Forfar, Angus, Alba / Scotland, United Kingdom"
+}
+],
+"Montrose|Scotland|town": [
+{
+"lat": "56.7114295",
+"lon": "-2.4681544",
+"cls": "place",
+"type": "town",
+"dn": "Montrose, Angus, Alba / Scotland, DD10 8QZ, United Kingdom"
+},
+{
+"lat": "56.7128296",
+"lon": "-2.4722165",
+"cls": "railway",
+"type": "station",
+"dn": "Montrose, Basin View, Glens, Montrose, Angus, Alba / Scotland, DD10 8JT, United Kingdom"
+}
+],
+"Musselburgh|Scotland|town": [
+{
+"lat": "55.9421202",
+"lon": "-3.0538516",
+"cls": "place",
+"type": "town",
+"dn": "Musselburgh, East Lothian, Alba / Scotland, EH21 7DX, United Kingdom"
+},
+{
+"lat": "55.9334570",
+"lon": "-3.0724862",
+"cls": "railway",
+"type": "station",
+"dn": "Musselburgh, Denholm Drive, Stoneybank, Musselburgh, East Lothian, Alba / Scotland, EH21 6TR, United Kingdom"
+}
+],
+"Dalkeith|Scotland|town": [
+{
+"lat": "55.8943361",
+"lon": "-3.0700445",
+"cls": "place",
+"type": "town",
+"dn": "Dalkeith, Midlothian, Alba / Scotland, EH22 1HZ, United Kingdom"
+}
+],
+"Belfast|Northern Ireland|town": [
+{
+"lat": "54.5921169",
+"lon": "-5.9328974",
+"cls": "tourism",
+"type": "hotel",
+"dn": "ibis budget Belfast City Centre, 35-39, Dublin Road, Botanic, Linen Quarter, Belfast City District, County Antrim, Northern Ireland / Tuaisc"
+},
+{
+"lat": "54.5937116",
+"lon": "-5.9353713",
+"cls": "tourism",
+"type": "hotel",
+"dn": "Hampton by Hilton Belfast City Centre, 15, Hope Street, Ballynafeigh, Belfast City District, County Antrim, Northern Ireland / Tuaisceart \u00c9i"
+},
+{
+"lat": "54.5864273",
+"lon": "-5.9400968",
+"cls": "office",
+"type": "ngo",
+"dn": "Macmillan Information and Support Centre, 77-81, Lisburn Road, Crescent, Ballynafeigh, Belfast City District, County Antrim, Northern Irelan"
+}
+],
+"Derry|Northern Ireland|town": [
+{
+"lat": "54.9978678",
+"lon": "-7.3213056",
+"cls": "place",
+"type": "city",
+"dn": "Derry/Londonderry, Derry and Strabane District, County Londonderry, Northern Ireland / Tuaisceart \u00c9ireann, BT48 6BU, United Kingdom"
+}
+],
+"Lisburn|Northern Ireland|town": [
+{
+"lat": "54.5139104",
+"lon": "-6.0453218",
+"cls": "railway",
+"type": "station",
+"dn": "Lisburn, Bachelors Walk, Hilden, Lisburn, Lisburn and Castlereagh District, County Antrim, Northern Ireland / Tuaisceart \u00c9ireann, BT28 1XE, "
+},
+{
+"lat": "54.5140264",
+"lon": "-6.0455010",
+"cls": "railway",
+"type": "stop",
+"dn": "Lisburn, Bachelors Walk, Hilden, Lisburn, Lisburn and Castlereagh District, County Antrim, Northern Ireland / Tuaisceart \u00c9ireann, BT28 1XE, "
+},
+{
+"lat": "54.4967698",
+"lon": "-6.0557115",
+"cls": "tourism",
+"type": "hotel",
+"dn": "Premier Inn, 136-144, Hillsborough Road, Lisburn, Lisburn and Castlereagh District, County Down, Northern Ireland / Tuaisceart \u00c9ireann, BT27"
+}
+],
+"Bangor|Northern Ireland|town": [
+{
+"lat": "54.6625950",
+"lon": "-5.6679127",
+"cls": "place",
+"type": "city",
+"dn": "Bangor, Ards and North Down District, County Down, Northern Ireland / Tuaisceart \u00c9ireann, BT20 3BJ, United Kingdom"
+}
+],
+"Omagh|Northern Ireland|town": [
+{
+"lat": "54.5992486",
+"lon": "-7.3029907",
+"cls": "place",
+"type": "town",
+"dn": "Omagh, Fermanagh and Omagh District, Northern Ireland / Tuaisceart \u00c9ireann, BT78 1ER, United Kingdom"
+},
+{
+"lat": "54.6002767",
+"lon": "-7.3022713",
+"cls": "boundary",
+"type": "administrative",
+"dn": "Omagh, Fermanagh and Omagh District, Northern Ireland / Tuaisceart \u00c9ireann, United Kingdom"
+}
+],
+"Portadown|Northern Ireland|town": [
+{
+"lat": "54.4250835",
+"lon": "-6.4454404",
+"cls": "railway",
+"type": "station",
+"dn": "Portadown, Northway, Mahon, Portadown, Armagh City, Banbridge and Craigavon District, County Armagh, Northern Ireland / Tuaisceart \u00c9ireann, "
+},
+{
+"lat": "54.4248201",
+"lon": "-6.4457422",
+"cls": "railway",
+"type": "stop",
+"dn": "Portadown, Northway, Mahon, Portadown, Armagh City, Banbridge and Craigavon District, County Armagh, Northern Ireland / Tuaisceart \u00c9ireann, "
+},
+{
+"lat": "54.4289401",
+"lon": "-6.4386901",
+"cls": "railway",
+"type": "yard",
+"dn": "Portadown, Northway, Seagoe, Portadown, Armagh City, Banbridge and Craigavon District, County Armagh, Northern Ireland / Tuaisceart \u00c9ireann,"
+}
+],
+"Lurgan|Northern Ireland|town": [
+{
+"lat": "54.4608240",
+"lon": "-6.3292491",
+"cls": "place",
+"type": "town",
+"dn": "Lurgan, Armagh City, Banbridge and Craigavon District, County Armagh, Northern Ireland / Tuaisceart \u00c9ireann, United Kingdom"
+},
+{
+"lat": "54.4621925",
+"lon": "-6.3307722",
+"cls": "boundary",
+"type": "administrative",
+"dn": "Lurgan, Tannaghmore, Lurgan, Armagh City, Banbridge and Craigavon District, County Armagh, Northern Ireland / Tuaisceart \u00c9ireann, United Kin"
+}
+],
+"Craigavon|Northern Ireland|town": [
+{
+"lat": "54.4507201",
+"lon": "-6.3921622",
+"cls": "place",
+"type": "town",
+"dn": "Craigavon, Armagh City, Banbridge and Craigavon District, County Armagh, Northern Ireland / Tuaisceart \u00c9ireann, BT64 1AA, United Kingdom"
+}
+],
+"Newtownards|Northern Ireland|town": [
+{
+"lat": "54.5933779",
+"lon": "-5.6960935",
+"cls": "place",
+"type": "town",
+"dn": "Newtownards, Ards and North Down District, County Down, Northern Ireland / Tuaisceart \u00c9ireann, BT23 4FA, United Kingdom"
+}
+],
+"Newcastle|Northern Ireland|town": [
+{
+"lat": "54.2118323",
+"lon": "-5.8897216",
+"cls": "place",
+"type": "town",
+"dn": "Newcastle, Newry, Mourne and Down District, Northern Ireland / Tuaisceart \u00c9ireann, BT33 0AE, United Kingdom"
+}
+],
+"Antrim|Northern Ireland|town": [
+{
+"lat": "54.7151390",
+"lon": "-6.2192038",
+"cls": "place",
+"type": "town",
+"dn": "Antrim, Antrim and Newtownabbey District, County Antrim, Northern Ireland / Tuaisceart \u00c9ireann, BT41 4BX, United Kingdom"
+}
+],
+"Dungannon|Northern Ireland|town": [
+{
+"lat": "54.5039088",
+"lon": "-6.7703622",
+"cls": "place",
+"type": "town",
+"dn": "Dungannon, Mid-Ulster District, County Tyrone, Northern Ireland / Tuaisceart \u00c9ireann, BT70 1AR, United Kingdom"
+}
+],
+"Strabane|Northern Ireland|town": [
+{
+"lat": "54.8261150",
+"lon": "-7.4627993",
+"cls": "place",
+"type": "town",
+"dn": "Strabane, Derry and Strabane District, County Tyrone, Northern Ireland / Tuaisceart \u00c9ireann, BT82 8AH, United Kingdom"
+},
+{
+"lat": "54.4737225",
+"lon": "-7.3920117",
+"cls": "boundary",
+"type": "administrative",
+"dn": "Strabane, County Tyrone, Northern Ireland / Tuaisceart \u00c9ireann, United Kingdom"
+}
+],
+"Magherafelt|Northern Ireland|town": [
+{
+"lat": "54.7544757",
+"lon": "-6.6078073",
+"cls": "place",
+"type": "town",
+"dn": "Magherafelt, Mid-Ulster District, County Londonderry, Northern Ireland / Tuaisceart \u00c9ireann, BT45 6EE, United Kingdom"
+},
+{
+"lat": "54.7521713",
+"lon": "-6.6055630",
+"cls": "boundary",
+"type": "civil_parish",
+"dn": "Magherafelt, Castledawson, Mid-Ulster District, County Londonderry, Northern Ireland / Tuaisceart \u00c9ireann, United Kingdom"
+}
+],
+"Portrush|Northern Ireland|town": [
+{
+"lat": "55.2045078",
+"lon": "-6.6528595",
+"cls": "place",
+"type": "town",
+"dn": "Portrush, Causeway Coast and Glens District, County Antrim, Northern Ireland / Tuaisceart \u00c9ireann, BT56 8DX, United Kingdom"
+},
+{
+"lat": "55.2047147",
+"lon": "-6.6518928",
+"cls": "boundary",
+"type": "administrative",
+"dn": "Portrush, Causeway Coast and Glens District, County Antrim, Northern Ireland / Tuaisceart \u00c9ireann, United Kingdom"
+}
+],
+"Ballymoney|Northern Ireland|town": [
+{
+"lat": "55.0702727",
+"lon": "-6.5172758",
+"cls": "place",
+"type": "town",
+"dn": "Ballymoney, Causeway Coast and Glens District, County Antrim, Northern Ireland / Tuaisceart \u00c9ireann, BT53 6AY, United Kingdom"
+},
+{
+"lat": "54.5755940",
+"lon": "-6.0059233",
+"cls": "boundary",
+"type": "administrative",
+"dn": "Ballymoney, Lenadoon, Belfast City District, County Antrim, Northern Ireland / Tuaisceart \u00c9ireann, United Kingdom"
+},
+{
+"lat": "54.8279741",
+"lon": "-5.7162368",
+"cls": "boundary",
+"type": "administrative",
+"dn": "Ballymoney, Mid and East Antrim District, County Antrim, Northern Ireland / Tuaisceart \u00c9ireann, United Kingdom"
+}
+],
+"Kilkeel|Northern Ireland|town": [
+{
+"lat": "54.0626664",
+"lon": "-6.0059949",
+"cls": "place",
+"type": "town",
+"dn": "Kilkeel, County Down, Northern Ireland / Tuaisceart \u00c9ireann, BT34 4AR, United Kingdom"
+},
+{
+"lat": "54.0665916",
+"lon": "-5.9950399",
+"cls": "boundary",
+"type": "administrative",
+"dn": "Kilkeel, County Down, Northern Ireland / Tuaisceart \u00c9ireann, United Kingdom"
+}
+],
+"Warrenpoint|Northern Ireland|town": [
+{
+"lat": "54.0999923",
+"lon": "-6.2512827",
+"cls": "place",
+"type": "town",
+"dn": "Warrenpoint, County Down, Northern Ireland / Tuaisceart \u00c9ireann, BT34 8NU, United Kingdom"
+}
+],
+"Comber|Northern Ireland|town": [
+{
+"lat": "54.5498342",
+"lon": "-5.7454313",
+"cls": "place",
+"type": "town",
+"dn": "Comber, Ards and North Down District, County Down, Northern Ireland / Tuaisceart \u00c9ireann, BT23 5DU, United Kingdom"
+}
+],
+"Lisnaskea|Northern Ireland|town": [
+{
+"lat": "54.2519389",
+"lon": "-7.4424577",
+"cls": "place",
+"type": "town",
+"dn": "Lisnaskea, County Fermanagh, Northern Ireland / Tuaisceart \u00c9ireann, BT92 0JE, United Kingdom"
+}
+],
+"Irvinestown|Northern Ireland|town": [
+{
+"lat": "54.4720106",
+"lon": "-7.6334809",
+"cls": "place",
+"type": "town",
+"dn": "Irvinestown, County Fermanagh, Northern Ireland / Tuaisceart \u00c9ireann, BT94 1GJ, United Kingdom"
+},
+{
+"lat": "54.4738210",
+"lon": "-7.6295045",
+"cls": "landuse",
+"type": "residential",
+"dn": "Irvinestown, Brownhill, Irvinestown, County Fermanagh, Northern Ireland / Tuaisceart \u00c9ireann, United Kingdom"
+},
+{
+"lat": "54.4669763",
+"lon": "-7.6264619",
+"cls": "landuse",
+"type": "residential",
+"dn": "Irvinestown, Castle Irvine Demesne, Irvinestown, County Fermanagh, Northern Ireland / Tuaisceart \u00c9ireann, BT94 1GG, United Kingdom"
+}
+],
+"Dungiven|Northern Ireland|town": [
+{
+"lat": "54.9266409",
+"lon": "-6.9236545",
+"cls": "place",
+"type": "town",
+"dn": "Dungiven, Causeway Coast and Glens District, County Londonderry, Northern Ireland / Tuaisceart \u00c9ireann, BT47 4LE, United Kingdom"
+},
+{
+"lat": "54.9250697",
+"lon": "-6.9152948",
+"cls": "boundary",
+"type": "administrative",
+"dn": "Dungiven, Causeway Coast and Glens District, County Londonderry, Northern Ireland / Tuaisceart \u00c9ireann, United Kingdom"
+}
+],
+"Castlederg|Northern Ireland|town": [
+{
+"lat": "54.7087956",
+"lon": "-7.5931250",
+"cls": "place",
+"type": "town",
+"dn": "Castlederg, Derry and Strabane District, County Tyrone, Northern Ireland / Tuaisceart \u00c9ireann, BT81 7AR, United Kingdom"
+}
+],
+"Newtownabbey|Northern Ireland|town": [
+{
+"lat": "54.6778816",
+"lon": "-5.9249199",
+"cls": "place",
+"type": "town",
+"dn": "Newtownabbey, Antrim and Newtownabbey District, County Antrim, Northern Ireland / Tuaisceart \u00c9ireann, BT37 9QS, United Kingdom"
+}
+]
+}

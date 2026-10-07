@@ -47,12 +47,12 @@ function ukfd_listing_ctx() {
 	// Stats for the intro (only stored facts).
 	$st = array( 'min' => null, 'min_n' => 0, 'night' => 0, 'night_ns' => 0, 'members' => 0 );
 	if ( $ids ) {
-		$rows = $wpdb->get_results( 'SELECT day_per_angler,day_1rod,day_2rod,day_3rod,night_fishing_filter,booking_type,post_tags FROM ' . ukfd_table() . ' WHERE post_id IN (' . implode( ',', $ids ) . ')', ARRAY_A );
+		$rows = $wpdb->get_results( 'SELECT day_per_angler,day_1rod,day_2rod,day_3rod,night_fishing_filter,booking_type,post_tags,club_or_owner FROM ' . ukfd_table() . ' WHERE post_id IN (' . implode( ',', $ids ) . ')', ARRAY_A );
 		$mins = array();
 		foreach ( $rows as $r ) {
 			$v = array();
 			foreach ( array( 'day_per_angler', 'day_1rod', 'day_2rod', 'day_3rod' ) as $k ) {
-				if ( is_numeric( $r[ $k ] ) && (float) $r[ $k ] > 0 ) {
+				if ( is_numeric( $r[ $k ] ) && (float) $r[ $k ] > 0 && ! ukfd_is_daera_pae( $r ) ) { // 1.5.55: not DAERA 3-day permits
 					$v[] = (float) $r[ $k ];
 				}
 			}
@@ -180,6 +180,8 @@ function ukfd_listing_labels( $c ) {
 		$place = 'in ' . $f['town'];
 	} elseif ( isset( $f['county'] ) && ! isset( $f['town'] ) ) {
 		$place = 'in ' . $f['county'];
+	} elseif ( isset( $f['nation'] ) ) {
+		$place = 'in ' . ukfd_countries()[ $f['nation'] ]; // 1.5.55
 	}
 	$near = '';
 	if ( $c['loc'] ) {
@@ -224,7 +226,7 @@ function ukfd_listing_labels( $c ) {
 		// "Fishing near DN9 3NT: 14 venues within 25 miles"
 		$h1 .= ': ' . ukfd_venues( $c['total'] ) . ' within ' . ukfd_num( $c['dist'] ) . ' miles';
 	}
-	if ( ! empty( $GLOBALS['ukfd_intent'] ) && ! $c['loc'] && '' === $c['kw'] && ( isset( $f['county'] ) || $c['total'] ) ) {
+	if ( ! empty( $GLOBALS['ukfd_intent'] ) && ! $c['loc'] && '' === $c['kw'] && ( isset( $f['county'] ) || isset( $f['nation'] ) || $c['total'] ) ) {
 		if ( 'fishing venues' === $phrase ) {
 			$h1 = 'All fishing venues'; // "fishing", "fishing near me"
 		}
@@ -396,7 +398,7 @@ function ukfd_listing_indexable( $c ) {
 	if ( $c['search'] || ! empty( $_GET['sort_by'] ) || ! empty( $c['f']['fac'] ) || ! empty( $c['f']['match'] ) || ! empty( $c['f']['stay'] ) || ! empty( $c['f']['le10'] ) || ! empty( $c['f']['spec'] ) || ! empty( $c['f']['book'] ) || ! empty( $c['f']['acc'] ) || ! empty( $c['f']['type'] ) || isset( $_GET['dist'] ) || ! $c['total'] ) {
 		return false;
 	}
-	$n = count( array_intersect( array_keys( $c['f'] ), array( 'species', 'ticket', 'night', 'water', 'town', 'county' ) ) );
+	$n = count( array_intersect( array_keys( $c['f'] ), array( 'species', 'ticket', 'night', 'water', 'town', 'county', 'nation' ) ) );
 	return $n <= 1 && ( ! isset( $c['f']['ticket'] ) || 'day' === $c['f']['ticket'] );
 }
 function ukfd_listing_base_url() {
@@ -432,8 +434,11 @@ function ukfd_listing_breadcrumbs( $c ) {
 	$items = array( array( 'Home', home_url( '/' ) ), array( 'Venues', ukfd_places_url() ) );
 	$lm = function_exists( 'ukfd_lm_place_from_global' ) ? ukfd_lm_place_from_global() : null;
 	if ( $lm ) {
+		if ( ! empty( $lm['country'] ) && function_exists( 'ukfd_country_url' ) ) { // 1.5.55: Venues > country > county > town
+			$items[] = array( $lm['country'], ukfd_country_url( $lm['country'] ) );
+		}
 		if ( ! empty( $lm['region'] ) ) {
-			$items[] = array( $lm['region'], function_exists( 'ukfd_county_url' ) ? ukfd_county_url( $lm['region'] ) : '' );
+			$items[] = array( $lm['region'], function_exists( 'ukfd_county_url' ) ? ukfd_county_url( $lm['region'], $lm['country'] ?? '' ) : '' );
 		}
 		if ( ! empty( $lm['city'] ) ) {
 			$items[] = array( $lm['city'], function_exists( 'ukfd_town_url' ) ? ukfd_town_url( $lm['city'], $lm['region'] ) : '' );
@@ -441,7 +446,7 @@ function ukfd_listing_breadcrumbs( $c ) {
 	}
 	foreach ( $c['labels']['crumb'] as $cr ) {
 		// Avoid duplicating county/town when the term itself is a leftover county tag.
-		if ( $lm && in_array( strtolower( $cr[0] ), array( strtolower( $lm['region'] ), strtolower( $lm['city'] ) ), true ) ) {
+		if ( $lm && in_array( strtolower( $cr[0] ), array( strtolower( $lm['region'] ), strtolower( $lm['city'] ), strtolower( $lm['country'] ?? '' ) ), true ) ) {
 			continue;
 		}
 		$items[] = $cr;
@@ -471,8 +476,8 @@ add_action( 'wp', function () {
 		$c = ukfd_listing_ctx();
 		printf( '<meta name="description" content="%s">' . "\n", esc_attr( ukfd_listing_meta_description() ) );
 		if ( ukfd_listing_indexable( $c ) ) {
-			// 1.5.45 (REVIEW-1544 NICE-2): /places/england/ lists the same venues as /places/ (all are in England).
-			$cu = preg_replace( '#/places/england/(?=(?:page/\d+/)?(?:\?|$))#', '/places/', ukfd_listing_url( array( 'sort_by' => null ), $c['paged'] ) );
+			// 1.5.55: /places/england/ is its own list again (Wales, Scotland and Northern Ireland have venues too).
+			$cu = ukfd_listing_url( array( 'sort_by' => null ), $c['paged'] );
 			printf( '<link rel="canonical" href="%s">' . "\n", esc_url( $cu ) );
 		} else {
 			echo '<meta name="robots" content="noindex, follow">' . "\n";
@@ -601,7 +606,7 @@ function ukfd_result_card( $r, $num, $c ) {
 	$sp      = trim( (string) $r['species'] ) !== '' ? '<p class="uf-sp"><b>Species:</b> ' . esc_html( ukfd_species_list( $r['species'] ) ) . '</p>' : ( function_exists( 'ukfd_species_not_listed' ) && ukfd_species_not_listed( $r ) ? '<p class="uf-sp"><b>Species:</b> not yet listed</p>' : '' );
 	$summary = trim( wp_strip_all_tags( (string) $r['post_content'] ) );
 	$summary = '' !== $summary ? '<p class="uf-sum">' . esc_html( wp_trim_words( $summary, 45, '…' ) ) . '</p>' : '';
-	$place   = implode( ', ', array_filter( array( $r['city'], $r['county'] ) ) );
+	$place   = ukfd_place_line( $r );
 	$title   = html_entity_decode( $r['post_title'], ENT_QUOTES );
 	$url     = get_permalink( $r['post_id'] );
 	return sprintf(
@@ -617,7 +622,7 @@ function ukfd_result_card( $r, $num, $c ) {
 function ukfd_points_query( $c ) {
 	$f = $c['f'];
 	$a = array();
-	foreach ( array( 'species', 'ticket', 'water', 'night', 'match', 'stay', 'le10', 'spec', 'book', 'town', 'county' ) as $k ) {
+	foreach ( array( 'species', 'ticket', 'water', 'night', 'match', 'stay', 'le10', 'spec', 'book', 'town', 'county', 'nation' ) as $k ) {
 		if ( isset( $f[ $k ] ) ) {
 			$a[ $k ] = $f[ $k ];
 		}
@@ -714,7 +719,7 @@ function ukfd_render_listings() {
 			$hidden .= sprintf( '<input type="hidden" name="%s" value="%s">', esc_attr( $k ), esc_attr( $v ) );
 		}
 	}
-	foreach ( array( 'town', 'county' ) as $k ) {
+	foreach ( array( 'town', 'county', 'nation' ) as $k ) {
 		if ( isset( $f[ $k ] ) ) {
 			$hidden .= sprintf( '<input type="hidden" name="%s" value="%s">', $k, esc_attr( $f[ $k ] ) );
 		}
@@ -821,7 +826,7 @@ function ukfd_render_listings() {
 	// (location and venue-type wording are kept; species, ticket, facilities, town, county or a keyword turn it off).
 	$is_night_term = $c['term'] && 'night-fishing' === $c['term']->slug;
 	$nban = ( $is_night_term || isset( $f['night'] ) ) && '' === $c['kw']
-		&& ! array_intersect( array_keys( $f ), array( 'species', 'ticket', 'fac', 'acc', 'town', 'county', 'le10', 'spec', 'book' ) )
+		&& ! array_intersect( array_keys( $f ), array( 'species', 'ticket', 'fac', 'acc', 'town', 'county', 'nation', 'le10', 'spec', 'book' ) )
 		&& ( ! $c['term'] || $is_night_term || 'gd_placecategory' === $c['term']->taxonomy );
 	$im   = get_stylesheet_directory_uri() . '/assets/img/';
 
@@ -877,7 +882,18 @@ function ukfd_render_listings() {
 		<div class="uf-lay">
 			<div class="uf-listcol">
 				<?php echo ( $c['search'] && '' !== $c['kw'] && 1 === $c['paged'] ) ? ukfd_club_search_html( $c['kw'] ) : ''; // 1.5.47 CLUB-SEARCH: matching club hubs first (escaped inside) ?>
-				<?php echo ( $c['search'] && '' !== $c['kw'] && 1 === $c['paged'] && function_exists( 'ukfd_sp_area_cards' ) ) ? ukfd_sp_area_cards( $c['kw'] ) : ''; // 1.5.48 town / county page card (escaped inside) ?>
+				<?php
+				// 1.5.48 town / county page card (escaped inside). 1.5.55: also for a place typed on its own ("Fife", "Wales"),
+				// and "Bangor" cards keep the typed filters ("carp bangor" => carp within 25 miles of either Bangor).
+				if ( $c['search'] && 1 === $c['paged'] && function_exists( 'ukfd_sp_area_cards' ) ) {
+					$ix = $GLOBALS['ukfd_intent'] ?? array();
+					$ca = array();
+					foreach ( (array) ( $ix['f'] ?? array() ) as $fk => $fv ) {
+						$ca[ $fk ] = ( is_array( $fv ) && 'fac' !== $fk ) ? implode( ',', $fv ) : $fv;
+					}
+					echo '' !== $c['kw'] ? ukfd_sp_area_cards( $c['kw'], $ca ) : ( ! empty( $ix['card'] ) ? ukfd_sp_area_cards( $ix['card'] ) : '' );
+				}
+				?>
 				<?php echo function_exists( 'ukfd_sp_fix_note' ) ? ukfd_sp_fix_note( $c ) : ''; // 1.5.48 close spellings (escaped inside) ?>
 				<?php if ( $cards ) : ?>
 				<ol class="uf-list" aria-labelledby="uf-count"><?php echo $cards; // phpcs:ignore ?></ol>

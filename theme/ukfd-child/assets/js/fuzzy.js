@@ -241,26 +241,45 @@
 		} );
 		return out;
 	}
-	/* 1.5.48 town and county pages. Same rules as ukfd_sp_area_match(). idx.a = [[name, county row or -1, slug, venues]], idx.ab = path base.
-	   Returns [{ area: [name, county, path, venues, 0 county / 1 town], score }]. */
+	/* 1.5.48 town and county pages. Same rules as ukfd_sp_area_match(). 1.5.55: all four nations (ukfd_sp_js_index()):
+	   countries [name, -2, slug|0, venues]; counties [name, -1, slug|0, venues, country row (none = England)]; towns [name,
+	   county row, slug|0, venues]; places without a page [name, -3, parent, radius, lat, lon, country row]; aliases [alias, -4,
+	   target row]. idx.ab = '/location/', idx.su = the search page.
+	   Returns [{ area: [name, county, path, venues, kind 0 county / 1 town / 2 country / 3 place, country, lat, lon, canonical], score }]. */
+	function areaRank( a ) { return [ 1, 2, 0, 3 ][ a[ 4 ] ]; }
+	function areaList( P ) {
+		var idx = P.idx;
+		if ( ! P.areas && idx.a ) {
+			var A = idx.a, ab = idx.ab || '/location/', eng = -1;
+			var sl = function ( a ) { return a[ 2 ] === 0 ? norm( a[ 0 ] ).replace( / /g, '-' ) : a[ 2 ]; }; /* slug 0 = name in lower case with hyphens */
+			A.forEach( function ( a, k ) { if ( a[ 1 ] === -2 && a[ 0 ] === 'England' ) { eng = k; } } );
+			var cty = function ( a ) { return a.length > 4 ? a[ 4 ] : eng; }; /* a county's country row */
+			var ex = function ( a ) {
+				if ( a[ 1 ] === -2 ) { return [ a[ 0 ], '', ab + sl( a ) + '/', a[ 3 ], 2, a[ 0 ] ]; }
+				if ( a[ 1 ] === -1 ) { var c = A[ cty( a ) ] || [ 'England' ]; return [ a[ 0 ], '', ab + sl( c ) + '/' + sl( a ) + '/', a[ 3 ], 0, c[ 0 ] ]; }
+				if ( a[ 1 ] === -3 ) { return [ a[ 0 ], a[ 2 ], '', a[ 3 ], 3, ( A[ a[ 6 ] ] || [ '' ] )[ 0 ], a[ 4 ], a[ 5 ] ]; }
+				if ( a[ 1 ] === -4 ) { var t = ex( A[ a[ 2 ] ] ).slice( 0, 8 ); while ( t.length < 8 ) { t.push( null ); } t[ 8 ] = t[ 0 ]; t[ 0 ] = a[ 0 ]; return t; }
+				var k = A[ a[ 1 ] ], kc = A[ cty( k ) ] || [ 'England' ];
+				return [ a[ 0 ], k[ 0 ], ab + sl( kc ) + '/' + sl( k ) + '/' + sl( a ) + '/', a[ 3 ], 1, kc[ 0 ] ];
+			};
+			P.areas = A.map( ex );
+			P.an = P.areas.map( function ( a ) { return tokens( a[ 0 ], true ).join( ' ' ); } );
+		}
+		return P.areas || [];
+	}
 	function areaSearch( P, q, suggest, max ) {
 		var idx = P.idx, n = tokens( q, true ).join( ' ' ), ln = n.length, out = [];
 		if ( ln < 3 || ! idx.a || ! idx.a.length ) { return out; }
-		if ( ! P.areas ) { /* expand [name, county row or -1, slug, venues] to [name, county, path, venues, 0 county / 1 town] */
-			var A = idx.a, ab = idx.ab || '/location/england/';
-			var sl = function ( a ) { return a[ 2 ] === 0 ? norm( a[ 0 ] ).replace( / /g, '-' ) : a[ 2 ]; }; /* slug 0 = name in lower case with hyphens */
-			P.areas = A.map( function ( a ) { return a[ 1 ] < 0 ? [ a[ 0 ], '', ab + sl( a ) + '/', a[ 3 ], 0 ] : [ a[ 0 ], A[ a[ 1 ] ][ 0 ], ab + sl( A[ a[ 1 ] ] ) + '/' + sl( a ) + '/', a[ 3 ], 1 ]; } );
-			P.an = P.areas.map( function ( a ) { return tokens( a[ 0 ], true ).join( ' ' ); } );
-		}
+		areaList( P );
 		P.areas.forEach( function ( a, k ) {
 			var an = P.an[ k ], s = 0, mx = ln >= 9 ? 2 : 1;
 			if ( an === n ) { s = 1; } else if ( suggest && ln >= 4 && an.length > ln && an.lastIndexOf( n, 0 ) === 0 ) { s = 0.9; } else if ( ln >= 5 && an[ 0 ] === n[ 0 ] && osa( n, an, mx ) <= mx ) { s = 0.8; }
 			if ( s ) { out.push( { area: a, score: s } ); }
 		} );
 		if ( out.some( function ( x ) { return x.score === 1; } ) ) { out = out.filter( function ( x ) { return x.score === 1; } ); }
-		out.sort( function ( x, y ) { return ( y.score - x.score ) || ( x.area[ 4 ] - y.area[ 4 ] ) || ( y.area[ 3 ] - x.area[ 3 ] ); } );
+		out.sort( function ( x, y ) { return ( y.score - x.score ) || ( areaRank( x.area ) - areaRank( y.area ) ) || ( y.area[ 3 ] - x.area[ 3 ] ); } );
 		return out.slice( 0, max || 3 );
 	}
-	var api = { norm: norm, tokens: tokens, osa: osa, sim: sim, prepare: prepare, search: search, clubSearch: clubSearch, lakeSearch: lakeSearch, areaSearch: areaSearch };
+	var api = { norm: norm, tokens: tokens, osa: osa, sim: sim, prepare: prepare, search: search, clubSearch: clubSearch, lakeSearch: lakeSearch, areaSearch: areaSearch, areaRank: areaRank, areaList: areaList };
 	if ( typeof module === 'object' && module.exports ) { module.exports = api; } else { root.UKFDFuzzy = api; }
 } )( this );

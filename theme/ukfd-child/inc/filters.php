@@ -17,6 +17,7 @@
  *   ?fac[]=parking ...     facility stored as available (parking, toilets, cafe, tackle_shop, disabled_access, showers, dogs)
  *   ?town=Burghfield       city field equals the value
  *   ?county=Kent           county field equals the value (county tags are preferred)
+ *   ?nation=wales          (1.5.55) country field: england | wales | scotland | northern-ireland
  *   ?type=club | ?type=club,trout | ?type[]=club&type[]=trout
  *                          venue type = GeoDirectory category (several types = any of them)
  *   ?sort_by=az | post_modified_desc | distance_asc   (GeoDirectory sort keys)
@@ -139,6 +140,9 @@ function ukfd_active_filters() {
 			$f[ $k ] = sanitize_text_field( wp_unslash( $_GET[ $k ] ) );
 		}
 	}
+	if ( ! empty( $_GET['nation'] ) && is_string( $_GET['nation'] ) && isset( ukfd_countries()[ sanitize_title( wp_unslash( $_GET['nation'] ) ) ] ) ) { // 1.5.55
+		$f['nation'] = sanitize_title( wp_unslash( $_GET['nation'] ) );
+	}
 	return $f;
 }
 
@@ -178,6 +182,9 @@ function ukfd_filter_sql( $f, $t ) {
 		if ( 'members' !== $f['ticket'] ) {
 			$where .= " AND NOT FIND_IN_SET('Residents only', {$t}.post_tags)"; // residents-only waters never count as day-ticket venues
 		}
+		if ( 'day' === $f['ticket'] ) {
+			$where .= " AND IFNULL({$t}.club_or_owner, '') NOT LIKE 'DAERA Public Angling Estate%'"; // 1.5.55: DAERA sells 3-day and season permits, not day tickets
+		}
 	}
 	if ( isset( $f['water'] ) ) {
 		$where .= $wpdb->prepare( " AND {$t}.water_type = %s", $f['water'] );
@@ -187,7 +194,7 @@ function ukfd_filter_sql( $f, $t ) {
 		foreach ( array( 'day_per_angler', 'day_1rod', 'day_2rod', 'day_3rod' ) as $k ) {
 			$m[] = "IF({$t}.{$k} > 0, {$t}.{$k}, 999999)";
 		}
-		$where .= " AND {$t}.booking_type IN ('walk_up','prebook') AND NOT FIND_IN_SET('Residents only', {$t}.post_tags) AND LEAST(" . implode( ', ', $m ) . ') <= 10';
+		$where .= " AND {$t}.booking_type IN ('walk_up','prebook') AND NOT FIND_IN_SET('Residents only', {$t}.post_tags) AND IFNULL({$t}.club_or_owner, '') NOT LIKE 'DAERA Public Angling Estate%' AND LEAST(" . implode( ', ', $m ) . ') <= 10'; // 1.5.55: not DAERA 3-day permits
 	}
 	if ( isset( $f['spec'] ) ) { // 1.5.50: venue lists Specimen among its fishing types
 		$where .= " AND FIND_IN_SET('Specimen', REPLACE({$t}.fishing_type, ' ', ''))";
@@ -225,6 +232,9 @@ function ukfd_filter_sql( $f, $t ) {
 	}
 	if ( isset( $f['county'] ) ) {
 		$where .= $wpdb->prepare( " AND {$t}.county = %s", $f['county'] );
+	}
+	if ( isset( $f['nation'] ) ) {
+		$where .= $wpdb->prepare( " AND {$t}.country = %s", ukfd_countries()[ $f['nation'] ] );
 	}
 	return $where;
 }
@@ -417,7 +427,7 @@ function ukfd_price_sort_orderby( $orderby, $q ) {
 	foreach ( array( 'day_per_angler', 'day_1rod', 'day_2rod', 'day_3rod' ) as $k ) {
 		$m[] = "IF({$t}.{$k} > 0, {$t}.{$k}, 999999)";
 	}
-	$min = 'LEAST(' . implode( ', ', $m ) . ')';
+	$min = "IF(IFNULL({$t}.club_or_owner, '') LIKE 'DAERA Public Angling Estate%', 999999, LEAST(" . implode( ', ', $m ) . '))'; // 1.5.55: a DAERA 3-day permit is not a day ticket
 	return "({$min} >= 999999) ASC, {$min} ASC, {$wpdb->posts}.post_title ASC";
 }
 // GeoDirectory's pre_get_posts calls remove_all_filters( 'posts_orderby' ), so attach after it has set up its own.

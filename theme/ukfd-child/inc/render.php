@@ -110,7 +110,7 @@ function ukfd_render_home_hero() {
 	</picture>
 	<div class="uf-wrap uf-hc"><div class="uf-in">
 		<h1 id="uf-h1">Find a place to fish</h1>
-		<p class="uf-lead">Lakes, rivers and reservoirs across England</p>
+		<p class="uf-lead">Lakes, rivers and reservoirs across the UK</p>
 		<form class="uf-search" role="search" action="<?php echo esc_url( ukfd_search_url() ); ?>" method="get" data-uf-search>
 			<input type="hidden" name="geodir_search" value="1">
 			<input type="hidden" name="stype" value="gd_place">
@@ -238,7 +238,7 @@ function ukfd_card( $r ) {
 			$chips .= '<span class="uf-chip n">' . ukfd_icon( 'night' ) . 'Night fishing: ' . esc_html( $nf ) . '</span>';
 		}
 	}
-	$place = implode( ', ', array_filter( array( $r['city'], $r['county'] ) ) );
+	$place = ukfd_place_line( $r );
 	// 1.5.52: the recorded "info last checked" month, never post_modified; no date at all when none is recorded.
 	$cd  = function_exists( 'ukfd_checked_date' ) ? ukfd_checked_date( (int) $r['ID'] ) : '';
 	$chk = $cd ? '<span class="uf-upd">Checked <time datetime="' . esc_attr( substr( $cd, 0, 7 ) ) . '">' . esc_html( ukfd_month_label( $cd ) ) . '</time></span>' : '<span></span>';
@@ -268,5 +268,7 @@ function ukfd_render_home_places() {
 	foreach ( $d['towns'] as $t ) {
 		$tl .= sprintf( '<li><a href="%s">%s</a>, %s <span>%d</span></li>', esc_url( ukfd_town_url( $t['name'], $t['county'] ) ), esc_html( $t['name'] ), esc_html( $t['county'] ), (int) $t['n'] );
 	}
-	return '<section class="uf uf-wrap uf-sec"><h2>Venues by county and town</h2><div class="uf-places"><div><h3>Top counties</h3><ul>' . $cl . '</ul></div><div><h3>Top towns</h3><ul>' . $tl . '</ul></div></div></section>';
+	// 1.5.55 NATIONS: the four nations first (each links to its country page).
+	$nat = function_exists( 'ukfd_country_switcher' ) ? ukfd_country_switcher( '', 'Browse by country' ) : '';
+	return '<section class="uf uf-wrap uf-sec"><h2>Venues by country, county and town</h2>' . $nat . '<div class="uf-places"><div><h3>Top counties</h3><ul>' . $cl . '</ul></div><div><h3>Top towns</h3><ul>' . $tl . '</ul></div></div></section>';
 }

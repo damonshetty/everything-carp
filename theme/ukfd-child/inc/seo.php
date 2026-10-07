@@ -4,7 +4,7 @@ defined( 'ABSPATH' ) || exit;
 
 function ukfd_home_description() {
 	$d = ukfd_home_data();
-	return sprintf( 'Find fishing venues across England: %s lakes, rivers, canals and trout fisheries. See day ticket prices, night fishing rules and contact details where each venue publishes them.', number_format_i18n( $d['total'] ) );
+	return sprintf( 'Find fishing venues across the UK: %s lakes, rivers, canals and trout fisheries in England, Wales, Scotland and Northern Ireland. See day ticket prices, night fishing rules and contact details where each venue publishes them.', number_format_i18n( $d['total'] ) ); // 1.5.55 (was "across England")
 }
 
 add_filter( 'pre_get_document_title', function ( $t ) {
@@ -29,6 +29,7 @@ add_action( 'wp_head', function () {
 		'@type'           => 'WebSite',
 		'name'            => ukfd_site_name(),
 		'url'             => home_url( '/' ),
+		'description'     => ukfd_home_description(), // 1.5.55: says UK
 		'potentialAction' => array(
 			'@type'       => 'SearchAction',
 			'target'      => array(

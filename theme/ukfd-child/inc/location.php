@@ -1,6 +1,7 @@
 <?php
 /**
- * Location Manager hub pages (/location/england/{county}/[{town}/]).
+ * Location Manager hub pages (/location/{country}/{county or council area}/[{town}/]) for England, Wales, Scotland and
+ * Northern Ireland (1.5.55 NATIONS; England only before).
  * Replaces the Blockstrap GD location pattern with uf-row listings + clustered map.
  */
 defined( 'ABSPATH' ) || exit;
@@ -48,7 +49,7 @@ function ukfd_location_ctx() {
 			'region_slug'  => '',
 			'city_slug'    => '',
 			'label'        => $country,
-			'places_url'   => ukfd_places_url(),
+			'places_url'   => home_url( user_trailingslashit( 'places/' . ( $l->country_slug ?? sanitize_title( $country ) ) ) ),
 			'type'         => 'country',
 		);
 		return $ctx;
@@ -57,14 +58,19 @@ function ukfd_location_ctx() {
 	$region = trim( (string) $l->region );
 	$label  = '' !== $city ? $city : $region;
 	$type   = '' !== $city ? 'city' : 'region';
+	$cslug  = (string) ( $l->country_slug ?? 'england' );
 	$places = '' !== $city
-		? home_url( user_trailingslashit( 'places/england/' . $l->region_slug . '/' . $l->city_slug ) )
-		: home_url( user_trailingslashit( 'places/england/' . $l->region_slug ) );
+		? home_url( user_trailingslashit( 'places/' . $cslug . '/' . $l->region_slug . '/' . $l->city_slug ) )
+		: home_url( user_trailingslashit( 'places/' . $cslug . '/' . $l->region_slug ) );
+	$cname  = trim( (string) ( $l->country ?? '' ) );
+	if ( '' === $cname ) {
+		$cname = ukfd_countries()[ $cslug ] ?? 'England';
+	}
 	$ctx = array(
-		'country'      => (string) ( $l->country ?? 'England' ),
+		'country'      => $cname,
 		'region'       => $region,
 		'city'         => $city,
-		'country_slug' => (string) ( $l->country_slug ?? 'england' ),
+		'country_slug' => $cslug,
 		'region_slug'  => (string) ( $l->region_slug ?? sanitize_title( $region ) ),
 		'city_slug'    => (string) ( $l->city_slug ?? '' ),
 		'label'        => $label,
@@ -78,15 +84,24 @@ function ukfd_location_ctx() {
 function ukfd_lm_place_from_global() {
 	global $geodirectory;
 	$l = isset( $geodirectory->location ) ? $geodirectory->location : null;
-	if ( ! $l || ( empty( $l->region ) && empty( $l->city ) ) ) {
+	if ( ! $l ) {
 		return null;
 	}
 	$city   = trim( (string) ( $l->city ?? '' ) );
 	$region = trim( (string) ( $l->region ?? '' ) );
 	if ( '' === $region && '' === $city ) {
-		return null;
+		// 1.5.55: country level (/places/wales/) names the nation.
+		$cn = trim( (string) ( $l->country ?? '' ) );
+		if ( '' === $cn && ! empty( $l->country_slug ) ) {
+			$cn = ukfd_countries()[ (string) $l->country_slug ] ?? '';
+		}
+		if ( '' === $cn ) {
+			return null;
+		}
+		return array( 'region' => '', 'city' => '', 'region_slug' => '', 'city_slug' => '', 'label' => $cn, 'type' => 'country', 'country' => $cn );
 	}
 	return array(
+		'country'     => trim( (string) ( $l->country ?? '' ) ),
 		'region'      => $region,
 		'city'        => $city,
 		'region_slug' => (string) ( $l->region_slug ?? sanitize_title( $region ) ),
@@ -103,8 +118,9 @@ function ukfd_location_venue_ids( $loc ) {
 	if ( 'city' === $loc['type'] && '' !== $loc['city'] ) {
 		return array_map( 'intval', (array) $wpdb->get_col( $wpdb->prepare(
 			"SELECT d.post_id FROM {$t} d JOIN {$wpdb->posts} p ON p.ID = d.post_id
-			 WHERE d.post_status = 'publish' AND d.region = %s AND d.city = %s
+			 WHERE d.post_status = 'publish' AND p.post_status = 'publish' AND d.country = %s AND d.region = %s AND d.city = %s
 			 ORDER BY p.post_title ASC",
+			$loc['country'],
 			$loc['region'],
 			$loc['city']
 		) ) );
@@ -119,8 +135,9 @@ function ukfd_location_venue_ids( $loc ) {
 	}
 	return array_map( 'intval', (array) $wpdb->get_col( $wpdb->prepare(
 		"SELECT d.post_id FROM {$t} d JOIN {$wpdb->posts} p ON p.ID = d.post_id
-		 WHERE d.post_status = 'publish' AND d.region = %s
+		 WHERE d.post_status = 'publish' AND p.post_status = 'publish' AND d.country = %s AND d.region = %s
 		 ORDER BY p.post_title ASC",
+		$loc['country'],
 		$loc['region']
 	) ) );
 }
@@ -161,8 +178,8 @@ function ukfd_location_category_counts( $loc, $ids ) {
 			continue;
 		}
 		$path = 'country' === $loc['type']
-			? 'places/category/' . $term->slug . '/'
-			: 'places/category/' . $term->slug . '/england/' . $loc['region_slug'] . '/';
+			? 'places/category/' . $term->slug . '/' . $loc['country_slug'] . '/'
+			: 'places/category/' . $term->slug . '/' . $loc['country_slug'] . '/' . $loc['region_slug'] . '/';
 		if ( 'city' === $loc['type'] && '' !== $loc['city_slug'] ) {
 			$path .= $loc['city_slug'] . '/';
 		}
@@ -197,7 +214,7 @@ function ukfd_location_counties( $loc ) {
 		$out[] = array(
 			'name'  => (string) $r['name'],
 			'count' => (int) $r['n'],
-			'url'   => ukfd_county_url( (string) $r['name'] ),
+			'url'   => ukfd_county_url( (string) $r['name'], $loc['country'] ),
 		);
 	}
 	return $out;
@@ -209,8 +226,8 @@ function ukfd_location_canonical( $loc ) {
 		return home_url( user_trailingslashit( 'location/' . $loc['country_slug'] ) );
 	}
 	return '' !== $loc['city']
-		? home_url( user_trailingslashit( 'location/england/' . $loc['region_slug'] . '/' . $loc['city_slug'] ) )
-		: home_url( user_trailingslashit( 'location/england/' . $loc['region_slug'] ) );
+		? home_url( user_trailingslashit( 'location/' . $loc['country_slug'] . '/' . $loc['region_slug'] . '/' . $loc['city_slug'] ) )
+		: home_url( user_trailingslashit( 'location/' . $loc['country_slug'] . '/' . $loc['region_slug'] ) );
 }
 
 function ukfd_location_title( $loc, $total ) {
@@ -219,25 +236,29 @@ function ukfd_location_title( $loc, $total ) {
 
 function ukfd_location_meta_description( $loc, $total ) {
 	if ( 'country' === $loc['type'] ) {
+		$nc = count( ukfd_location_counties( $loc ) );
 		return sprintf(
-			'%s fishing venues across %s in %s counties. Day tickets, night fishing and club waters listed with prices where published.',
+			'%s fishing venues across %s, UK, in %s %s. Day tickets, night fishing and club waters listed with prices where published.',
 			number_format_i18n( $total ),
 			$loc['country'],
-			number_format_i18n( count( ukfd_location_counties( $loc ) ) )
+			number_format_i18n( $nc ),
+			ukfd_area_word( $loc['country'], true, $nc )
 		);
 	}
 	if ( 'city' === $loc['type'] ) {
 		return sprintf(
-			'%s fishing venues in %s, %s. Day tickets, night fishing and club waters listed with prices where published.',
+			'%s fishing venues in %s, %s, %s. Day tickets, night fishing and club waters listed with prices where published.',
 			number_format_i18n( $total ),
 			$loc['city'],
-			$loc['region']
+			$loc['region'],
+			$loc['country']
 		);
 	}
 	return sprintf(
-		'%s fishing venues in %s. Day tickets, night fishing and club waters listed with prices where published.',
+		'%s fishing venues in %s, %s. Day tickets, night fishing and club waters listed with prices where published.',
 		number_format_i18n( $total ),
-		$loc['region']
+		$loc['region'],
+		$loc['country']
 	);
 }
 
@@ -257,6 +278,16 @@ add_action( 'wp', function () {
 		$cl[] = 'uf-location-hub';
 		return $cl;
 	} );
+	// 1.5.55: a town page with a single venue is noindex, follow (all four nations; the site stays noindex until launch).
+	if ( 'city' === $loc['type'] && $total <= 1 ) {
+		add_filter( 'wp_robots', function ( $r ) {
+			$r['noindex'] = true;
+			if ( empty( $r['nofollow'] ) ) { // while the whole site is noindex, nofollow (Settings > Reading), leave that as it is
+				$r['follow'] = true;
+			}
+			return $r;
+		}, 20 );
+	}
 	remove_action( 'wp_head', 'blockstrap_default_meta_description' );
 	if ( class_exists( 'GeoDir_SEO' ) ) {
 		remove_action( 'wp_head', array( 'GeoDir_SEO', 'output_description' ) );
@@ -278,16 +309,20 @@ add_action( 'wp', function () {
 
 		$crumbs = array(
 			array( '@type' => 'ListItem', 'position' => 1, 'name' => 'Home', 'item' => home_url( '/' ) ),
-			array( '@type' => 'ListItem', 'position' => 2, 'name' => 'Venues', 'item' => ukfd_places_url() ),
+			array( '@type' => 'ListItem', 'position' => 2, 'name' => 'Venues', 'item' => home_url( '/places/' ) ) /* 1.5.55: all venues (the archive link carries the current location here) */,
 		);
 		$pos = 3;
-		if ( 'city' === $loc['type'] ) {
-			$crumbs[] = array( '@type' => 'ListItem', 'position' => $pos++, 'name' => $loc['region'], 'item' => ukfd_county_url( $loc['region'] ) );
-			$crumbs[] = array( '@type' => 'ListItem', 'position' => $pos++, 'name' => $loc['city'] );
-		} elseif ( 'country' === $loc['type'] ) {
+		if ( 'country' === $loc['type'] ) {
 			$crumbs[] = array( '@type' => 'ListItem', 'position' => $pos++, 'name' => $loc['country'] );
 		} else {
-			$crumbs[] = array( '@type' => 'ListItem', 'position' => $pos++, 'name' => $loc['region'] );
+			// 1.5.55: Home > Venues > country > county / council area > town.
+			$crumbs[] = array( '@type' => 'ListItem', 'position' => $pos++, 'name' => $loc['country'], 'item' => ukfd_country_url( $loc['country'] ) );
+			if ( 'city' === $loc['type'] ) {
+				$crumbs[] = array( '@type' => 'ListItem', 'position' => $pos++, 'name' => $loc['region'], 'item' => ukfd_county_url( $loc['region'], $loc['country'] ) );
+				$crumbs[] = array( '@type' => 'ListItem', 'position' => $pos++, 'name' => $loc['city'] );
+			} else {
+				$crumbs[] = array( '@type' => 'ListItem', 'position' => $pos++, 'name' => $loc['region'] );
+			}
 		}
 		echo '<script type="application/ld+json">' . wp_json_encode( array(
 			'@context'        => 'https://schema.org',
@@ -318,7 +353,7 @@ add_action( 'wp', function () {
 				echo '<script type="application/ld+json">' . wp_json_encode( array(
 					'@context'        => 'https://schema.org',
 					'@type'           => 'ItemList',
-					'name'            => 'Counties in ' . $loc['country'],
+					'name'            => ucfirst( ukfd_area_word( $loc['country'] ) ) . ' in ' . $loc['country'],
 					'numberOfItems'   => count( $items ),
 					'itemListElement' => $items,
 				), JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG ) . "</script>\n";
@@ -402,10 +437,11 @@ function ukfd_render_location() {
 	// Breadcrumbs.
 	$bc = array(
 		'<a href="' . esc_url( home_url( '/' ) ) . '">Home</a>',
-		'<a href="' . esc_url( ukfd_places_url() ) . '">Venues</a>',
+		'<a href="' . esc_url( home_url( '/places/' ) ) . '">Venues</a>',
 	);
+	$bc[] = '<a href="' . esc_url( ukfd_country_url( $loc['country'] ) ) . '">' . esc_html( $loc['country'] ) . '</a>'; // 1.5.55
 	if ( 'city' === $loc['type'] ) {
-		$bc[] = '<a href="' . esc_url( ukfd_county_url( $loc['region'] ) ) . '">' . esc_html( $loc['region'] ) . '</a>';
+		$bc[] = '<a href="' . esc_url( ukfd_county_url( $loc['region'], $loc['country'] ) ) . '">' . esc_html( $loc['region'] ) . '</a>';
 		$bc[] = '<span aria-current="page">' . esc_html( $loc['city'] ) . '</span>';
 	} else {
 		$bc[] = '<span aria-current="page">' . esc_html( $loc['region'] ) . '</span>';
@@ -414,18 +450,21 @@ function ukfd_render_location() {
 	$h1 = 'Fishing in ' . $loc['label'];
 	if ( 'city' === $loc['type'] && $total <= 5 ) {
 		$intro = sprintf(
-			'We list <b>%s</b> near %s%s.',
+			'We list <b>%s</b> near %s, %s%s.',
 			esc_html( ukfd_venues( $total ) ),
 			esc_html( $loc['city'] ),
-			$total ? '' : ''
+			esc_html( $loc['region'] ),
+			'England' !== $loc['country'] ? ', ' . esc_html( $loc['country'] ) : ''
 		);
 	} else {
 		$intro = sprintf(
-			'We list <b>%s</b> in %s. Day ticket prices, night fishing and contact details where each venue publishes them.',
+			'We list <b>%s</b> in %s%s. Day ticket prices, night fishing and contact details where each venue publishes them.',
 			esc_html( ukfd_venues( $total ) ),
-			esc_html( $loc['label'] )
+			esc_html( $loc['label'] ),
+			'England' !== $loc['country'] ? ', ' . esc_html( $loc['country'] ) : ''
 		);
 	}
+	$intro .= ukfd_location_licence_note( $loc ); // 1.5.55: licence / permit line for Wales, Scotland and Northern Ireland
 
 	$map_caption = ( 'city' === $loc['type'] )
 		? sprintf( 'Map of fishing venues in %s and nearby', $loc['city'] )
@@ -543,9 +582,10 @@ function ukfd_render_location_country( $loc ) {
 
 	$bc = array(
 		'<a href="' . esc_url( home_url( '/' ) ) . '">Home</a>',
-		'<a href="' . esc_url( ukfd_places_url() ) . '">Venues</a>',
+		'<a href="' . esc_url( home_url( '/places/' ) ) . '">Venues</a>',
 		'<span aria-current="page">' . esc_html( $loc['country'] ) . '</span>',
 	);
+	$aw = ukfd_area_word( $loc['country'], true, count( $counties ) );
 	$map_caption = sprintf( 'Map of fishing venues in %s', $loc['country'] );
 
 	$list = '';
@@ -588,11 +628,11 @@ function ukfd_render_location_country( $loc ) {
 	<div class="uf-wrap">
 		<nav class="uf-crumb" aria-label="Breadcrumb"><?php echo implode( ' <span aria-hidden="true">›</span> ', $bc ); // phpcs:ignore ?></nav>
 		<div class="uf-ttl"><span class="uf-ttl-ic" aria-hidden="true"><?php echo ukfd_icon( 'pin' ); ?></span><h1><?php echo esc_html( 'Fishing in ' . $loc['country'] ); ?></h1></div>
-		<p class="uf-intro"><?php printf( 'We list <b>%s</b> across %s in %s counties. Choose a county to see its venues, with day ticket prices, night fishing and contact details where each venue publishes them.', esc_html( ukfd_venues( $total ) ), esc_html( $loc['country'] ), esc_html( number_format_i18n( count( $counties ) ) ) ); ?></p>
-		<?php if ( 'england' === $loc['country_slug'] ) : // 1.5.45 (REVIEW-1544 SHOULD-6) ?><p class="uf-loc-soon">Wales, Scotland and Northern Ireland are coming soon.</p><?php endif; ?>
+		<p class="uf-intro"><?php printf( 'We list <b>%s</b> across %s, UK, in %s %s. Choose %s to see its venues, with day ticket prices, night fishing and contact details where each venue publishes them.%s', esc_html( ukfd_venues( $total ) ), esc_html( $loc['country'] ), esc_html( number_format_i18n( count( $counties ) ) ), esc_html( $aw ), 'Scotland' === $loc['country'] ? 'a council area' : 'a county', ukfd_location_licence_note( $loc ) ); // phpcs:ignore ?></p>
+		<?php echo ukfd_country_switcher( $loc['country'] ); // 1.5.55: replaces "Wales, Scotland and Northern Ireland are coming soon" // phpcs:ignore ?>
 		<p class="uf-count" id="uf-loc-count"><b><?php echo esc_html( ukfd_venues( $total ) ); ?></b> in <?php echo esc_html( $loc['country'] ); ?></p>
 
-		<p class="uf-skipmap"><a href="#uf-loc-list">Skip map · county list</a></p>
+		<p class="uf-skipmap"><a href="#uf-loc-list">Skip map · <?php echo esc_html( 'Scotland' === $loc['country'] ? 'council area' : 'county' ); ?> list</a></p>
 		<aside class="uf-loc-mapwrap" aria-label="<?php echo esc_attr( $map_caption ); ?>">
 			<p class="uf-loc-mapcap"><?php echo esc_html( $map_caption ); ?></p>
 			<button type="button" class="uf-keyb" aria-expanded="false" aria-controls="uf-key">Key</button>
@@ -603,10 +643,10 @@ function ukfd_render_location_country( $loc ) {
 		</aside>
 
 		<div id="uf-loc-list" class="uf-loc-list" tabindex="-1">
-			<h2 id="uf-loc-h2"><?php echo esc_html( sprintf( 'Counties in %s (%s)', $loc['country'], number_format_i18n( count( $counties ) ) ) ); ?></h2>
+			<h2 id="uf-loc-h2"><?php echo esc_html( sprintf( '%s in %s (%s)', ucfirst( $aw ), $loc['country'], number_format_i18n( count( $counties ) ) ) ); ?></h2>
 			<ul class="uf-cty-list" aria-labelledby="uf-loc-h2"><?php echo $list; // phpcs:ignore ?></ul>
-			<?php // 1.5.45 (REVIEW-1544 NICE-2): one link, to the canonical /places/ (every venue is in England). ?>
-			<p class="uf-loc-all"><a class="uf-btn green" href="<?php echo esc_url( 'england' === $loc['country_slug'] ? ukfd_places_url() : $loc['places_url'] ); ?>">View all <?php echo esc_html( number_format_i18n( $total ) ); ?> venues, with filters</a></p>
+			<?php // 1.5.55: /places/{country}/ (England is no longer every venue). ?>
+			<p class="uf-loc-all"><a class="uf-btn green" href="<?php echo esc_url( $loc['places_url'] ); ?>">View all <?php echo esc_html( number_format_i18n( $total ) ); ?> venues, with filters</a></p>
 		</div>
 
 		<?php echo $cat_html; // phpcs:ignore ?>
@@ -706,8 +746,38 @@ add_action( 'shutdown', function () {
 	}
 }, 5 );
 
+/**
+ * 1.5.55: the four UK nations with venue counts, the current one marked (country hubs and the home page).
+ * Only nations with at least one published venue are linked.
+ */
+function ukfd_country_switcher( $current = '', $label = 'UK nations' ) {
+	$li = '';
+	foreach ( ukfd_country_counts() as $name => $n ) {
+		if ( $name === $current ) {
+			$li .= '<li><span aria-current="page"><b>' . esc_html( $name ) . '</b> <span class="uf-cty-n">' . esc_html( ukfd_venues( $n ) ) . '</span></span></li>';
+		} else {
+			$li .= '<li><a href="' . esc_url( ukfd_country_url( $name ) ) . '"><b>' . esc_html( $name ) . '</b> <span class="uf-cty-n">' . esc_html( ukfd_venues( $n ) ) . '</span></a></li>';
+		}
+	}
+	return '<nav class="uf-nations" aria-label="' . esc_attr( $label ) . '"><p class="uf-nations-h">' . esc_html( $label ) . '</p><ul>' . $li . '</ul></nav>';
+}
+
+/** 1.5.55: licence / permit sentence for location pages outside England ('' in England: the venue pages say it). */
+function ukfd_location_licence_note( $loc ) {
+	switch ( $loc['country'] ?? '' ) {
+		case 'Wales':
+			return ' In Wales you also need a rod licence (age 13+): the same licence as England, sold on GOV.UK.';
+		case 'Scotland':
+			return ' No rod licence is needed in Scotland, but you must have the fishery’s permit.';
+		case 'Northern Ireland':
+			return ' In Northern Ireland you need an NI rod licence (DAERA, or the Loughs Agency in the Foyle and Carlingford areas) as well as a permit or day ticket.';
+	}
+	return '';
+}
+
 /*
- * /location/ (no country) → the England hub; a removed or unknown town → its county hub (or England).
+ * /location/ (no country) → the England hub; an unknown country → England; a removed or unknown town → its county hub.
+ * 1.5.55: Wales, Scotland and Northern Ireland have their own hubs (they were redirected to England before).
  * Runs before Location Manager's own fallback redirect to /location/.
  */
 add_action( 'template_redirect', function () {
@@ -725,31 +795,48 @@ add_action( 'template_redirect', function () {
 		wp_safe_redirect( $england, 301, 'UKFD' );
 		exit;
 	}
-	// 1.5.45 (REVIEW-1544 SHOULD-6): other countries (and /location/uk/ etc.) go straight to England in one 301.
-	if ( 'england' !== $parts[1] && ! in_array( $parts[1], array( 'near', 'me', 'page' ), true ) ) {
-		wp_safe_redirect( $england, 301, 'UKFD' );
+	if ( in_array( $parts[1], array( 'near', 'me', 'page' ), true ) ) {
+		return;
+	}
+	$country = sanitize_title( $parts[1] );
+	$known   = array_map( 'strval', (array) $wpdb->get_col( 'SELECT DISTINCT country_slug FROM ' . GEODIR_LOCATIONS_TABLE ) );
+	if ( ! in_array( $country, $known, true ) ) {
+		$calias = array( 'ni' => 'northern-ireland', 'n-ireland' => 'northern-ireland', 'cymru' => 'wales', 'alba' => 'scotland' );
+		$to     = isset( $calias[ $country ] ) && in_array( $calias[ $country ], $known, true ) ? home_url( user_trailingslashit( 'location/' . $calias[ $country ] ) ) : $england;
+		wp_safe_redirect( $to, 301, 'UKFD' ); // 1.5.45: /location/uk/ etc. go to England in one 301
 		exit;
 	}
-	if ( 'england' !== $parts[1] || count( $parts ) < 3 ) {
+	if ( count( $parts ) < 3 || '' === $parts[2] || 'page' === $parts[2] ) {
 		return;
 	}
 	$region = sanitize_title( $parts[2] );
-	$has_region = (bool) $wpdb->get_var( $wpdb->prepare( 'SELECT location_id FROM ' . GEODIR_LOCATIONS_TABLE . ' WHERE country_slug = %s AND region_slug = %s LIMIT 1', 'england', $region ) );
+	$has_region = (bool) $wpdb->get_var( $wpdb->prepare( 'SELECT location_id FROM ' . GEODIR_LOCATIONS_TABLE . ' WHERE country_slug = %s AND region_slug = %s LIMIT 1', $country, $region ) );
 	if ( ! $has_region ) {
 		// 1.5.45 (REVIEW-1544 NICE-4): known aliases → the right county (one 301); anything else is a real 404.
-		$alias = array(
-			'county-durham'   => 'durham',
-			'co-durham'       => 'durham',
-			'london'          => 'greater-london',
-			'manchester'      => 'greater-manchester',
-			'east-yorkshire'  => 'east-riding-of-yorkshire',
-			'east-riding'     => 'east-riding-of-yorkshire',
-			'city-of-bristol' => 'bristol',
+		$aliases = array(
+			'england'          => array(
+				'county-durham'   => 'durham',
+				'co-durham'       => 'durham',
+				'london'          => 'greater-london',
+				'manchester'      => 'greater-manchester',
+				'east-yorkshire'  => 'east-riding-of-yorkshire',
+				'east-riding'     => 'east-riding-of-yorkshire',
+				'city-of-bristol' => 'bristol',
+			),
+			'wales'            => array( 'anglesey' => 'isle-of-anglesey', 'ynys-mon' => 'isle-of-anglesey', 'merthyr' => 'merthyr-tydfil', 'caerffili' => 'caerphilly', 'sir-gar' => 'carmarthenshire' ),
+			'scotland'         => array( 'highlands' => 'highland', 'kingdom-of-fife' => 'fife' ),
+			'northern-ireland' => array(
+				'antrim' => 'county-antrim', 'co-antrim' => 'county-antrim', 'armagh' => 'county-armagh', 'co-armagh' => 'county-armagh',
+				'down' => 'county-down', 'co-down' => 'county-down', 'fermanagh' => 'county-fermanagh', 'co-fermanagh' => 'county-fermanagh',
+				'tyrone' => 'county-tyrone', 'co-tyrone' => 'county-tyrone', 'londonderry' => 'county-londonderry', 'co-londonderry' => 'county-londonderry',
+				'derry' => 'county-londonderry', 'co-derry' => 'county-londonderry', 'county-derry' => 'county-londonderry',
+			),
 		);
+		$alias = $aliases[ $country ] ?? array();
 		if ( isset( $alias[ $region ] ) ) {
 			$tail = ( count( $parts ) >= 4 && '' !== $parts[3] && 'page' !== $parts[3] ) ? '/' . sanitize_title( $parts[3] ) : '';
-			$tgt  = 'location/england/' . $alias[ $region ];
-			if ( $tail && ! $wpdb->get_var( $wpdb->prepare( 'SELECT location_id FROM ' . GEODIR_LOCATIONS_TABLE . ' WHERE country_slug = %s AND region_slug = %s AND city_slug = %s LIMIT 1', 'england', $alias[ $region ], ltrim( $tail, '/' ) ) ) ) {
+			$tgt  = 'location/' . $country . '/' . $alias[ $region ];
+			if ( $tail && ! $wpdb->get_var( $wpdb->prepare( 'SELECT location_id FROM ' . GEODIR_LOCATIONS_TABLE . ' WHERE country_slug = %s AND region_slug = %s AND city_slug = %s LIMIT 1', $country, $alias[ $region ], ltrim( $tail, '/' ) ) ) ) {
 				$tail = '';
 			}
 			wp_safe_redirect( home_url( user_trailingslashit( $tgt . $tail ) ), 301, 'UKFD' );
@@ -764,9 +851,9 @@ add_action( 'template_redirect', function () {
 	}
 	if ( count( $parts ) >= 4 && '' !== $parts[3] && 'page' !== $parts[3] ) {
 		$city = sanitize_title( $parts[3] );
-		$has_city = (bool) $wpdb->get_var( $wpdb->prepare( 'SELECT location_id FROM ' . GEODIR_LOCATIONS_TABLE . ' WHERE country_slug = %s AND region_slug = %s AND city_slug = %s LIMIT 1', 'england', $region, $city ) );
+		$has_city = (bool) $wpdb->get_var( $wpdb->prepare( 'SELECT location_id FROM ' . GEODIR_LOCATIONS_TABLE . ' WHERE country_slug = %s AND region_slug = %s AND city_slug = %s LIMIT 1', $country, $region, $city ) );
 		if ( ! $has_city ) {
-			wp_safe_redirect( home_url( user_trailingslashit( 'location/england/' . $region ) ), 301, 'UKFD' );
+			wp_safe_redirect( home_url( user_trailingslashit( 'location/' . $country . '/' . $region ) ), 301, 'UKFD' );
 			exit;
 		}
 	}
