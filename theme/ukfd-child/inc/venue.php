@@ -403,7 +403,7 @@ function ukfd_venue_description() {
 }
 
 function ukfd_venue_crumbs( $r ) {
-	$c = array( array( 'Home', home_url( '/' ) ), array( 'Venues', ukfd_places_url() ) );
+	$c = array( array( 'Home', home_url( '/' ) ), array( 'Venues', home_url( '/places/' ) ) ); // 1.5.67: all venues (the archive link carried this venue's town, so "Venues" opened a one-town list)
 	if ( ukfd_has( $r['country'] ?? '' ) && 'England' !== $r['country'] ) {
 		$c[] = array( $r['country'], ukfd_country_url( $r['country'] ) ); // 1.5.55: Venues > nation > county outside England
 	}
@@ -524,6 +524,19 @@ function ukfd_venue_jsonld( $r ) {
 		$ld['specialOpeningHoursSpecification'] = array( '@type' => 'OpeningHoursSpecification', 'opens' => '00:00', 'closes' => '00:00', 'validFrom' => $ci['from'] );
 		unset( $ld['openingHours'] );
 	}
+	// 1.5.67 AI-SEARCH: ticket prices as offers, mirroring the visible price table (day, night and guest rows only;
+	// none while fully closed, for clubs not taking members, or for DAERA permits, which DAERA sells, not the venue).
+	if ( ! ( $ci && 'full' === $ci['scope'] ) && ! ukfd_membership_status( $r ) && ! ukfd_is_daera_pae( $r ) ) {
+		$offers = array();
+		foreach ( ukfd_venue_prices( $r ) as $row ) {
+			if ( in_array( $row[2], array( 'Day', 'Night', 'Guest' ), true ) && isset( $r[ $row[3] ] ) && is_numeric( $r[ $row[3] ] ) && (float) $r[ $row[3] ] > 0 ) {
+				$offers[] = array( '@type' => 'Offer', 'name' => $row[0], 'price' => number_format( (float) $r[ $row[3] ], 2, '.', '' ), 'priceCurrency' => 'GBP' );
+			}
+		}
+		if ( $offers ) {
+			$ld['makesOffer'] = $offers;
+		}
+	}
 	$bc    = array();
 	$i     = 1;
 	foreach ( ukfd_venue_crumbs( $r ) as $c ) {
@@ -533,7 +546,33 @@ function ukfd_venue_jsonld( $r ) {
 		}
 		$bc[] = $item;
 	}
-	return array( $ld, array( '@context' => 'https://schema.org', '@type' => 'BreadcrumbList', 'itemListElement' => $bc ) );
+	// 1.5.67 AI-SEARCH: one @graph block. The WebPage carries the official-source check date (never post_modified)
+	// and points at the venue (mainEntity) and the breadcrumb trail.
+	unset( $ld['@context'] );
+	$page = array(
+		'@type'      => 'WebPage',
+		'@id'        => $url . '#webpage',
+		'url'        => $url,
+		'name'       => ukfd_venue_title_for( $r ),
+		'inLanguage' => 'en-GB',
+		'isPartOf'   => array( '@type' => 'WebSite', 'name' => ukfd_site_name(), 'url' => home_url( '/' ) ),
+		'mainEntity' => array( '@id' => $url . '#venue' ),
+		'breadcrumb' => array( '@id' => $url . '#breadcrumb' ),
+	);
+	$chk = function_exists( 'ukfd_checked_date' ) ? ukfd_checked_date( $r['post_id'] ) : '';
+	if ( preg_match( '/^\d{4}-\d\d-\d\d$/', $chk ) ) {
+		$page['dateModified'] = $chk;
+	}
+	$sum = function_exists( 'ukfd_venue_summary' ) ? ukfd_venue_summary( $r ) : '';
+	if ( '' !== $sum ) {
+		$page['description'] = $sum;
+	}
+	return array(
+		array(
+			'@context' => 'https://schema.org',
+			'@graph'   => array( $page, $ld, array( '@type' => 'BreadcrumbList', '@id' => $url . '#breadcrumb', 'itemListElement' => $bc ) ),
+		),
+	);
 }
 
 add_action( 'wp', function () {
@@ -1061,9 +1100,10 @@ function ukfd_render_venue() {
 	$about = trim( wp_strip_all_tags( (string) $r['post_content'] ) );
 	$lakes = array_filter( array_map( 'trim', explode( ';', (string) $r['lake_names'] ) ) );
 	$abouth = '';
-	if ( $about || $lakes ) {
+	$vsum  = function_exists( 'ukfd_venue_summary_html' ) ? ukfd_venue_summary_html( $r ) : ''; // 1.5.67 AI-SEARCH: plain-sentence summary
+	if ( $about || $lakes || $vsum ) {
 		$abouth = '<section class="uf-box" aria-labelledby="uf-about-h"><h2 id="uf-about-h">' . ukfd_icon( $running ? 'river' : 'lake' ) . 'About this venue</h2>' .
-			( $about ? wpautop( esc_html( $about ) ) : '' ) .
+			$vsum . ( $about ? wpautop( esc_html( $about ) ) : '' ) .
 			( $lakes ? '<h3 class="uf-sub3">' . ( $running ? 'Stretches' : 'Lakes' ) . '</h3><ul class="uf-lakes">' . implode( '', array_map( function ( $l ) { return '<li>' . esc_html( $l ) . '</li>'; }, $lakes ) ) . '</ul>' : '' );
 		if ( $running && ( ukfd_has( $r['river_name'] ) || ukfd_has( $r['stretch_description'] ) ) ) {
 			$abouth .= '<dl class="uf-rules">' . ( ukfd_has( $r['river_name'] ) ? '<dt>River</dt><dd>' . esc_html( $r['river_name'] ) . '</dd>' : '' ) . ( ukfd_has( $r['stretch_description'] ) ? '<dt>Stretch details</dt><dd>' . esc_html( ukfd_note_text( $r['stretch_description'] ) ) . '</dd>' : '' ) . '</dl>';

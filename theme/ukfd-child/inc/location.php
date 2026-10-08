@@ -344,6 +344,10 @@ add_action( 'wp', function () {
 		);
 		echo '<script type="application/ld+json">' . wp_json_encode( $place, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG ) . "</script>\n";
 
+		$faq_ld = function_exists( 'ukfd_location_faq_ld' ) ? ukfd_location_faq_ld( $loc, $ids ) : null; // 1.5.67 AI-SEARCH
+		if ( $faq_ld ) {
+			echo '<script type="application/ld+json">' . wp_json_encode( $faq_ld, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG ) . "</script>\n";
+		}
 		if ( 'country' === $loc['type'] ) {
 			$items = array();
 			foreach ( ukfd_location_counties( $loc ) as $i => $c ) {
@@ -564,6 +568,7 @@ function ukfd_render_location() {
 		</div>
 
 		<?php echo $cat_html; // phpcs:ignore ?>
+		<?php echo function_exists( 'ukfd_location_faq_html' ) ? ukfd_location_faq_html( $loc, $ids ) : ''; // 1.5.67 AI-SEARCH: factual FAQ (same array as the FAQPage JSON-LD) // phpcs:ignore ?>
 	</div>
 	<script type="application/json" id="uf-mapdata"><?php echo wp_json_encode( $mapdata ); ?></script>
 </div>

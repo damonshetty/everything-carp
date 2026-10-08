@@ -1322,3 +1322,11 @@ body.uf-hascbar .uf-foot{padding-bottom:90px}
 .uf-wx-meta{font-size:.9em;color:var(--uf-muted,#64748b)}
 .uf-status{font-weight:600}
 .uf-wx-press{margin:0 0 .5rem;display:flex;flex-wrap:wrap;gap:.25rem .4rem;align-items:baseline}.uf-wx-trend{font-weight:600}.uf-wx-rising{color:#166534}.uf-wx-falling{color:#9a3412}.uf-wx-steady{color:#334155}.uf-wx-chg{font-weight:400;color:var(--uf-muted,#64748b);font-size:.9em}.uf-wx-mb{text-decoration:none;color:var(--uf-muted,#64748b)}.uf-wx-note{margin:0 0 .6rem}
+/* 1.5.67 AI-SEARCH: plain-sentence venue summary (top of "About this venue") and location hub FAQ */
+.uf-box p.uf-vsum{font-weight:650;color:var(--uf-ink);background:#f6fbf3;border-left:5px solid #2f7a4a;border-radius:10px;padding:10px 14px;margin-bottom:12px!important}
+.uf-loc-faq{margin:28px 0 12px;padding-top:8px;max-width:780px}
+.uf-loc-faq h2{font-family:"Baloo 2","Nunito",sans-serif;font-size:20px;font-weight:800;margin:0 0 10px}
+.uf-loc-faq h3{font-size:16px;font-weight:800;margin:14px 0 4px!important;color:var(--uf-ink)}
+.uf-loc-faq p{font-size:15.5px;line-height:1.55;color:#3d463a}
+.uf-loc-faq a{color:#1f5f3a;font-weight:700}
+@media (max-width:640px){.uf-box p.uf-vsum{padding:9px 12px}.uf-loc-faq h3{font-size:15.5px}}

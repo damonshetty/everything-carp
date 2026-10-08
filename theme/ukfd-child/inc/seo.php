@@ -30,6 +30,7 @@ add_action( 'wp_head', function () {
 		'name'            => ukfd_site_name(),
 		'url'             => home_url( '/' ),
 		'description'     => ukfd_home_description(), // 1.5.55: says UK
+		'inLanguage'      => 'en-GB', // 1.5.67
 		'potentialAction' => array(
 			'@type'       => 'SearchAction',
 			'target'      => array(
