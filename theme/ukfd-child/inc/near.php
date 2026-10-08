@@ -40,11 +40,32 @@ function ukfd_near_rows() {
 			$m[ $n ][] = $a;
 		}
 	}
+	// 1.5.71: a gazetteer town hidden behind a county of the same name (Durham the city, Durham the county) is still a
+	// place for the location box, so "Durham" stays a search around the city, as it was before.
+	foreach ( function_exists( 'ukfd_uk_places' ) ? ukfd_uk_places() : array() as $g ) {
+		if ( 'town' !== $g[1] ) {
+			continue;
+		}
+		$n    = ukfd_near_norm( $g[0] );
+		$town = false;
+		foreach ( $m[ $n ] ?? array() as $a ) {
+			if ( $a[5] === $g[3] && in_array( (int) $a[4], array( 1, 3 ), true ) ) {
+				$town = true;
+				break;
+			}
+		}
+		if ( ! $town && isset( $m[ $n ] ) ) {
+			$m[ $n ][] = array( $g[0], (string) $g[2], '', (int) ( $g[7] ?? 25 ), 3, $g[3], (float) $g[4], (float) $g[5] );
+		}
+	}
 	return $m;
 }
 
-/** Gazetteer town centre for a name (or alias) in a nation: array( lat, lon, radius, parent ) or null. */
-function ukfd_near_gaz( $name, $nation ) {
+/**
+ * Gazetteer town centre for a name (or alias) in a nation: array( lat, lon, radius, parent ) or null. 1.5.71: with $ref
+ * (array( lat, lon )) the nearest town of that name within 15 miles, as one nation can have two (Richmond).
+ */
+function ukfd_near_gaz( $name, $nation, $ref = null ) {
 	static $m = null;
 	if ( null === $m ) {
 		$m = array();
@@ -52,15 +73,28 @@ function ukfd_near_gaz( $name, $nation ) {
 			if ( 'town' !== $g[1] ) {
 				continue;
 			}
-			foreach ( array_merge( array( $g[0] ), (array) ( $g[6] ?? array() ) ) as $nm ) {
-				$k = ukfd_near_norm( $nm ) . '|' . $g[3];
-				if ( ! isset( $m[ $k ] ) ) {
-					$m[ $k ] = array( (float) $g[4], (float) $g[5], (int) ( $g[7] ?? 25 ), (string) $g[2] );
-				}
+			foreach ( array_unique( array_merge( array( $g[0] ), (array) ( $g[6] ?? array() ) ) ) as $nm ) {
+				$m[ ukfd_near_norm( $nm ) . '|' . $g[3] ][] = array( (float) $g[4], (float) $g[5], (int) ( $g[7] ?? 25 ), (string) $g[2] );
 			}
 		}
 	}
-	return $m[ ukfd_near_norm( $name ) . '|' . $nation ] ?? null;
+	$c = $m[ ukfd_near_norm( $name ) . '|' . $nation ] ?? array();
+	if ( ! $c ) {
+		return null;
+	}
+	if ( null === $ref ) {
+		return $c[0];
+	}
+	$best = null;
+	$bd   = 15;
+	foreach ( $c as $g ) {
+		$d = ukfd_near_mi( $ref[0], $ref[1], $g[0], $g[1] );
+		if ( $d <= $bd ) {
+			$best = $g;
+			$bd   = $d;
+		}
+	}
+	return $best;
 }
 
 /** Location Manager town centre (venue-derived): array( lat, lon ) or null. */
@@ -85,15 +119,15 @@ function ukfd_near_lm( $city, $region, $country ) {
  */
 function ukfd_near_point( $a ) {
 	$name = $a[8] ?? $a[0];
-	$g    = ukfd_near_gaz( $name, $a[5] ) ?: ukfd_near_gaz( $a[0], $a[5] );
-	if ( $g ) {
-		return array( $g[0], $g[1], 3 === (int) $a[4] ? ( (int) $a[3] ?: 25 ) : 25 );
-	}
 	if ( 3 === (int) $a[4] && isset( $a[6], $a[7] ) ) {
-		return array( (float) $a[6], (float) $a[7], (int) $a[3] ?: 25 );
+		return array( (float) $a[6], (float) $a[7], (int) $a[3] ?: 25 ); // a gazetteer place: its own centre
 	}
 	if ( 1 === (int) $a[4] ) {
 		$l = ukfd_near_lm( $name, $a[1], $a[5] );
+		$g = $l ? ( ukfd_near_gaz( $name, $a[5], $l ) ?: ukfd_near_gaz( $a[0], $a[5], $l ) ) : ( ukfd_near_gaz( $name, $a[5] ) ?: null );
+		if ( $g ) {
+			return array( $g[0], $g[1], 25 ); // the town centre (OSM) rather than the venue-based Location Manager point
+		}
 		return $l ? array( $l[0], $l[1], 25 ) : null;
 	}
 	return null;
@@ -407,13 +441,18 @@ function ukfd_near_resolve( $q ) {
 			$res['label'] = $g[2];
 			$res['src']   = 'pcio';
 		} elseif ( $g && ! $hint && '' === $fix ) {
-			$alt = array( $g[2], '', round( $g[0], 4 ), round( $g[1], 4 ), 25, '' );
+			// postcodes.io's pick is somewhere else. 1.5.71: only a city or town of exactly that name elsewhere makes it a
+			// question; a village or hamlet does not ("Brighton" is Brighton and Hove, not the hamlet in Cornwall).
+			$opts = array();
 			foreach ( ukfd_near_pcio_towns( $label ) as $t ) {
-				if ( ukfd_near_mi( $t[1], $t[2], $g[0], $g[1] ) < 1 ) {
-					$alt = ukfd_near_pcio_opt( $t );
+				if ( ukfd_near_norm( $t[0] ) === ukfd_near_norm( $label ) && ukfd_near_mi( $t[1], $t[2], $pt[0], $pt[1] ) > 15 ) {
+					$opts[] = ukfd_near_pcio_opt( $t );
 				}
 			}
-			return $memo[ $q ] = array( 'type' => 'ambig', 'opts' => array( ukfd_near_opt( $a, $pt ), $alt ), 'hinted' => false, 'multi' => true, 'fix' => '' );
+			if ( $opts ) {
+				array_unshift( $opts, ukfd_near_opt( $a, $pt ) );
+				return $memo[ $q ] = array( 'type' => 'ambig', 'opts' => array_slice( $opts, 0, 4 ), 'hinted' => false, 'multi' => true, 'fix' => '' );
+			}
 		}
 		return $memo[ $q ] = $res;
 	}

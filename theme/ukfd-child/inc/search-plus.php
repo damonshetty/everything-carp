@@ -175,6 +175,14 @@ function ukfd_sp_area_rows() {
 		if ( ! isset( $at[ $k ] ) ) {
 			$at[ $k ] = count( $out );
 			$out[]    = array( $g[0], (string) $g[2], '', (int) ( $g[7] ?? 25 ), 3, $g[3], (float) $g[4], (float) $g[5] );
+		} elseif ( 'town' === $g[1] && function_exists( 'ukfd_near_mi' ) ) {
+			// 1.5.71: a second town of the same name in the same nation (Richmond, Greater London and Richmond, North
+			// Yorkshire; Newport, Shropshire beside the Newport, Isle of Wight town page) is its own row, so it can be offered.
+			$ex = $out[ $at[ $k ] ];
+			$ep = 3 === (int) $ex[4] ? array( (float) $ex[6], (float) $ex[7] ) : ( 1 === (int) $ex[4] && function_exists( 'ukfd_near_lm' ) ? ukfd_near_lm( $ex[0], $ex[1], $ex[5] ) : null );
+			if ( $ep && in_array( (int) $ex[4], array( 1, 3 ), true ) && ukfd_near_mi( $ep[0], $ep[1], (float) $g[4], (float) $g[5] ) > 15 ) {
+				$out[] = array( $g[0], (string) $g[2], '', (int) ( $g[7] ?? 25 ), 3, $g[3], (float) $g[4], (float) $g[5] );
+			}
 		}
 		foreach ( (array) ( $g[6] ?? array() ) as $al ) {
 			$alias[] = array( $al, $at[ $k ], $g[3] );
@@ -903,8 +911,13 @@ function ukfd_sp_area_cards( $kw, $args = array(), $skip = '' ) {
 			}
 		}
 	}
+	$kn = implode( ' ', ukfd_fz_tokens( $kw, true ) );
+	// 1.5.71: no close-spelling card for a real place we do not list ("Brimpton" is not Brampton).
+	if ( ! $hits && strlen( $kn ) >= 4 && preg_match( '/^[a-z][a-z \'-]{3,}$/', $kn ) && ! isset( ukfd_sp_area_names()[ $kn ] ) && function_exists( 'ukfd_geocode' ) && ukfd_sp_area_resolve( $kn ) && ukfd_geocode( $kn ) ) {
+		return '';
+	}
 	if ( ! $hits ) { // 1.5.57: unique or ambiguous close spellings ("Enniskilen", "Bangorr")
-		$a = ukfd_sp_area_resolve( implode( ' ', ukfd_fz_tokens( $kw, true ) ) );
+		$a = ukfd_sp_area_resolve( $kn );
 		if ( $a ) {
 			$hits[] = array( $a, 0.8 );
 		} elseif ( ! empty( $GLOBALS['ukfd_area_fuzzy_ambig'] ) ) {
@@ -1192,6 +1205,8 @@ function ukfd_sp_area_ambig() {
 		$top     = array_filter( $rows, function ( $a ) { return in_array( (int) $a[4], array( 0, 2 ), true ); } );
 		if ( count( $nations ) > 1 && ! $top ) {
 			$m[ $n ] = $rows;
+		} elseif ( ! $top && count( $rows ) > 1 && function_exists( 'ukfd_near_places' ) && count( ukfd_near_places( $rows ) ) > 1 ) {
+			$m[ $n ] = $rows; // 1.5.71: two places of that name in one nation, more than 10 miles apart (Richmond, St Ives, Ashford)
 		}
 	}
 	return $m;
@@ -1249,6 +1264,18 @@ function ukfd_sp_area_resolve( $norm ) {
 	$tops = array_values( array_filter( $hits, function ( $x ) use ( $top ) {
 		return abs( $x[1] - $top ) < 0.01;
 	} ) );
+	// 1.5.71: among equal-score close spellings, the fewest edits wins ("Manchster" is one letter from Manchester, two from
+	// Lancaster). Equal edits stay a tie (the two Bangors).
+	if ( count( $tops ) > 1 && $top < 1 ) {
+		$ed = array();
+		foreach ( $tops as $i => $h ) {
+			$ed[ $i ] = ukfd_fz_osa( $norm, implode( ' ', ukfd_fz_tokens( $h[0][0], true ) ), 3 );
+		}
+		$min  = min( $ed );
+		$tops = array_values( array_filter( $tops, function ( $h, $i ) use ( $ed, $min ) {
+			return $ed[ $i ] === $min;
+		}, ARRAY_FILTER_USE_BOTH ) );
+	}
 	$by = array();
 	foreach ( $tops as $h ) {
 		$a          = $h[0];
@@ -1344,6 +1371,12 @@ function ukfd_sp_intent( $q ) {
 			// 1.5.59: also exact short NI county tokens ("Down", "Antrim") — strlen 4–7 singles.
 			if ( ! $place && ( $l > 1 || strlen( $p ) >= 5 || isset( ukfd_sp_ni_short_counties()[ $p ] ) || ( 1 === $l && strlen( $p ) >= 4 && isset( $A[ $p ] ) ) ) ) {
 				$ra = ukfd_sp_area_resolve( $p );
+				// 1.5.71: never swap a real place we do not list for a close spelling of one we do ("Brimpton" is not
+				// Brompton): an exact postcodes.io place name (GB) stays a word. Only asked when a close spelling was found.
+				if ( ( $ra || ! empty( $GLOBALS['ukfd_area_fuzzy_ambig'] ) ) && ! isset( $A[ $p ] ) && ! isset( ukfd_sp_ni_short_counties()[ $p ] ) && function_exists( 'ukfd_geocode' ) && preg_match( '/^[a-z][a-z \'-]{3,}$/', $p ) && ukfd_geocode( $p ) ) {
+					$ra = null;
+					unset( $GLOBALS['ukfd_area_fuzzy'], $GLOBALS['ukfd_area_fuzzy_ambig'] );
+				}
 				if ( $ra || ! empty( $GLOBALS['ukfd_area_fuzzy_ambig'] ) ) {
 					$best = $l;
 					$kind = 'af';
@@ -1478,7 +1511,7 @@ function ukfd_sp_intent( $q ) {
 		global $wpdb;
 		$ll = $wpdb->get_row( $wpdb->prepare( "SELECT latitude, longitude FROM {$wpdb->prefix}geodir_post_locations WHERE city = %s AND region = %s AND country = %s AND latitude <> '' LIMIT 1", $place['area'][8] ?? $place['area'][0], $place['area'][1], $place['area'][5] ), ARRAY_N );
 		// 1.5.70: Northern Ireland town pages use the gazetteer town centre (OSM) when there is one; GB unchanged.
-		$gz = ( 'Northern Ireland' === $place['area'][5] && function_exists( 'ukfd_near_gaz' ) ) ? ukfd_near_gaz( $place['area'][8] ?? $place['area'][0], 'Northern Ireland' ) : null;
+		$gz = ( $ll && 'Northern Ireland' === $place['area'][5] && function_exists( 'ukfd_near_gaz' ) ) ? ukfd_near_gaz( $place['area'][8] ?? $place['area'][0], 'Northern Ireland', array( (float) $ll[0], (float) $ll[1] ) ) : null;
 		if ( $gz ) {
 			$ll = array( $gz[0], $gz[1] );
 		}
