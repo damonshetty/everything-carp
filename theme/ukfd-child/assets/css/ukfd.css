@@ -189,7 +189,7 @@ body.home{background:var(--uf-cream)}
  .uf-nav .uf-pill{padding:7px 11px;font-size:15px}
  .uf-hdr-in{gap:14px}
 }
-@media (max-width:1180px){
+@media (max-width:1220px){ /* 1.5.69: was 1180px; the Guides pill needs ~70px more */
  .uf-nav,.uf-acts{display:none}
  .uf-burger{display:inline-flex}
 }
@@ -1213,7 +1213,7 @@ html:not(.uf-js) .uf-ctools,html:not(.uf-js) .uf-vtools .uf-save,html:not(.uf-js
 .uf-svd:has(.uf-svdn:not([hidden])) .hf,.uf-svd.is-on .hf{fill:#ff5d73}
 .uf-svdn{position:absolute;top:-9px;right:-9px;min-width:22px;height:22px;padding:0 5px;border-radius:11px;background:#ff5d73;color:#fff;font:900 12px/18px "Nunito",Arial,sans-serif;border:2px solid var(--uf-line);text-align:center}
 .uf-hdr.is-bar .uf-svd:focus-visible{outline:3px solid #ffd34d!important;outline-offset:2px}
-@media (max-width:1180px){ .uf-svd{margin-left:auto} .uf-burger{margin-left:0} }
+@media (max-width:1220px){ .uf-svd{margin-left:auto} .uf-burger{margin-left:0} }
 /* compare bar + toast */
 .uf-cbar{position:fixed;z-index:55;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom));display:flex;align-items:center;gap:10px;background:var(--uf-dark);border:3px solid #fff;border-radius:999px;padding:5px;box-shadow:0 4px 14px rgba(0,0,0,.35);max-width:calc(100vw - 24px)}
 .uf-cbar[hidden]{display:none}

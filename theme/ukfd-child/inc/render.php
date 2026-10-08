@@ -25,11 +25,12 @@ function ukfd_render_header() {
 		array( 'Carp', $L['carp'] ),
 		array( 'Trout', $L['trout'] ),
 		array( 'Night fishing', $L['nightf'] ),
+		array( 'Guides', home_url( '/guides/' ) ), // 1.5.69 (approved by Damon 8 Oct 2026): factual guide lists, inc/guides.php
 	);
 	$items = '';
 	$done  = false;
 	foreach ( $nav as $n ) {
-		$cur    = ! $done && ukfd_is_current( $n[1] );
+		$cur    = ! $done && ( ukfd_is_current( $n[1] ) || ( 'Guides' === $n[0] && '' !== (string) get_query_var( 'ukfd_guide' ) ) ); // every /guides/ page
 		$done   = $done || $cur;
 		$items .= sprintf( '<li><a class="uf-pill%s" href="%s"%s>%s</a></li>', $cur ? ' is-on' : '', esc_url( $n[1] ), $cur ? ' aria-current="page"' : '', esc_html( $n[0] ) );
 	}
@@ -83,7 +84,7 @@ function ukfd_render_footer() {
 <footer class="uf-foot">
 	<div class="uf-wrap uf-fin">
 		<a class="uf-brand uf-fb" href="<?php echo esc_url( home_url( '/' ) ); ?>"><img class="uf-logo" src="<?php echo ukfd_img( 'logo-96.webp' ); ?>" width="42" height="42" alt="" loading="lazy"><span><?php echo esc_html( ukfd_site_name() ); ?></span></a>
-		<nav aria-label="Footer"><?php echo ukfd_footer_link( 'About', 'about' ); ?><a href="<?php echo esc_url( $L['add'] ); ?>">Add a venue</a><?php echo ukfd_footer_link( 'Contact', 'contact' ) . ukfd_footer_link( 'Privacy', 'privacy-policy' ) . ukfd_footer_link( 'Terms', 'terms-and-conditions' ) . ukfd_footer_link( 'Rod licence', 'rod-licence' ); ?><a href="<?php echo esc_url( home_url( '/privacy-policy/' ) ); ?>#analytics" data-ukfd-cc-open hidden>Cookie settings</a></nav><?php /* 1.5.33: shown and wired by the consent banner (mu-plugins/ukfd-iawp-privacy.php) */ ?>
+		<nav aria-label="Footer"><?php echo ukfd_footer_link( 'About', 'about' ); ?><a href="<?php echo esc_url( $L['add'] ); ?>">Add a venue</a><?php echo ukfd_footer_link( 'Contact', 'contact' ) . ukfd_footer_link( 'Privacy', 'privacy-policy' ) . ukfd_footer_link( 'Terms', 'terms-and-conditions' ) . ukfd_footer_link( 'Rod licence', 'rod-licence' ); ?><a href="<?php echo esc_url( home_url( '/guides/' ) ); ?>">Guides</a><a href="<?php echo esc_url( home_url( '/privacy-policy/' ) ); ?>#analytics" data-ukfd-cc-open hidden>Cookie settings</a></nav><?php /* 1.5.33: shown and wired by the consent banner (mu-plugins/ukfd-iawp-privacy.php) */ ?>
 		<p class="uf-osm">Map data © <a href="https://www.openstreetmap.org/copyright" rel="noopener">OpenStreetMap contributors</a></p>
 	</div>
 	<p class="uf-wrap uf-srcline">Venue details come from each venue's official website or club. Venue pages show the month the details were last checked against that source.</p>
