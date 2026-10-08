@@ -712,6 +712,9 @@ function ukfd_render_listings() {
 
 	// Search box (keeps the typed keyword or place).
 	$sval = '' !== $c['kw'] ? $c['kw'] : $c['near'];
+	if ( '' === (string) $sval && ! empty( $GLOBALS['ukfd_near_ambig']['q'] ) ) {
+		$sval = $GLOBALS['ukfd_near_ambig']['q']; // 1.5.70: keep "Bangor" in the box while the visitor picks one
+	}
 	if ( ! empty( $GLOBALS['ukfd_intent']['orig'] ) ) {
 		$sval = $GLOBALS['ukfd_intent']['orig']; // 1.5.50: the words as typed ("carp newton-le-willows")
 	}
@@ -862,7 +865,9 @@ function ukfd_render_listings() {
 			</form>
 			<button type="button" class="uf-nearbtn" data-uf-near data-uf-keep="<?php echo esc_attr( $keep ); ?>"><?php echo ukfd_icon( 'pin' ); ?>Near me</button>
 		</div>
-		<?php if ( ! empty( $GLOBALS['ukfd_geo_fail'] ) ) : ?>
+		<?php if ( ! empty( $GLOBALS['ukfd_near_ambig'] ) && function_exists( 'ukfd_near_ambig_msg' ) ) : ?>
+		<p class="uf-msg" role="status" aria-live="polite"><?php echo esc_html( ukfd_near_ambig_msg() ); ?></p>
+		<?php elseif ( ! empty( $GLOBALS['ukfd_geo_fail'] ) ) : ?>
 		<p class="uf-msg" role="status" aria-live="polite">We couldn’t find “<?php echo esc_html( $GLOBALS['ukfd_geo_fail'] ); ?>”, showing all venues. Check the postcode or try a nearby town.</p>
 		<?php else : ?>
 		<p class="uf-msg" role="status" aria-live="polite" hidden></p>
@@ -887,6 +892,7 @@ function ukfd_render_listings() {
 			<div class="uf-listcol">
 				<?php echo ( $c['search'] && '' !== $c['kw'] && 1 === $c['paged'] ) ? ukfd_club_search_html( $c['kw'] ) : ''; // 1.5.47 CLUB-SEARCH: matching club hubs first (escaped inside) ?>
 				<?php
+				echo ( 1 === $c['paged'] && function_exists( 'ukfd_near_cards' ) ) ? ukfd_near_cards() : ''; // 1.5.70 "did you mean" for a typed place with more than one match (escaped inside)
 				// 1.5.48 town / county page card (escaped inside). 1.5.55: also for a place typed on its own ("Fife", "Wales"),
 				// and "Bangor" cards keep the typed filters ("carp bangor" => carp within 25 miles of either Bangor).
 				if ( $c['search'] && 1 === $c['paged'] && function_exists( 'ukfd_sp_area_cards' ) ) {

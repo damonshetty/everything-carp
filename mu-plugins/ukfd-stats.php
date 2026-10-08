@@ -108,7 +108,7 @@ add_action( 'wp_footer', function () {
 		. 'var w=Math.min(screen.width||0,screen.height||0),c=window.matchMedia&&matchMedia("(pointer:coarse)").matches,v=w&&w<600?"phone":(c&&w<1100?"tablet":"desktop");'
 		. 'var b=JSON.stringify({k:d.k,v:d.v||0,s:d.s||"",e:(r||!document.referrer)?1:0,r:r,d:v,f:d.f||[],a:d.a||null,q:q,p:p});'
 		. 'if(navigator.sendBeacon){navigator.sendBeacon(d.u,new Blob([b],{type:"text/plain"}));}else{fetch(d.u,{method:"POST",body:b,keepalive:true,credentials:"omit"});}}catch(e){}})('
-		. wp_json_encode( $d, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE ) . ');</script>' . "\n";
+		. wp_json_encode( $d, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP ) . ');</script>' . "\n"; // 1.5.70: HEX_TAG so typed "</script>" cannot end this block (reflected XSS)
 }, 99 );
 
 /** Which search box a search came from, from the previous page's path on this site (the path itself is not stored). */

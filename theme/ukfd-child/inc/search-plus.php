@@ -818,6 +818,9 @@ function ukfd_sp_fix_note( $c ) {
 	if ( 1 !== (int) ( $c['paged'] ?? 1 ) ) {
 		return '';
 	}
+	if ( ! empty( $GLOBALS['ukfd_near_fix'] ) ) { // 1.5.70: a close spelling typed in the location box ("Enniskilen")
+		return '<p class="uf-fixq">Showing venues near <b>' . esc_html( $GLOBALS['ukfd_near_fix']['to'] ) . '</b> (closest match to “' . esc_html( $GLOBALS['ukfd_near_fix']['from'] ) . '”).</p>';
+	}
 	$ix = $GLOBALS['ukfd_intent'] ?? null;
 	if ( ! empty( $ix['place_fix'] ) ) {
 		$from = $ix['place_fix']['from'];
@@ -1474,6 +1477,11 @@ function ukfd_sp_intent( $q ) {
 	if ( $place && 'town' === $place['type'] ) {
 		global $wpdb;
 		$ll = $wpdb->get_row( $wpdb->prepare( "SELECT latitude, longitude FROM {$wpdb->prefix}geodir_post_locations WHERE city = %s AND region = %s AND country = %s AND latitude <> '' LIMIT 1", $place['area'][8] ?? $place['area'][0], $place['area'][1], $place['area'][5] ), ARRAY_N );
+		// 1.5.70: Northern Ireland town pages use the gazetteer town centre (OSM) when there is one; GB unchanged.
+		$gz = ( 'Northern Ireland' === $place['area'][5] && function_exists( 'ukfd_near_gaz' ) ) ? ukfd_near_gaz( $place['area'][8] ?? $place['area'][0], 'Northern Ireland' ) : null;
+		if ( $gz ) {
+			$ll = array( $gz[0], $gz[1] );
+		}
 		if ( ! $ll ) {
 			$place = array( 'type' => 'county', 'label' => $place['area'][1], 'area' => null ); // no town centre: use its county
 		} else {
@@ -1509,6 +1517,19 @@ function ukfd_sp_intent( $q ) {
 function ukfd_sp_apply_intent( $wp ) {
 	if ( ! empty( $_REQUEST['snear'] ) || ! empty( $_REQUEST['sgeo_lat'] ) || ! isset( $_REQUEST['s'] ) ) {
 		return;
+	}
+	// 1.5.70: a place with its nation or NI county typed in the search box ("Bangor NI", "Omagh NI", "Newport Wales",
+	// "Bangor, County Down") is placed like the location box, when the name alone is more than one place or is in NI.
+	$sq = trim( (string) wp_unslash( $_REQUEST['s'] ) );
+	$sp = ( function_exists( 'ukfd_near_resolve' ) && '' !== $sq && mb_strlen( $sq ) <= 60 && ! ukfd_pc_parse( $sq ) && ! isset( ukfd_near_rows()[ ukfd_near_norm( $sq ) ] ) ) ? ukfd_near_split( $sq ) : null;
+	if ( $sp && $sp[1] && '' !== ukfd_near_norm( $sp[0] ) && ukfd_near_cands( ukfd_near_norm( $sp[0] ), $sp[1] ) ) { // exact names only here
+		$nr = ukfd_near_resolve( $sq );
+		if ( $nr && ! empty( $nr['hinted'] ) && 'ambig' !== $nr['type'] && ( ! empty( $nr['multi'] ) || 'Northern Ireland' === ( $nr['nation'] ?? '' ) || ( 'county' === $nr['type'] && 0 === strpos( (string) $nr['label'], 'County ' ) ) ) ) {
+			$_GET['snear'] = $_REQUEST['snear'] = $sq;
+			$_GET['s']     = $_REQUEST['s'] = '';
+			$wp->query_vars['s'] = '';
+			return; // parse_request places it (inc/filters.php)
+		}
 	}
 	$x = ukfd_sp_intent( wp_unslash( (string) $_REQUEST['s'] ) );
 	if ( ! $x ) {
