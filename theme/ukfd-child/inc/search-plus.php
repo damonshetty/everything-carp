@@ -1257,6 +1257,20 @@ function ukfd_sp_area_resolve( $norm ) {
 		$GLOBALS['ukfd_area_fuzzy'] = array( $norm, $a[8] ?? $a[0] );
 		return $a;
 	}
+	// 1.5.65 (ported from the golf starter 0.1.1): one name, one nation, two rows (Cardiff the county and Cardiff the
+	// town, likewise Swansea and Wrexham) tied, so "Cardif" / "Carddiff" gave 0 venues. Resolve exactly as typing the
+	// name correctly would. Names shared across nations (the two Bangors) stay ambiguous below.
+	$shown = array_unique( array_map( function ( $a ) {
+		return implode( ' ', ukfd_fz_tokens( $a[0], true ) );
+	}, array_values( $by ) ) );
+	$nats  = array_unique( array_map( function ( $a ) {
+		return (string) $a[5];
+	}, array_values( $by ) ) );
+	if ( 1 === count( $shown ) && 1 === count( $nats ) && isset( $A[ reset( $shown ) ] ) && ! isset( ukfd_sp_area_ambig()[ reset( $shown ) ] ) ) {
+		$a = $A[ reset( $shown ) ];
+		$GLOBALS['ukfd_area_fuzzy'] = array( $norm, $a[8] ?? $a[0] );
+		return $a;
+	}
 	$names = array_unique( array_map( function ( $a ) {
 		return implode( ' ', ukfd_fz_tokens( $a[8] ?? $a[0], true ) );
 	}, array_values( $by ) ) );
@@ -1428,7 +1442,12 @@ function ukfd_sp_intent( $q ) {
 	if ( ! $place && ! $nm && ! $f && ( '' !== $kws || $nign ) && ! $amb_p ) {
 		return null; // only filler dropped ("linear fisheries", "oxlease lake"), or words we have no field for ("pole fishing", "silvers"): plain text search
 	}
-	if ( $place && ! $f && ! $nm && '' === $kws && ! $nfill && 'country' !== $place['type'] ) { // a nation name is always the nation ("England", not "Forestry England")
+	// A nation name is always the nation ("England", not "Forestry England"). 1.5.65 (golf starter 0.1.1, NI only here): a
+	// Northern Ireland county typed on its own is always that county too ("Armagh", "Down", "County Tyrone"), even if a
+	// venue is later named after it; the venue still appears in the county. GB counties keep the venue-name rule below
+	// ("Essex", "Cornwall" with same-named venues stay name searches) until Damon decides otherwise.
+	$ni_cty = $place && 'county' === $place['type'] && ! empty( $place['area'] ) && 'Northern Ireland' === (string) ( $place['area'][5] ?? '' );
+	if ( $place && ! $f && ! $nm && '' === $kws && ! $nfill && 'country' !== $place['type'] && ! $ni_cty ) {
 		// 1.5.55 NATIONS: a place on its own ("Fife", "Wales", "Kent", "Belfast") runs the place search (country / county
 		// filter, or within 25 miles of a town), with the area card on top, unless the words are a venue, club or lake name.
 		$pad = ' ' . $n . ' ';
