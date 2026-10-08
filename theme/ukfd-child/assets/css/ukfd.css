@@ -1330,3 +1330,19 @@ body.uf-hascbar .uf-foot{padding-bottom:90px}
 .uf-loc-faq p{font-size:15.5px;line-height:1.55;color:#3d463a}
 .uf-loc-faq a{color:#1f5f3a;font-weight:700}
 @media (max-width:640px){.uf-box p.uf-vsum{padding:9px 12px}.uf-loc-faq h3{font-size:15.5px}}
+/* 1.5.68 GUIDES (/guides/) */
+.uf-ghow{max-width:780px;margin:0 0 14px;background:#fff;border:1px solid #dfe7da;border-radius:12px;padding:10px 14px}
+.uf-ghow summary{cursor:pointer;font-weight:800;color:#1f5a35;min-height:28px;line-height:28px}
+.uf-ghow p,.uf-ghow li{font-size:15px;line-height:1.5;color:#3d463a}
+.uf-ghow ul{margin:6px 0 8px;padding-left:20px}
+.uf-ghow a{color:#1f5f3a;font-weight:700}
+.uf-gchk{margin:6px 0 0;font-size:13px;font-weight:700;color:#5b6657}
+.uf-grel,.uf-gidx{margin:26px 0 8px;max-width:780px}
+.uf-grel h2,.uf-gidx h2{font-family:"Baloo 2","Nunito",sans-serif;font-size:20px;font-weight:800;margin:0 0 8px}
+.uf-grel ul,.uf-gidx ul{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.uf-grel li,.uf-gidx li{font-size:15.5px;line-height:1.45}
+.uf-grel a,.uf-gidx a{color:#1f5f3a;font-weight:800}
+.uf-grel span,.uf-gidx span{color:#5b6657;font-size:14px;white-space:nowrap}
+.uf-gidx li{background:#fff;border:1px solid #dfe7da;border-radius:10px;padding:10px 12px;display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+.uf-gnote{margin:24px 0 8px;font-size:14.5px;color:#4a5446;max-width:780px}
+.uf-gnote a{color:#1f5f3a;font-weight:700}

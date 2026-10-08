@@ -95,6 +95,13 @@ add_filter( 'wp_sitemaps_posts_pre_url_list', function ( $list, $post_type, $pag
 			);
 		}
 	}
+	// 1.5.68 GUIDES: the index and every published guide (lastmod = most recent venue check in the guide).
+	if ( function_exists( 'ukfd_guides' ) && ukfd_guides() ) {
+		$list[] = array( 'loc' => ukfd_guides_url(), 'lastmod' => gmdate( 'c' ) );
+		foreach ( ukfd_guides() as $slug => $g ) {
+			$list[] = array( 'loc' => ukfd_guides_url( $slug ), 'lastmod' => $g['checked'] ? $g['checked'] : gmdate( 'c' ) );
+		}
+	}
 	return $list;
 }, 10, 3 );
 

@@ -38,6 +38,7 @@ function ukfd_flush_cache() {
 	delete_transient( 'ukfd_club_groups_v1' ); // 1.5.28 CLUB-ALSO
 	delete_transient( 'ukfd_club_sidx_v1' ); // 1.5.47 CLUB-SEARCH
 	delete_transient( 'ukfd_sidx_sig' );
+	delete_transient( 'ukfd_guides_v1' ); // 1.5.68 GUIDES
 }
 
 function ukfd_term_id( $slug, $tax = 'gd_placecategory' ) {
@@ -506,7 +507,7 @@ function ukfd_price_rows( $r ) {
 		return $out;
 	}
 	foreach ( array( 'day_per_angler' => 'per angler', 'day_1rod' => '1 rod', 'day_2rod' => '2 rods', 'day_3rod' => '3 rods' ) as $k => $lab ) {
-		if ( ukfd_gbp( $r[ $k ] ?? '' ) ) {
+		if ( ukfd_gbp( $r[ $k ] ?? '' ) && ( ! function_exists( 'ukfd_is_day_ticket_field' ) || ukfd_is_day_ticket_field( $r, $k ) ) ) { // 1.5.68
 			$out[] = array( 'Day ticket', ( 'day_per_angler' === $k ? '' : 'from ' ) . ukfd_gbp( $r[ $k ] ) . ' <small>(' . $lab . ')</small>' );
 			break;
 		}

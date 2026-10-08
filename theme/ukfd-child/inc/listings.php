@@ -51,12 +51,12 @@ function ukfd_listing_ctx() {
 	// Stats for the intro (only stored facts).
 	$st = array( 'min' => null, 'min_n' => 0, 'night' => 0, 'night_ns' => 0, 'members' => 0 );
 	if ( $ids ) {
-		$rows = $wpdb->get_results( 'SELECT day_per_angler,day_1rod,day_2rod,day_3rod,night_fishing_filter,booking_type,post_tags,club_or_owner FROM ' . ukfd_table() . ' WHERE post_id IN (' . implode( ',', $ids ) . ')', ARRAY_A );
+		$rows = $wpdb->get_results( 'SELECT post_id,day_per_angler,day_1rod,day_2rod,day_3rod,night_fishing_filter,booking_type,post_tags,club_or_owner FROM ' . ukfd_table() . ' WHERE post_id IN (' . implode( ',', $ids ) . ')', ARRAY_A );
 		$mins = array();
 		foreach ( $rows as $r ) {
 			$v = array();
 			foreach ( array( 'day_per_angler', 'day_1rod', 'day_2rod', 'day_3rod' ) as $k ) {
-				if ( is_numeric( $r[ $k ] ) && (float) $r[ $k ] > 0 && ! ukfd_is_daera_pae( $r ) ) { // 1.5.55: not DAERA 3-day permits
+				if ( is_numeric( $r[ $k ] ) && (float) $r[ $k ] > 0 && ! ukfd_is_daera_pae( $r ) && ukfd_is_day_ticket_field( $r, $k ) ) { // 1.5.68: not Straid's family session // 1.5.55: not DAERA 3-day permits
 					$v[] = (float) $r[ $k ];
 				}
 			}

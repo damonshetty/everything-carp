@@ -303,6 +303,11 @@ add_action( 'wp_head', function () {
 		$t   = ukfd_location_title( $loc, 0 );
 		$d   = ukfd_location_meta_description( $loc, count( ukfd_location_venue_ids( $loc ) ) );
 		$u   = ukfd_location_canonical( $loc );
+	} elseif ( function_exists( 'ukfd_guide_current' ) && '' !== ukfd_guide_current() ) { // 1.5.68 GUIDES
+		$cur = ukfd_guide_current();
+		$t   = ukfd_guide_title( $cur );
+		$d   = 'index' === $cur ? ukfd_guides_index_description() : ukfd_guide_meta_description( ukfd_guides()[ $cur ] );
+		$u   = 'index' === $cur ? ukfd_guides_url() : ukfd_guides_url( $cur );
 	}
 	if ( '' === $t ) {
 		return;
@@ -344,6 +349,9 @@ function ukfd_llms_txt() {
 		$lines[] = '- [Fishing in ' . $name . '](' . home_url( '/location/' . $slug . '/' ) . '): venues by ' . ukfd_area_word( $name, false ) . ' and town';
 	}
 	$lines[] = '- [Night fishing venues](' . add_query_arg( 'night', 'yes', home_url( '/places/' ) ) . '): venues whose official source says night fishing is allowed';
+	if ( function_exists( 'ukfd_guides' ) && ukfd_guides() ) { // 1.5.68 GUIDES
+		$lines[] = '- [Carp fishing guides](' . ukfd_guides_url() . '): ' . count( ukfd_guides() ) . ' factual lists by county, city and feature (day tickets, night fishing, £10 day tickets, nearest venues to big cities), built only from the facts on our venue pages, with prices and check dates';
+	}
 	$cat = get_term_by( 'slug', 'day-ticket-carp', 'gd_placecategory' );
 	if ( $cat && ! is_wp_error( get_term_link( $cat ) ) ) {
 		$lines[] = '- [Day ticket carp fishing](' . get_term_link( $cat ) . '): carp venues that sell day tickets';

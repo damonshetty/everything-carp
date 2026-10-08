@@ -10,7 +10,7 @@
  */
 defined( 'ABSPATH' ) || exit;
 
-define( 'UKFD_VER', '1.5.67' );
+define( 'UKFD_VER', '1.5.68' );
 define( 'UKFD_DIR', get_stylesheet_directory() );
 define( 'UKFD_URI', get_stylesheet_directory_uri() );
 
@@ -36,6 +36,7 @@ require_once UKFD_DIR . '/inc/venue-tools.php'; // 1.5.51 VENUE-FEATURES (last c
 require_once UKFD_DIR . '/inc/privacy.php';
 require_once UKFD_DIR . '/inc/favicon.php';
 require_once UKFD_DIR . '/inc/ai-search.php'; // 1.5.67 AI-SEARCH (summary, location FAQ, Open Graph, /llms.txt)
+require_once UKFD_DIR . '/inc/guides.php'; // 1.5.68 GUIDES (factual /guides/ lists)
 
 /** Icon helper: inline SVG from inc/icons.php */
 function ukfd_icon( $name ) {

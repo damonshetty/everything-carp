@@ -1,0 +1,611 @@
+<?php
+/**
+ * 1.5.68 GUIDES (approved by Damon 8 Oct 2026): factual "guide" lists at /guides/ and /guides/{slug}/.
+ *
+ * Every guide is a fixed rule on stored venue fields, never an opinion:
+ *  - the same SQL as the venue search filters (ukfd_filter_sql(): ?ticket=day, ?species=carp, ?night=yes, ?le10=yes, ?fac[], ?acc, ?spec, ?book, ?county),
+ *  - plus, for city guides, a straight-line distance from a fixed city-centre point to the venue's map pin
+ *    (approximate pins, pin_source osm_approximate, are left out of distance guides),
+ *  - plus, for the "no close season" guide, a close_season text that starts "No close season" / "Open all year".
+ * Venues we list as closed (ukfd_closure_info scope full), syndicates, residents-only waters and clubs not taking members
+ * (ukfd_membership_status) are always left out. A guide is published only when at least UKFD_GUIDE_MIN venues qualify;
+ * otherwise its URL is a 404 and it is not in the index, sitemap or llms.txt.
+ * No "best", ratings or rankings: order is a stated fact (cheapest listed price, distance, or A–Z).
+ * The site-wide pre-launch noindex (blog_public = 0, wp_robots) applies to these pages like every other page.
+ */
+defined( 'ABSPATH' ) || exit;
+
+if ( ! defined( 'UKFD_GUIDE_MIN' ) ) {
+	define( 'UKFD_GUIDE_MIN', 5 );
+}
+
+/** City-centre points for the distance guides (postcodes.io place centroids, the site's own geocoder; rounded). */
+function ukfd_guide_cities() {
+	return array(
+		'london'     => array( 'London', 51.5074, -0.1277 ),
+		'birmingham' => array( 'Birmingham', 52.4793, -1.9029 ),
+		'manchester' => array( 'Manchester', 53.4789, -2.2453 ),
+		'liverpool'  => array( 'Liverpool', 53.4093, -2.9785 ),
+		'leeds'      => array( 'Leeds', 53.8007, -1.5503 ),
+		'sheffield'  => array( 'Sheffield', 53.3825, -1.4685 ),
+		'bristol'    => array( 'Bristol', 51.4531, -2.6010 ),
+		'nottingham' => array( 'Nottingham', 52.9562, -1.1512 ),
+		'leicester'  => array( 'Leicester', 52.6336, -1.1335 ),
+		'cardiff'    => array( 'Cardiff', 51.4800, -3.1769 ),
+	);
+}
+
+/** Guide groups for the index page, in display order. */
+function ukfd_guide_groups() {
+	return array(
+		'county-day'   => 'Day ticket carp fishing by county',
+		'county-night' => 'Carp night fishing by county',
+		'county-le10'  => 'Day tickets for £10 or less',
+		'city'         => 'Closest carp fishing to big cities',
+		'city-fac'     => 'Toilets and parking near big cities',
+		'feature'      => 'Carp fishing by feature',
+	);
+}
+
+/** All candidate guides (published only if they qualify, see ukfd_guides()). slug => definition. */
+function ukfd_guide_defs() {
+	static $d = null;
+	if ( null !== $d ) {
+		return $d;
+	}
+	$d = array();
+	foreach ( array( 'Kent', 'Devon', 'Shropshire', 'Essex', 'Lincolnshire', 'Cheshire', 'Somerset', 'Lancashire', 'Hampshire', 'Buckinghamshire', 'Staffordshire', 'Nottinghamshire' ) as $co ) {
+		$d[ 'day-ticket-carp-fishing-' . sanitize_title( $co ) ] = array(
+			'group' => 'county-day',
+			'title' => 'Day ticket carp fishing in ' . $co,
+			'area'  => $co,
+			'f'     => array( 'ticket' => 'day', 'species' => 'carp', 'county' => $co ),
+			'sort'  => 'day',
+		);
+	}
+	$d['day-ticket-carp-fishing-yorkshire'] = array(
+		'group'    => 'county-day',
+		'title'    => 'Day ticket carp fishing in Yorkshire',
+		'area'     => 'Yorkshire',
+		'f'        => array( 'ticket' => 'day', 'species' => 'carp' ),
+		'counties' => array( 'North Yorkshire', 'West Yorkshire', 'South Yorkshire', 'East Riding of Yorkshire' ),
+		'sort'     => 'day',
+	);
+	foreach ( array( 'Essex', 'Cheshire', 'Kent', 'Surrey', 'Shropshire', 'Berkshire' ) as $co ) {
+		$d[ 'carp-night-fishing-' . sanitize_title( $co ) ] = array(
+			'group' => 'county-night',
+			'title' => 'Carp night fishing in ' . $co,
+			'area'  => $co,
+			'f'     => array( 'night' => 'yes', 'species' => 'carp', 'county' => $co ),
+			'sort'  => 'night',
+		);
+	}
+	foreach ( array( 'Lincolnshire', 'Buckinghamshire', 'Lancashire', 'Cheshire' ) as $co ) {
+		$d[ 'day-tickets-10-pounds-or-less-' . sanitize_title( $co ) ] = array(
+			'group' => 'county-le10',
+			'title' => 'Day tickets for £10 or less in ' . $co,
+			'area'  => $co,
+			'f'     => array( 'le10' => 'yes', 'county' => $co ),
+			'sort'  => 'day',
+		);
+	}
+	foreach ( ukfd_guide_cities() as $cs => $c ) {
+		$d[ 'closest-day-ticket-carp-fishing-' . $cs ] = array(
+			'group' => 'city',
+			'title' => 'Closest day ticket carp fishing to ' . $c[0],
+			'area'  => $c[0],
+			'f'     => array( 'ticket' => 'day', 'species' => 'carp' ),
+			'geo'   => array( $c[1], $c[2], 25 ),
+			'limit' => 15,
+			'sort'  => 'dist',
+		);
+	}
+	foreach ( array( 'birmingham', 'manchester', 'london', 'nottingham' ) as $cs ) {
+		$c = ukfd_guide_cities()[ $cs ];
+		$d[ 'carp-fishing-toilets-parking-near-' . $cs ] = array(
+			'group' => 'city-fac',
+			'title' => 'Carp fishing with toilets and parking near ' . $c[0],
+			'area'  => $c[0],
+			'f'     => array( 'species' => 'carp', 'fac' => array( 'parking', 'toilets' ) ),
+			'geo'   => array( $c[1], $c[2], 25 ),
+			'sort'  => 'dist',
+		);
+	}
+	$d['carp-waters-open-all-year'] = array(
+		'group'  => 'feature',
+		'title'  => 'Carp waters open all year (no close season)',
+		'f'      => array( 'species' => 'carp' ),
+		'extra'  => 'noclose',
+		'what'   => 'carp waters whose own close-season wording says they have no close season or are open all year',
+		'sort'   => 'az',
+	);
+	$d['carp-fishing-with-camping'] = array(
+		'group' => 'feature',
+		'title' => 'Carp fishing with camping on site',
+		'f'     => array( 'species' => 'carp', 'acc' => array( 'camping' ) ),
+		'what'  => 'carp venues that say they have camping on site',
+		'sort'  => 'day',
+	);
+	$d['carp-fishing-with-lodges'] = array(
+		'group' => 'feature',
+		'title' => 'Carp fishing with lodges on site',
+		'f'     => array( 'species' => 'carp', 'acc' => array( 'lodges' ) ),
+		'what'  => 'carp venues that say they have lodges on site',
+		'sort'  => 'day',
+	);
+	// Not in the starter set (too long for one page without pagination; split by region first if Damon wants them):
+	// specimen carp waters with day tickets (137 venues), carp venues you can book online (88 venues).
+	return $d;
+}
+
+/** SQL for the "no close season" feature: the venue's close-season text starts by saying there is none / open all year. */
+function ukfd_guide_noclose_sql( $t ) {
+	return " AND {$t}.close_season REGEXP '^(there is )?no close(d)? season( on our stillwaters)?( *[.;(]| *$)|^(lakes )?open all year'"
+		. " AND {$t}.close_season NOT REGEXP 'close(d)? (from )?(march|15)'"; // e.g. "No Close Season Fishing - CLOSED March 15th - June 15th" means the opposite
+}
+
+/** Night ticket price shown on the card (same order as ukfd_price_rows: 24h, night, 48h), or null. */
+function ukfd_guide_night_price( $r ) {
+	foreach ( array( 'night_24h', 'night_session', 'night_48h' ) as $k ) {
+		if ( is_numeric( $r[ $k ] ?? '' ) && (float) $r[ $k ] > 0 ) {
+			return (float) $r[ $k ];
+		}
+	}
+	return null;
+}
+
+/** Run one guide: array( 'ids' => ordered ids, 'dist' => id => miles, 'pool' => matches before the limit, 'dropped' => left out as closed / not open to the public ). */
+function ukfd_guide_run( $def ) {
+	global $wpdb;
+	$t     = 'd';
+	$where = "p.post_status = 'publish'" . ukfd_filter_sql( $def['f'], $t );
+	if ( ! empty( $def['counties'] ) ) {
+		$where .= ' AND d.county IN (' . implode( ',', array_map( function ( $c ) use ( $wpdb ) { return $wpdb->prepare( '%s', $c ); }, $def['counties'] ) ) . ')';
+	}
+	if ( 'noclose' === ( $def['extra'] ?? '' ) ) {
+		$where .= ukfd_guide_noclose_sql( $t );
+	}
+	$dsql = '0';
+	if ( ! empty( $def['geo'] ) ) {
+		list( $la, $lo, $rad ) = $def['geo'];
+		$dsql   = $wpdb->prepare( '( 3958.8 * 2 * ASIN( SQRT( POWER( SIN( RADIANS( d.latitude - %f ) / 2 ), 2 ) + COS( RADIANS( %f ) ) * COS( RADIANS( d.latitude ) ) * POWER( SIN( RADIANS( d.longitude - %f ) / 2 ), 2 ) ) ) )', $la, $la, $lo ); // same formula as the map points endpoint
+		$where .= " AND d.latitude <> '' AND d.longitude <> '' AND IFNULL(d.pin_source, '') <> 'osm_approximate' AND {$dsql} <= " . (float) $rad;
+	}
+	$rows = $wpdb->get_results( "SELECT d.*, p.post_title, p.post_content, {$dsql} AS uf_dist FROM " . ukfd_table() . " d JOIN {$wpdb->posts} p ON p.ID = d.post_id WHERE {$where}", ARRAY_A );
+	$keep    = array();
+	$dropped = 0;
+	foreach ( $rows as $r ) {
+		$ci = ukfd_closure_info( $r );
+		if ( ( $ci && 'full' === $ci['scope'] ) || ukfd_membership_status( $r ) ) {
+			$dropped++;
+			continue;
+		}
+		$keep[] = $r;
+	}
+	$name = function ( $r ) { return html_entity_decode( $r['post_title'], ENT_QUOTES ); };
+	$key  = function ( $r ) use ( $def ) {
+		switch ( $def['sort'] ) {
+			case 'day':
+				return ukfd_min_day( $r );
+			case 'night':
+				return ukfd_guide_night_price( $r );
+			case 'dist':
+				return (float) $r['uf_dist'];
+		}
+		return null;
+	};
+	usort( $keep, function ( $a, $b ) use ( $key, $name ) {
+		$ka = $key( $a );
+		$kb = $key( $b );
+		if ( null === $ka xor null === $kb ) {
+			return null === $ka ? 1 : -1; // no listed price last
+		}
+		if ( null !== $ka && abs( $ka - $kb ) > 0.0001 ) {
+			return $ka < $kb ? -1 : 1;
+		}
+		return strnatcasecmp( $name( $a ), $name( $b ) );
+	} );
+	$pool = count( $keep );
+	if ( ! empty( $def['limit'] ) ) {
+		$keep = array_slice( $keep, 0, (int) $def['limit'] );
+	}
+	$out = array( 'ids' => array(), 'dist' => array(), 'pool' => $pool, 'dropped' => $dropped, 'checked' => '' );
+	foreach ( $keep as $r ) {
+		$id            = (int) $r['post_id'];
+		$out['ids'][]  = $id;
+		$out['dist'][ $id ] = round( (float) $r['uf_dist'], 2 );
+		$cd = ukfd_checked_date( $id );
+		if ( $cd > $out['checked'] ) {
+			$out['checked'] = $cd;
+		}
+	}
+	return $out;
+}
+
+/** Published guides (at least UKFD_GUIDE_MIN venues): slug => def + run result. Cached 12 h; cleared by ukfd_flush_cache(). */
+function ukfd_guides() {
+	static $g = null;
+	if ( null !== $g ) {
+		return $g;
+	}
+	$cached = get_transient( 'ukfd_guides_v1' );
+	if ( is_array( $cached ) && ( $cached['ver'] ?? '' ) === UKFD_VER ) {
+		return $g = $cached['g'];
+	}
+	$g = array();
+	foreach ( ukfd_guide_defs() as $slug => $def ) {
+		$run = ukfd_guide_run( $def );
+		if ( count( $run['ids'] ) >= UKFD_GUIDE_MIN ) {
+			$g[ $slug ] = array_merge( $def, $run );
+		}
+	}
+	set_transient( 'ukfd_guides_v1', array( 'ver' => UKFD_VER, 'g' => $g ), 12 * HOUR_IN_SECONDS );
+	return $g;
+}
+
+function ukfd_guides_url( $slug = '' ) {
+	return home_url( user_trailingslashit( 'guides' . ( '' !== $slug ? '/' . $slug : '' ) ) );
+}
+
+/** Current request: 'index', a published guide slug, or '' (not a guide URL / unknown guide). */
+function ukfd_guide_current() {
+	$q = (string) get_query_var( 'ukfd_guide' );
+	if ( '' === $q ) {
+		return '';
+	}
+	if ( 'index' === $q ) {
+		return 'index';
+	}
+	return isset( ukfd_guides()[ $q ] ) ? $q : '';
+}
+
+/* ---------------- Plain-words rules (shown on the page, built from the definition) ---------------- */
+
+function ukfd_guide_area_phrase( $g ) {
+	if ( ! empty( $g['geo'] ) ) {
+		return sprintf( 'within %d miles of %s city centre', (int) $g['geo'][2], $g['area'] );
+	}
+	if ( ! empty( $g['counties'] ) ) {
+		return 'in ' . $g['area'];
+	}
+	return ! empty( $g['f']['county'] ) ? 'in ' . $g['f']['county'] : 'in the UK';
+}
+
+function ukfd_guide_rules( $g ) {
+	$f = $g['f'];
+	$r = array();
+	if ( isset( $f['species'] ) && 'carp' === $f['species'] ) {
+		$r[] = 'Carp is listed among the venue’s species (crucian carp on its own does not count).';
+	}
+	if ( isset( $f['ticket'] ) && 'day' === $f['ticket'] ) {
+		$r[] = 'The venue sells day tickets to the public, walk-up or pre-book (not members-only or residents-only, and not DAERA 3-day permits).';
+	}
+	if ( isset( $f['le10'] ) ) {
+		$r[] = 'The lowest listed adult day ticket is £10 or less, walk-up or pre-book (any species).';
+	}
+	if ( isset( $f['night'] ) ) {
+		$r[] = 'The venue’s official source says night fishing is allowed.';
+	}
+	if ( isset( $f['spec'] ) ) {
+		$r[] = 'The venue describes itself as a specimen water.';
+	}
+	if ( isset( $f['book'] ) ) {
+		$r[] = 'The venue has an online booking link we have checked (the same as the “Book online” button).';
+	}
+	foreach ( $f['acc'] ?? array() as $k ) {
+		$r[] = sprintf( 'The venue says it has %s on site.', strtolower( ukfd_acc_map()[ $k ][0] ) );
+	}
+	if ( ! empty( $f['fac'] ) ) {
+		$r[] = 'Toilets and parking are both recorded as available at the venue.';
+	}
+	if ( 'noclose' === ( $g['extra'] ?? '' ) ) {
+		$r[] = 'The venue’s own close-season wording says there is no close season or that it is open all year (for stillwaters; river stretches can differ).';
+	}
+	if ( ! empty( $g['geo'] ) ) {
+		$r[] = sprintf( 'The venue’s map pin is within %d miles of %s city centre, measured in a straight line (venues with only an approximate pin are left out).', (int) $g['geo'][2], $g['area'] );
+	} elseif ( ! empty( $g['counties'] ) ) {
+		$r[] = 'The venue is in ' . implode( ', ', array_slice( $g['counties'], 0, -1 ) ) . ' or ' . end( $g['counties'] ) . '.';
+	} elseif ( ! empty( $f['county'] ) ) {
+		$r[] = 'The venue is in ' . $f['county'] . '.';
+	}
+	$r[] = 'Venues we list as closed, syndicates and clubs not taking new members are left out.';
+	return $r;
+}
+
+/** Short order phrase for "No ratings or opinions: order is …". */
+function ukfd_guide_order_short( $g ) {
+	$o = array( 'day' => 'cheapest listed day ticket first', 'night' => 'lowest listed night ticket first', 'dist' => 'nearest first', 'az' => 'A–Z by venue name' );
+	return $o[ $g['sort'] ] ?? $o['az'];
+}
+
+function ukfd_guide_order_text( $g ) {
+	switch ( $g['sort'] ) {
+		case 'day':
+			return 'Cheapest listed adult day ticket first; venues with no listed price come last.';
+		case 'night':
+			return 'Lowest night ticket price shown on each card first; venues with no listed night price come last.';
+		case 'dist':
+			return 'Nearest first (straight-line distance to the venue’s map pin).';
+	}
+	return 'A–Z by venue name.';
+}
+
+/** Intro sentence: counts and facts only. */
+function ukfd_guide_intro( $g ) {
+	$n = count( $g['ids'] );
+	$a = ukfd_guide_area_phrase( $g );
+	switch ( $g['group'] ) {
+		case 'county-day':
+			return sprintf( 'We list %s carp %s %s that sell day tickets.', number_format_i18n( $n ), 1 === $n ? 'venue' : 'venues', $a );
+		case 'county-night':
+			return sprintf( 'We list %s carp %s %s where night fishing is allowed.', number_format_i18n( $n ), 1 === $n ? 'water' : 'waters', $a );
+		case 'county-le10':
+			return sprintf( 'We list %s %s %s with a day ticket of £10 or less.', number_format_i18n( $n ), 1 === $n ? 'venue' : 'venues', $a );
+		case 'city':
+			return $g['pool'] > $n
+				? sprintf( 'These are the %d day ticket carp venues nearest to %s city centre, out of %d we list within %d miles.', $n, $g['area'], $g['pool'], (int) $g['geo'][2] )
+				: sprintf( 'We list %d day ticket carp venues %s.', $n, $a );
+		case 'city-fac':
+			return sprintf( 'We list %d carp waters with toilets and parking %s.', $n, $a );
+	}
+	return sprintf( 'We list %s %s.', number_format_i18n( $n ), $g['what'] );
+}
+
+/** The same search on /places/ (filters), so anglers can widen it; null when no single filter URL matches. */
+function ukfd_guide_search_url( $g ) {
+	if ( ! empty( $g['counties'] ) || ! empty( $g['extra'] ) ) {
+		return null;
+	}
+	$a = $g['f'];
+	if ( ! empty( $g['geo'] ) ) {
+		$a = array_merge( array( 'geodir_search' => 1, 'stype' => 'gd_place', 's' => '', 'snear' => $g['area'], 'sgeo_lat' => $g['geo'][0], 'sgeo_lon' => $g['geo'][1], 'dist' => $g['geo'][2], 'sort_by' => 'distance_asc' ), $a );
+	} elseif ( in_array( $g['sort'], array( 'day' ), true ) ) {
+		$a['sort_by'] = 'price_asc';
+	}
+	if ( isset( $a['acc'] ) ) {
+		$a['acc'] = implode( ',', $a['acc'] );
+	}
+	return add_query_arg( array_map( function ( $v ) { return is_array( $v ) ? $v : rawurlencode( (string) $v ); }, $a ), ukfd_places_url() );
+}
+
+function ukfd_guide_meta_description( $g ) {
+	$n = count( $g['ids'] );
+	$d = ukfd_guide_intro( $g ) . ' ' . ukfd_guide_order_text( $g ) . ' Each listing shows prices and the month we last checked it.';
+	return 1 > $n ? '' : $d;
+}
+
+/* ---------------- Routing ---------------- */
+
+add_action( 'init', function () {
+	add_rewrite_rule( '^guides/?$', 'index.php?ukfd_guide=index', 'top' );
+	add_rewrite_rule( '^guides/([a-z0-9-]+)/?$', 'index.php?ukfd_guide=$matches[1]', 'top' );
+}, 20 );
+
+/** Self-healing: if the stored rewrite rules don't have the guide rule yet (new deploy), flush once (soft). */
+add_action( 'wp_loaded', function () {
+	$rules = get_option( 'rewrite_rules' );
+	if ( is_array( $rules ) && ! isset( $rules['^guides/?$'] ) ) {
+		flush_rewrite_rules( false );
+	}
+} );
+
+add_filter( 'query_vars', function ( $vars ) {
+	$vars[] = 'ukfd_guide';
+	return $vars;
+} );
+
+add_filter( 'ukfd_lean_js', function ( $lean ) {
+	return $lean || '' !== (string) get_query_var( 'ukfd_guide' );
+} );
+
+add_action( 'template_redirect', function () {
+	if ( '' === (string) get_query_var( 'ukfd_guide' ) ) {
+		return;
+	}
+	$cur = ukfd_guide_current();
+	if ( '' === $cur ) {
+		global $wp_query;
+		$wp_query->set_404();
+		status_header( 404 );
+		nocache_headers();
+		include get_query_template( '404' );
+		exit;
+	}
+	status_header( 200 );
+	$html = 'index' === $cur ? ukfd_render_guides_index() : ukfd_render_guide( $cur );
+	$out  = do_blocks( '<!-- wp:template-part {"slug":"header","tagName":"header","className":"site-header uf-site-header"} /-->' );
+	$out .= '<main class="wp-block-group uf-main" id="main">' . $html . '</main>';
+	$out .= do_blocks( '<!-- wp:ukfd/site-footer /-->' );
+	echo '<!DOCTYPE html><html ' . get_language_attributes() . '><head><meta charset="' . esc_attr( get_bloginfo( 'charset' ) ) . '">'; // phpcs:ignore
+	echo '<meta name="viewport" content="width=device-width, initial-scale=1">';
+	echo '<title>' . esc_html( wp_get_document_title() ) . '</title>';
+	wp_head();
+	echo '</head><body class="' . esc_attr( implode( ' ', get_body_class( 'uf-listing-body uf-guide-body' ) ) ) . '">';
+	wp_body_open();
+	echo $out; // phpcs:ignore
+	wp_footer();
+	echo '</body></html>';
+	exit;
+}, 5 );
+
+/** <title>: "{guide title} | {site}" (index: "Carp fishing guides | {site}"). */
+function ukfd_guide_title( $cur ) {
+	$site = ukfd_site_name();
+	if ( 'index' === $cur ) {
+		return 'Carp fishing guides by county, city and feature | ' . $site;
+	}
+	return ukfd_guides()[ $cur ]['title'] . ' | ' . $site;
+}
+
+function ukfd_guides_index_description() {
+	return sprintf( '%d factual lists of UK fishing venues by county, city and feature, built only from the facts on our venue pages, with prices and the month each venue was checked.', count( ukfd_guides() ) );
+}
+
+add_action( 'wp', function () {
+	if ( '' === (string) get_query_var( 'ukfd_guide' ) ) {
+		return;
+	}
+	$cur = ukfd_guide_current();
+	if ( '' === $cur ) {
+		return;
+	}
+	add_filter( 'pre_get_document_title', function () use ( $cur ) { return ukfd_guide_title( $cur ); }, 2000 );
+	remove_action( 'wp_head', 'blockstrap_default_meta_description' );
+	add_action( 'wp_head', function () use ( $cur ) {
+		$enc  = JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG;
+		$url  = 'index' === $cur ? ukfd_guides_url() : ukfd_guides_url( $cur );
+		$desc = 'index' === $cur ? ukfd_guides_index_description() : ukfd_guide_meta_description( ukfd_guides()[ $cur ] );
+		printf( '<meta name="description" content="%s">' . "\n", esc_attr( $desc ) );
+		printf( '<link rel="canonical" href="%s">' . "\n", esc_url( $url ) );
+		$crumbs = array(
+			array( '@type' => 'ListItem', 'position' => 1, 'name' => 'Home', 'item' => home_url( '/' ) ),
+			array( '@type' => 'ListItem', 'position' => 2, 'name' => 'Guides', 'item' => ukfd_guides_url() ),
+		);
+		$items = array();
+		if ( 'index' === $cur ) {
+			array_pop( $crumbs );
+			$crumbs[] = array( '@type' => 'ListItem', 'position' => 2, 'name' => 'Guides' );
+			$pos = 0;
+			foreach ( ukfd_guides() as $slug => $g ) {
+				$items[] = array( '@type' => 'ListItem', 'position' => ++$pos, 'url' => ukfd_guides_url( $slug ), 'name' => $g['title'] );
+			}
+			$name = 'Carp fishing guides';
+		} else {
+			$g        = ukfd_guides()[ $cur ];
+			$crumbs[] = array( '@type' => 'ListItem', 'position' => 3, 'name' => $g['title'] );
+			foreach ( $g['ids'] as $i => $id ) {
+				$items[] = array( '@type' => 'ListItem', 'position' => $i + 1, 'url' => get_permalink( $id ), 'name' => html_entity_decode( get_the_title( $id ), ENT_QUOTES ) );
+			}
+			$name = $g['title'];
+		}
+		$list = array( '@context' => 'https://schema.org', '@type' => 'ItemList', 'name' => $name, 'url' => $url, 'numberOfItems' => count( $items ), 'itemListOrder' => 'index' !== $cur && 'az' === ukfd_guides()[ $cur ]['sort'] ? 'https://schema.org/ItemListOrderAscending' : 'https://schema.org/ItemListUnordered', 'itemListElement' => $items );
+		if ( 'index' !== $cur && 'az' !== ukfd_guides()[ $cur ]['sort'] ) {
+			$list['itemListOrder'] = 'https://schema.org/ItemListOrderAscending'; // ascending price or distance
+		}
+		echo '<script type="application/ld+json">' . wp_json_encode( $list, $enc ) . "</script>\n"; // phpcs:ignore
+		echo '<script type="application/ld+json">' . wp_json_encode( array( '@context' => 'https://schema.org', '@type' => 'BreadcrumbList', 'itemListElement' => $crumbs ), $enc ) . "</script>\n"; // phpcs:ignore
+	}, 3 );
+	if ( 'index' !== $cur ) {
+		add_action( 'wp_enqueue_scripts', function () {
+			ukfd_enqueue_js( 'ukfd-listings', 'assets/js/listings.js', array( 'ukfd' ) );
+		}, 30 );
+	}
+} );
+
+/* ---------------- Rendering ---------------- */
+
+function ukfd_guide_crumbs( $last ) {
+	$bc = array( '<a href="' . esc_url( home_url( '/' ) ) . '">Home</a>' );
+	if ( null !== $last ) {
+		$bc[] = '<a href="' . esc_url( ukfd_guides_url() ) . '">Guides</a>';
+		$bc[] = '<span aria-current="page">' . esc_html( $last ) . '</span>';
+	} else {
+		$bc[] = '<span aria-current="page">Guides</span>';
+	}
+	return '<nav class="uf-crumb" aria-label="Breadcrumb">' . implode( ' <span aria-hidden="true">›</span> ', $bc ) . '</nav>';
+}
+
+function ukfd_render_guide( $slug ) {
+	global $wpdb;
+	$g   = ukfd_guides()[ $slug ];
+	$ids = $g['ids'];
+	$rows = array();
+	foreach ( $wpdb->get_results( 'SELECT d.*, p.post_title, p.post_content FROM ' . ukfd_table() . " d JOIN {$wpdb->posts} p ON p.ID = d.post_id WHERE d.post_id IN (" . implode( ',', array_map( 'intval', $ids ) ) . ')', ARRAY_A ) as $r ) {
+		$rows[ (int) $r['post_id'] ] = $r;
+	}
+	$geo = ! empty( $g['geo'] );
+	$ctx = array( 'f' => array_intersect_key( $g['f'], array_flip( array( 'fac', 'acc' ) ) ), 'loc' => $geo, 'lat' => $geo ? $g['geo'][0] : null, 'lon' => $geo ? $g['geo'][1] : null, 'dist' => $geo ? $g['geo'][2] : 0 );
+	$cards = '';
+	$pnum  = array();
+	$n     = 0;
+	foreach ( $ids as $id ) {
+		if ( ! isset( $rows[ $id ] ) ) {
+			continue;
+		}
+		$pnum[ $id ] = ++$n;
+		$cl   = ukfd_checked_label( $id );
+		$chk  = '<p class="uf-gchk">' . ( '' !== $cl ? 'Details checked ' . esc_html( $cl ) : 'Check date not recorded' ) . '</p>';
+		$card = ukfd_result_card( $rows[ $id ], $n, $ctx );
+		$cards .= preg_replace( '/<div class="uf-rf">/', $chk . '<div class="uf-rf">', $card, 1 );
+	}
+	$mapdata = array( 'ids' => array_values( $ids ), 'page' => (object) $pnum, 'center' => $geo ? array( $g['geo'][0], $g['geo'][1] ) : null, 'radius' => $geo ? $g['geo'][2] : null, 'q' => 'ids=' . implode( ',', $ids ), 'hub' => 1 );
+	$rules  = '';
+	foreach ( ukfd_guide_rules( $g ) as $line ) {
+		$rules .= '<li>' . esc_html( $line ) . '</li>';
+	}
+	$surl    = ukfd_guide_search_url( $g );
+	$related = '';
+	foreach ( ukfd_guides() as $s => $o ) {
+		if ( $s === $slug ) {
+			continue;
+		}
+		if ( $o['group'] === $g['group'] || ( ! empty( $g['area'] ) && ( $o['area'] ?? '' ) === $g['area'] ) ) {
+			$related .= '<li><a href="' . esc_url( ukfd_guides_url( $s ) ) . '">' . esc_html( $o['title'] ) . '</a> <span>(' . esc_html( ukfd_venues( count( $o['ids'] ) ) ) . ')</span></li>';
+		}
+	}
+	$cm = ukfd_month_label( $g['checked'] );
+	ob_start();
+	?>
+<div class="uf uf-list-page uf-club-page uf-guide-page">
+	<div class="uf-wrap">
+		<?php echo ukfd_guide_crumbs( $g['title'] ); // phpcs:ignore ?>
+		<div class="uf-ttl"><span class="uf-ttl-ic" aria-hidden="true"><?php echo ukfd_icon( $geo ? 'pin' : ( 'county-night' === $g['group'] ? 'night' : 'carp' ) ); // phpcs:ignore ?></span><h1><?php echo esc_html( $g['title'] ); ?></h1></div>
+		<p class="uf-intro"><?php echo esc_html( ukfd_guide_intro( $g ) ); ?> <?php echo esc_html( ukfd_guide_order_text( $g ) ); ?></p>
+		<details class="uf-ghow">
+			<summary>How this list is made</summary>
+			<p>Built automatically from the facts on our venue pages, which come from each venue’s own official source. A venue is listed when all of these are true:</p>
+			<ul><?php echo $rules; // phpcs:ignore ?></ul>
+			<p>No ratings or opinions: order is <?php echo esc_html( ukfd_guide_order_short( $g ) ); ?>.<?php echo $cm ? ' Most recent venue check: ' . esc_html( $cm ) . '.' : ''; ?> Prices and rules change, so check with the venue before you go.</p>
+			<?php if ( $surl ) : ?><p><a href="<?php echo esc_url( $surl ); ?>">See the same search with all venue filters</a></p><?php endif; ?>
+		</details>
+		<p class="uf-count" id="uf-guide-count"><b><?php echo esc_html( ukfd_venues( count( $ids ) ) ); ?></b></p>
+		<p class="uf-skipmap"><a href="#uf-guide-list">Skip map · venue list</a></p>
+		<aside class="uf-loc-mapwrap" aria-label="Map of the venues in this guide">
+			<p class="uf-loc-mapcap">Map of the venues in this guide<?php echo $geo ? esc_html( sprintf( ' (circle: %d miles from %s city centre)', (int) $g['geo'][2], $g['area'] ) ) : ''; ?></p>
+			<button type="button" class="uf-keyb" aria-expanded="false" aria-controls="uf-key">Key</button>
+			<div class="uf-key" id="uf-key" hidden><span><i class="k1"></i>Venues in this guide (numbered as in the list)</span></div>
+			<div class="uf-lmap uf-loc-map" data-uf-lmap><p class="uf-map-ph">Map loads here.</p></div>
+		</aside>
+		<div id="uf-guide-list" class="uf-loc-list" tabindex="-1">
+			<h2>Venues (<?php echo esc_html( number_format_i18n( count( $ids ) ) ); ?>)</h2>
+			<ol class="uf-list" aria-labelledby="uf-guide-count"><?php echo $cards; // phpcs:ignore ?></ol>
+		</div>
+		<?php if ( $related ) : ?>
+		<nav class="uf-grel" aria-label="Related guides"><h2>Related guides</h2><ul><?php echo $related; // phpcs:ignore ?></ul><p><a href="<?php echo esc_url( ukfd_guides_url() ); ?>">All guides</a></p></nav>
+		<?php endif; ?>
+	</div>
+	<script type="application/json" id="uf-mapdata"><?php echo wp_json_encode( $mapdata ); ?></script>
+</div>
+	<?php
+	return ob_get_clean();
+}
+
+function ukfd_render_guides_index() {
+	$by = array();
+	foreach ( ukfd_guides() as $slug => $g ) {
+		$by[ $g['group'] ][ $slug ] = $g;
+	}
+	ob_start();
+	?>
+<div class="uf uf-list-page uf-guide-page uf-guide-index">
+	<div class="uf-wrap">
+		<?php echo ukfd_guide_crumbs( null ); // phpcs:ignore ?>
+		<div class="uf-ttl"><span class="uf-ttl-ic" aria-hidden="true"><?php echo ukfd_icon( 'list' ); // phpcs:ignore ?></span><h1>Carp fishing guides</h1></div>
+		<p class="uf-intro">Factual lists built only from the facts on our venue pages: day tickets, night fishing, prices, facilities and map pins. No ratings or opinions. A guide is shown only when at least <?php echo (int) UKFD_GUIDE_MIN; ?> venues qualify, and every listing shows its prices and the month we last checked it.</p>
+		<?php foreach ( ukfd_guide_groups() as $gk => $label ) : ?>
+			<?php if ( empty( $by[ $gk ] ) ) { continue; } ?>
+		<section class="uf-gidx">
+			<h2><?php echo esc_html( $label ); ?></h2>
+			<ul>
+			<?php foreach ( $by[ $gk ] as $slug => $g ) : ?>
+				<li><a href="<?php echo esc_url( ukfd_guides_url( $slug ) ); ?>"><?php echo esc_html( $g['title'] ); ?></a> <span><?php echo esc_html( ukfd_venues( count( $g['ids'] ) ) ); ?></span></li>
+			<?php endforeach; ?>
+			</ul>
+		</section>
+		<?php endforeach; ?>
+		<p class="uf-gnote">Prices and rules change. Always check with the venue before you travel. Spotted something out of date? <a href="<?php echo esc_url( home_url( '/report-a-change/' ) ); ?>">Report a change</a>.</p>
+	</div>
+</div>
+	<?php
+	return ob_get_clean();
+}

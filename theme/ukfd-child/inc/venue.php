@@ -67,13 +67,36 @@ function ukfd_venue_species( $r ) {
 	}
 	return $out;
 }
+/**
+ * 1.5.68: day-price fields that hold something other than a day ticket, so titles, "Day from", cards, the cheapest sort
+ * and the £10 filter never call them a day ticket (the price still shows in Key facts under its own label, ukfd_venue_prices()).
+ * Straid (1399): day_per_angler = "Discovery Lake family session (90 min)" £30, families/groups only, pre-book; the official
+ * Facilities & Prices page (re-read 8 Oct 2026) sells no day tickets (Main Lake and Horsetail are annual tickets only).
+ */
+function ukfd_not_day_ticket_fields() {
+	return array( 1399 => array( 'day_per_angler' ) );
+}
+function ukfd_is_day_ticket_field( $r, $k ) {
+	return ! in_array( $k, ukfd_not_day_ticket_fields()[ (int) ( $r['post_id'] ?? 0 ) ] ?? array(), true );
+}
+/** SQL: the day-price column, or 0 where that field is not a day ticket for the venue (ukfd_not_day_ticket_fields()). */
+function ukfd_day_col_sql( $t, $k ) {
+	$ids = array();
+	foreach ( ukfd_not_day_ticket_fields() as $pid => $fields ) {
+		if ( in_array( $k, $fields, true ) ) {
+			$ids[] = (int) $pid;
+		}
+	}
+	return $ids ? "IF({$t}.post_id IN (" . implode( ',', $ids ) . "), 0, {$t}.{$k})" : "{$t}.{$k}";
+}
+
 function ukfd_min_day( $r ) {
 	if ( function_exists( 'ukfd_is_daera_pae' ) && ukfd_is_daera_pae( $r ) ) {
 		return null; // 1.5.55: a DAERA 3-day permit is not a day ticket (ukfd_daera_permit())
 	}
 	$v = array();
 	foreach ( array( 'day_per_angler', 'day_1rod', 'day_2rod', 'day_3rod' ) as $k ) {
-		if ( is_numeric( $r[ $k ] ) && (float) $r[ $k ] > 0 ) {
+		if ( is_numeric( $r[ $k ] ) && (float) $r[ $k ] > 0 && ukfd_is_day_ticket_field( $r, $k ) ) {
 			$v[] = (float) $r[ $k ];
 		}
 	}
@@ -505,7 +528,7 @@ function ukfd_venue_jsonld( $r ) {
 	// priceRange: day-ticket prices only, so the lowest figure is the "Day ticket £x" in the page title.
 	$pr = array();
 	foreach ( array( 'day_per_angler', 'day_1rod', 'day_2rod', 'day_3rod' ) as $k ) {
-		if ( is_numeric( $r[ $k ] ) && (float) $r[ $k ] > 0 ) {
+		if ( is_numeric( $r[ $k ] ) && (float) $r[ $k ] > 0 && ukfd_is_day_ticket_field( $r, $k ) ) { // 1.5.68
 			$pr[] = (float) $r[ $k ];
 		}
 	}

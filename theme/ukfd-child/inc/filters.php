@@ -192,7 +192,7 @@ function ukfd_filter_sql( $f, $t ) {
 	if ( isset( $f['le10'] ) ) { // 1.5.49: lowest adult day-ticket price of £10 or less (same prices as the "Cheapest day ticket" sort) on a day-ticket venue
 		$m = array();
 		foreach ( array( 'day_per_angler', 'day_1rod', 'day_2rod', 'day_3rod' ) as $k ) {
-			$m[] = "IF({$t}.{$k} > 0, {$t}.{$k}, 999999)";
+			$m[] = 'IF(' . ukfd_day_col_sql( $t, $k ) . ' > 0, ' . ukfd_day_col_sql( $t, $k ) . ', 999999)'; // 1.5.68: not Straid's family session
 		}
 		$where .= " AND {$t}.booking_type IN ('walk_up','prebook') AND NOT FIND_IN_SET('Residents only', {$t}.post_tags) AND IFNULL({$t}.club_or_owner, '') NOT LIKE 'DAERA Public Angling Estate%' AND LEAST(" . implode( ', ', $m ) . ') <= 10'; // 1.5.55: not DAERA 3-day permits
 	}
@@ -425,7 +425,7 @@ function ukfd_price_sort_orderby( $orderby, $q ) {
 	$t = ukfd_table();
 	$m = array();
 	foreach ( array( 'day_per_angler', 'day_1rod', 'day_2rod', 'day_3rod' ) as $k ) {
-		$m[] = "IF({$t}.{$k} > 0, {$t}.{$k}, 999999)";
+		$m[] = 'IF(' . ukfd_day_col_sql( $t, $k ) . ' > 0, ' . ukfd_day_col_sql( $t, $k ) . ', 999999)'; // 1.5.68: not Straid's family session
 	}
 	$min = "IF(IFNULL({$t}.club_or_owner, '') LIKE 'DAERA Public Angling Estate%', 999999, LEAST(" . implode( ', ', $m ) . '))'; // 1.5.55: a DAERA 3-day permit is not a day ticket
 	return "({$min} >= 999999) ASC, {$min} ASC, {$wpdb->posts}.post_title ASC";
