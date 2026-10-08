@@ -98,6 +98,58 @@ add_filter( 'wp_sitemaps_posts_pre_url_list', function ( $list, $post_type, $pag
 	return $list;
 }, 10, 3 );
 
+/*
+ * robots.txt bot policy (1.5.66, approved by Damon 8 Oct 2026; REVIEW BEFORE LAUNCH, see launch-day-checklist.md).
+ * Search engines and AI search tools that link back are explicitly allowed (admin area still excluded, because a
+ * named group replaces the "User-agent: *" group for that bot). AI-training crawlers and SEO/data scrapers get
+ * Disallow: /, one group per bot so simple parsers read it too. Core's "User-agent: *" group (wp-admin rules) is kept
+ * as is and the Sitemap line is added by the filter below (priority 20), so it stays last.
+ * This is separate from the pre-launch noindex (Settings > Reading / wp_robots meta), which is not touched here.
+ * robots.txt is honour-only: real scrapers ignore it, so Cloudflare bot protection / IONOS rate limiting at launch.
+ * User-agent tokens checked against the vendors' docs on 8 Oct 2026 (OpenAI, Anthropic, Perplexity, Google, Apple,
+ * Meta, Semrush); recheck before launch.
+ */
+function ukfd_robots_allowed_bots() {
+	return apply_filters( 'ukfd_robots_allowed_bots', array(
+		'Googlebot', 'Bingbot', 'DuckDuckBot', 'Applebot', // search engines
+		'OAI-SearchBot', 'ChatGPT-User', 'PerplexityBot', // AI search / answer tools that cite and link
+	) );
+}
+function ukfd_robots_blocked_bots() {
+	return apply_filters( 'ukfd_robots_blocked_bots', array(
+		// AI model training / data collection
+		'GPTBot', 'CCBot', 'ClaudeBot', 'anthropic-ai', 'Google-Extended', 'Applebot-Extended', 'Bytespider',
+		'Amazonbot', 'meta-externalagent', 'FacebookBot', 'cohere-ai', 'Diffbot', 'omgili', 'ImagesiftBot',
+		// SEO / backlink / data scrapers
+		'AhrefsBot', 'SemrushBot', 'MJ12bot', 'DotBot', 'BLEXBot', 'DataForSeoBot', 'PetalBot',
+	) );
+}
+add_filter( 'robots_txt', function ( $out, $public ) {
+	if ( false !== strpos( $out, '# ukfd bot policy' ) ) {
+		return $out;
+	}
+	$path = (string) wp_parse_url( site_url(), PHP_URL_PATH );
+	$path = rtrim( $path, '/' );
+	$txt  = "# ukfd bot policy: search engines and AI search allowed; AI training and SEO scrapers blocked.\n";
+	$txt .= "# Google ranking only depends on Googlebot; Google-Extended is an AI-training control, not a search crawler.\n\n";
+	// Blocked groups first: Google/Bing pick the most specific group whatever the order, but simple substring
+	// parsers would otherwise read "Applebot-Extended" as "Applebot".
+	$txt .= "# AI training crawlers and SEO/data scrapers: blocked\n";
+	foreach ( ukfd_robots_blocked_bots() as $ua ) {
+		$txt .= 'User-agent: ' . $ua . "\nDisallow: /\n\n";
+	}
+	$txt .= "# Search engines and AI search tools: allowed (admin excluded)\n";
+	foreach ( ukfd_robots_allowed_bots() as $ua ) {
+		$txt .= 'User-agent: ' . $ua . "\n";
+	}
+	// Specific rules first, then Allow: /, so first-match parsers agree with Google/Bing longest-match.
+	$txt .= 'Allow: ' . $path . "/wp-admin/admin-ajax.php\n";
+	$txt .= 'Disallow: ' . $path . "/wp-admin/\n";
+	$txt .= "Allow: /\n\n";
+	$txt .= "# Everyone else\n";
+	return $txt . ltrim( $out );
+}, 10, 2 );
+
 /* robots.txt: reference the sitemap (core only adds it when the site is public). */
 add_filter( 'robots_txt', function ( $out, $public ) {
 	$line = 'Sitemap: ' . home_url( '/wp-sitemap.xml' );
