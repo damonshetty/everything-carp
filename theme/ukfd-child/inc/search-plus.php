@@ -565,7 +565,7 @@ function ukfd_sp_vdata() {
 			$add( $a[0] );
 		}
 		$add( implode( ' ', array_keys( ukfd_species_options() ) ) . ' ' . implode( ' ', ukfd_species_options() ) );
-		$add( 'night fishing fishery fisheries day ticket tickets walk up prebook pre book members club clubs association coarse match matches lake lakes pond ponds pool pools river rivers canal canals reservoir reservoirs near me cheap free venue venues swim swims peg pegs disabled access parking toilets toilet cafe shop tackle camping holiday lodge lodges accommodation dog dogs kids junior juniors family syndicate stay specimen pleasure fly game trout' );
+		$add( 'night fishing fishery fisheries day ticket tickets walk up prebook pre book members club clubs association coarse match matches lake lakes pond ponds pool pools river rivers canal canals reservoir reservoirs near me cheap free venue venues swim swims peg pegs disabled access parking toilets toilet cafe shop tackle camping holiday holidays lodge lodges accommodation accomodation hostel hostels glamping break breaks dog dogs kids junior juniors family syndicate stay specimen pleasure fly game trout' );
 		$by = function ( $words ) {
 			$o = array( array(), array() );
 			foreach ( $words as $w ) {
@@ -1098,6 +1098,76 @@ function ukfd_quick_chips( $c = null ) {
 	return '<nav class="uf-qchips" aria-label="Quick filters">' . $h . '</nav>';
 }
 
+/* ---------- 7b. Places to stay wording + accommodation guide link (1.5.74, Damon 11 Oct 2026) ---------- */
+
+/**
+ * Normalised phrases (ukfd_fz_norm) that mean "somewhere to stay on site": the Places to stay filter (?stay=yes, the
+ * venue's own source records accommodation types). Damon searched "carp fishing with accomodation" (one m) and got 0.
+ * Lodges / camping / caravans / cottages / hook-ups keep their own type filters (?acc=) in ukfd_sp_intent_words(). Hot
+ * tubs are NOT here: we hold no checked hot-tub field yet, so "hot tub" stays a plain keyword (text match on the venue
+ * page) and only gets the guide link. Add a 'fac' / 'acc' entry for it once a verified field exists.
+ */
+function ukfd_sp_stay_phrases() {
+	return array(
+		'stay', 'stays', 'stay over', 'staying', 'places to stay', 'place to stay', 'somewhere to stay', 'where to stay', 'overnight stay', 'overnight stays',
+		'accommodation', 'accommodations', 'accomodation', 'accomodations', 'acommodation', 'acommodations', 'accommadation', 'accomadation', 'accomidation', 'acomodation', 'accommodaton', 'accomodaton', 'accommodation on site', 'on site accommodation', 'onsite accommodation',
+		'holiday', 'holidays', 'holliday', 'hollidays', 'holiday park', 'holiday parks', 'holiday let', 'holiday lets', 'holiday home', 'holiday homes', 'fishing holiday', 'fishing holidays',
+		'break', 'breaks', 'short break', 'short breaks', 'fishing break', 'fishing breaks', 'weekend break', 'weekend breaks', 'weekend away', 'getaway', 'getaways',
+		'hostel', 'hostels', 'b and b', 'bed and breakfast', 'glamping', 'chalet', 'chalets',
+	);
+}
+
+/** Normalised phrases that ask for a hot tub (no checked field yet: keyword + guide link only). "host tub" = Damon's typo. */
+function ukfd_sp_hottub_phrases() {
+	return array( 'hot tub', 'hot tubs', 'hottub', 'hottubs', 'host tub', 'host tubs', 'jacuzzi', 'jacuzzis', 'spa bath', 'spa baths' );
+}
+
+/**
+ * Under the search box: link the carp accommodation guide when the typed words (or the filters) ask for somewhere to
+ * stay, a holiday, lodges, camping, caravans or a hot tub. Carp or no species only (the guides are carp guides). When one
+ * stay type is asked for and its own guide is published (carp-fishing-with-lodges / -camping), that is linked as well.
+ */
+function ukfd_sp_stay_guide_note( $c ) {
+	if ( ! function_exists( 'ukfd_guides' ) ) {
+		return '';
+	}
+	$G = ukfd_guides();
+	if ( ! isset( $G['carp-fishing-with-accommodation'] ) ) {
+		return '';
+	}
+	$f = $c['f'] ?? array();
+	if ( isset( $f['species'] ) && 'carp' !== $f['species'] ) {
+		return '';
+	}
+	$x    = $GLOBALS['ukfd_intent'] ?? null;
+	$orig = $x ? (string) $x['orig'] : ( isset( $_GET['s'] ) ? (string) wp_unslash( $_GET['s'] ) : '' );
+	$norm = ukfd_fz_norm( $orig );
+	$pad  = ' ' . $norm . ' ';
+	$hit  = function ( $list ) use ( $pad ) {
+		foreach ( $list as $p ) {
+			if ( false !== strpos( $pad, ' ' . $p . ' ' ) ) {
+				return true;
+			}
+		}
+		return false;
+	};
+	$tub  = '' !== $norm && $hit( ukfd_sp_hottub_phrases() );
+	$stay = isset( $f['stay'] ) || ! empty( $f['acc'] ) || ( '' !== $norm && $hit( ukfd_sp_stay_phrases() ) );
+	if ( ! $tub && ! $stay ) {
+		return '';
+	}
+	$links = array( '<a href="' . esc_url( ukfd_guides_url( 'carp-fishing-with-accommodation' ) ) . '">' . esc_html( $G['carp-fishing-with-accommodation']['title'] ) . '</a>' );
+	$acc   = array_values( is_array( $f['acc'] ?? null ) ? $f['acc'] : array_filter( explode( ',', (string) ( $f['acc'] ?? '' ) ) ) );
+	if ( 1 === count( $acc ) && isset( $G[ 'carp-fishing-with-' . $acc[0] ] ) ) {
+		$links[] = '<a href="' . esc_url( ukfd_guides_url( 'carp-fishing-with-' . $acc[0] ) ) . '">' . esc_html( $G[ 'carp-fishing-with-' . $acc[0] ]['title'] ) . '</a>';
+	}
+	$h = '<p class="uf-nudge uf-guide-note">Planning a carp fishing holiday? See our guide: ' . implode( ' or ', $links ) . '.';
+	if ( $tub ) {
+		$h .= ' <span class="uf-meta">We don’t check hot tubs yet, so these results are venues whose page mentions one. Our guide lists every carp venue with somewhere to stay on site; ask the venue about a hot tub.</span>';
+	}
+	return $h . '</p>';
+}
+
 /* ---------- 7. Query intent (1.5.50): "carp newton-le-willows", "cheap carp fishing", "fishing with toilets" ---------- */
 
 /**
@@ -1143,7 +1213,7 @@ function ukfd_sp_intent_words() {
 	$set( 'tk', 'members', array( 'members', 'members only', 'member' ) );
 	$set( 'yes', 'night', array( 'night', 'nights', 'overnight', 'overnighter', '24 hour', '24 hours', '24hr', '24h', 'night fishing' ) );
 	$set( 'yes', 'match', array( 'match', 'matches', 'competition', 'competitions', 'comp', 'comps' ) );
-	$set( 'yes', 'stay', array( 'stay', 'accommodation', 'holiday', 'holidays', 'places to stay', 'place to stay' ) );
+	$set( 'yes', 'stay', ukfd_sp_stay_phrases() ); // 1.5.74: + misspellings ("accomodation"), holiday / break / hostel wording
 	$set( 'yes', 'le10', array( 'cheap', 'cheapest', 'budget', 'under 10', 'under 10 pounds', 'under ten', '10 or less', 'less than 10', '10 or under', '£10 or less', 'under £10' ) );
 	$set( 'fac', 'toilets', array( 'toilets', 'toilet', 'loo', 'loos', 'wc' ) );
 	$set( 'fac', 'cafe', array( 'cafe', 'cafes', 'food', 'restaurant', 'refreshments', 'breakfast' ) );
@@ -1562,6 +1632,13 @@ function ukfd_sp_intent( $q ) {
 function ukfd_sp_apply_intent( $wp ) {
 	if ( ! empty( $_REQUEST['snear'] ) || ! empty( $_REQUEST['sgeo_lat'] ) || ! isset( $_REQUEST['s'] ) ) {
 		return;
+	}
+	// 1.5.74: "host tub" / "hottub" (typos) search as "hot tub", so the text match finds venue pages that mention one.
+	if ( isset( $_REQUEST['s'] ) && is_string( $_REQUEST['s'] ) && preg_match( '/\b(?:host\s+tub|hottub)(s?)\b/i', $_REQUEST['s'] ) ) {
+		$fx            = preg_replace( '/\b(?:host\s+tub|hottub)(s?)\b/i', 'hot tub$1', (string) $_REQUEST['s'] );
+		$_GET['s']     = $fx;
+		$_REQUEST['s'] = $fx;
+		$wp->query_vars['s'] = $fx;
 	}
 	// 1.5.70: a place with its nation or NI county typed in the search box ("Bangor NI", "Omagh NI", "Newport Wales",
 	// "Bangor, County Down") is placed like the location box, when the name alone is more than one place or is in NI.

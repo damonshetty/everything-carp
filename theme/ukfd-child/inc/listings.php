@@ -913,6 +913,7 @@ function ukfd_render_listings() {
 		<p class="uf-msg" role="status" aria-live="polite" hidden></p>
 		<?php endif; ?>
 		<?php echo function_exists( 'ukfd_quick_chips' ) ? ukfd_quick_chips( $c ) : ''; // 1.5.48 quick filter chips (escaped inside) ?>
+		<?php echo function_exists( 'ukfd_sp_stay_guide_note' ) ? ukfd_sp_stay_guide_note( $c ) : ''; // 1.5.74: carp accommodation guide link for stay / holiday / lodge / hot tub searches (escaped inside) ?>
 		<?php
 		// 1.5.50: typed "… near me" → Near me prompt (asks for the location once); filters typed without a place → "add a town".
 		$inote = function_exists( 'ukfd_sp_intent_note' ) ? ukfd_sp_intent_note( $c, $keep ) : '';

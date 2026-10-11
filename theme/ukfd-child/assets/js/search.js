@@ -36,7 +36,7 @@
 		add( 'q', 'mem', 'members only', 'members,members only,member' );
 		add( 'q', 'night', 'with night fishing', 'night,nights,overnight,overnighter,24 hour,24 hours,24hr,24h,night fishing' );
 		add( 'q', 'match', 'with matches', 'match,matches,competition,competitions,comp,comps' );
-		add( 'q', 'stay', 'with places to stay', 'stay,accommodation,holiday,holidays,places to stay,place to stay' );
+		add( 'q', 'stay', 'with places to stay', 'stay,stays,stay over,staying,places to stay,place to stay,somewhere to stay,where to stay,overnight stay,overnight stays,accommodation,accommodations,accomodation,accomodations,acommodation,acommodations,accommadation,accomadation,accomidation,acomodation,accommodaton,accomodaton,accommodation on site,on site accommodation,onsite accommodation,holiday,holidays,holliday,hollidays,holiday park,holiday parks,holiday let,holiday lets,holiday home,holiday homes,fishing holiday,fishing holidays,break,breaks,short break,short breaks,fishing break,fishing breaks,weekend break,weekend breaks,weekend away,getaway,getaways,hostel,hostels,b and b,bed and breakfast,glamping,chalet,chalets' );
 		add( 'q', 'le10', '£10 or less', 'cheap,cheapest,budget,under 10,under 10 pounds,10 or less,less than 10,10 or under' );
 		add( 'q', 'wc', 'with toilets', 'toilets,toilet,loo,loos,wc' );
 		add( 'q', 'cafe', 'with a café', 'cafe,cafes,food,restaurant,refreshments,breakfast' );
