@@ -10,7 +10,7 @@
  */
 defined( 'ABSPATH' ) || exit;
 
-define( 'UKFD_VER', '1.5.75' );
+define( 'UKFD_VER', '1.5.76' );
 define( 'UKFD_DIR', get_stylesheet_directory() );
 define( 'UKFD_URI', get_stylesheet_directory_uri() );
 
@@ -89,6 +89,7 @@ add_action( 'init', function () {
 		'site-footer' => 'ukfd_render_footer',
 		'home-hero'   => 'ukfd_render_home_hero',
 		'home-types'  => 'ukfd_render_home_types',
+		'home-bank'   => 'ukfd_render_home_bank', // 1.5.76 Catch reports + Tips & tricks
 		'home-map'    => 'ukfd_render_home_map',
 		'home-night'  => 'ukfd_render_home_night',
 		'home-recent' => 'ukfd_render_home_recent',
@@ -104,6 +105,22 @@ add_action( 'init', function () {
 		) );
 	}
 } );
+
+/**
+ * 1.5.76: the From the bank section (Catch reports + Tips & tricks) sits straight under Browse by type on the
+ * homepage without editing the stored homepage content (so a code-only deploy shows it on live). If someone
+ * places the ukfd/home-bank block in the page themselves, it is shown there instead and not added twice.
+ */
+add_filter( 'render_block', function ( $html, $block ) {
+	if ( 'ukfd/home-types' !== ( $block['blockName'] ?? '' ) || ! is_front_page() ) {
+		return $html;
+	}
+	$p = get_post( (int) get_option( 'page_on_front' ) );
+	if ( $p && has_block( 'ukfd/home-bank', $p ) ) {
+		return $html;
+	}
+	return $html . ukfd_render_home_bank();
+}, 10, 2 );
 
 /** Editor: show the server-rendered output instead of "unsupported block" */
 add_action( 'enqueue_block_editor_assets', function () {

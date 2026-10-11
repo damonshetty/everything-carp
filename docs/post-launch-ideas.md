@@ -20,3 +20,8 @@ When "Claim this listing" is built (just before emailing fisheries after launch)
 ## Follow-up: winter lodges (added 11 Oct 2026, theme 1.5.75)
 Damon asked for "cabins and lodges during winter". We don't store whether a venue lets its lodges or cottages in winter yet. `close_season` is blank for 74 of the 75 venues with lodges or cottages, and `open_hours` only covers fishing hours (6 of the 61 guide venues mention winter hours or "365/364 days"). So `/guides/carp-fishing-lodges-cabins-cottages/` (61 venues) makes no winter claim and tells anglers to ask the venue.
 To build a real winter guide, check each venue's own website for winter lodge availability (the list is in `/workspace/winter-lodges-factcheck.csv`). Store it in a new field such as `stay_winter` = yes/no plus a source URL, then add a guide for carp + lodges/cottages + `stay_winter = yes`, with at least 5 venues.
+
+## Catch reports + Tips & tricks (1.5.76, 11 Oct 2026)
+- Homepage "From the bank" section is a coming-soon panel only (no angler posts exist yet). Reviews/star ratings still undecided; catch reports are trip notes, not scores.
+- To decide before it goes live as real UGC: how anglers submit (account form vs contact), moderation before publishing, whether photos/weights are allowed and how they are checked.
+- Once the Contact page is published, the band button switches from "Create a free account" to "Get in touch" automatically.

@@ -164,6 +164,60 @@ function ukfd_render_home_types() {
 	return '<section class="uf uf-wrap uf-sec"><h2>Browse by type</h2><p class="uf-sub">Venue counts from our listings</p><div class="uf-types">' . $h . '</div></section>';
 }
 
+/* ---------------- From the bank: Catch reports + Tips & tricks (1.5.76) ----------------
+ * Damon 11 Oct 2026: "Catch reports need to be prominent on the homepage" + "tips and tricks also".
+ * Reviews / star ratings are still UNDECIDED, so catch reports are trip notes, never scores.
+ * No angler posts exist yet, so this is an honest "coming soon" panel: it says what each will cover (field
+ * labels only) and never shows a catch weight, tip or venue claim that nobody sent us.
+ * Shown under Browse by type via the render_block filter in functions.php (no homepage content change needed),
+ * or wherever the ukfd/home-bank block is placed in the page.
+ */
+function ukfd_render_home_bank() {
+	// Band button: Contact once that page is published, otherwise the free account sign-up (already live: saved venues).
+	$contact = get_page_by_path( 'contact' );
+	$reg     = get_page_by_path( 'register' );
+	$cta     = '';
+	$bt      = '<b>Fished one of our venues?</b> Sharing opens soon.';
+	if ( $contact && 'publish' === $contact->post_status ) {
+		$bt .= ' Send us your catch report or best tip in the meantime.';
+		$cta = sprintf( '<a class="uf-btn green" href="%s">%sGet in touch</a>', esc_url( get_permalink( $contact ) ), ukfd_icon( 'plus' ) );
+	} elseif ( $reg && 'publish' === $reg->post_status && ! is_user_logged_in() ) {
+		$bt .= ' A free account already lets you save venues.';
+		$cta = sprintf( '<a class="uf-btn green" href="%s">%sCreate a free account</a>', esc_url( get_permalink( $reg ) ), ukfd_icon( 'user' ) );
+	}
+	$panels = array(
+		array(
+			'cls'   => 'cr',
+			'icon'  => 'carp',
+			'title' => 'Catch reports',
+			'lead'  => 'Trip notes from a session: the venue, the swim and what worked on the day. No star ratings, just what happened on the bank.',
+			'cover' => array( array( 'pin', 'Venue and swim' ), array( 'bait', 'Bait and rig' ), array( 'river', 'Weather and conditions' ), array( 'clock', 'What you would do next time' ) ),
+			'link'  => array( ukfd_places_url( array( 'species' => 'carp' ) ), 'Find a carp venue' ),
+		),
+		array(
+			'cls'   => 'tt',
+			'icon'  => 'rods',
+			'title' => 'Tips & tricks',
+			'lead'  => 'Practical know-how from anglers: rigs, baiting and watercraft, plus how to get the most from a first visit or a day ticket.',
+			'cover' => array( array( 'rods', 'Rigs and end tackle' ), array( 'bait', 'Baiting up' ), array( 'eye', 'Watercraft and spotting fish' ), array( 'ticket', 'Day-ticket and first-visit tips' ) ),
+			'link'  => array( home_url( '/guides/' ), 'Read our venue guides' ),
+		),
+	);
+	$h = '';
+	foreach ( $panels as $p ) {
+		$li = '';
+		foreach ( $p['cover'] as $c ) {
+			$li .= '<li>' . ukfd_icon( $c[0] ) . '<span>' . esc_html( $c[1] ) . '</span><i aria-hidden="true"></i></li>';
+		}
+		$h .= sprintf(
+			'<article class="uf-bank %1$s"><div class="uf-bh"><span class="uf-bi" aria-hidden="true">%2$s</span><div><h3>%3$s</h3><span class="uf-soonb">Coming soon</span></div></div><p class="uf-bl">%4$s</p><p class="uf-bc">What each one will cover</p><ul class="uf-bf">%5$s</ul><p class="uf-be">Nothing posted yet. The first ones will appear here.</p><a class="uf-blink" href="%6$s">%7$s ›</a></article>',
+			esc_attr( $p['cls'] ), ukfd_icon( $p['icon'] ), esc_html( $p['title'] ), esc_html( $p['lead'] ), $li, esc_url( $p['link'][0] ), esc_html( $p['link'][1] )
+		);
+	}
+	$band = '<div class="uf-bband"><p>' . $bt . '</p>' . $cta . '</div>';
+	return '<section class="uf uf-wrap uf-sec uf-banks" aria-labelledby="uf-bank-h"><h2 id="uf-bank-h">From the bank</h2><p class="uf-sub">Catch reports and tips &amp; tricks from anglers. Coming soon.</p><div class="uf-bgrid">' . $h . '</div>' . $band . '</section>';
+}
+
 /* ---------------- Venues on the map (Leaflet + markercluster, loaded when scrolled near) ---------------- */
 function ukfd_render_home_map() {
 	$d   = ukfd_home_data();

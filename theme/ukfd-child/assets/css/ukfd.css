@@ -1346,3 +1346,45 @@ body.uf-hascbar .uf-foot{padding-bottom:90px}
 .uf-gidx li{background:#fff;border:1px solid #dfe7da;border-radius:10px;padding:10px 12px;display:flex;justify-content:space-between;gap:10px;align-items:baseline}
 .uf-gnote{margin:24px 0 8px;font-size:14.5px;color:#4a5446;max-width:780px}
 .uf-gnote a{color:#1f5f3a;font-weight:700}
+
+/* ---------- 1.5.76 From the bank: Catch reports + Tips & tricks (homepage, coming soon) ---------- */
+.uf-banks h2{font-size:34px}
+.uf-bgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px;margin-top:18px}
+.uf-bank{position:relative;display:flex;flex-direction:column;background:#fff;border:3px solid var(--uf-line);border-radius:26px;box-shadow:0 6px 0 var(--uf-line);padding:22px 24px 20px;overflow:hidden}
+.uf-bank::before{content:"";position:absolute;left:0;right:0;top:0;height:92px;background:linear-gradient(135deg,#dff0dc,#c4e3c3);border-bottom:3px solid var(--uf-line);z-index:0}
+.uf-bank.tt::before{background:linear-gradient(135deg,#fff1c2,#ffdf86)}
+.uf-bank>*{position:relative;z-index:1}
+.uf-bh{display:flex;align-items:center;gap:16px;min-height:70px}
+.uf-bi{flex:none;width:84px;height:84px;margin-top:22px;border-radius:50%;background:#fff;border:3px solid var(--uf-line);box-shadow:0 4px 0 var(--uf-line);display:flex;align-items:center;justify-content:center}
+.uf-bi .fi{width:58px;height:58px}
+.uf-bh h3{font-family:"Baloo 2","Nunito",sans-serif;font-size:28px;font-weight:800;line-height:1.05;color:var(--uf-dark)}
+.uf-soonb{display:inline-block;margin-top:4px;background:var(--uf-gold);color:#2b2208;border:2.5px solid var(--uf-line);border-radius:999px;padding:2px 12px;font-weight:900;font-size:12.5px;letter-spacing:.06em;text-transform:uppercase;box-shadow:0 2px 0 var(--uf-line)}
+.uf-bank.tt .uf-soonb{background:#fff}
+.uf-bl{margin-top:20px!important;font-size:16.5px;line-height:1.5;color:var(--uf-ink)}
+.uf-bc{margin-top:16px!important;font-size:12.5px;font-weight:900;letter-spacing:.08em;text-transform:uppercase;color:var(--uf-muted)}
+.uf-bf{list-style:none;margin:8px 0 0!important;padding:0!important;display:grid;gap:8px}
+.uf-bf li{display:flex;align-items:center;gap:10px;background:#faf7ee;border:2px dashed #cdbf9d;border-radius:14px;padding:8px 12px;font-weight:800;font-size:15px;margin:0}
+.uf-bf .fi{flex:none;width:28px;height:28px}
+.uf-bf span{flex:none}
+.uf-bf i{flex:1;height:8px;border-radius:999px;background:linear-gradient(90deg,#ece4cf,#f6f1e4);margin-left:6px}
+.uf-bl,.uf-bc,.uf-be,.uf-bband p{padding-left:0!important;padding-right:0!important}
+.uf-be{margin-top:14px!important;font-size:14px;font-weight:700;color:var(--uf-muted);font-style:italic}
+.uf-blink{margin-top:auto;padding-top:12px;font-weight:900;color:var(--uf-green);font-size:15.5px;text-decoration:underline;text-underline-offset:3px;align-self:flex-start}
+.uf-bband{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-top:20px;background:var(--uf-dark);color:#fff;border:3px solid var(--uf-line);border-radius:20px;box-shadow:0 4px 0 var(--uf-line);padding:14px 18px 14px 22px}
+.uf-bband p{font-size:16.5px;margin:0!important}
+.uf-bband b{color:#ffe27a}
+.uf-bband .uf-btn{flex:none;background:var(--uf-gold);color:#2b2208!important}
+.uf-bband .uf-btn .fi,.uf-bband .uf-btn .ico{width:20px;height:20px}
+@media (max-width:860px){.uf-bgrid{grid-template-columns:1fr;gap:18px}}
+@media (max-width:760px){
+ .uf-banks h2{font-size:28px}
+ .uf-bank{padding:18px 16px 16px;border-radius:22px}
+ .uf-bank::before{height:78px}
+ .uf-bi{width:70px;height:70px;margin-top:16px}
+ .uf-bi .fi{width:48px;height:48px}
+ .uf-bh h3{font-size:24px}
+ .uf-bl{font-size:15.5px}
+ .uf-bf li{font-size:14.5px}
+ .uf-bf i{display:none}
+ .uf-bband{flex-direction:column;align-items:flex-start;padding:14px 16px}
+}
