@@ -508,7 +508,7 @@ function ukfd_kw_tier_orderby( $orderby, $q ) {
 		return $orderby;
 	}
 	$sort = sanitize_key( $_GET['sort_by'] ?? '' );
-	if ( '' !== $sort && 'search_best' !== $sort ) {
+	if ( '' !== $sort && 'search_best' !== $sort && 'commercial' !== $sort ) { // 1.5.73: + commercial (commercials first, then these tiers)
 		return $orderby;
 	}
 	if ( ! empty( $_GET['sgeo_lat'] ) && '' === $sort ) {
@@ -537,6 +537,12 @@ function ukfd_kw_tier_orderby( $orderby, $q ) {
 		// nothing but cost (a LIKE over every matching description); keep it for phrases ("charity farm").
 		. ( false !== strpos( $kw, ' ' ) ? $wpdb->prepare( " WHEN {$wpdb->posts}.post_content LIKE %s THEN 2", $like ) : '' )
 		. ( count( $all ) > 1 ? ' WHEN ' . implode( ' AND ', $all ) . ' THEN 1' : '' ) . ' ELSE 0 END DESC';
+	// 1.5.73 COMMERCIALS-FIRST: Best match keeps name matches on top; inside each match level commercial fisheries come first.
+	$rank = function_exists( 'ukfd_commercial_rank_sql' ) && 'first' !== ukfd_commercial_mode() ? ukfd_commercial_rank_sql( "{$wpdb->posts}.ID" ) : '';
+	if ( '' !== $rank ) {
+		$tier .= ", {$rank} ASC";
+		$GLOBALS['ukfd_kw_tier_done'] = true;
+	}
 	return $tier . ( '' !== trim( $orderby ) ? ', ' . $orderby : '' ) . ", {$wpdb->posts}.post_title ASC";
 }
 // 1.5.48: GeoDirectory's pre_get_posts runs remove_all_filters( 'posts_orderby' ), which had been dropping this filter on

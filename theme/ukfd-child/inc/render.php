@@ -23,7 +23,7 @@ function ukfd_render_header() {
 		array( 'Find a venue', $L['places'] ),
 		array( 'Map', $L['places'] ),
 		array( 'Carp', $L['carp'] ),
-		array( 'Trout', $L['trout'] ),
+		// 1.5.73 (Damon 11 Oct 2026): Trout link out of the main menu at launch (carp-led); trout venues stay listed. Add back here.
 		array( 'Night fishing', $L['nightf'] ),
 		array( 'Guides', home_url( '/guides/' ) ), // 1.5.69 (approved by Damon 8 Oct 2026): factual guide lists, inc/guides.php
 	);
@@ -132,7 +132,7 @@ function ukfd_render_home_hero() {
 			<a href="<?php echo esc_url( ukfd_places_url( array( 'ticket' => 'walk_up' ) ) ); ?>"><?php echo ukfd_icon( 'walk' ); ?>Walk-up</a><?php // 1.5.48 quick filters ?>
 			<a href="<?php echo esc_url( ukfd_places_url( array( 'le10' => 'yes' ) ) ); ?>"><?php echo ukfd_icon( 'card' ); ?>£10 or less day ticket</a>
 			<a href="<?php echo esc_url( $L['carp'] ); ?>"><?php echo ukfd_icon( 'carp' ); ?>Carp</a>
-			<a href="<?php echo esc_url( $L['trout'] ); ?>"><?php echo ukfd_icon( 'trout' ); ?>Trout</a>
+			<?php // 1.5.73 (Damon 11 Oct 2026): Trout shortcut removed at launch (carp-led); add back here. ?>
 		</div>
 		<div class="uf-stats"><?php echo ukfd_stats_html( $d ); // phpcs:ignore ?></div>
 	</div></div>
@@ -151,7 +151,8 @@ function ukfd_render_home_types() {
 		array( 't2', 'ticket', 'Day tickets', 'Walk-up or pre-book', $d['day'], $L['day'] ),
 		array( 't3', 'night', 'Night fishing', 'Overnight allowed', $d['night'], $L['nightf'] ),
 		array( 't6', 'club', 'Club waters', 'Run by angling clubs', $d['club'], $L['club'] ),
-		array( 't4', 'trout', 'Trout', 'Trout fisheries', $d['trout'], $L['trout'] ),
+		// 1.5.73 (Damon 11 Oct 2026): Trout tile removed at launch (carp-led); trout venues stay listed. To add back:
+		// array( 't4', 'trout', 'Trout', 'Trout fisheries', $d['trout'], $L['trout'] ),
 		array( 't5', 'canal', 'Canals', 'Canal stretches', $d['canals'], $L['canals'] ),
 		array( 't7', 'bed', 'Places to stay', 'Lodges, camping, caravans', $d['stay'], $L['stay'] ),
 		array( 't8', 'trophy', 'Match fishing', 'Matches and open events', $d['match'], $L['match'] ),

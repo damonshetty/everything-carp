@@ -542,6 +542,18 @@ function ukfd_haversine( $la1, $lo1, $la2, $lo2 ) {
 	$a = sin( deg2rad( $la2 - $la1 ) / 2 ) ** 2 + cos( deg2rad( $la1 ) ) * cos( deg2rad( $la2 ) ) * sin( deg2rad( $lo2 - $lo1 ) / 2 ) ** 2;
 	return 2 * $r * asin( min( 1, sqrt( $a ) ) );
 }
+/** 1.5.73: labels for the stored accommodation_types words (venue's own source), in stored order. */
+function ukfd_stay_type_labels( $r ) {
+	$map = array( 'lodges' => 'Lodges', 'cottages' => 'Cottages', 'caravans' => 'Caravans', 'camping' => 'Camping', 'hook-ups' => 'Electric hook-ups', 'rooms' => 'Rooms', 'holiday-park' => 'Holiday park', 'shepherds hut' => 'Shepherd’s hut' );
+	$out = array();
+	foreach ( array_filter( array_map( 'trim', explode( ',', strtolower( (string) ( $r['accommodation_types'] ?? '' ) ) ) ) ) as $w ) {
+		if ( isset( $map[ $w ] ) ) {
+			$out[ $w ] = $map[ $w ];
+		}
+	}
+	return array_values( $out );
+}
+
 function ukfd_result_card( $r, $num, $c ) {
 	list( $ic, $cls ) = ukfd_type_icon( $r );
 	$ci    = ukfd_closure_info( $r );
@@ -563,7 +575,11 @@ function ukfd_result_card( $r, $num, $c ) {
 	if ( isset( $ff['match'] ) ) {
 		$fch[] = array( 'trophy', 'Matches & comps' );
 	}
-	if ( isset( $ff['stay'] ) ) {
+	if ( ! empty( $c['stay_types'] ) ) { // 1.5.73: accommodation guide shows each type the venue says it has
+		foreach ( ukfd_stay_type_labels( $r ) as $l ) {
+			$fch[] = array( 'bed', $l );
+		}
+	} elseif ( isset( $ff['stay'] ) ) {
 		$fch[] = array( 'bed', 'Places to stay' );
 	}
 	$ficon = array( 'parking' => 'parking', 'toilets' => 'wc', 'cafe' => 'cafe', 'tackle_shop' => 'shop', 'disabled_access' => 'access', 'showers' => 'shower', 'dogs' => 'dog', 'bait_on_site' => 'shop', 'tackle_hire' => 'shop' );
@@ -775,7 +791,7 @@ function ukfd_render_listings() {
 	$sorts = ukfd_sort_options( $c['loc'], '' !== $c['kw'] );
 	$scur  = sanitize_key( $_GET['sort_by'] ?? '' );
 	if ( '' === $scur || ! isset( $sorts[ $scur ] ) ) {
-		$scur = $c['loc'] ? 'distance_asc' : ( '' !== $c['kw'] ? 'search_best' : 'az' );
+		$scur = ! $c['loc'] && '' !== $c['kw'] ? 'search_best' : 'commercial'; // 1.5.73 COMMERCIALS-FIRST default
 	}
 	$radius = '';
 	if ( $c['loc'] ) {
@@ -813,13 +829,13 @@ function ukfd_render_listings() {
 		. ( '' !== $facs ? '<details class="uf-dd uf-facd' . ( $nfac ? ' on' : '' ) . '"><summary>' . esc_html( ukfd_fs_heading( 'fac' ) ) . ( $nfac ? ' (' . $nfac . ')' : '' ) . '</summary><div class="uf-facl"><p class="uf-note">Only venues where the facility is recorded.</p>' . $facs . '<button type="submit" class="uf-apply-s">Apply</button></div></details>' : '' )
 		. $radius
 		. '<div class="uf-factions"><button type="submit" class="uf-apply" data-kw="' . ( '' !== $c['kw'] ? '1' : '' ) . '">' . esc_html( '' !== $c['kw'] ? 'Show venues' : 'Show ' . ukfd_venues( $c['total'] ) ) . '</button>' . $clear . '</div></div>'
-		. '<div class="uf-sortw">' . ukfd_select( 'sort_by', 'Sort by', $sorts, $scur, null, array( 'price_asc' => 'Cheapest' ), array( 'az' => 'A–Z', 'post_modified_desc' => 'Recent', 'search_best' => 'Best', 'price_asc' => 'Cheapest' ) ) . '</div>'
+		. '<div class="uf-sortw">' . ukfd_select( 'sort_by', 'Sort by', $sorts, $scur, null, array( 'price_asc' => 'Cheapest', 'commercial' => 'Commercials first' ), array( 'commercial' => 'Commercials', 'az' => 'A–Z', 'post_modified_desc' => 'Recent', 'search_best' => 'Best', 'price_asc' => 'Cheapest' ) ) . '</div>'
 		. '</form>';
 
 	// Count line.
 	$from = $c['total'] ? $off + 1 : 0;
 	$to   = min( $c['total'], $off + $c['per_page'] );
-	$cnt  = '<b>' . ukfd_venues( $c['total'] ) . '</b>' . ( $c['loc'] ? ' within ' . ukfd_num( $c['dist'] ) . ' miles' : '' ) . ' · ' . esc_html( strtolower( $sorts[ $scur ] ) === 'distance' ? 'nearest first' : 'sorted by ' . strtolower( $sorts[ $scur ] ) );
+	$cnt  = '<b>' . ukfd_venues( $c['total'] ) . '</b>' . ( $c['loc'] ? ' within ' . ukfd_num( $c['dist'] ) . ' miles' : '' ) . ' · ' . esc_html( 'commercial' === $scur ? 'commercial fisheries first, then ' . ( $c['loc'] ? 'nearest' : ( '' !== $c['kw'] ? 'best match' : 'A–Z' ) ) : ( strtolower( $sorts[ $scur ] ) === 'distance' ? 'nearest first' : 'sorted by ' . strtolower( $sorts[ $scur ] ) ) );
 
 	// Pagination (real links).
 	$pag = '';

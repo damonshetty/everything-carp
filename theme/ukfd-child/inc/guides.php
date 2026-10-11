@@ -119,6 +119,15 @@ function ukfd_guide_defs() {
 		'what'   => 'carp waters whose own close-season wording says they have no close season or are open all year',
 		'sort'   => 'az',
 	);
+	// 1.5.73 (Damon 11 Oct 2026): accommodation guide for "carp fishing holidays / lodges" searches. Same rule as the
+	// "Places to stay" filter (?stay=yes): accommodation_types recorded = the venue's own source says you can stay on site.
+	$d['carp-fishing-with-accommodation'] = array(
+		'group' => 'feature',
+		'title' => 'Carp fishing with accommodation: lodges, caravans and camping',
+		'f'     => array( 'species' => 'carp', 'stay' => 'yes' ),
+		'what'  => 'carp venues that say you can stay on site',
+		'sort'  => 'az',
+	);
 	$d['carp-fishing-with-camping'] = array(
 		'group' => 'feature',
 		'title' => 'Carp fishing with camping on site',
@@ -194,7 +203,13 @@ function ukfd_guide_run( $def ) {
 		}
 		return null;
 	};
-	usort( $keep, function ( $a, $b ) use ( $key, $name ) {
+	// 1.5.73 COMMERCIALS-FIRST: A–Z guides list commercial fisheries first, then A–Z; price / distance guides keep their
+	// order and use commercials first only for ties (same price or distance), before A–Z.
+	$com = function ( $r ) { return ukfd_is_commercial_first( $r['post_id'] ) ? 0 : 1; };
+	usort( $keep, function ( $a, $b ) use ( $key, $name, $com, $def ) {
+		if ( 'az' === $def['sort'] && $com( $a ) !== $com( $b ) ) {
+			return $com( $a ) <=> $com( $b );
+		}
 		$ka = $key( $a );
 		$kb = $key( $b );
 		if ( null === $ka xor null === $kb ) {
@@ -203,7 +218,7 @@ function ukfd_guide_run( $def ) {
 		if ( null !== $ka && abs( $ka - $kb ) > 0.0001 ) {
 			return $ka < $kb ? -1 : 1;
 		}
-		return strnatcasecmp( $name( $a ), $name( $b ) );
+		return $com( $a ) <=> $com( $b ) ?: strnatcasecmp( $name( $a ), $name( $b ) );
 	} );
 	$pool = count( $keep );
 	if ( ! empty( $def['limit'] ) ) {
@@ -292,6 +307,9 @@ function ukfd_guide_rules( $g ) {
 	if ( isset( $f['book'] ) ) {
 		$r[] = 'The venue has an online booking link we have checked (the same as the “Book online” button).';
 	}
+	if ( isset( $f['stay'] ) ) { // 1.5.73
+		$r[] = 'The venue’s own website or official source says you can stay on site: lodges, cottages or holiday lets, static or touring caravans, camping, electric hook-up pitches, rooms, a holiday park or a shepherd’s hut. Places to stay nearby but off site do not count.';
+	}
 	foreach ( $f['acc'] ?? array() as $k ) {
 		$r[] = sprintf( 'The venue says it has %s on site.', strtolower( ukfd_acc_map()[ $k ][0] ) );
 	}
@@ -314,7 +332,7 @@ function ukfd_guide_rules( $g ) {
 
 /** Short order phrase for "No ratings or opinions: order is …". */
 function ukfd_guide_order_short( $g ) {
-	$o = array( 'day' => 'cheapest listed day ticket first', 'night' => 'lowest listed night ticket first', 'dist' => 'nearest first', 'az' => 'A–Z by venue name' );
+	$o = array( 'day' => 'cheapest listed day ticket first', 'night' => 'lowest listed night ticket first', 'dist' => 'nearest first', 'az' => 'commercial fisheries first, then A–Z by venue name' ); // 1.5.73
 	return $o[ $g['sort'] ] ?? $o['az'];
 }
 
@@ -327,7 +345,7 @@ function ukfd_guide_order_text( $g ) {
 		case 'dist':
 			return 'Nearest first (straight-line distance to the venue’s map pin).';
 	}
-	return 'A–Z by venue name.';
+	return 'Commercial fisheries first, then A–Z by venue name.'; // 1.5.73 COMMERCIALS-FIRST
 }
 
 /** Intro sentence: counts and facts only. */
@@ -347,6 +365,23 @@ function ukfd_guide_intro( $g ) {
 				: sprintf( 'We list %d day ticket carp venues %s.', $n, $a );
 		case 'city-fac':
 			return sprintf( 'We list %d carp waters with toilets and parking %s.', $n, $a );
+	}
+	if ( isset( $g['f']['stay'] ) ) { // 1.5.73: accommodation guide, with a count per type
+		global $wpdb;
+		$cnt = array();
+		if ( $g['ids'] ) {
+			foreach ( $wpdb->get_results( 'SELECT post_id, accommodation_types FROM ' . ukfd_table() . ' WHERE post_id IN (' . implode( ',', array_map( 'intval', $g['ids'] ) ) . ')', ARRAY_A ) as $r ) {
+				foreach ( ukfd_stay_type_labels( $r ) as $l ) {
+					$cnt[ $l ] = ( $cnt[ $l ] ?? 0 ) + 1;
+				}
+			}
+		}
+		arsort( $cnt );
+		$parts = array();
+		foreach ( $cnt as $l => $k ) {
+			$parts[] = strtolower( $l ) . ' ' . number_format_i18n( $k );
+		}
+		return sprintf( 'We list %s carp %s where the venue says you can stay on site, for a carp fishing holiday or a night or two by the lake. By type: %s (some venues have more than one).', number_format_i18n( $n ), 1 === $n ? 'venue' : 'venues', implode( ', ', $parts ) );
 	}
 	return sprintf( 'We list %s %s.', number_format_i18n( $n ), $g['what'] );
 }
@@ -478,7 +513,7 @@ add_action( 'wp', function () {
 			}
 			$name = $g['title'];
 		}
-		$list = array( '@context' => 'https://schema.org', '@type' => 'ItemList', 'name' => $name, 'url' => $url, 'numberOfItems' => count( $items ), 'itemListOrder' => 'index' !== $cur && 'az' === ukfd_guides()[ $cur ]['sort'] ? 'https://schema.org/ItemListOrderAscending' : 'https://schema.org/ItemListUnordered', 'itemListElement' => $items );
+		$list = array( '@context' => 'https://schema.org', '@type' => 'ItemList', 'name' => $name, 'url' => $url, 'numberOfItems' => count( $items ), 'itemListOrder' => 'https://schema.org/ItemListUnordered', 'itemListElement' => $items ); // 1.5.73: A–Z guides list commercial fisheries first, so not strictly ascending
 		if ( 'index' !== $cur && 'az' !== ukfd_guides()[ $cur ]['sort'] ) {
 			$list['itemListOrder'] = 'https://schema.org/ItemListOrderAscending'; // ascending price or distance
 		}
@@ -514,7 +549,7 @@ function ukfd_render_guide( $slug ) {
 		$rows[ (int) $r['post_id'] ] = $r;
 	}
 	$geo = ! empty( $g['geo'] );
-	$ctx = array( 'f' => array_intersect_key( $g['f'], array_flip( array( 'fac', 'acc' ) ) ), 'loc' => $geo, 'lat' => $geo ? $g['geo'][0] : null, 'lon' => $geo ? $g['geo'][1] : null, 'dist' => $geo ? $g['geo'][2] : 0 );
+	$ctx = array( 'f' => array_intersect_key( $g['f'], array_flip( array( 'fac', 'acc' ) ) ), 'stay_types' => isset( $g['f']['stay'] ), 'loc' => $geo, 'lat' => $geo ? $g['geo'][0] : null, 'lon' => $geo ? $g['geo'][1] : null, 'dist' => $geo ? $g['geo'][2] : 0 );
 	$cards = '';
 	$pnum  = array();
 	$n     = 0;

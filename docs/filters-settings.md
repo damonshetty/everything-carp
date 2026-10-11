@@ -18,8 +18,15 @@ Saving clears the site's cached counts (same as saving a venue), so changes show
 ## Trout (default)
 - Hidden at launch: **Species > Trout** and **Venue type > Trout fishery** are not offered in the filter panel or as smart-search filters (typing "trout" still finds trout venues as a normal keyword search).
 - To show them again: Settings > Filters, untick Hidden on those two rows, Save.
-- Not covered by this page (still visible): the **Trout** link in the main menu and the Trout tile on the homepage. Ask if those should go too.
+- Theme 1.5.73 (Damon 11 Oct 2026): the **Trout** link in the main menu, the Trout tile under "Browse by type" and the Trout shortcut chip under the homepage search box are removed in code (`inc/render.php`, commented lines to add back). Trout venues stay in the database and in results.
 
 ## Deploys
 - These settings live in the **live database** (option `ukfd_filter_settings`), so code deploys never overwrite them, and a local DB is never pushed over live (see deploy-and-edit-rules.md).
 - If no settings have ever been saved, the code defaults apply (Trout hidden).
+
+## Sort order: commercial fisheries first (theme 1.5.73)
+- Default order on /places/, category pages, county/town pages, searches and the homepage "Recently checked" cards: **commercial fisheries first** (venue type "Commercial fishery"), then A–Z, or nearest first when a place/postcode is searched.
+- Keyword searches (a venue name) keep "Best match": name matches stay on top; commercials come first inside each match level.
+- If a visitor picks a sort (Name A–Z, Distance, Cheapest day ticket, Recently updated), that order is kept; commercials first only breaks ties (same price).
+- Closed venues, syndicates and clubs not taking members are not moved up.
+- Which venues count as commercial comes from each venue's **Venue type** field. This is in code, not on the Filters page.

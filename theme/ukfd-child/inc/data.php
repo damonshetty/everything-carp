@@ -33,12 +33,14 @@ function ukfd_flush_cache() {
 	delete_transient( 'ukfd_home_data' );
 	delete_transient( 'ukfd_home_data_v2' );
 	delete_transient( 'ukfd_home_data_v3' );
+	delete_transient( 'ukfd_home_data_v4' ); // 1.5.73
 	delete_transient( 'ukfd_map_points' );
 	delete_transient( 'ukfd_map_points_v2' );
 	delete_transient( 'ukfd_club_groups_v1' ); // 1.5.28 CLUB-ALSO
 	delete_transient( 'ukfd_club_sidx_v1' ); // 1.5.47 CLUB-SEARCH
 	delete_transient( 'ukfd_sidx_sig' );
 	delete_transient( 'ukfd_guides_v1' ); // 1.5.68 GUIDES
+	delete_transient( 'ukfd_commercial_ids_v1' ); // 1.5.73 COMMERCIALS-FIRST
 }
 
 function ukfd_term_id( $slug, $tax = 'gd_placecategory' ) {
@@ -61,7 +63,7 @@ function ukfd_night_where( $a ) {
 }
 
 function ukfd_home_data() {
-	$cached = get_transient( 'ukfd_home_data_v3' );
+	$cached = get_transient( 'ukfd_home_data_v4' );
 	if ( is_array( $cached ) ) {
 		return $cached;
 	}
@@ -113,15 +115,15 @@ function ukfd_home_data() {
 			continue; // nor are club waters that are not taking new members
 		}
 		$seen[ $r['venue_type'] ] = 1;
-		$recent[]                 = $r;
-		if ( count( $recent ) === 3 ) {
-			break;
-		}
+		$recent[]                 = $r; // 1.5.73: one per type across all types (was: stop at 3), then pick below
 	}
-	$d['recent'] = $recent;
+	// 1.5.73 COMMERCIALS-FIRST: the most recently checked commercial fishery is always the first card, then the next
+	// two most recently checked venues of other types (stable sort keeps their order).
+	usort( $recent, function ( $a, $b ) { return (int) ( 'commercial_fishery' !== $a['venue_type'] ) <=> (int) ( 'commercial_fishery' !== $b['venue_type'] ); } );
+	$d['recent'] = array_slice( $recent, 0, 3 );
 	// 1.5.59: same live nation counts as hub uf-nations strip (snapshot with this cache).
 	$d['nations'] = function_exists( 'ukfd_country_counts' ) ? ukfd_country_counts() : array();
-	set_transient( 'ukfd_home_data_v3', $d, 12 * HOUR_IN_SECONDS );
+	set_transient( 'ukfd_home_data_v4', $d, 12 * HOUR_IN_SECONDS );
 	return $d;
 }
 

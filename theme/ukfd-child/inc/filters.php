@@ -21,6 +21,7 @@
  *   ?type=club | ?type=club,trout | ?type[]=club&type[]=trout
  *                          venue type = GeoDirectory category (several types = any of them)
  *   ?sort_by=az | post_modified_desc | distance_asc   (GeoDirectory sort keys)
+ *   ?sort_by=commercial    (1.5.73) commercial fisheries first, then A–Z or nearest (the default; see COMMERCIALS-FIRST below)
  *   ?sort_by=price_asc     cheapest adult day ticket first (lowest of day_per_angler / day_1rod..3rod); no price last (1.5.10)
  */
 defined( 'ABSPATH' ) || exit;
@@ -97,7 +98,7 @@ function ukfd_acc_map_code() {
 	);
 }
 function ukfd_sort_options( $located, $keyword ) {
-	$o = array();
+	$o = array( 'commercial' => 'Commercial fisheries first' ); // 1.5.73 COMMERCIALS-FIRST (default unless a keyword is searched)
 	if ( $located ) {
 		$o['distance_asc'] = 'Distance';
 	}
@@ -345,7 +346,7 @@ function ukfd_geocode( $q ) {
 /** Only allow known sort keys; default to name A–Z when there is no location or keyword. */
 add_action( 'parse_request', function ( $wp ) {
 	if ( isset( $_REQUEST['sort_by'] ) ) {
-		$ok = array( 'az', 'post_modified_desc', 'distance_asc', 'search_best', 'price_asc' );
+		$ok = array( 'commercial', 'az', 'post_modified_desc', 'distance_asc', 'search_best', 'price_asc' ); // 1.5.73: + commercial
 		if ( ! in_array( $_REQUEST['sort_by'], $ok, true ) ) {
 			unset( $_REQUEST['sort_by'], $_GET['sort_by'] );
 		}
@@ -491,11 +492,101 @@ function ukfd_price_sort_orderby( $orderby, $q ) {
 		$m[] = 'IF(' . ukfd_day_col_sql( $t, $k ) . ' > 0, ' . ukfd_day_col_sql( $t, $k ) . ', 999999)'; // 1.5.68: not Straid's family session
 	}
 	$min = "IF(IFNULL({$t}.club_or_owner, '') LIKE 'DAERA Public Angling Estate%', 999999, LEAST(" . implode( ', ', $m ) . '))'; // 1.5.55: a DAERA 3-day permit is not a day ticket
-	return "({$min} >= 999999) ASC, {$min} ASC, {$wpdb->posts}.post_title ASC";
+	$rank = ukfd_commercial_rank_sql( "{$wpdb->posts}.ID" ); // 1.5.73: same price = commercial fisheries first
+	return "({$min} >= 999999) ASC, {$min} ASC, " . ( '' !== $rank ? "{$rank} ASC, " : '' ) . "{$wpdb->posts}.post_title ASC";
 }
 // GeoDirectory's pre_get_posts calls remove_all_filters( 'posts_orderby' ), so attach after it has set up its own.
 add_action( 'geodir_after_pre_get_posts', function ( $q ) {
 	if ( ! has_filter( 'posts_orderby', 'ukfd_price_sort_orderby' ) ) {
 		add_filter( 'posts_orderby', 'ukfd_price_sort_orderby', 50, 2 );
+	}
+} );
+
+/*
+ * 1.5.73 COMMERCIALS-FIRST (Damon/Daniel 11 Oct 2026): commercial fisheries are listed first in the default order of
+ * every venue list. "Commercial fishery" = venue_type commercial_fishery (the venue page's "Commercial fishery" label),
+ * not the broader coarse-fishery category. Venues we list as fully closed, syndicates, residents-only waters and clubs
+ * not taking members are not lifted (same rule as the guides and the homepage cards); they keep their normal place.
+ *  - /places/, category/tag pages, /search/ without a keyword: new default sort "Commercial fisheries first"
+ *    (sort_by=commercial or no sort_by): commercials first, then A–Z, or nearest first when a location is searched
+ *    (venues in the typed town still come before others inside each group, ukfd_sp_town_first).
+ *  - Keyword searches keep "Best match" as the default: name matches stay on top; inside each match level commercials come first.
+ *  - Sorts the visitor picks (Name A–Z, Distance, Cheapest day ticket, Recently updated) keep their order;
+ *    commercials first only breaks ties (e.g. two venues at the same price).
+ */
+function ukfd_commercial_ids() {
+	static $ids = null;
+	if ( null !== $ids ) {
+		return $ids;
+	}
+	$c = get_transient( 'ukfd_commercial_ids_v1' );
+	if ( is_array( $c ) ) {
+		return $ids = $c;
+	}
+	global $wpdb;
+	$ids = array();
+	foreach ( $wpdb->get_results( 'SELECT d.*, p.post_title, p.post_content FROM ' . ukfd_join() . " WHERE d.venue_type = 'commercial_fishery'", ARRAY_A ) as $r ) {
+		$ci = ukfd_closure_info( $r );
+		if ( ( $ci && 'full' === $ci['scope'] ) || ukfd_membership_status( $r ) ) {
+			continue;
+		}
+		$ids[] = (int) $r['post_id'];
+	}
+	sort( $ids );
+	set_transient( 'ukfd_commercial_ids_v1', $ids, 12 * HOUR_IN_SECONDS );
+	return $ids;
+}
+function ukfd_is_commercial_first( $id ) {
+	static $set = null;
+	if ( null === $set ) {
+		$set = array_flip( ukfd_commercial_ids() );
+	}
+	return isset( $set[ (int) $id ] );
+}
+/** SQL rank (0 = commercial, 1 = other) for an ID column, or '' when there are none. */
+function ukfd_commercial_rank_sql( $idcol ) {
+	$ids = ukfd_commercial_ids();
+	return $ids ? "CASE WHEN {$idcol} IN (" . implode( ',', $ids ) . ') THEN 0 ELSE 1 END' : '';
+}
+/** Sort mode of the current listing request: 'first' (commercials first), 'tie' (tie-break only) or '' (none). */
+function ukfd_commercial_mode() {
+	return (string) ( $GLOBALS['ukfd_commercial_mode'] ?? '' );
+}
+// Runs after the sort_by checks above (priority 1): decide the mode and give GeoDirectory its own key for the second-level order.
+add_action( 'parse_request', function () {
+	if ( is_admin() ) {
+		return;
+	}
+	$req     = sanitize_key( $_GET['sort_by'] ?? '' );
+	$located = ! empty( $_REQUEST['sgeo_lat'] ) && ! empty( $_REQUEST['sgeo_lon'] );
+	$keyword = isset( $_REQUEST['s'] ) && '' !== trim( (string) $_REQUEST['s'] );
+	if ( 'commercial' === $req || ( '' === $req && ( $located || ! $keyword ) ) ) {
+		$GLOBALS['ukfd_commercial_mode'] = 'first';
+		$_REQUEST['sort_by']             = $located ? 'distance_asc' : ( $keyword ? 'search_best' : 'az' );
+	} else {
+		$GLOBALS['ukfd_commercial_mode'] = 'tie';
+	}
+}, 2 );
+function ukfd_commercial_orderby( $orderby, $q ) {
+	if ( is_admin() || ! $q->is_main_query() ) {
+		return $orderby;
+	}
+	global $wpdb;
+	$rank = ukfd_commercial_rank_sql( "{$wpdb->posts}.ID" );
+	$mode = ukfd_commercial_mode();
+	if ( '' === $rank || '' === $mode || 'price_asc' === sanitize_key( $_GET['sort_by'] ?? '' ) ) {
+		return $orderby; // the price sort adds its own tie-break
+	}
+	if ( 'search_best' === ( $_REQUEST['sort_by'] ?? '' ) && ! empty( $GLOBALS['ukfd_kw_tier_done'] ) ) {
+		return $orderby; // keyword tiers already put commercials first inside each tier
+	}
+	if ( 'first' === $mode ) {
+		return "{$rank} ASC" . ( '' !== trim( $orderby ) ? ', ' . $orderby : '' );
+	}
+	return '' !== trim( $orderby ) ? $orderby . ", {$rank} ASC" : $orderby;
+}
+add_action( 'geodir_after_pre_get_posts', function () {
+	if ( ! has_filter( 'posts_orderby', 'ukfd_commercial_orderby' ) ) {
+		add_filter( 'posts_orderby', 'ukfd_commercial_orderby', 40, 2 );
 	}
 } );

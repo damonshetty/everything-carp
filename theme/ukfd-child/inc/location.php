@@ -111,15 +111,17 @@ function ukfd_lm_place_from_global() {
 	);
 }
 
-/** Published venue IDs for the current location hub (ordered by title). */
+/** Published venue IDs for the current location hub (1.5.73: commercial fisheries first, then by title). */
 function ukfd_location_venue_ids( $loc ) {
 	global $wpdb;
-	$t = ukfd_table();
+	$t  = ukfd_table();
+	$cr = ukfd_commercial_rank_sql( 'd.post_id' );
+	$ob = ( '' !== $cr ? $cr . ' ASC, ' : '' ) . 'p.post_title ASC';
 	if ( 'city' === $loc['type'] && '' !== $loc['city'] ) {
 		return array_map( 'intval', (array) $wpdb->get_col( $wpdb->prepare(
 			"SELECT d.post_id FROM {$t} d JOIN {$wpdb->posts} p ON p.ID = d.post_id
 			 WHERE d.post_status = 'publish' AND p.post_status = 'publish' AND d.country = %s AND d.region = %s AND d.city = %s
-			 ORDER BY p.post_title ASC",
+			 ORDER BY {$ob}",
 			$loc['country'],
 			$loc['region'],
 			$loc['city']
@@ -129,14 +131,14 @@ function ukfd_location_venue_ids( $loc ) {
 		return array_map( 'intval', (array) $wpdb->get_col( $wpdb->prepare(
 			"SELECT d.post_id FROM {$t} d JOIN {$wpdb->posts} p ON p.ID = d.post_id
 			 WHERE d.post_status = 'publish' AND p.post_status = 'publish' AND d.country = %s
-			 ORDER BY p.post_title ASC",
+			 ORDER BY {$ob}",
 			$loc['country']
 		) ) );
 	}
 	return array_map( 'intval', (array) $wpdb->get_col( $wpdb->prepare(
 		"SELECT d.post_id FROM {$t} d JOIN {$wpdb->posts} p ON p.ID = d.post_id
 		 WHERE d.post_status = 'publish' AND p.post_status = 'publish' AND d.country = %s AND d.region = %s
-		 ORDER BY p.post_title ASC",
+		 ORDER BY {$ob}",
 		$loc['country'],
 		$loc['region']
 	) ) );
