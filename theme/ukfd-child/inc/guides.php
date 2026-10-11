@@ -142,6 +142,18 @@ function ukfd_guide_defs() {
 		'what'  => 'carp venues that say they have lodges on site',
 		'sort'  => 'day',
 	);
+	// 1.5.75 (Damon 11 Oct 2026, "we need cabins and lodges during winter"): a roof over your head on site, not tents
+	// or caravans. Stored accommodation_types has lodges (the venue's own source says lodges, log cabins, cabins, pods or
+	// huts) OR cottages (holiday cottages / lets). Winter opening of the lodges is NOT a stored field yet (close_season is
+	// blank for almost all of them), so the guide does not claim winter availability; see docs and the rule line.
+	$d['carp-fishing-lodges-cabins-cottages'] = array(
+		'group' => 'feature',
+		'title' => 'Carp fishing with lodges, cabins or cottages on site',
+		'f'     => array( 'species' => 'carp' ),
+		'extra' => 'roof',
+		'what'  => 'carp venues that say they have lodges, cabins or holiday cottages on site',
+		'sort'  => 'az',
+	);
 	// Not in the starter set (too long for one page without pagination; split by region first if Damon wants them):
 	// specimen carp waters with day tickets (137 venues), carp venues you can book online (88 venues).
 	return $d;
@@ -151,6 +163,12 @@ function ukfd_guide_defs() {
 function ukfd_guide_noclose_sql( $t ) {
 	return " AND {$t}.close_season REGEXP '^(there is )?no close(d)? season( on our stillwaters)?( *[.;(]| *$)|^(lakes )?open all year'"
 		. " AND {$t}.close_season NOT REGEXP 'close(d)? (from )?(march|15)'"; // e.g. "No Close Season Fishing - CLOSED March 15th - June 15th" means the opposite
+}
+
+/** SQL for the "roof" feature (1.5.75): accommodation_types includes lodges OR cottages (same stored words as ?acc=). */
+function ukfd_guide_roof_sql( $t ) {
+	$n = "REPLACE(LOWER({$t}.accommodation_types), ' ', '')";
+	return " AND ( FIND_IN_SET('lodges', {$n}) OR FIND_IN_SET('cottages', {$n}) )";
 }
 
 /** Night ticket price shown on the card (same order as ukfd_price_rows: 24h, night, 48h), or null. */
@@ -173,6 +191,9 @@ function ukfd_guide_run( $def ) {
 	}
 	if ( 'noclose' === ( $def['extra'] ?? '' ) ) {
 		$where .= ukfd_guide_noclose_sql( $t );
+	}
+	if ( 'roof' === ( $def['extra'] ?? '' ) ) {
+		$where .= ukfd_guide_roof_sql( $t );
 	}
 	$dsql = '0';
 	if ( ! empty( $def['geo'] ) ) {
@@ -316,6 +337,9 @@ function ukfd_guide_rules( $g ) {
 	if ( ! empty( $f['fac'] ) ) {
 		$r[] = 'Toilets and parking are both recorded as available at the venue.';
 	}
+	if ( 'roof' === ( $g['extra'] ?? '' ) ) { // 1.5.75
+		$r[] = 'The venue’s own website or official source says it has lodges, log cabins, cabins, pods or huts, or a holiday cottage or let, on site. Tents, caravans and pitches on their own do not count (see the accommodation guide for those).';
+	}
 	if ( 'noclose' === ( $g['extra'] ?? '' ) ) {
 		$r[] = 'The venue’s own close-season wording says there is no close season or that it is open all year (for stillwaters; river stretches can differ).';
 	}
@@ -366,7 +390,7 @@ function ukfd_guide_intro( $g ) {
 		case 'city-fac':
 			return sprintf( 'We list %d carp waters with toilets and parking %s.', $n, $a );
 	}
-	if ( isset( $g['f']['stay'] ) ) { // 1.5.73: accommodation guide, with a count per type
+	if ( isset( $g['f']['stay'] ) || 'roof' === ( $g['extra'] ?? '' ) ) { // 1.5.73: accommodation guides, with a count per type
 		global $wpdb;
 		$cnt = array();
 		if ( $g['ids'] ) {
@@ -380,6 +404,14 @@ function ukfd_guide_intro( $g ) {
 		$parts = array();
 		foreach ( $cnt as $l => $k ) {
 			$parts[] = strtolower( $l ) . ' ' . number_format_i18n( $k );
+		}
+		if ( 'roof' === ( $g['extra'] ?? '' ) ) { // 1.5.75: lodge / cabin / cottage counts only, plus the winter caveat
+			$cnt = array_intersect_key( $cnt, array_flip( array( 'Lodges', 'Cottages' ) ) );
+			$parts = array();
+			foreach ( $cnt as $l => $k ) {
+				$parts[] = ( 'Lodges' === $l ? 'lodges, cabins or pods' : 'holiday cottages or lets' ) . ' ' . number_format_i18n( $k );
+			}
+			return sprintf( 'We list %s carp %s where the venue says you can stay in a lodge, cabin or cottage on site. By type: %s (some venues have both). We have not yet checked which venues let their lodges in winter, so ask the venue before booking a winter trip.', number_format_i18n( $n ), 1 === $n ? 'venue' : 'venues', implode( ', ', $parts ) );
 		}
 		return sprintf( 'We list %s carp %s where the venue says you can stay on site, for a carp fishing holiday or a night or two by the lake. By type: %s (some venues have more than one).', number_format_i18n( $n ), 1 === $n ? 'venue' : 'venues', implode( ', ', $parts ) );
 	}
@@ -549,7 +581,7 @@ function ukfd_render_guide( $slug ) {
 		$rows[ (int) $r['post_id'] ] = $r;
 	}
 	$geo = ! empty( $g['geo'] );
-	$ctx = array( 'f' => array_intersect_key( $g['f'], array_flip( array( 'fac', 'acc' ) ) ), 'stay_types' => isset( $g['f']['stay'] ), 'loc' => $geo, 'lat' => $geo ? $g['geo'][0] : null, 'lon' => $geo ? $g['geo'][1] : null, 'dist' => $geo ? $g['geo'][2] : 0 );
+	$ctx = array( 'f' => array_intersect_key( $g['f'], array_flip( array( 'fac', 'acc' ) ) ), 'stay_types' => isset( $g['f']['stay'] ) || 'roof' === ( $g['extra'] ?? '' ), 'loc' => $geo, 'lat' => $geo ? $g['geo'][0] : null, 'lon' => $geo ? $g['geo'][1] : null, 'dist' => $geo ? $g['geo'][2] : 0 );
 	$cards = '';
 	$pnum  = array();
 	$n     = 0;

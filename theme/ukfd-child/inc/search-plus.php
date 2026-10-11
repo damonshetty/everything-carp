@@ -1161,6 +1161,10 @@ function ukfd_sp_stay_guide_note( $c ) {
 	if ( 1 === count( $acc ) && isset( $G[ 'carp-fishing-with-' . $acc[0] ] ) ) {
 		$links[] = '<a href="' . esc_url( ukfd_guides_url( 'carp-fishing-with-' . $acc[0] ) ) . '">' . esc_html( $G[ 'carp-fishing-with-' . $acc[0] ]['title'] ) . '</a>';
 	}
+	// 1.5.75: lodges / cottages asked for, or cabin / winter typed: also link the lodges, cabins or cottages guide.
+	if ( isset( $G['carp-fishing-lodges-cabins-cottages'] ) && ( array_intersect( $acc, array( 'lodges', 'cottages' ) ) || ( '' !== $norm && $hit( array( 'cabin', 'cabins', 'log cabin', 'log cabins', 'winter', 'winter break', 'winter breaks' ) ) ) ) ) {
+		$links[] = '<a href="' . esc_url( ukfd_guides_url( 'carp-fishing-lodges-cabins-cottages' ) ) . '">' . esc_html( $G['carp-fishing-lodges-cabins-cottages']['title'] ) . '</a>';
+	}
 	$h = '<p class="uf-nudge uf-guide-note">Planning a carp fishing holiday? See our guide: ' . implode( ' or ', $links ) . '.';
 	if ( $tub ) {
 		$h .= ' <span class="uf-meta">We don’t check hot tubs yet, so these results are venues whose page mentions one. Our guide lists every carp venue with somewhere to stay on site; ask the venue about a hot tub.</span>';
