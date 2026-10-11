@@ -1159,6 +1159,18 @@ function ukfd_sp_intent_words() {
 	$set( 'acc', 'hookups', array( 'hook up', 'hook ups', 'hookup', 'hookups', 'electric', 'electric hook up', 'electric hook ups' ) );
 	$set( 'acc', 'lodges', array( 'lodge', 'lodges', 'cabin', 'cabins' ) );
 	$set( 'acc', 'cottages', array( 'cottage', 'cottages' ) );
+	// 1.5.72 FILTER-SETTINGS: species added on the Filters page, by their word ("ide"); hidden filters are not applied
+	// from typed words (the word stays a plain keyword, so "trout" still finds trout venues by text).
+	if ( function_exists( 'ukfd_fs_custom_species' ) ) {
+		foreach ( ukfd_fs_custom_species() as $k => $c ) {
+			$set( 'sp', $k, array( ukfd_fz_norm( $c[1] ) ) );
+		}
+		foreach ( $w as $p => $x ) {
+			if ( ukfd_fs_intent_hidden( $x[0], $x[1] ) ) {
+				unset( $w[ $p ] );
+			}
+		}
+	}
 	return $w;
 }
 

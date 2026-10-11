@@ -283,22 +283,22 @@ function ukfd_active_chips( $c ) {
 		$x( ukfd_ticket_options()[ $f['ticket'] ], array( 'ticket' => null ) );
 	}
 	if ( isset( $f['le10'] ) ) {
-		$x( '£10 or less day ticket', array( 'le10' => null ) );
+		$x( ukfd_fs_toggle_label( 'le10' ), array( 'le10' => null ) );
 	}
 	if ( isset( $f['spec'] ) ) {
-		$x( 'Specimen waters', array( 'spec' => null ) );
+		$x( ukfd_fs_toggle_label( 'spec' ), array( 'spec' => null ) );
 	}
 	if ( isset( $f['book'] ) ) {
-		$x( 'Book online', array( 'book' => null ) );
+		$x( ukfd_fs_toggle_label( 'book' ), array( 'book' => null ) );
 	}
 	if ( isset( $f['night'] ) ) {
-		$x( 'Night fishing', array( 'night' => null ) );
+		$x( ukfd_fs_toggle_label( 'night' ), array( 'night' => null ) );
 	}
 	if ( isset( $f['match'] ) ) {
-		$x( 'Matches & comps', array( 'match' => null ) );
+		$x( ukfd_fs_toggle_label( 'match' ), array( 'match' => null ) );
 	}
 	if ( isset( $f['stay'] ) ) {
-		$x( 'Places to stay', array( 'stay' => null ) );
+		$x( ukfd_fs_toggle_label( 'stay' ), array( 'stay' => null ) );
 	}
 	foreach ( $f['acc'] ?? array() as $k ) { // 1.5.50
 		$x( ukfd_acc_map()[ $k ][0], array( 'acc' => implode( ',', array_diff( $f['acc'], array( $k ) ) ) ?: null ) );
@@ -664,6 +664,25 @@ function ukfd_select( $name, $label, $opts, $cur, $any, $short = array(), $xs = 
 	return $h . '</select></label>';
 }
 
+/** 1.5.72: a select for a settings-driven group (heading, labels, order, hidden options from the Filters page). */
+function ukfd_fs_select( $g, $cur ) {
+	$all  = array( 'species' => 'ukfd_species_options', 'ticket' => 'ukfd_ticket_options', 'water' => 'ukfd_water_options' )[ $g ]();
+	$opts = ukfd_fs_visible( $g, $all, '' !== (string) $cur ? array( $cur ) : array() );
+	if ( ! $opts || ( ukfd_fs_section_hidden( $g ) && '' === (string) $cur ) ) {
+		return '';
+	}
+	$h = ukfd_fs_heading( $g );
+	return ukfd_select( $g, $h, $opts, $cur, 'Any ' . ukfd_lcfirst_label( $h ) );
+}
+/** "Ticket type" => "ticket type"; names starting with two capitals ("UK ...") are kept as they are. */
+function ukfd_lcfirst_label( $s ) {
+	return preg_match( '/^\p{Lu}\p{Lu}/u', $s ) ? $s : mb_strtolower( mb_substr( $s, 0, 1 ) ) . mb_substr( $s, 1 );
+}
+/** 1.5.72: a yes/no toggle with its label from the Filters page; left out when hidden, unless it is already on. */
+function ukfd_fs_toggle( $k, $on ) {
+	return ! ukfd_fs_toggle_hidden( $k ) || $on ? ukfd_toggle( $k, ukfd_fs_toggle_label( $k ), $on ) : '';
+}
+
 /** Yes/any filter as a checkbox toggle (ticked = yes). */
 function ukfd_toggle( $name, $label, $on, $any_hidden = false ) {
 	return ( $any_hidden ? '<input type="hidden" name="' . esc_attr( $name ) . '" value="any">' : '' ) .
@@ -735,17 +754,22 @@ function ukfd_render_listings() {
 	$night_term = $c['term'] && 'night-fishing' === $c['term']->slug;
 	$nf    = count( array_intersect( array_keys( $f ), array( 'species', 'ticket', 'water', 'night', 'match', 'stay', 'le10', 'spec', 'book' ) ) ) + count( $f['fac'] ?? array() ) + count( $f['acc'] ?? array() ) + count( $f['type'] ?? array() ) + ( $night_term && ! isset( $f['night'] ) ? 1 : 0 );
 	$types = '';
-	foreach ( ukfd_type_options() as $k => $t ) {
+	// 1.5.72: labels, order and hidden options come from the Filters settings page (inc/filter-settings.php).
+	foreach ( ukfd_fs_visible( 'type', ukfd_type_options(), $f['type'] ?? array() ) as $k => $t ) {
 		$types .= sprintf( '<label class="uf-cb"><input type="checkbox" name="type[]" value="%s"%s> %s</label>', esc_attr( $k ), checked( in_array( $k, $f['type'] ?? array(), true ), true, false ), esc_html( $t ) );
 	}
 	$ntype = count( $f['type'] ?? array() );
 	$facs  = '';
-	foreach ( ukfd_fac_options() as $k => $t ) {
+	foreach ( ukfd_fs_visible( 'fac', ukfd_fac_options(), $f['fac'] ?? array() ) as $k => $t ) {
 		$facs .= sprintf( '<label class="uf-cb"><input type="checkbox" name="fac[]" value="%s"%s> %s</label>', esc_attr( $k ), checked( in_array( $k, $f['fac'] ?? array(), true ), true, false ), esc_html( $t ) );
 	}
-	$facs .= '<p class="uf-note">Places to stay on site</p>'; // 1.5.50: accommodation types confirmed by the venue
-	foreach ( ukfd_acc_map() as $k => $x ) {
-		$facs .= sprintf( '<label class="uf-cb"><input type="checkbox" name="acc[]" value="%s"%s> %s</label>', esc_attr( $k ), checked( in_array( $k, $f['acc'] ?? array(), true ), true, false ), esc_html( $x[0] ) );
+	$facs  = ukfd_fs_section_hidden( 'fac' ) && empty( $f['fac'] ) ? '' : $facs;
+	$accs  = '';
+	foreach ( ukfd_fs_visible( 'acc', ukfd_acc_map(), $f['acc'] ?? array() ) as $k => $x ) {
+		$accs .= sprintf( '<label class="uf-cb"><input type="checkbox" name="acc[]" value="%s"%s> %s</label>', esc_attr( $k ), checked( in_array( $k, $f['acc'] ?? array(), true ), true, false ), esc_html( $x[0] ) );
+	}
+	if ( '' !== $accs && ( ! ukfd_fs_section_hidden( 'acc' ) || ! empty( $f['acc'] ) ) ) {
+		$facs .= '<p class="uf-note">' . esc_html( ukfd_fs_heading( 'acc' ) ) . '</p>' . $accs; // 1.5.50: accommodation types confirmed by the venue
 	}
 	$nfac  = count( $f['fac'] ?? array() ) + count( $f['acc'] ?? array() );
 	$sorts = ukfd_sort_options( $c['loc'], '' !== $c['kw'] );
@@ -773,20 +797,20 @@ function ukfd_render_listings() {
 	$form  = '<form class="uf-filters" method="get" action="' . esc_url( ukfd_listing_base_url() ) . '" data-uf-filters>' . $hidden
 		. '<button type="button" class="uf-fbtn" aria-expanded="false" aria-controls="uf-fpanel">' . ukfd_icon( 'filter' ) . 'Filters' . ( $nf ? ' <b>' . $nf . '</b>' : '' ) . '</button>'
 		. '<div class="uf-fpanel" id="uf-fpanel" role="group" aria-labelledby="uf-fhead"><div class="uf-fhead"><p id="uf-fhead">Filters</p><button type="button" class="uf-fclose">Close<span class="uf-sr"> filters</span></button></div>'
-		. '<details class="uf-dd uf-facd' . ( $ntype ? ' on' : '' ) . '"><summary>Venue type' . ( $ntype ? ' (' . $ntype . ')' : '' ) . '</summary><div class="uf-facl"><p class="uf-note">Tick one or more. Matches the venue category pages.</p>' . $types . '<button type="submit" class="uf-apply-s">Apply</button></div></details>'
-		. ukfd_select( 'species', 'Species', ukfd_species_options(), $f['species'] ?? '', 'Any species' )
-		. ukfd_select( 'ticket', 'Ticket type', ukfd_ticket_options(), $f['ticket'] ?? '', 'Any ticket type' )
-		. ukfd_select( 'water', 'Water type', ukfd_water_options(), $f['water'] ?? '', 'Any water type' )
+		. ( '' !== $types && ( ! ukfd_fs_section_hidden( 'type' ) || $ntype ) ? '<details class="uf-dd uf-facd' . ( $ntype ? ' on' : '' ) . '"><summary>' . esc_html( ukfd_fs_heading( 'type' ) ) . ( $ntype ? ' (' . $ntype . ')' : '' ) . '</summary><div class="uf-facl"><p class="uf-note">Tick one or more. Matches the venue category pages.</p>' . $types . '<button type="submit" class="uf-apply-s">Apply</button></div></details>' : '' )
+		. ukfd_fs_select( 'species', $f['species'] ?? '' )
+		. ukfd_fs_select( 'ticket', $f['ticket'] ?? '' )
+		. ukfd_fs_select( 'water', $f['water'] ?? '' )
 		. '<div class="uf-togs">'
 		// On the night-fishing tag page an unticked box sends night=any (hidden field first; a ticked box overrides it); filters.php redirects that to /places/.
-		. ukfd_toggle( 'night', 'Night fishing', $night_term || isset( $f['night'] ), $night_term )
-		. ukfd_toggle( 'match', 'Matches & comps', isset( $f['match'] ) )
-		. ukfd_toggle( 'stay', 'Places to stay', isset( $f['stay'] ) )
-		. ukfd_toggle( 'le10', '£10 or less day ticket', isset( $f['le10'] ) ) // 1.5.48
-		. ukfd_toggle( 'spec', 'Specimen waters', isset( $f['spec'] ) ) // 1.5.50
-		. ukfd_toggle( 'book', 'Book online', isset( $f['book'] ) )
+		. ( ! ukfd_fs_toggle_hidden( 'night' ) || $night_term || isset( $f['night'] ) ? ukfd_toggle( 'night', ukfd_fs_toggle_label( 'night' ), $night_term || isset( $f['night'] ), $night_term ) : '' )
+		. ukfd_fs_toggle( 'match', isset( $f['match'] ) )
+		. ukfd_fs_toggle( 'stay', isset( $f['stay'] ) )
+		. ukfd_fs_toggle( 'le10', isset( $f['le10'] ) ) // 1.5.48
+		. ukfd_fs_toggle( 'spec', isset( $f['spec'] ) ) // 1.5.50
+		. ukfd_fs_toggle( 'book', isset( $f['book'] ) )
 		. '</div>'
-		. '<details class="uf-dd uf-facd' . ( $nfac ? ' on' : '' ) . '"><summary>Facilities' . ( $nfac ? ' (' . $nfac . ')' : '' ) . '</summary><div class="uf-facl"><p class="uf-note">Only venues where the facility is recorded.</p>' . $facs . '<button type="submit" class="uf-apply-s">Apply</button></div></details>'
+		. ( '' !== $facs ? '<details class="uf-dd uf-facd' . ( $nfac ? ' on' : '' ) . '"><summary>' . esc_html( ukfd_fs_heading( 'fac' ) ) . ( $nfac ? ' (' . $nfac . ')' : '' ) . '</summary><div class="uf-facl"><p class="uf-note">Only venues where the facility is recorded.</p>' . $facs . '<button type="submit" class="uf-apply-s">Apply</button></div></details>' : '' )
 		. $radius
 		. '<div class="uf-factions"><button type="submit" class="uf-apply" data-kw="' . ( '' !== $c['kw'] ? '1' : '' ) . '">' . esc_html( '' !== $c['kw'] ? 'Show venues' : 'Show ' . ukfd_venues( $c['total'] ) ) . '</button>' . $clear . '</div></div>'
 		. '<div class="uf-sortw">' . ukfd_select( 'sort_by', 'Sort by', $sorts, $scur, null, array( 'price_asc' => 'Cheapest' ), array( 'az' => 'A–Z', 'post_modified_desc' => 'Recent', 'search_best' => 'Best', 'price_asc' => 'Cheapest' ) ) . '</div>'

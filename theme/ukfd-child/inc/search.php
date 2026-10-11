@@ -194,6 +194,7 @@ add_action( 'wp_enqueue_scripts', function () {
 	wp_localize_script( 'ukfd-search', 'UKFDS', array(
 		'v'   => $v,
 		'url' => add_query_arg( 'v', $v, rest_url( 'ukfd/v1/search-index' ) ),
+		'hide' => function_exists( 'ukfd_fs_js_hidden' ) ? ukfd_fs_js_hidden() : array(), // 1.5.72: filters hidden on the Filters page
 	) );
 }, 25 );
 

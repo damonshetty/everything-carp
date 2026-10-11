@@ -25,14 +25,30 @@
  */
 defined( 'ABSPATH' ) || exit;
 
+/* 1.5.72: the *_code() lists are the defaults; labels, order, hidden options and added species come from the Filters
+   settings page (inc/filter-settings.php, WP option ukfd_filter_settings). Keys and matching rules stay here. */
 function ukfd_species_options() {
+	return ukfd_fs_apply( 'species', ukfd_species_options_code() );
+}
+function ukfd_species_options_code() {
 	return array( 'carp' => 'Carp', 'tench' => 'Tench', 'bream' => 'Bream', 'roach' => 'Roach', 'perch' => 'Perch', 'pike' => 'Pike', 'rudd' => 'Rudd', 'chub' => 'Chub', 'barbel' => 'Barbel', 'crucian' => 'Crucian carp', 'catfish' => 'Catfish', 'zander' => 'Zander', 'trout' => 'Trout', 'grayling' => 'Grayling' );
 }
 function ukfd_ticket_options() {
+	return ukfd_fs_apply( 'ticket', ukfd_ticket_options_code() );
+}
+function ukfd_ticket_options_code() {
 	return array( 'day' => 'Day ticket (walk-up or pre-book)', 'walk_up' => 'Walk-up', 'prebook' => 'Pre-book', 'members' => 'Members only' );
 }
 /** Venue type filter: URL key => array( label, GeoDirectory category slug ). */
 function ukfd_type_map() {
+	$code = ukfd_type_map_code();
+	$out  = array();
+	foreach ( ukfd_fs_apply( 'type', array_map( function ( $x ) { return $x[0]; }, $code ) ) as $k => $l ) {
+		$out[ $k ] = array( $l, $code[ $k ][1] );
+	}
+	return $out;
+}
+function ukfd_type_map_code() {
 	return array(
 		'commercial' => array( 'Commercial (coarse fishery)', 'coarse-fishery' ),
 		'club'       => array( 'Club water', 'club-water' ),
@@ -48,9 +64,15 @@ function ukfd_type_options() {
 }
 /** Water type filter (water_type field): URL key => label. "mixed" (8 venues: lakes plus river) is not offered. River (1.5.19): 38 venues, same set as ?type=river. */
 function ukfd_water_options() {
+	return ukfd_fs_apply( 'water', ukfd_water_options_code() );
+}
+function ukfd_water_options_code() {
 	return array( 'lake' => 'Lake', 'reservoir' => 'Reservoir', 'pond' => 'Pond', 'canal' => 'Canal', 'river' => 'River' );
 }
 function ukfd_fac_options() {
+	return ukfd_fs_apply( 'fac', ukfd_fac_options_code() );
+}
+function ukfd_fac_options_code() {
 	return array( 'parking' => 'Parking', 'toilets' => 'Toilets', 'cafe' => 'Café / food', 'tackle_shop' => 'Tackle shop', 'bait_on_site' => 'Bait on site', 'tackle_hire' => 'Tackle hire', 'disabled_access' => 'Disabled access', 'showers' => 'Showers', 'dogs' => 'Dogs allowed' ); // 1.5.50: + bait on site, tackle hire
 }
 /**
@@ -58,6 +80,14 @@ function ukfd_fac_options() {
  * ?acc=camping or ?acc[]=camping&acc[]=lodges (every ticked type must be offered).
  */
 function ukfd_acc_map() {
+	$code = ukfd_acc_map_code();
+	$out  = array();
+	foreach ( ukfd_fs_apply( 'acc', array_map( function ( $x ) { return $x[0]; }, $code ) ) as $k => $l ) {
+		$out[ $k ] = array( $l, $code[ $k ][1] );
+	}
+	return $out;
+}
+function ukfd_acc_map_code() {
 	return array(
 		'camping'  => array( 'Camping', 'camping' ),
 		'caravans' => array( 'Caravans', 'caravans' ),
@@ -173,6 +203,10 @@ function ukfd_filter_sql( $f, $t ) {
 	}
 	if ( isset( $f['species'] ) && 'carp' === $f['species'] ) {
 		$where .= ' AND ' . ukfd_carp_where( $t ); // any carp type; crucian-only venues are not carp (same rule as the homepage counts)
+	} elseif ( isset( $f['species'] ) && isset( ukfd_fs_custom_species()[ $f['species'] ] ) ) {
+		// 1.5.72: species added on the Filters settings page: that word in the Species list ("Carp; Ide; Roach").
+		$w      = preg_quote( ukfd_fs_custom_species()[ $f['species'] ][1] );
+		$where .= $wpdb->prepare( " AND LOWER({$t}.species) REGEXP %s", '(^|[^a-z])' . $w . '([^a-z]|$)' );
 	} elseif ( isset( $f['species'] ) ) {
 		$where .= $wpdb->prepare( " AND {$t}.species LIKE %s", '%' . $wpdb->esc_like( $f['species'] ) . '%' );
 	}
