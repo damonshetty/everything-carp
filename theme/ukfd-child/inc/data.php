@@ -42,6 +42,7 @@ function ukfd_flush_cache() {
 	delete_transient( 'ukfd_guides_v1' ); // 1.5.68 GUIDES
 	delete_transient( 'ukfd_commercial_ids_v1' ); // 1.5.73 COMMERCIALS-FIRST
 	delete_transient( 'ukfd_hot_tub_n_v1' ); // 1.5.77 HOT-TUB
+	update_option( 'ukfd_vl_gen', time(), false ); // 1.5.81 [venue_list] caches
 }
 
 function ukfd_term_id( $slug, $tax = 'gd_placecategory' ) {
