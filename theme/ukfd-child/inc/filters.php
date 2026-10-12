@@ -160,6 +160,9 @@ function ukfd_active_filters() {
 	if ( isset( $_GET['stay'] ) && 'yes' === $_GET['stay'] ) {
 		$f['stay'] = 'yes';
 	}
+	if ( isset( $_GET['roof'] ) && 'yes' === $_GET['roof'] ) { // 1.5.79: lodges, cabins or cottages on site (same rule as the guide)
+		$f['roof'] = 'yes';
+	}
 	if ( ( isset( $_GET['le10'] ) && 'yes' === $_GET['le10'] ) || ( isset( $_GET['u10'] ) && 'yes' === $_GET['u10'] ) ) { // 1.5.49: £10 or less day ticket (u10 = the 1.5.48 name)
 		$f['le10'] = 'yes';
 	}
@@ -271,6 +274,10 @@ function ukfd_filter_sql( $f, $t ) {
 	}
 	if ( isset( $f['stay'] ) ) {
 		$where .= " AND {$t}.accommodation_types IS NOT NULL AND {$t}.accommodation_types <> ''"; // places to stay on site, confirmed by the venue
+	}
+	if ( isset( $f['roof'] ) ) { // 1.5.79: lodges OR cottages, the Lodges & cabins guide rule (ukfd_guide_roof_sql)
+		$n      = "REPLACE(LOWER({$t}.accommodation_types), ' ', '')";
+		$where .= " AND ( FIND_IN_SET('lodges', {$n}) OR FIND_IN_SET('cottages', {$n}) )";
 	}
 	foreach ( $f['acc'] ?? array() as $k ) { // 1.5.50: e.g. "camping, caravans, hook-ups"
 		if ( 'hottub' === $k ) { // 1.5.77: confirmed by the venue's own website

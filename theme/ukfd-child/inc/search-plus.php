@@ -1091,6 +1091,20 @@ function ukfd_quick_chips( $c = null ) {
 		array( 'walk', 'Walk-up', 'walk_up' === $tk, $c ? ukfd_listing_url( array( 'ticket' => 'walk_up' === $tk ? null : 'walk_up' ) ) : ukfd_places_url( array( 'ticket' => 'walk_up' ) ) ),
 		array( 'card', '£10 or less day ticket', isset( $f['le10'] ), $c ? ukfd_listing_url( array( 'le10' => isset( $f['le10'] ) ? null : 'yes' ) ) : ukfd_places_url( array( 'le10' => 'yes' ) ) ),
 	);
+	// 1.5.79 (Damon 12 Oct 2026: "If I click near me we then do not have the option to click accommodation"): stay chips.
+	// Same filters as the panel and the guides (stay = Accommodation guide rule, roof = Lodges & cabins guide rule,
+	// acc=hottub = verified hot_tub field). ukfd_listing_url keeps every other parameter, so a Near me / postcode search
+	// keeps its coordinates, radius and distance order.
+	$acc = $f['acc'] ?? array();
+	if ( ! ukfd_fs_toggle_hidden( 'stay' ) || isset( $f['stay'] ) ) {
+		$it[] = array( 'bed', 'Accommodation', isset( $f['stay'] ), $c ? ukfd_listing_url( array( 'stay' => isset( $f['stay'] ) ? null : 'yes' ) ) : ukfd_places_url( array( 'stay' => 'yes' ) ) );
+	}
+	$it[] = array( 'cabin', 'Lodges & cabins', isset( $f['roof'] ), $c ? ukfd_listing_url( array( 'roof' => isset( $f['roof'] ) ? null : 'yes' ) ) : ukfd_places_url( array( 'roof' => 'yes' ) ) );
+	if ( isset( ukfd_fs_visible( 'acc', ukfd_acc_map(), $acc )['hottub'] ) ) {
+		$on   = in_array( 'hottub', $acc, true );
+		$na   = $on ? array_diff( $acc, array( 'hottub' ) ) : array_merge( $acc, array( 'hottub' ) );
+		$it[] = array( 'tub', ukfd_acc_map()['hottub'][0], $on, $c ? ukfd_listing_url( array( 'acc' => $na ? implode( ',', $na ) : null ) ) : ukfd_places_url( array( 'acc' => 'hottub' ) ) );
+	}
 	$h = '';
 	foreach ( $it as $x ) {
 		$h .= '<a class="uf-qchip' . ( $x[2] ? ' on' : '' ) . '" href="' . esc_url( $x[3] ) . '"' . ( $x[2] ? ' aria-current="true"' : '' ) . '>' . ukfd_icon( $x[0] ) . '<span>' . esc_html( $x[1] ) . '</span>' . ( $x[2] ? '<span class="uf-sr"> (on, select to turn off)</span><span class="x" aria-hidden="true">✓</span>' : '' ) . '</a>';
