@@ -1096,20 +1096,58 @@ function ukfd_quick_chips( $c = null ) {
 	// acc=hottub = verified hot_tub field). ukfd_listing_url keeps every other parameter, so a Near me / postcode search
 	// keeps its coordinates, radius and distance order.
 	$acc = $f['acc'] ?? array();
+	// 1.5.80: each stay chip shows how many of the current results match (same location, radius, keyword and filters,
+	// because it counts within $c['ids']); a chip with 0 is hidden unless it is already on (so it can be removed).
+	$n   = ukfd_stay_chip_counts( $c );
+	$stay_items = array();
 	if ( ! ukfd_fs_toggle_hidden( 'stay' ) || isset( $f['stay'] ) ) {
-		$it[] = array( 'bed', 'Accommodation', isset( $f['stay'] ), $c ? ukfd_listing_url( array( 'stay' => isset( $f['stay'] ) ? null : 'yes' ) ) : ukfd_places_url( array( 'stay' => 'yes' ) ) );
+		$stay_items[] = array( 'stay', 'bed', 'Accommodation', isset( $f['stay'] ), $c ? ukfd_listing_url( array( 'stay' => isset( $f['stay'] ) ? null : 'yes' ) ) : ukfd_places_url( array( 'stay' => 'yes' ) ) );
 	}
-	$it[] = array( 'cabin', 'Lodges & cabins', isset( $f['roof'] ), $c ? ukfd_listing_url( array( 'roof' => isset( $f['roof'] ) ? null : 'yes' ) ) : ukfd_places_url( array( 'roof' => 'yes' ) ) );
+	$stay_items[] = array( 'roof', 'cabin', 'Lodges & cabins', isset( $f['roof'] ), $c ? ukfd_listing_url( array( 'roof' => isset( $f['roof'] ) ? null : 'yes' ) ) : ukfd_places_url( array( 'roof' => 'yes' ) ) );
 	if ( isset( ukfd_fs_visible( 'acc', ukfd_acc_map(), $acc )['hottub'] ) ) {
 		$on   = in_array( 'hottub', $acc, true );
 		$na   = $on ? array_diff( $acc, array( 'hottub' ) ) : array_merge( $acc, array( 'hottub' ) );
-		$it[] = array( 'tub', ukfd_acc_map()['hottub'][0], $on, $c ? ukfd_listing_url( array( 'acc' => $na ? implode( ',', $na ) : null ) ) : ukfd_places_url( array( 'acc' => 'hottub' ) ) );
+		$stay_items[] = array( 'tub', 'tub', ukfd_acc_map()['hottub'][0], $on, $c ? ukfd_listing_url( array( 'acc' => $na ? implode( ',', $na ) : null ) ) : ukfd_places_url( array( 'acc' => 'hottub' ) ) );
+	}
+	foreach ( $stay_items as $y ) {
+		if ( null === $n ) { // no result set (e.g. homepage use): plain chip
+			$it[] = array( $y[1], $y[2], $y[3], $y[4] );
+		} elseif ( $y[3] || $n[ $y[0] ] > 0 ) {
+			$it[] = array( $y[1], $y[2] . ' (' . number_format_i18n( $n[ $y[0] ] ) . ')', $y[3], $y[4] );
+		}
 	}
 	$h = '';
 	foreach ( $it as $x ) {
 		$h .= '<a class="uf-qchip' . ( $x[2] ? ' on' : '' ) . '" href="' . esc_url( $x[3] ) . '"' . ( $x[2] ? ' aria-current="true"' : '' ) . '>' . ukfd_icon( $x[0] ) . '<span>' . esc_html( $x[1] ) . '</span>' . ( $x[2] ? '<span class="uf-sr"> (on, select to turn off)</span><span class="x" aria-hidden="true">✓</span>' : '' ) . '</a>';
 	}
 	return '<nav class="uf-qchips" aria-label="Quick filters">' . $h . '</nav>';
+}
+
+/**
+ * 1.5.80: counts for the Accommodation / Lodges & cabins / Hot tub chips within the current result ids (one SUM query,
+ * same rules as ukfd_filter_sql; cached 10 minutes by the id list). Null when there is no result set.
+ */
+function ukfd_stay_chip_counts( $c ) {
+	if ( ! $c || ! isset( $c['ids'] ) ) {
+		return null;
+	}
+	$ids = array_map( 'intval', (array) $c['ids'] );
+	if ( ! $ids ) {
+		return array( 'stay' => 0, 'roof' => 0, 'tub' => 0 );
+	}
+	sort( $ids );
+	$key = 'ukfd_scc_' . md5( implode( ',', $ids ) );
+	$n   = get_transient( $key );
+	if ( is_array( $n ) ) {
+		return $n;
+	}
+	global $wpdb;
+	$t   = ukfd_table();
+	$a   = "REPLACE(LOWER(accommodation_types), ' ', '')";
+	$row = $wpdb->get_row( "SELECT SUM(accommodation_types IS NOT NULL AND accommodation_types <> '') AS stay, SUM(FIND_IN_SET('lodges', {$a}) > 0 OR FIND_IN_SET('cottages', {$a}) > 0) AS roof, SUM(LOWER(IFNULL(hot_tub, '')) = 'yes') AS tub FROM {$t} WHERE post_id IN (" . implode( ',', $ids ) . ')', ARRAY_A ); // phpcs:ignore -- ints only
+	$n   = array( 'stay' => (int) ( $row['stay'] ?? 0 ), 'roof' => (int) ( $row['roof'] ?? 0 ), 'tub' => (int) ( $row['tub'] ?? 0 ) );
+	set_transient( $key, $n, 10 * MINUTE_IN_SECONDS );
+	return $n;
 }
 
 /* ---------- 7b. Places to stay wording + accommodation guide link (1.5.74, Damon 11 Oct 2026) ---------- */
