@@ -319,13 +319,17 @@ add_action( 'wp_head', function () {
 		'og:title'       => html_entity_decode( $t, ENT_QUOTES ),
 		'og:description' => $d,
 		'og:url'         => $u,
+		'og:image'       => UKFD_URI . '/assets/img/social-share-1200x630.jpg', // 1.5.83 LOGO
+		'og:image:width' => '1200',
+		'og:image:height' => '630',
+		'og:image:alt'   => 'Everything Carp',
 	);
 	foreach ( $m as $k => $v ) {
 		if ( '' !== (string) $v ) {
 			printf( '<meta property="%s" content="%s">' . "\n", esc_attr( $k ), esc_attr( $v ) );
 		}
 	}
-	echo '<meta name="twitter:card" content="summary">' . "\n";
+	echo '<meta name="twitter:card" content="summary_large_image">' . "\n";
 }, 6 );
 
 /* ---------------- /llms.txt ---------------- */

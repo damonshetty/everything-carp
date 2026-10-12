@@ -53,7 +53,7 @@ function ukfd_render_header() {
 	?>
 <div class="uf-hdr <?php echo $over ? 'is-over' : 'is-bar'; ?>">
 	<div class="uf-wrap uf-hdr-in">
-		<a class="uf-brand" href="<?php echo esc_url( home_url( '/' ) ); ?>"><img class="uf-logo" src="<?php echo ukfd_img( 'logo-96.webp' ); ?>" srcset="<?php echo ukfd_img( 'logo-48.webp' ); ?> 48w, <?php echo ukfd_img( 'logo-96.webp' ); ?> 96w" sizes="56px" width="56" height="56" alt=""><span><?php echo esc_html( ukfd_site_name() ); ?></span></a>
+		<a class="uf-brand" href="<?php echo esc_url( home_url( '/' ) ); ?>"><img class="ec-logo" src="<?php echo ukfd_img( 'ec-logo-h94.webp' ); ?>" srcset="<?php echo ukfd_img( 'ec-logo-h47.webp' ); ?> 240w, <?php echo ukfd_img( 'ec-logo-h94.webp' ); ?> 481w" sizes="(max-width: 640px) 163px, 235px" width="240" height="47" alt="Everything Carp"></a>
 		<nav class="uf-nav" aria-label="Main"><ul><?php echo $items; // phpcs:ignore ?></ul></nav>
 		<a class="uf-svd<?php echo is_page( 'saved' ) ? ' is-on' : ''; ?>" href="<?php echo esc_url( home_url( '/saved/' ) ); ?>" data-uf-savedlink<?php echo is_page( 'saved' ) ? ' aria-current="page"' : ''; ?>><?php echo ukfd_tool_icon( 'heart' ); // phpcs:ignore ?><span class="uf-sr">My saved venues</span><span class="uf-svdn" data-uf-savedn hidden></span></a>
 		<div class="uf-acts"><?php echo $acct . $add; // phpcs:ignore ?></div>
@@ -83,7 +83,7 @@ function ukfd_render_footer() {
 	?>
 <footer class="uf-foot">
 	<div class="uf-wrap uf-fin">
-		<a class="uf-brand uf-fb" href="<?php echo esc_url( home_url( '/' ) ); ?>"><img class="uf-logo" src="<?php echo ukfd_img( 'logo-96.webp' ); ?>" width="42" height="42" alt="" loading="lazy"><span><?php echo esc_html( ukfd_site_name() ); ?></span></a>
+		<a class="uf-brand uf-fb" href="<?php echo esc_url( home_url( '/' ) ); ?>"><img class="ec-logo" src="<?php echo ukfd_img( 'ec-logo-h94.webp' ); ?>" srcset="<?php echo ukfd_img( 'ec-logo-h47.webp' ); ?> 240w, <?php echo ukfd_img( 'ec-logo-h94.webp' ); ?> 481w" sizes="(max-width: 640px) 163px, 235px" width="240" height="47" alt="Everything Carp" loading="lazy"></a>
 		<nav aria-label="Footer"><?php echo ukfd_footer_link( 'About', 'about' ); ?><a href="<?php echo esc_url( $L['add'] ); ?>">Add a venue</a><?php echo ukfd_footer_link( 'Contact', 'contact' ) . ukfd_footer_link( 'Privacy', 'privacy-policy' ) . ukfd_footer_link( 'Terms', 'terms-and-conditions' ) . ukfd_footer_link( 'Rod licence', 'rod-licence' ); ?><a href="<?php echo esc_url( home_url( '/guides/' ) ); ?>">Guides</a><a href="<?php echo esc_url( home_url( '/privacy-policy/' ) ); ?>#analytics" data-ukfd-cc-open hidden>Cookie settings</a></nav><?php /* 1.5.33: shown and wired by the consent banner (mu-plugins/ukfd-iawp-privacy.php) */ ?>
 		<p class="uf-osm">Map data © <a href="https://www.openstreetmap.org/copyright" rel="noopener">OpenStreetMap contributors</a></p>
 	</div>

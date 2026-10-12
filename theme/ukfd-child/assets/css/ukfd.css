@@ -1441,3 +1441,10 @@ body.uf-hascbar .uf-foot{padding-bottom:90px}
 .uf-doc-body .uf-vlist .uf-btn{text-decoration:none;color:#fff}
 @media (max-width:600px){.uf-doc-body .uf-vlist .uf-row h2{font-size:19px}}
 .uf-vlist .uf-count{margin-bottom:18px!important}
+/* 1.5.83 LOGO (gold carp, logo-v1): dark pill in header and footer, gold underline on the hero heading */
+.uf-brand,.uf-hdr.is-bar .uf-brand{background:#171717!important;border-radius:999px;padding:10px 22px!important;box-shadow:0 4px 14px rgba(0,0,0,.25);gap:0;text-shadow:none}
+.uf-brand .ec-logo{height:46px;width:auto;display:block;max-width:none}
+.uf-foot .uf-brand{box-shadow:none;border:1px solid rgba(255,255,255,.12)}
+#uf-h1::after{content:"";display:block;width:96px;height:4px;background:#E9B049;border-radius:2px;margin-top:10px}
+@media (max-width:640px){.uf-brand,.uf-hdr.is-bar .uf-brand{padding:8px 14px!important}.uf-brand .ec-logo{height:32px}}
+@media (max-width:760px){#uf-h1::after{margin-left:auto;margin-right:auto}}
