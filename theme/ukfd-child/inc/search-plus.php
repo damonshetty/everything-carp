@@ -1106,6 +1106,7 @@ function ukfd_quick_chips( $c = null ) {
  * Lodges / camping / caravans / cottages / hook-ups keep their own type filters (?acc=) in ukfd_sp_intent_words(). Hot
  * tubs are NOT here: we hold no checked hot-tub field yet, so "hot tub" stays a plain keyword (text match on the venue
  * page) and only gets the guide link. Add a 'fac' / 'acc' entry for it once a verified field exists.
+ * 1.5.77: the verified field exists (hot_tub); ukfd_sp_hottub_phrases() now map to ?acc=hottub in ukfd_sp_intent_words().
  */
 function ukfd_sp_stay_phrases() {
 	return array(
@@ -1117,7 +1118,7 @@ function ukfd_sp_stay_phrases() {
 	);
 }
 
-/** Normalised phrases that ask for a hot tub (no checked field yet: keyword + guide link only). "host tub" = Damon's typo. */
+/** Normalised phrases that ask for a hot tub (1.5.77: the Hot tub filter, ?acc=hottub). "host tub" = Damon's typo. */
 function ukfd_sp_hottub_phrases() {
 	return array( 'hot tub', 'hot tubs', 'hottub', 'hottubs', 'host tub', 'host tubs', 'jacuzzi', 'jacuzzis', 'spa bath', 'spa baths' );
 }
@@ -1166,8 +1167,10 @@ function ukfd_sp_stay_guide_note( $c ) {
 		$links[] = '<a href="' . esc_url( ukfd_guides_url( 'carp-fishing-lodges-cabins-cottages' ) ) . '">' . esc_html( $G['carp-fishing-lodges-cabins-cottages']['title'] ) . '</a>';
 	}
 	$h = '<p class="uf-nudge uf-guide-note">Planning a carp fishing holiday? See our guide: ' . implode( ' or ', $links ) . '.';
-	if ( $tub ) {
-		$h .= ' <span class="uf-meta">We don’t check hot tubs yet, so these results are venues whose page mentions one. Our guide lists every carp venue with somewhere to stay on site; ask the venue about a hot tub.</span>';
+	if ( $tub && in_array( 'hottub', $acc, true ) ) { // 1.5.77
+		$h .= ' <span class="uf-meta">Hot tub means the venue’s own website says at least one place to stay on site has one. Often not every unit, so check when you book.</span>';
+	} elseif ( $tub ) {
+		$h .= ' <span class="uf-meta">We are still checking hot tubs, so these results are venues whose page mentions one. Our guide lists every carp venue with somewhere to stay on site; ask the venue about a hot tub.</span>';
 	}
 	return $h . '</p>';
 }
@@ -1233,6 +1236,7 @@ function ukfd_sp_intent_words() {
 	$set( 'acc', 'hookups', array( 'hook up', 'hook ups', 'hookup', 'hookups', 'electric', 'electric hook up', 'electric hook ups' ) );
 	$set( 'acc', 'lodges', array( 'lodge', 'lodges', 'cabin', 'cabins' ) );
 	$set( 'acc', 'cottages', array( 'cottage', 'cottages' ) );
+	$set( 'acc', 'hottub', ukfd_sp_hottub_phrases() ); // 1.5.77: Hot tub filter (hot_tub = yes); a hidden / held-back filter leaves the words as a keyword
 	// 1.5.72 FILTER-SETTINGS: species added on the Filters page, by their word ("ide"); hidden filters are not applied
 	// from typed words (the word stays a plain keyword, so "trout" still finds trout venues by text).
 	if ( function_exists( 'ukfd_fs_custom_species' ) ) {

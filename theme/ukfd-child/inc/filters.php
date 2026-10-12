@@ -12,6 +12,8 @@
  *   ?spec=yes             (1.5.50) Specimen waters (fishing_type includes Specimen)
  *   ?book=yes             (1.5.50) Book online (vetted booking link, as the venue page button)
  *   ?acc=camping,lodges   (1.5.50) places to stay of these types (accommodation_types)
+ *   ?acc=hottub           (1.5.77) Hot tub: hot_tub = yes (the venue's own website says a place to stay on site has one).
+ *                          Offered in the panel / smart search only from UKFD_HOT_TUB_MIN venues (ukfd_acc_auto_hidden()).
  *   ?le10=yes             (1.5.49) £10 or less day ticket: lowest adult day-ticket price (day_per_angler / day_1rod..3rod) of £10 or less, walk-up or pre-book, not Residents only (?u10=yes from 1.5.48 still works)
  *   ?water=canal           water_type field equals the value (lake | reservoir | pond | canal | river; see ukfd_water_options) (1.5.18, all five 1.5.19)
  *   ?fac[]=parking ...     facility stored as available (parking, toilets, cafe, tackle_shop, disabled_access, showers, dogs)
@@ -95,7 +97,27 @@ function ukfd_acc_map_code() {
 		'hookups'  => array( 'Electric hook-ups', 'hook-ups' ),
 		'lodges'   => array( 'Lodges', 'lodges' ),
 		'cottages' => array( 'Cottages', 'cottages' ),
+		'hottub'   => array( 'Hot tub', '' ), // 1.5.77: own field hot_tub (not an accommodation type), see ukfd_filter_sql()
 	);
+}
+
+/* 1.5.77 HOT-TUB (Damon 12 Oct 2026): hot_tub = 'yes' only when the venue's own website says a place to stay on site has a
+   hot tub (fact check: /workspace/launch/hot-tub-factcheck.csv). The filter is held back until at least this many venues
+   are confirmed, so it never shows a near-empty list. Old ?acc=hottub links still work below the threshold. */
+const UKFD_HOT_TUB_MIN = 5;
+function ukfd_hot_tub_count() {
+	global $wpdb;
+	$n = get_transient( 'ukfd_hot_tub_n_v1' );
+	if ( false === $n ) {
+		$t = ukfd_table();
+		$n = (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$t} JOIN {$wpdb->posts} p ON p.ID = {$t}.post_id WHERE p.post_type = 'gd_place' AND p.post_status = 'publish' AND LOWER({$t}.hot_tub) = 'yes'" ); // phpcs:ignore -- code-only SQL
+		set_transient( 'ukfd_hot_tub_n_v1', $n, DAY_IN_SECONDS );
+	}
+	return (int) $n;
+}
+/** Places-to-stay options held back automatically (not a saved setting): Hot tub below UKFD_HOT_TUB_MIN venues. */
+function ukfd_acc_auto_hidden( $k ) {
+	return 'hottub' === (string) $k && ukfd_hot_tub_count() < UKFD_HOT_TUB_MIN;
 }
 function ukfd_sort_options( $located, $keyword ) {
 	$o = array( 'commercial' => 'Commercial fisheries first' ); // 1.5.73 COMMERCIALS-FIRST (default unless a keyword is searched)
@@ -251,6 +273,10 @@ function ukfd_filter_sql( $f, $t ) {
 		$where .= " AND {$t}.accommodation_types IS NOT NULL AND {$t}.accommodation_types <> ''"; // places to stay on site, confirmed by the venue
 	}
 	foreach ( $f['acc'] ?? array() as $k ) { // 1.5.50: e.g. "camping, caravans, hook-ups"
+		if ( 'hottub' === $k ) { // 1.5.77: confirmed by the venue's own website
+			$where .= " AND LOWER({$t}.hot_tub) = 'yes'";
+			continue;
+		}
 		$where .= $wpdb->prepare( " AND FIND_IN_SET(%s, REPLACE(LOWER({$t}.accommodation_types), ' ', ''))", ukfd_acc_map()[ $k ][1] );
 	}
 	foreach ( $f['fac'] ?? array() as $col ) {

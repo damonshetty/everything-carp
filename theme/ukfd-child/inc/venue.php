@@ -853,6 +853,9 @@ function ukfd_onsite_rows( $r ) {
 			$tags = '<span class="uf-ostags">' . implode( '<span class="uf-sr">, </span>', array_map( function ( $t ) { return '<span>' . esc_html( $t ) . '</span>'; }, $st ) ) . '</span>';
 		}
 		$add( 'bed', 'yes', 'Places to stay', ukfd_ucfirst( $v( 'accommodation' ) ), $tags, 'stay' );
+		if ( 'yes' === strtolower( $v( 'hot_tub' ) ) && ! ukfd_os_is_nearby( $v( 'accommodation' ) ) ) { // 1.5.77 HOT-TUB: confirmed by the venue's own website (hot_tub_source)
+			$add( 'bed', 'yes', 'Hot tub', ukfd_ucfirst( $v( 'hot_tub_notes' ) ), '', 'hot_tub' );
+		}
 	}
 	if ( '' !== $v( 'coaching' ) ) {
 		$add( 'coach', 'yes', 'Coaching', ukfd_ucfirst( $v( 'coaching' ) ), '', 'coaching' );

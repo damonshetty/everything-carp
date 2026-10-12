@@ -52,10 +52,11 @@
 		add( 'q', 'hook', 'with electric hook-ups', 'hook up,hook ups,hookup,hookups,electric,electric hook up,electric hook ups' );
 		add( 'q', 'lodge', 'with lodges', 'lodge,lodges,cabin,cabins' );
 		add( 'q', 'cott', 'with cottages', 'cottage,cottages' );
+		add( 'q', 'tub', 'with a hot tub', 'hot tub,hot tubs,hottub,hottubs,host tub,host tubs,jacuzzi,jacuzzis,spa bath,spa baths' ); /* 1.5.77 (?acc=hottub) */
 		/* 1.5.72: species / venue types hidden on the Filters settings page are not suggested as filters (UKFDS.hide). */
-		var H = C.hide || {}, hs = H.sp || [], ht = H.ty || [];
+		var H = C.hide || {}, hs = H.sp || [], ht = H.ty || [], ha = H.acc || [];
 		Object.keys( t ).forEach( function ( w ) {
-			if ( ( t[ w ][ 0 ] === 'sp' && hs.indexOf( t[ w ][ 1 ] ) > -1 ) || ( t[ w ][ 0 ] === 'ty' && ht.indexOf( t[ w ][ 1 ] ) > -1 ) ) { delete t[ w ]; }
+			if ( ( t[ w ][ 0 ] === 'sp' && hs.indexOf( t[ w ][ 1 ] ) > -1 ) || ( t[ w ][ 0 ] === 'ty' && ht.indexOf( t[ w ][ 1 ] ) > -1 ) || ( t[ w ][ 0 ] === 'q' && t[ w ][ 1 ] === 'tub' && ha.indexOf( 'hottub' ) > -1 ) ) { delete t[ w ]; }
 		} );
 		return t;
 	} )();

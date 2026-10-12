@@ -129,6 +129,9 @@ function ukfd_fs_apply( $g, $code ) {
 function ukfd_fs_visible( $g, $opts, $active = array() ) {
 	$active = array_map( 'strval', (array) $active );
 	return array_filter( $opts, function ( $k ) use ( $g, $active ) {
+		if ( 'acc' === $g && ukfd_acc_auto_hidden( $k ) && ! in_array( (string) $k, $active, true ) ) {
+			return false; // 1.5.77: Hot tub held back below UKFD_HOT_TUB_MIN confirmed venues
+		}
 		return ! ukfd_fs_hidden( $g, $k ) || in_array( (string) $k, $active, true );
 	}, ARRAY_FILTER_USE_KEY );
 }
@@ -146,7 +149,13 @@ function ukfd_fs_js_hidden() {
 			$ty[] = $k;
 		}
 	}
-	return array( 'sp' => $sp, 'ty' => $ty );
+	$acc = array();
+	foreach ( array_keys( ukfd_acc_map() ) as $k ) { // 1.5.77: Hot tub (and any hidden stay type) not suggested when hidden
+		if ( ukfd_fs_hidden( 'acc', $k ) || ukfd_fs_section_hidden( 'acc' ) || ukfd_acc_auto_hidden( $k ) ) {
+			$acc[] = $k;
+		}
+	}
+	return array( 'sp' => $sp, 'ty' => $ty, 'acc' => $acc );
 }
 /** Is a smart-search intent (kind, value) hidden? Hidden filters are not applied by typed words; the word stays a plain keyword. */
 function ukfd_fs_intent_hidden( $kind, $value ) {
@@ -156,7 +165,7 @@ function ukfd_fs_intent_hidden( $kind, $value ) {
 		if ( 'spc' === $kind && ukfd_fs_toggle_hidden( 'spec' ) ) {
 			return true;
 		}
-		return ukfd_fs_section_hidden( $g ) || ukfd_fs_hidden( $g, $value );
+		return ukfd_fs_section_hidden( $g ) || ukfd_fs_hidden( $g, $value ) || ( 'acc' === $g && ukfd_acc_auto_hidden( $value ) );
 	}
 	if ( 'yes' === $kind ) {
 		return isset( ukfd_fs_toggles()[ $value ] ) && ukfd_fs_toggle_hidden( $value );
@@ -332,7 +341,7 @@ function ukfd_fs_page() {
 			$base = $code[ $k ] ?? ( $cus[ $k ][0] ?? $k );
 			printf( '<tr%s><td><input type="number" class="ord" min="0" max="9999" name="fs[opt][%2$s][%3$s][order]" value="%4$d"></td><td><input type="text" class="regular-text" name="fs[opt][%2$s][%3$s][label]" value="%5$s" placeholder="%6$s"></td><td><code>%7$s</code></td><td>%8$s</td><td><label><input type="checkbox" name="fs[opt][%2$s][%3$s][hide]" value="1"%9$s> Hidden</label></td>%10$s</tr>',
 				$hid ? ' class="hid"' : '', esc_attr( $g ), esc_attr( $k ), $o, esc_attr( $label ), esc_attr( $base ),
-				esc_html( isset( $cus[ $k ] ) ? 'matches “' . $cus[ $k ][1] . '”' : $k ), esc_html( number_format_i18n( ukfd_fs_count( $g, $k ) ) ),
+				esc_html( isset( $cus[ $k ] ) ? 'matches “' . $cus[ $k ][1] . '”' : $k ), esc_html( number_format_i18n( ukfd_fs_count( $g, $k ) ) ) . ( 'acc' === $g && 'hottub' === $k ? '<br><span class="description">' . esc_html( ukfd_acc_auto_hidden( $k ) ? sprintf( 'Held back until %d venues are confirmed', UKFD_HOT_TUB_MIN ) : 'Venue’s own website confirms a hot tub' ) . '</span>' : '' ),
 				checked( $hid, true, false ),
 				'species' === $g ? '<td>' . ( isset( $cus[ $k ] ) ? '<label><input type="hidden" name="fs[custom_keep][' . esc_attr( $k ) . ']" value="0"><input type="checkbox" name="fs[custom_keep][' . esc_attr( $k ) . ']" value="1" checked> Keep</label>' : '' ) . '</td>' : '' );
 		}

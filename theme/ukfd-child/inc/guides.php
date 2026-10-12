@@ -332,6 +332,10 @@ function ukfd_guide_rules( $g ) {
 		$r[] = 'The venue’s own website or official source says you can stay on site: lodges, cottages or holiday lets, static or touring caravans, camping, electric hook-up pitches, rooms, a holiday park or a shepherd’s hut. Places to stay nearby but off site do not count.';
 	}
 	foreach ( $f['acc'] ?? array() as $k ) {
+		if ( 'hottub' === $k ) { // 1.5.77
+			$r[] = 'The venue’s own website says at least one place to stay on site has a hot tub (often not every unit, so check when you book).';
+			continue;
+		}
 		$r[] = sprintf( 'The venue says it has %s on site.', strtolower( ukfd_acc_map()[ $k ][0] ) );
 	}
 	if ( ! empty( $f['fac'] ) ) {

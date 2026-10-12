@@ -30,3 +30,9 @@ Saving clears the site's cached counts (same as saving a venue), so changes show
 - If a visitor picks a sort (Name A–Z, Distance, Cheapest day ticket, Recently updated), that order is kept; commercials first only breaks ties (same price).
 - Closed venues, syndicates and clubs not taking members are not moved up.
 - Which venues count as commercial comes from each venue's **Venue type** field. This is in code, not on the Filters page.
+
+## Hot tub (theme 1.5.77)
+- **Places to stay on site > Hot tub** (`?acc=hottub`). Matches venues whose `hot_tub` field is `yes`. That is set only when the venue's own website says at least one place to stay on site has a hot tub (private or bookable). Often not every unit; the venue page shows which (Hot tub notes).
+- Held back automatically until at least 5 venues are confirmed (`UKFD_HOT_TUB_MIN` in inc/filters.php). The admin page says "Held back until 5 venues are confirmed" when that applies. You can also hide it with the Hidden tick like any option.
+- Typing "hot tub", "hottub", "host tub", "jacuzzi" or "spa bath" in the search applies the filter (unless hidden).
+- To add a venue: check its own website, then set Hot tub = Yes, Hot tub notes (which units) and Hot tub source (URL + date) on the venue in WP admin. Never from a directory or review site.

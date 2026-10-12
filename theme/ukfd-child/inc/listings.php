@@ -256,7 +256,7 @@ function ukfd_facility_words( $f ) {
 	}
 	$short = array( 'parking' => 'parking', 'toilets' => 'toilets', 'cafe' => 'café', 'tackle_shop' => 'tackle shop', 'disabled_access' => 'disabled access', 'showers' => 'showers', 'dogs' => 'dogs allowed', 'bait_on_site' => 'bait on site', 'tackle_hire' => 'tackle hire' );
 	foreach ( $f['acc'] ?? array() as $k ) { // 1.5.50
-		$w[ 'acc_' . $k ] = strtolower( ukfd_acc_map()[ $k ][0] );
+		$w[ 'acc_' . $k ] = 'hottub' === $k ? 'a hot tub' : strtolower( ukfd_acc_map()[ $k ][0] ); // 1.5.77
 	}
 	foreach ( $f['fac'] ?? array() as $k ) {
 		$w[ $k ] = $short[ $k ];
