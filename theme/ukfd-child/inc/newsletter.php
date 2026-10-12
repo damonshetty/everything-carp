@@ -90,6 +90,10 @@ add_action( 'admin_notices', function () {
 } );
 
 /* ---------------- Front end ---------------- */
+/** 1.5.82: the public sign-up boxes show only when switched on (Settings > Newsletter, off by default) AND SMTP is ready. */
+function ukfd_nl_public() {
+	return (bool) get_option( 'ukfd_nl_enabled', false ) && ukfd_smtp_ready();
+}
 function ukfd_nl_form( $where = 'home' ) {
 	$msgs = array(
 		'ok'        => 'Thanks! Check your inbox for an email from us and click the link to confirm your sign-up.',
@@ -126,6 +130,9 @@ function ukfd_nl_form( $where = 'home' ) {
 }
 
 function ukfd_render_home_newsletter() {
+	if ( ! ukfd_nl_public() ) {
+		return '';
+	}
 	return '<section class="uf-sec uf-nl" id="uf-nl" aria-labelledby="uf-nl-h"><div class="uf-wrap"><div class="uf-nl-box">'
 		. '<div class="uf-nl-txt"><h2 id="uf-nl-h">Get the Everything Carp newsletter</h2><p>New venues, lodge and night-fishing guides and news from the bank, straight to your inbox. Free, and no spam.</p></div>'
 		. ukfd_nl_form( 'home' ) . '</div></div></section>';
@@ -256,7 +263,10 @@ add_action( 'admin_post_ukfd_nl_admin', function () {
 	$T  = ukfd_nl_table();
 	$do = sanitize_key( $_POST['do'] ?? $_GET['do'] ?? '' );
 	$m  = '';
-	if ( 'smtp' === $do ) {
+	if ( 'show' === $do ) {
+		update_option( 'ukfd_nl_enabled', ! empty( $_POST['on'] ) ? 1 : 0, false );
+		$m = 'saved';
+	} elseif ( 'smtp' === $do ) {
 		$sec = sanitize_key( $_POST['secure'] ?? 'tls' );
 		update_option( 'ukfd_smtp', array(
 			'host'      => sanitize_text_field( wp_unslash( $_POST['host'] ?? '' ) ),
@@ -318,6 +328,9 @@ function ukfd_nl_admin_page() {
 	<h1>Newsletter</h1>
 	<?php if ( isset( $msgs[ $m ] ) ) : ?><div class="notice notice-info"><p><?php echo esc_html( $msgs[ $m ] ); ?></p></div><?php endif; ?>
 	<p>Sign-ups from the homepage and footer box. People get a confirmation email and only count once they click the link (double opt-in). Export confirmed subscribers to CSV and import them into MailerLite or Brevo.</p>
+	<form method="post" action="<?php echo esc_url( $act ); ?>"><?php echo $nf; // phpcs:ignore ?><input type="hidden" name="do" value="show">
+	<p><label><input type="checkbox" name="on" value="1" <?php checked( (bool) get_option( 'ukfd_nl_enabled', false ) ); ?>> <b>Show the sign-up box on the website</b> (homepage and footer)</label> <button class="button">Save</button><br>
+	<?php echo ukfd_nl_public() ? 'The sign-up boxes are <b>showing</b>.' : 'The sign-up boxes are <b>hidden</b>' . ( ukfd_smtp_ready() ? '.' : ': they only show once SMTP below is set up <i>and</i> this box is ticked.' ); ?></p></form>
 	<p><b><?php echo (int) ( $cnt['confirmed'] ?? 0 ); ?></b> confirmed · <b><?php echo (int) ( $cnt['pending'] ?? 0 ); ?></b> waiting to confirm · <b><?php echo (int) ( $cnt['unsubscribed'] ?? 0 ); ?></b> unsubscribed</p>
 	<p>
 		<a class="button button-primary" href="<?php echo $exp( 'confirmed' ); // phpcs:ignore ?>">Export confirmed (CSV)</a>
