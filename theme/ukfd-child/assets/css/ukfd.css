@@ -1388,3 +1388,17 @@ body.uf-hascbar .uf-foot{padding-bottom:90px}
  .uf-bf i{display:none}
  .uf-bband{flex-direction:column;align-items:flex-start;padding:14px 16px}
 }
+
+/* ---- 1.5.78 Lodges & cabins + Accommodation up front (Damon 12 Oct 2026): new Browse by type tile colour and the two
+   stay chips in the hero get a warm fill so they stand out from the white filter chips (same shape, border and shadow). ---- */
+.t9{background:#f3dcc0}
+.uf-chips a.uf-chst{background:#ffe7a3}
+.uf-chips a.uf-chst:hover{background:#ffdb7a}
+/* "Accommodation" is the longest tile name: on narrow phones the icon column and padding shrink a little so it fits
+   (360px+); below that (320px) it breaks at the soft hyphen in the label (Accom-modation). */
+@media (max-width:400px){
+ .uf-type{grid-template-columns:34px minmax(0,1fr);column-gap:6px;padding-left:6px;padding-right:6px}
+ .uf-type .fi{width:34px;height:34px}
+ .uf-type .nm{letter-spacing:-.3px}
+}
+@media (max-width:370px){.uf-type .nm{font-size:13.5px}}

@@ -127,6 +127,9 @@ function ukfd_render_home_hero() {
 		<button type="button" class="uf-loc" data-uf-near><?php echo ukfd_icon( 'pin' ); ?>Use my location</button>
 		<div class="uf-chips">
 			<button type="button" class="uf-nm" data-uf-near><?php echo ukfd_icon( 'pin' ); ?>Near me</button>
+			<?php $uf_stay = ukfd_home_stay_links(); // 1.5.78 (Damon 12 Oct 2026): lodges, cabins and accommodation up front ?>
+			<a class="uf-chst" href="<?php echo esc_url( $uf_stay['roof'][0] ); ?>"><?php echo ukfd_icon( 'cabin' ); ?>Lodges &amp; cabins</a>
+			<a class="uf-chst" href="<?php echo esc_url( $uf_stay['stay'][0] ); ?>"><?php echo ukfd_icon( 'bed' ); ?>Accommodation</a>
 			<a href="<?php echo esc_url( $L['nightf'] ); ?>"><?php echo ukfd_icon( 'night' ); ?>Night fishing</a>
 			<a href="<?php echo esc_url( $L['day'] ); ?>"><?php echo ukfd_icon( 'ticket' ); ?>Day ticket</a>
 			<a href="<?php echo esc_url( ukfd_places_url( array( 'ticket' => 'walk_up' ) ) ); ?>"><?php echo ukfd_icon( 'walk' ); ?>Walk-up</a><?php // 1.5.48 quick filters ?>
@@ -142,24 +145,53 @@ function ukfd_render_home_hero() {
 	return ob_get_clean();
 }
 
+/* ---------------- Homepage stay links (1.5.78) ----------------
+ * Lodges & cabins = /guides/carp-fishing-lodges-cabins-cottages/, Accommodation = /guides/carp-fishing-with-accommodation/.
+ * Returns array( 'roof' => array( url, count ), 'stay' => array( url, count ) ). Falls back to the Places to stay
+ * listing (lodges type filter / ?stay=yes) with the homepage count when a guide is not published.
+ */
+function ukfd_home_stay_links() {
+	$d   = ukfd_home_data();
+	$L   = ukfd_links();
+	$G   = function_exists( 'ukfd_guides' ) ? ukfd_guides() : array();
+	$out = array(
+		'roof' => array( ukfd_places_url( array( 'acc' => 'lodges' ) ), null ),
+		'stay' => array( $L['stay'], (int) $d['stay'] ),
+	);
+	foreach ( array( 'roof' => 'carp-fishing-lodges-cabins-cottages', 'stay' => 'carp-fishing-with-accommodation' ) as $k => $slug ) {
+		if ( isset( $G[ $slug ] ) ) {
+			$out[ $k ] = array( ukfd_guides_url( $slug ), count( $G[ $slug ]['ids'] ) );
+		}
+	}
+	return $out;
+}
+
 /* ---------------- Browse by type ---------------- */
 function ukfd_render_home_types() {
 	$d     = ukfd_home_data();
 	$L     = ukfd_links();
+	// 1.5.78 (Damon 12 Oct 2026: "we need lodges, cabins, accommodation on the home page"; lodges/cabins earn the
+	// money): Lodges & cabins and Accommodation sit straight after Carp and link the two carp stay guides. Counts are
+	// the guides' own venue counts; if a guide is not published (under UKFD_GUIDE_MIN) the tile falls back to the
+	// Places to stay listing (?stay=yes) so it never links a missing page.
+	$stay   = ukfd_home_stay_links();
 	$types = array(
 		array( 't1', 'lake', 'Carp', 'Carp listed', $d['carp'], $L['carp'] ),
+		array( 't9', 'cabin', 'Lodges & cabins', 'Lodges, cabins, cottages', $stay['roof'][1], $stay['roof'][0] ),
+		array( 't7', 'bed', "Accom\u{00AD}modation", 'Lodges, caravans, camping', $stay['stay'][1], $stay['stay'][0] ),
 		array( 't2', 'ticket', 'Day tickets', 'Walk-up or pre-book', $d['day'], $L['day'] ),
 		array( 't3', 'night', 'Night fishing', 'Overnight allowed', $d['night'], $L['nightf'] ),
 		array( 't6', 'club', 'Club waters', 'Run by angling clubs', $d['club'], $L['club'] ),
 		// 1.5.73 (Damon 11 Oct 2026): Trout tile removed at launch (carp-led); trout venues stay listed. To add back:
 		// array( 't4', 'trout', 'Trout', 'Trout fisheries', $d['trout'], $L['trout'] ),
 		array( 't5', 'canal', 'Canals', 'Canal stretches', $d['canals'], $L['canals'] ),
-		array( 't7', 'bed', 'Places to stay', 'Lodges, camping, caravans', $d['stay'], $L['stay'] ),
+		// 1.5.78: 'Places to stay' tile replaced by the Accommodation tile above (carp stay guide).
 		array( 't8', 'trophy', 'Match fishing', 'Matches and open events', $d['match'], $L['match'] ),
 	);
 	$h = '';
 	foreach ( $types as $t ) {
-		$h .= sprintf( '<a class="uf-type %s" href="%s">%s<span class="nm">%s</span><small>%s</small><b class="n">%s venues</b></a>', $t[0], esc_url( $t[5] ), ukfd_icon( $t[1] ), esc_html( $t[2] ), esc_html( $t[3] ), number_format_i18n( $t[4] ) );
+		$n  = null === $t[4] ? 'See venues' : number_format_i18n( $t[4] ) . ' venues'; // null = fallback link without a count
+		$h .= sprintf( '<a class="uf-type %s" href="%s">%s<span class="nm">%s</span><small>%s</small><b class="n">%s</b></a>', $t[0], esc_url( $t[5] ), ukfd_icon( $t[1] ), esc_html( $t[2] ), esc_html( $t[3] ), esc_html( $n ) );
 	}
 	return '<section class="uf uf-wrap uf-sec"><h2>Browse by type</h2><p class="uf-sub">Venue counts from our listings</p><div class="uf-types">' . $h . '</div></section>';
 }
