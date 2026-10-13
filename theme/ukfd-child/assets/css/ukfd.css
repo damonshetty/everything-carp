@@ -1448,3 +1448,14 @@ body.uf-hascbar .uf-foot{padding-bottom:90px}
 #uf-h1::after{content:"";display:block;width:96px;height:4px;background:#E9B049;border-radius:2px;margin-top:10px}
 @media (max-width:640px){.uf-brand,.uf-hdr.is-bar .uf-brand{padding:8px 14px!important}.uf-brand .ec-logo{height:32px}}
 @media (max-width:760px){#uf-h1::after{margin-left:auto;margin-right:auto}}
+/* 1.5.85 CLAIMS */
+.uf-claimline{margin:12px 0 0!important;font-size:15px;color:var(--uf-muted)}
+.uf-claimline a{font-weight:800;color:var(--uf-green);text-decoration:underline}
+.uf-claimwrap{max-width:820px;margin-bottom:30px}
+.uf-claim h2{margin:0 0 8px;font-size:24px}
+.uf-claim select,.uf-claim textarea{min-height:48px;border:2.5px solid var(--uf-line);border-radius:14px;padding:10px 14px;font:600 17px/1.3 "Nunito",Arial,sans-serif;background:#fffdf7;width:100%;box-sizing:border-box}
+.uf-claim .uf-chk{display:flex;gap:10px;align-items:flex-start}
+.uf-claim .uf-chk input{width:22px;height:22px;flex:0 0 22px;margin-top:2px}
+.uf-claim .uf-chk label{font-weight:600;font-size:15px}
+.uf-claim .uf-ferr{color:#b32d2e;font-weight:700}
+.uf-claim .has-err input,.uf-claim .has-err select,.uf-claim .has-err textarea{border-color:#b32d2e}

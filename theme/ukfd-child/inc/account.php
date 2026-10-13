@@ -221,6 +221,9 @@ add_filter( 'geodir_validate_ajax_save_post_data', function ( $valid, $data, $is
 	}
 	$id = ! empty( $data['post_parent'] ) ? (int) $data['post_parent'] : (int) ( $data['ID'] ?? 0 );
 	$st = $id ? get_post_status( $id ) : 'auto-draft';
+	if ( function_exists( 'ukfd_is_owner_of' ) && $id && ukfd_is_owner_of( $id ) ) { // 1.5.85 CLAIMS: approved owner; the save is held as a pending edit (inc/claims.php)
+		return $valid;
+	}
 	if ( $is_revision || ! in_array( $st, array( 'auto-draft', 'draft' ), true ) ) {
 		return new WP_Error( 'ukfd_noedit', 'Listings can only be changed by the site team. Please email us with any corrections.' );
 	}
@@ -230,6 +233,9 @@ add_filter( 'geodir_validate_ajax_save_post_data', function ( $valid, $data, $is
 add_filter( 'geodir_listing_belong_to_current_user', function ( $belong, $listing_id ) {
 	if ( ! $belong || ukfd_is_editor() ) {
 		return $belong;
+	}
+	if ( function_exists( 'ukfd_is_owner_of' ) && ukfd_is_owner_of( (int) $listing_id ) ) { // 1.5.85 CLAIMS
+		return true;
 	}
 	return in_array( get_post_status( $listing_id ), array( 'auto-draft', 'draft' ), true );
 }, 99, 2 );
