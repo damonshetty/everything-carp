@@ -22,9 +22,21 @@ const UKFD_OWNER_ROLE      = 'ukfd_venue_owner';
 function ukfd_claims_table() { global $wpdb; return $wpdb->prefix . 'ukfd_claims'; }
 function ukfd_owner_edits_table() { global $wpdb; return $wpdb->prefix . 'ukfd_owner_edits'; }
 
-add_action( 'init', 'ukfd_claims_install' );
+/* 1.5.87: nothing is created (tables, role) until an admin ticks "Accept claims"; visitors only see the link and form when
+   that option is on AND SMTP is set up (ukfd_claims_on). */
+function ukfd_claims_installed() {
+	return (int) get_option( 'ukfd_claims_db' ) >= UKFD_CLAIMS_DB;
+}
+function ukfd_claims_on() {
+	return (bool) get_option( 'ukfd_claims_enabled', false ) && function_exists( 'ukfd_smtp_ready' ) && ukfd_smtp_ready() && ukfd_claims_installed();
+}
+add_action( 'init', function () {
+	if ( get_option( 'ukfd_claims_enabled', false ) ) {
+		ukfd_claims_install();
+	}
+} );
 function ukfd_claims_install() {
-	if ( (int) get_option( 'ukfd_claims_db' ) >= UKFD_CLAIMS_DB ) {
+	if ( ukfd_claims_installed() ) {
 		return;
 	}
 	global $wpdb;
@@ -163,7 +175,7 @@ function ukfd_claim_roles() {
 
 /** Handles the POST on the venue page; PRG on success. */
 add_action( 'template_redirect', function () {
-	if ( 'POST' !== ( $_SERVER['REQUEST_METHOD'] ?? '' ) || empty( $_POST['ukfd_claim'] ) || ! is_singular( 'gd_place' ) ) {
+	if ( 'POST' !== ( $_SERVER['REQUEST_METHOD'] ?? '' ) || empty( $_POST['ukfd_claim'] ) || ! is_singular( 'gd_place' ) || ! ukfd_claims_on() ) {
 		return;
 	}
 	global $wpdb, $ukfd_claim_state;
@@ -262,7 +274,7 @@ function ukfd_claim_form_html( $id ) {
 
 /** Link under the Save / Compare / Share row, form at the end of the venue block. */
 add_filter( 'render_block', function ( $html, $block ) {
-	if ( 'ukfd/venue' !== ( $block['blockName'] ?? '' ) || ! is_singular( 'gd_place' ) ) {
+	if ( 'ukfd/venue' !== ( $block['blockName'] ?? '' ) || ! is_singular( 'gd_place' ) || ! ukfd_claims_on() ) {
 		return $html;
 	}
 	$id = (int) get_queried_object_id();
@@ -277,7 +289,7 @@ add_filter( 'render_block', function ( $html, $block ) {
 	return $html;
 }, 20, 2 );
 add_action( 'wp_head', function () {
-	if ( isset( $_GET['claim'] ) && is_singular( 'gd_place' ) ) {
+	if ( isset( $_GET['claim'] ) && is_singular( 'gd_place' ) && ukfd_claims_on() ) {
 		echo '<meta name="robots" content="noindex, nofollow">' . "\n";
 	}
 }, 1 );
@@ -288,7 +300,7 @@ add_filter( 'geodir_ajax_save_post_override', function ( $override, $data ) {
 		return $override;
 	}
 	$id = ! empty( $data['post_parent'] ) ? (int) $data['post_parent'] : (int) ( $data['ID'] ?? 0 );
-	if ( ! $id || ! ukfd_is_owner_of( $id ) ) {
+	if ( ! $id || ! ukfd_claims_installed() || ! ukfd_is_owner_of( $id ) ) {
 		return $override;
 	}
 	global $wpdb;
@@ -303,11 +315,11 @@ add_filter( 'geodir_ajax_save_post_override', function ( $override, $data ) {
 /* ---------------- Admin: Claims ---------------- */
 add_action( 'admin_menu', function () {
 	global $wpdb;
-	$n = (int) $wpdb->get_var( 'SELECT (SELECT COUNT(*) FROM ' . ukfd_claims_table() . " WHERE status = 'pending') + (SELECT COUNT(*) FROM " . ukfd_owner_edits_table() . " WHERE status = 'pending')" ); // phpcs:ignore
+	$n = ! ukfd_claims_installed() ? 0 : (int) $wpdb->get_var( 'SELECT (SELECT COUNT(*) FROM ' . ukfd_claims_table() . " WHERE status = 'pending') + (SELECT COUNT(*) FROM " . ukfd_owner_edits_table() . " WHERE status = 'pending')" ); // phpcs:ignore
 	add_menu_page( 'Claims', 'Claims' . ( $n ? ' <span class="awaiting-mod">' . $n . '</span>' : '' ), 'manage_options', 'ukfd-claims', 'ukfd_claims_admin_page', 'dashicons-id', 26 );
 } );
 add_action( 'admin_notices', function () {
-	if ( ! current_user_can( 'manage_options' ) ) {
+	if ( ! current_user_can( 'manage_options' ) || ! ukfd_claims_installed() ) {
 		return;
 	}
 	global $wpdb;
@@ -433,6 +445,19 @@ function ukfd_claim_remove_owner( $pid ) {
 	}
 	delete_post_meta( $pid, '_ukfd_prev_author' );
 }
+add_action( 'admin_post_ukfd_claims_toggle', function () {
+	if ( ! current_user_can( 'manage_options' ) ) {
+		wp_die( 'Not allowed', 403 );
+	}
+	check_admin_referer( 'ukfd_claim_decide' );
+	$on = ! empty( $_POST['on'] );
+	update_option( 'ukfd_claims_enabled', $on ? 1 : 0, false );
+	if ( $on ) {
+		ukfd_claims_install();
+	}
+	wp_safe_redirect( admin_url( 'admin.php?page=ukfd-claims&m=' . rawurlencode( $on ? 'Accept claims is on.' : 'Accept claims is off.' ) ) );
+	exit;
+} );
 add_action( 'admin_post_ukfd_claim_unown', function () {
 	if ( ! current_user_can( 'manage_options' ) ) {
 		wp_die( 'Not allowed', 403 );
@@ -474,6 +499,13 @@ function ukfd_claims_admin_page() {
 	echo '<div class="wrap ukfd-claims"><h1>Claims</h1>';
 	if ( ! empty( $_GET['m'] ) ) {
 		echo '<div class="notice notice-info"><p>' . esc_html( wp_unslash( $_GET['m'] ) ) . '</p></div>';
+	}
+	$smtp = function_exists( 'ukfd_smtp_ready' ) && ukfd_smtp_ready();
+	echo '<form method="post" action="' . $act . '" style="background:#fff;border:1px solid #c3c4c7;padding:10px 16px;max-width:1100px">' . $nf . '<input type="hidden" name="action" value="ukfd_claims_toggle"><p><label><input type="checkbox" name="on" value="1"' . checked( (bool) get_option( 'ukfd_claims_enabled', false ), true, false ) . '> <b>Accept claims</b> (shows “Claim this listing” on venue pages)</label> <button class="button">Save</button><br>'
+		. ( ukfd_claims_on() ? 'Claims are <b>open</b> to visitors.' : 'Claims are <b>hidden</b> from visitors' . ( $smtp ? '' : ': they only show once SMTP is set up under <a href="' . esc_url( admin_url( 'options-general.php?page=ukfd-newsletter' ) ) . '">Settings &rarr; Newsletter</a> and this box is ticked' ) . '.' ) . '</p></form>';
+	if ( ! ukfd_claims_installed() ) {
+		echo '<p><i>Claims have never been switched on, so there is nothing to review yet.</i></p></div>';
+		return;
 	}
 	echo '<style>.ukfd-claims .uc{background:#fff;border:1px solid #c3c4c7;border-left:4px solid #dba617;padding:12px 16px;margin:14px 0;max-width:1100px}.ukfd-claims .uc-g{display:grid;grid-template-columns:1fr 1fr;gap:18px}.ukfd-claims h3{margin:.2em 0 .5em}.ukfd-claims .hint{display:inline-block;margin:2px 6px 2px 0;padding:2px 8px;border-radius:10px;font-weight:600}.ukfd-claims .hint.ok{background:#d7f0dc;color:#145a2a}.ukfd-claims .hint.warn{background:#fcf0d0;color:#6b4b00}.ukfd-claims dt{font-weight:600;margin-top:6px}.ukfd-claims dd{margin:0}.ukfd-claims .acts{display:flex;gap:10px;align-items:flex-start;margin-top:12px;flex-wrap:wrap}.ukfd-claims .acts textarea{width:340px}.ukfd-claims table.diff td{vertical-align:top;max-width:420px;word-break:break-word}@media(max-width:900px){.ukfd-claims .uc-g{grid-template-columns:1fr}}</style>';
 	echo '<nav class="nav-tab-wrapper">';
