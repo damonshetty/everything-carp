@@ -10,7 +10,7 @@
  */
 defined( 'ABSPATH' ) || exit;
 
-define( 'UKFD_VER', '1.5.85' );
+define( 'UKFD_VER', '1.5.86' );
 define( 'UKFD_DIR', get_stylesheet_directory() );
 define( 'UKFD_URI', get_stylesheet_directory_uri() );
 
@@ -42,6 +42,7 @@ require_once UKFD_DIR . '/inc/guides.php'; // 1.5.68 GUIDES (factual /guides/ li
 require_once UKFD_DIR . '/inc/venue-list.php'; // 1.5.81 [venue_list] shortcode
 require_once UKFD_DIR . '/inc/claims.php'; // 1.5.85 CLAIMS (manual approval; 1.5.84 'Edit your listing' rewrite removed)
 require_once UKFD_DIR . '/inc/newsletter.php'; // 1.5.81 NEWSLETTER (double opt-in, SMTP settings)
+require_once UKFD_DIR . '/inc/patterns.php'; // 1.5.86 PAGE-SECTIONS (Everything Carp block patterns)
 
 /** Icon helper: inline SVG from inc/icons.php */
 function ukfd_icon( $name ) {
