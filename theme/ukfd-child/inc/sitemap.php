@@ -31,7 +31,7 @@ add_filter( 'wp_sitemaps_post_types', function ( $types ) {
 /** Key pages only: the front page and real content pages (GD template pages, add-listing, search, location are excluded). */
 function ukfd_sitemap_pages() {
 	$ids = array_filter( array( (int) get_option( 'page_on_front' ) ) );
-	foreach ( array( 'terms-and-conditions', 'about', 'privacy-policy', 'contact' ) as $slug ) {
+	foreach ( array( 'venues', 'terms-and-conditions', 'about', 'privacy-policy', 'contact', 'disclaimer' ) as $slug ) {
 		$p = get_page_by_path( $slug );
 		if ( $p && 'publish' === $p->post_status ) {
 			$ids[] = (int) $p->ID;

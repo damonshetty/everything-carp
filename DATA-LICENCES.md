@@ -28,3 +28,10 @@ code on 8 Oct 2026 (1.5.71). Keep this file up to date when a source is added or
 real User-Agent, cache in `geo.json`), `gb/` (Overpass extract `towns-overpass-20261008.json`, `rev.py` postcodes.io
 reverse lookups, `gb.py` rule: every city; towns of 10,000+ people or with no population tag; English towns under their
 ceremonial county), then `build.py` writes `inc/data/uk-places-nations.php`. Keep the ODbL credit in its header.
+
+## Homepage hero photo (theme 1.5.88)
+`theme/ukfd-child/assets/img/home-hero-*.webp` are resized/cropped copies of
+"Carp Lake with angler" by The Angling Trust, https://commons.wikimedia.org/wiki/File:Carp_Lake_with_angler.jpg,
+licensed CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/). Real photograph, not AI-generated.
+The credit and licence link are shown on the hero (bottom right). The resized copies are shared under the same licence.
+Shows an identifiable angler; replace with Dan/Damon's own photo when available.

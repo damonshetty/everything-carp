@@ -34,6 +34,7 @@ function ukfd_flush_cache() {
 	delete_transient( 'ukfd_home_data_v2' );
 	delete_transient( 'ukfd_home_data_v3' );
 	delete_transient( 'ukfd_home_data_v4' ); // 1.5.73
+	delete_transient( 'ukfd_home_data_v5' ); // 1.5.88
 	delete_transient( 'ukfd_map_points' );
 	delete_transient( 'ukfd_map_points_v2' );
 	delete_transient( 'ukfd_club_groups_v1' ); // 1.5.28 CLUB-ALSO
@@ -65,7 +66,7 @@ function ukfd_night_where( $a ) {
 }
 
 function ukfd_home_data() {
-	$cached = get_transient( 'ukfd_home_data_v4' );
+	$cached = get_transient( 'ukfd_home_data_v5' );
 	if ( is_array( $cached ) ) {
 		return $cached;
 	}
@@ -86,6 +87,8 @@ function ukfd_home_data() {
 		'canals' => (int) $wpdb->get_var( "SELECT COUNT(*) FROM $J WHERE d.water_type = 'canal'" ),
 		'stay'   => (int) $wpdb->get_var( "SELECT COUNT(*) FROM $J WHERE d.accommodation_types IS NOT NULL AND d.accommodation_types <> ''" ),
 		'match'  => (int) $wpdb->get_var( "SELECT COUNT(*) FROM $J WHERE d.match_fishing IS NOT NULL AND d.match_fishing <> ''" ),
+		'commercial' => $cat( 'coarse-fishery' ), // 1.5.88: same rule as ?type=commercial
+		'dogs'   => (int) $wpdb->get_var( "SELECT COUNT(*) FROM $J WHERE LOWER(d.dogs) = 'yes'" ), // 1.5.88: same rule as ?fac[]=dogs
 	);
 	$d['carp_venues'] = $d['carp']; // homepage stat pill; same rule as the ?species=carp listing
 	$d['counties'] = $wpdb->get_results( "SELECT d.county AS name, COUNT(*) AS n FROM $J WHERE d.county <> '' GROUP BY d.county ORDER BY n DESC, d.county ASC LIMIT 12", ARRAY_A );
@@ -125,7 +128,7 @@ function ukfd_home_data() {
 	$d['recent'] = array_slice( $recent, 0, 3 );
 	// 1.5.59: same live nation counts as hub uf-nations strip (snapshot with this cache).
 	$d['nations'] = function_exists( 'ukfd_country_counts' ) ? ukfd_country_counts() : array();
-	set_transient( 'ukfd_home_data_v4', $d, 12 * HOUR_IN_SECONDS );
+	set_transient( 'ukfd_home_data_v5', $d, 12 * HOUR_IN_SECONDS );
 	return $d;
 }
 

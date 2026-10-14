@@ -139,7 +139,7 @@ function ukfd_render_home_newsletter() {
 }
 /** Homepage: straight after Recently checked, without editing the stored homepage content (code-only deploy). */
 add_filter( 'render_block', function ( $html, $block ) {
-	if ( 'ukfd/home-recent' !== ( $block['blockName'] ?? '' ) || ! is_front_page() ) {
+	if ( 'ukfd/home-recent' !== ( $block['blockName'] ?? '' ) || ! ukfd_is_venues_page() ) {
 		return $html;
 	}
 	return $html . ukfd_render_home_newsletter();

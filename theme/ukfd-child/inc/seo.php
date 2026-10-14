@@ -7,8 +7,21 @@ function ukfd_home_description() {
 	return sprintf( 'Find fishing venues across the UK: %s lakes, rivers, canals and trout fisheries in England, Wales, Scotland and Northern Ireland. See day ticket prices, night fishing rules and contact details where each venue publishes them.', number_format_i18n( $d['total'] ) ); // 1.5.55 (was "across England")
 }
 
+/** 1.5.88 DAN-REDESIGN: the homepage is now the magazine front; the venue finder (old homepage) is /venues/. */
+function ukfd_front_description() {
+	return 'Everything Carp covers all aspects of carp fishing: the latest news, catch reports, rigs and methods, product and bait reviews, specimen hunting, help for beginners and a finder for UK carp venues.';
+}
+function ukfd_home_title() {
+	return ukfd_site_name() . ' – covering all aspects of carp fishing';
+}
+function ukfd_venues_title() {
+	return 'Find a carp fishing venue – UK lakes, day tickets and night fishing | ' . ukfd_site_name();
+}
 add_filter( 'pre_get_document_title', function ( $t ) {
-	return is_front_page() ? ukfd_site_name() . ' – find fishing venues, lakes and day tickets' : $t;
+	if ( is_front_page() ) {
+		return ukfd_home_title();
+	}
+	return ukfd_is_venues_page() ? ukfd_venues_title() : $t;
 }, 99 );
 
 /*
@@ -20,16 +33,20 @@ add_filter( 'pre_get_document_title', function ( $t ) {
 }, PHP_INT_MAX );
 
 add_action( 'wp_head', function () {
+	if ( ukfd_is_venues_page() ) {
+		printf( '<meta name="description" content="%s">' . "\n", esc_attr( ukfd_home_description() ) );
+		return;
+	}
 	if ( ! is_front_page() ) {
 		return;
 	}
-	printf( '<meta name="description" content="%s">' . "\n", esc_attr( ukfd_home_description() ) );
+	printf( '<meta name="description" content="%s">' . "\n", esc_attr( ukfd_front_description() ) );
 	$ld = array(
 		'@context'        => 'https://schema.org',
 		'@type'           => 'WebSite',
 		'name'            => ukfd_site_name(),
 		'url'             => home_url( '/' ),
-		'description'     => ukfd_home_description(), // 1.5.55: says UK
+		'description'     => ukfd_front_description(), // 1.5.88
 		'inLanguage'      => 'en-GB', // 1.5.67
 		'potentialAction' => array(
 			'@type'       => 'SearchAction',
@@ -45,14 +62,14 @@ add_action( 'wp_head', function () {
 
 /* BlockStrap prints the (empty) site tagline as a meta description; on the homepage ours replaces it. */
 add_action( 'wp', function () {
-	if ( is_front_page() ) {
+	if ( is_front_page() || ukfd_is_venues_page() ) {
 		remove_action( 'wp_head', 'blockstrap_default_meta_description' );
 	}
 } );
 
 /* Plain pages (e.g. Terms and Conditions): use the page excerpt as the meta description instead of BlockStrap's empty tagline. */
 add_action( 'wp', function () {
-	if ( is_front_page() || ! is_page() ) {
+	if ( is_front_page() || ukfd_is_venues_page() || ! is_page() ) {
 		return;
 	}
 	$desc = trim( wp_strip_all_tags( (string) get_post_field( 'post_excerpt', get_queried_object_id() ) ) );

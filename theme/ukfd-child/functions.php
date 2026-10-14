@@ -10,7 +10,7 @@
  */
 defined( 'ABSPATH' ) || exit;
 
-define( 'UKFD_VER', '1.5.87' );
+define( 'UKFD_VER', '1.5.88' );
 define( 'UKFD_DIR', get_stylesheet_directory() );
 define( 'UKFD_URI', get_stylesheet_directory_uri() );
 
@@ -43,6 +43,7 @@ require_once UKFD_DIR . '/inc/venue-list.php'; // 1.5.81 [venue_list] shortcode
 require_once UKFD_DIR . '/inc/claims.php'; // 1.5.85 CLAIMS (manual approval; 1.5.84 'Edit your listing' rewrite removed)
 require_once UKFD_DIR . '/inc/newsletter.php'; // 1.5.81 NEWSLETTER (double opt-in, SMTP settings)
 require_once UKFD_DIR . '/inc/patterns.php'; // 1.5.86 PAGE-SECTIONS (Everything Carp block patterns)
+require_once UKFD_DIR . '/inc/redesign.php'; // 1.5.88 DAN-REDESIGN (new homepage, /venues/, main menu, contact form)
 
 /** Icon helper: inline SVG from inc/icons.php */
 function ukfd_icon( $name ) {
@@ -79,8 +80,11 @@ add_action( 'wp_head', function () {
 	foreach ( array( 'nunito-400-900.woff2', 'baloo2-800.woff2' ) as $f ) {
 		printf( '<link rel="preload" href="%s" as="font" type="font/woff2" crossorigin>' . "\n", esc_url( UKFD_URI . '/assets/fonts/' . $f ) );
 	}
-	if ( is_front_page() ) {
-		$u = UKFD_URI . '/assets/img/';
+	$u = UKFD_URI . '/assets/img/';
+	if ( is_front_page() ) { // 1.5.88: new photo hero
+		printf( '<link rel="preload" as="image" media="(max-width: 760px)" imagesrcset="%1$shome-hero-m-480.webp 480w, %1$shome-hero-m-800.webp 800w" imagesizes="100vw" fetchpriority="high">' . "\n", esc_url( $u ) );
+		printf( '<link rel="preload" as="image" media="(min-width: 761px)" imagesrcset="%1$shome-hero-960.webp 960w, %1$shome-hero-1280.webp 1280w, %1$shome-hero-1920.webp 1920w" imagesizes="100vw" fetchpriority="high">' . "\n", esc_url( $u ) );
+	} elseif ( ukfd_is_venues_page() ) { // the old homepage hero, now on /venues/
 		printf( '<link rel="preload" as="image" media="(max-width: 760px)" imagesrcset="%1$shero-m-480.webp 480w, %1$shero-m-800.webp 800w" imagesizes="100vw" fetchpriority="high">' . "\n", esc_url( $u ) );
 		printf( '<link rel="preload" as="image" media="(min-width: 761px)" imagesrcset="%1$shero-day-960.webp 960w, %1$shero-day-1280.webp 1280w" imagesizes="max(108vw, 1382px)" fetchpriority="high">' . "\n", esc_url( $u ) );
 	}
@@ -110,21 +114,7 @@ add_action( 'init', function () {
 	}
 } );
 
-/**
- * 1.5.76: the From the bank section (Catch reports + Tips & tricks) sits straight under Browse by type on the
- * homepage without editing the stored homepage content (so a code-only deploy shows it on live). If someone
- * places the ukfd/home-bank block in the page themselves, it is shown there instead and not added twice.
- */
-add_filter( 'render_block', function ( $html, $block ) {
-	if ( 'ukfd/home-types' !== ( $block['blockName'] ?? '' ) || ! is_front_page() ) {
-		return $html;
-	}
-	$p = get_post( (int) get_option( 'page_on_front' ) );
-	if ( $p && has_block( 'ukfd/home-bank', $p ) ) {
-		return $html;
-	}
-	return $html . ukfd_render_home_bank();
-}, 10, 2 );
+/* 1.5.88 (Dan): the From the bank section is no longer added under Browse by type (catch reports and tips are now their own pages in the main menu). ukfd_render_home_bank() stays for anyone who places the block. */
 
 /** Editor: show the server-rendered output instead of "unsupported block" */
 add_action( 'enqueue_block_editor_assets', function () {

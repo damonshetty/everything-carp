@@ -18,21 +18,15 @@ function ukfd_is_current( $url ) {
 /* ---------------- Header (every page) ---------------- */
 function ukfd_render_header() {
 	$L    = ukfd_links();
-	$over = is_front_page();
-	$nav  = array(
-		array( 'Find a venue', $L['places'] ),
-		array( 'Map', $L['places'] ),
-		array( 'Carp', $L['carp'] ),
-		// 1.5.73 (Damon 11 Oct 2026): Trout link out of the main menu at launch (carp-led); trout venues stay listed. Add back here.
-		array( 'Night fishing', $L['nightf'] ),
-		array( 'Guides', home_url( '/guides/' ) ), // 1.5.69 (approved by Damon 8 Oct 2026): factual guide lists, inc/guides.php
-	);
+	$over = false; // 1.5.88: solid black bar on every page (the new homepage hero sits below it)
+	// 1.5.88 DAN-REDESIGN: main menu = Appearance > Menus 'primary' location (coded default: 7 sections + Contact us).
+	$nav   = ukfd_main_menu_items();
 	$items = '';
 	$done  = false;
 	foreach ( $nav as $n ) {
-		$cur    = ! $done && ( ukfd_is_current( $n[1] ) || ( 'Guides' === $n[0] && '' !== (string) get_query_var( 'ukfd_guide' ) ) ); // every /guides/ page
+		$cur    = ! $done && ukfd_is_current( $n[1] );
 		$done   = $done || $cur;
-		$items .= sprintf( '<li><a class="uf-pill%s" href="%s"%s>%s</a></li>', $cur ? ' is-on' : '', esc_url( $n[1] ), $cur ? ' aria-current="page"' : '', esc_html( $n[0] ) );
+		$items .= sprintf( '<li><a class="uf-pill ec-tab%s" href="%s"%s>%s</a></li>', $cur ? ' is-on' : '', esc_url( $n[1] ), $cur ? ' aria-current="page"' : '', esc_html( $n[0] ) );
 	}
 	// Account links: signed out = Sign in + Register; signed in = Your account (+ Sign out in the mobile menu and on the account page).
 	$here = home_url( add_query_arg( array() ) );
@@ -54,11 +48,11 @@ function ukfd_render_header() {
 <div class="uf-hdr <?php echo $over ? 'is-over' : 'is-bar'; ?>">
 	<div class="uf-wrap uf-hdr-in">
 		<a class="uf-brand" href="<?php echo esc_url( home_url( '/' ) ); ?>"><img class="ec-logo" src="<?php echo ukfd_img( 'ec-logo-h94.webp' ); ?>" srcset="<?php echo ukfd_img( 'ec-logo-h47.webp' ); ?> 240w, <?php echo ukfd_img( 'ec-logo-h94.webp' ); ?> 481w" sizes="(max-width: 640px) 163px, 235px" width="240" height="47" alt="Everything Carp"></a>
-		<nav class="uf-nav" aria-label="Main"><ul><?php echo $items; // phpcs:ignore ?></ul></nav>
 		<a class="uf-svd<?php echo is_page( 'saved' ) ? ' is-on' : ''; ?>" href="<?php echo esc_url( home_url( '/saved/' ) ); ?>" data-uf-savedlink<?php echo is_page( 'saved' ) ? ' aria-current="page"' : ''; ?>><?php echo ukfd_tool_icon( 'heart' ); // phpcs:ignore ?><span class="uf-sr">My saved venues</span><span class="uf-svdn" data-uf-savedn hidden></span></a>
 		<div class="uf-acts"><?php echo $acct . $add; // phpcs:ignore ?></div>
 		<button class="uf-burger" type="button" aria-expanded="false" aria-controls="uf-mnav" aria-label="Open menu"><span class="b"><?php echo ukfd_icon( 'burger' ); ?></span><span class="x"><?php echo ukfd_icon( 'close' ); ?></span></button>
 	</div>
+	<nav class="uf-nav ec-tabs" aria-label="Main"><div class="uf-wrap"><ul><?php echo $items; // phpcs:ignore ?></ul></div></nav>
 	<nav id="uf-mnav" class="uf-mnav" aria-label="Main (mobile)" hidden>
 		<ul><?php echo $items . $macct; // phpcs:ignore ?></ul>
 		<?php echo $add; // phpcs:ignore ?>
@@ -84,7 +78,7 @@ function ukfd_render_footer() {
 <footer class="uf-foot">
 	<div class="uf-wrap uf-fin">
 		<a class="uf-brand uf-fb" href="<?php echo esc_url( home_url( '/' ) ); ?>"><img class="ec-logo" src="<?php echo ukfd_img( 'ec-logo-h94.webp' ); ?>" srcset="<?php echo ukfd_img( 'ec-logo-h47.webp' ); ?> 240w, <?php echo ukfd_img( 'ec-logo-h94.webp' ); ?> 481w" sizes="(max-width: 640px) 163px, 235px" width="240" height="47" alt="Everything Carp" loading="lazy"></a>
-		<nav aria-label="Footer"><?php echo ukfd_footer_link( 'About', 'about' ); ?><a href="<?php echo esc_url( $L['add'] ); ?>">Add a venue</a><?php echo ukfd_footer_link( 'Contact', 'contact' ) . ukfd_footer_link( 'Privacy', 'privacy-policy' ) . ukfd_footer_link( 'Terms', 'terms-and-conditions' ) . ukfd_footer_link( 'Rod licence', 'rod-licence' ); ?><a href="<?php echo esc_url( home_url( '/guides/' ) ); ?>">Guides</a><a href="<?php echo esc_url( home_url( '/privacy-policy/' ) ); ?>#analytics" data-ukfd-cc-open hidden>Cookie settings</a></nav><?php /* 1.5.33: shown and wired by the consent banner (mu-plugins/ukfd-iawp-privacy.php) */ ?>
+		<nav aria-label="Footer"><?php echo ukfd_footer_link( 'About', 'about' ); ?><a href="<?php echo esc_url( ukfd_venues_url() ); ?>">Find a venue</a><a href="<?php echo esc_url( $L['add'] ); ?>">Add a venue</a><?php echo ukfd_footer_link( 'Contact', 'contact' ) . ukfd_footer_link( 'Privacy', 'privacy-policy' ) . ukfd_footer_link( 'Terms', 'terms-and-conditions' ) . ukfd_footer_link( 'Disclaimer', 'disclaimer' ) . ukfd_footer_link( 'Rod licence', 'rod-licence' ); ?><a href="<?php echo esc_url( home_url( '/guides/' ) ); ?>">Guides</a><a href="<?php echo esc_url( home_url( '/privacy-policy/' ) ); ?>#analytics" data-ukfd-cc-open hidden>Cookie settings</a></nav><?php /* 1.5.33: shown and wired by the consent banner (mu-plugins/ukfd-iawp-privacy.php) */ ?>
 		<p class="uf-osm">Map data © <a href="https://www.openstreetmap.org/copyright" rel="noopener">OpenStreetMap contributors</a></p>
 	</div>
 	<?php if ( ukfd_nl_public() ) : // 1.5.82: hidden until switched on and SMTP is set up ?><div class="uf-wrap uf-fnl"><p class="uf-fnl-h">Get the newsletter</p><?php echo ukfd_nl_form( 'footer' ); // phpcs:ignore -- 1.5.81 ?></div><?php endif; ?>
@@ -121,7 +115,7 @@ function ukfd_render_home_hero() {
 			<input type="hidden" name="sgeo_lon" value="">
 			<label class="uf-sr" for="uf-s">Search venues, towns or postcodes</label>
 			<?php echo ukfd_icon( 'search' ); ?>
-			<input id="uf-s" type="search" name="s" placeholder="Search venues, towns or postcodes" autocomplete="off"<?php echo is_front_page() ? ' data-uf-af' : ''; ?>>
+			<input id="uf-s" type="search" name="s" placeholder="Search venues, towns or postcodes" autocomplete="off"<?php echo ukfd_is_venues_page() ? ' data-uf-af' : ''; ?>>
 			<button type="submit">Search</button>
 		</form>
 		<p class="uf-msg" role="status" aria-live="polite" hidden></p>
@@ -133,15 +127,11 @@ function ukfd_render_home_hero() {
 			<a class="uf-chst" href="<?php echo esc_url( $uf_stay['stay'][0] ); ?>"><?php echo ukfd_icon( 'bed' ); ?>Accommodation</a>
 			<a href="<?php echo esc_url( $L['nightf'] ); ?>"><?php echo ukfd_icon( 'night' ); ?>Night fishing</a>
 			<a href="<?php echo esc_url( $L['day'] ); ?>"><?php echo ukfd_icon( 'ticket' ); ?>Day ticket</a>
-			<a href="<?php echo esc_url( ukfd_places_url( array( 'ticket' => 'walk_up' ) ) ); ?>"><?php echo ukfd_icon( 'walk' ); ?>Walk-up</a><?php // 1.5.48 quick filters ?>
-			<a href="<?php echo esc_url( ukfd_places_url( array( 'le10' => 'yes' ) ) ); ?>"><?php echo ukfd_icon( 'card' ); ?>£10 or less day ticket</a>
-			<a href="<?php echo esc_url( $L['carp'] ); ?>"><?php echo ukfd_icon( 'carp' ); ?>Carp</a>
 			<?php // 1.5.73 (Damon 11 Oct 2026): Trout shortcut removed at launch (carp-led); add back here. ?>
 		</div>
-		<div class="uf-stats"><?php echo ukfd_stats_html( $d ); // phpcs:ignore ?></div>
+		<?php // 1.5.88 (Dan): Walk-up, £10 or less, Carp chips and the stats row ("870 carp venues") removed. ?>
 	</div></div>
 </section>
-<div class="uf uf-mstats"><?php echo ukfd_stats_html( $d ); // phpcs:ignore ?></div>
 	<?php
 	return ob_get_clean();
 }
@@ -176,19 +166,18 @@ function ukfd_render_home_types() {
 	// the guides' own venue counts; if a guide is not published (under UKFD_GUIDE_MIN) the tile falls back to the
 	// Places to stay listing (?stay=yes) so it never links a missing page.
 	$stay   = ukfd_home_stay_links();
+	// 1.5.88 (Dan's brief): Carp, Match fishing, Lodges & cabins (folded into accommodation) and Canals removed; this order.
 	$types = array(
-		array( 't1', 'lake', 'Carp', 'Carp listed', $d['carp'], $L['carp'] ),
-		array( 't9', 'cabin', 'Lodges & cabins', 'Lodges, cabins, cottages', $stay['roof'][1], $stay['roof'][0] ),
-		array( 't7', 'bed', "Accom\u{00AD}modation", 'Lodges, caravans, camping', $stay['stay'][1], $stay['stay'][0] ),
-		array( 't2', 'ticket', 'Day tickets', 'Walk-up or pre-book', $d['day'], $L['day'] ),
+		array( 't1', 'lake', 'Commercial / day ticket waters', 'Commercial fisheries', $d['commercial'], ukfd_places_url( array( 'type' => 'commercial' ) ) ),
+		array( 't6', 'club', 'Club & syndicate waters', 'Run by angling clubs', $d['club'], $L['club'] ),
+		array( 't7', 'bed', "Venues with accom\u{00AD}modation", 'Lodges, cabins, caravans, camping', $stay['stay'][1], $stay['stay'][0] ),
 		array( 't3', 'night', 'Night fishing', 'Overnight allowed', $d['night'], $L['nightf'] ),
-		array( 't6', 'club', 'Club waters', 'Run by angling clubs', $d['club'], $L['club'] ),
-		// 1.5.73 (Damon 11 Oct 2026): Trout tile removed at launch (carp-led); trout venues stay listed. To add back:
-		// array( 't4', 'trout', 'Trout', 'Trout fisheries', $d['trout'], $L['trout'] ),
-		array( 't5', 'canal', 'Canals', 'Canal stretches', $d['canals'], $L['canals'] ),
-		// 1.5.78: 'Places to stay' tile replaced by the Accommodation tile above (carp stay guide).
-		array( 't8', 'trophy', 'Match fishing', 'Matches and open events', $d['match'], $L['match'] ),
+		array( 't2', 'ticket', 'Day tickets', 'Walk-up or pre-book', $d['day'], $L['day'] ),
 	);
+	// Pet friendly: only venues whose official info says dogs are allowed (dogs = yes). Hidden below UKFD_PETS_MIN.
+	if ( $d['dogs'] >= UKFD_PETS_MIN ) {
+		$types[] = array( 't9', 'dog', 'Pet friendly', 'Dogs allowed (venue says so)', $d['dogs'], ukfd_places_url( array( 'fac[]' => 'dogs' ) ) );
+	}
 	$h = '';
 	foreach ( $types as $t ) {
 		$n  = null === $t[4] ? 'See venues' : number_format_i18n( $t[4] ) . ' venues'; // null = fallback link without a count

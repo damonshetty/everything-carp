@@ -43,7 +43,7 @@ function ukfd_lean_js() {
 	if ( is_admin() || wp_doing_ajax() || is_customize_preview() || ( defined( 'REST_REQUEST' ) && REST_REQUEST ) ) {
 		return $lean = false;
 	}
-	$lean = is_front_page() || is_404()
+	$lean = is_front_page() || is_404() || is_page( 'venues' )
 		|| ( function_exists( 'ukfd_is_listing' ) && ukfd_is_listing() )
 		|| ( function_exists( 'ukfd_is_location_hub' ) && ukfd_is_location_hub() )
 		|| get_query_var( 'ukfd_club' )

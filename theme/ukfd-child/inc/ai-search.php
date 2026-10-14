@@ -289,9 +289,13 @@ add_action( 'wp_head', function () {
 	$u = '';
 	$type = 'website';
 	if ( is_front_page() ) {
-		$t = ukfd_site_name() . ' – find fishing venues, lakes and day tickets';
-		$d = ukfd_home_description();
+		$t = ukfd_home_title(); // 1.5.88
+		$d = ukfd_front_description();
 		$u = home_url( '/' );
+	} elseif ( ukfd_is_venues_page() ) {
+		$t = ukfd_venues_title();
+		$d = ukfd_home_description();
+		$u = ukfd_venues_url();
 	} elseif ( function_exists( 'ukfd_is_venue' ) && ukfd_is_venue() && ukfd_venue_row() ) {
 		$r = ukfd_venue_row();
 		$t = ukfd_venue_title_for( $r );
