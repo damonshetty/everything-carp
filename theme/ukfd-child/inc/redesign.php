@@ -118,6 +118,7 @@ function ukfd_main_menu_items() {
 /* ---------------- New homepage ---------------- */
 add_action( 'init', function () {
 	register_block_type( 'ukfd/home-landing', array(
+		'title'           => 'Everything Carp homepage', // 1.5.91: words are edited in Settings > Homepage
 		'render_callback' => 'ukfd_render_home_landing',
 		'supports'        => array( 'html' => false ),
 	) );
@@ -130,7 +131,8 @@ function ukfd_render_home_landing() {
 		$tag  = ( null !== $n && 0 === $n ) ? '<span class="ec-soon">Coming soon</span>' : '';
 		$boxes .= sprintf(
 			'<a class="ec-box ec-box-%1$s" href="%2$s"><span class="ec-bi" aria-hidden="true">%3$s</span><span class="ec-bt">%4$s</span><span class="ec-bd">%5$s</span>%6$s%7$s</a>',
-			esc_attr( $k ), esc_url( ukfd_section_url( $k ) ), ukfd_icon( $s[4] ), esc_html( $s[0] ), esc_html( $s[3] ), $tag, $tag ? '' : '<span class="ec-go" aria-hidden="true">›</span>' // 1.5.90 (REVIEW-1589 NICE-14): no arrow on Coming soon
+			esc_attr( $k ), esc_url( ukfd_section_url( $k ) ), ukfd_icon( $s[4] ), esc_html( ukfd_home_opt( 'bt_' . $k, $s[0] ) ), esc_html( ukfd_home_opt( 'bd_' . $k, $s[3] ) ), // 1.5.91 Settings > Homepage
+			 $tag, $tag ? '' : '<span class="ec-go" aria-hidden="true">›</span>' // 1.5.90 (REVIEW-1589 NICE-14): no arrow on Coming soon
 		);
 	}
 	ob_start();
@@ -141,12 +143,12 @@ function ukfd_render_home_landing() {
 		<img class="ec-hero-bg" src="<?php echo esc_url( $im . 'home-hero-1280.webp' ); ?>" srcset="<?php echo esc_url( $im . 'home-hero-960.webp' ); ?> 960w, <?php echo esc_url( $im . 'home-hero-1280.webp' ); ?> 1280w, <?php echo esc_url( $im . 'home-hero-1920.webp' ); ?> 1920w" sizes="100vw" width="1920" height="1275" alt="A carp angler with rods and landing net walking the bank of a misty lake at dawn" fetchpriority="high" decoding="async">
 	</picture>
 	<div class="ec-hero-in">
-		<h1 id="ec-h1"><span class="ec-h1a">Everything Carp</span> <span class="ec-h1b">Covering all aspects of carp fishing</span></h1>
+		<h1 id="ec-h1"><span class="ec-h1a"><?php echo esc_html( ukfd_home_text( 'h1a' ) ); ?></span> <span class="ec-h1b"><?php echo esc_html( ukfd_home_text( 'h1b' ) ); ?></span></h1>
 		<?php $st = ukfd_home_stay_links(); $tot = ukfd_home_data()['total']; // 1.5.90 (REVIEW-1589 MUST-3/4): lead with the venue finder and lodges ?>
-		<p class="ec-lead">Find carp fishing venues across the UK, from day-ticket lakes to venues with lodges and cabins. Every fact comes from the venue's own website or official source.</p>
+		<p class="ec-lead"><?php echo esc_html( ukfd_home_text( 'lead' ) ); ?></p>
 		<div class="ec-ctas">
-			<a class="ec-cta" href="<?php echo esc_url( ukfd_venues_url() ); ?>"><?php echo ukfd_icon( 'search' ); ?>Find a venue<span class="ec-cn"><?php echo esc_html( number_format_i18n( $tot ) ); ?></span></a>
-			<a class="ec-cta ec-cta2" href="<?php echo esc_url( $st['roof'][0] ); ?>"><?php echo ukfd_icon( 'cabin' ); ?>Lodges &amp; cabins<?php if ( $st['roof'][1] ) : ?><span class="ec-cn"><?php echo esc_html( number_format_i18n( $st['roof'][1] ) ); ?></span><?php endif; ?></a>
+			<a class="ec-cta" href="<?php echo esc_url( ukfd_venues_url() ); ?>"><?php echo ukfd_icon( 'search' ); ?><?php echo esc_html( ukfd_home_text( 'cta1' ) ); ?><span class="ec-cn"><?php echo esc_html( number_format_i18n( $tot ) ); ?></span></a>
+			<a class="ec-cta ec-cta2" href="<?php echo esc_url( $st['roof'][0] ); ?>"><?php echo ukfd_icon( 'cabin' ); ?><?php echo esc_html( ukfd_home_text( 'cta2' ) ); ?><?php if ( $st['roof'][1] ) : ?><span class="ec-cn"><?php echo esc_html( number_format_i18n( $st['roof'][1] ) ); ?></span><?php endif; ?></a>
 		</div>
 	</div>
 	<?php /* CC BY-SA 4.0 requires credit + licence link. */ ?>

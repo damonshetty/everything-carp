@@ -288,6 +288,9 @@ add_action( 'wp_head', function () {
 	$d = '';
 	$u = '';
 	$type = 'website';
+	if ( ukfd_seo_yield() ) { // 1.5.91: the SEO plugin prints Open Graph on these pages
+		return;
+	}
 	if ( is_front_page() ) {
 		$t = ukfd_home_title(); // 1.5.88
 		$d = ukfd_front_description();

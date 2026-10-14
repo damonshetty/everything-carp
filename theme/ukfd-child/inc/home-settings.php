@@ -1,0 +1,116 @@
+<?php
+/**
+ * 1.5.91 HOME-EDITABLE.
+ * - The theme never overrides an SEO plugin (Yoast, Rank Math, AIOSEO, SEOPress): when one is active it owns the
+ *   homepage and /venues/ title, meta description, canonical, Open Graph and WebSite schema. Theme text is a fallback only.
+ * - Settings > Homepage: hero headline, intro, button labels, section box titles/text (blank = coded default), plus
+ *   fallback SEO title/description used only when no SEO plugin is active. Design and live counts stay automatic.
+ */
+defined( 'ABSPATH' ) || exit;
+
+function ukfd_seo_plugin_active() {
+	return defined( 'WPSEO_VERSION' ) || class_exists( 'RankMath' ) || defined( 'AIOSEO_VERSION' ) || defined( 'SEOPRESS_VERSION' );
+}
+/** True on the homepage and /venues/ when an SEO plugin should own the head tags. */
+function ukfd_seo_yield() {
+	return ukfd_seo_plugin_active() && ( is_front_page() || ( function_exists( 'ukfd_is_venues_page' ) && ukfd_is_venues_page() ) );
+}
+
+function ukfd_home_opts() {
+	$o = get_option( 'ukfd_home', array() );
+	return is_array( $o ) ? $o : array();
+}
+/** One homepage setting, or $default when blank. */
+function ukfd_home_opt( $k, $default = '' ) {
+	$v = trim( (string) ( ukfd_home_opts()[ $k ] ?? '' ) );
+	return '' === $v ? $default : $v;
+}
+function ukfd_home_text_defaults() {
+	return array(
+		'h1a'  => 'Everything Carp',
+		'h1b'  => 'Covering all aspects of carp fishing',
+		'lead' => 'Find carp fishing venues across the UK, from day-ticket lakes to venues with lodges and cabins. Every fact comes from the venue\'s own website or official source.',
+		'cta1' => 'Find a venue',
+		'cta2' => 'Lodges & cabins',
+	);
+}
+function ukfd_home_text( $k ) {
+	return ukfd_home_opt( $k, ukfd_home_text_defaults()[ $k ] ?? '' );
+}
+
+add_action( 'admin_menu', function () {
+	add_options_page( 'Homepage', 'Homepage', 'manage_options', 'ukfd-homepage', 'ukfd_home_settings_page' );
+} );
+add_action( 'admin_init', function () {
+	register_setting( 'ukfd_home', 'ukfd_home', array(
+		'type'              => 'array',
+		'sanitize_callback' => function ( $in ) {
+			$out = array();
+			foreach ( (array) $in as $k => $v ) {
+				$k = sanitize_key( $k );
+				$out[ $k ] = in_array( $k, array( 'lead', 'seo_desc' ), true ) || 0 === strpos( $k, 'bd_' ) ? sanitize_textarea_field( $v ) : sanitize_text_field( $v );
+			}
+			return $out;
+		},
+	) );
+} );
+function ukfd_home_settings_page() {
+	if ( ! current_user_can( 'manage_options' ) ) {
+		return;
+	}
+	$o   = ukfd_home_opts();
+	$d   = ukfd_home_text_defaults();
+	$fld = function ( $k, $label, $ph, $area = false ) use ( $o ) {
+		$v = esc_attr( (string) ( $o[ $k ] ?? '' ) );
+		echo '<tr><th scope="row"><label for="uh-' . esc_attr( $k ) . '">' . esc_html( $label ) . '</label></th><td>';
+		if ( $area ) {
+			echo '<textarea class="large-text" rows="3" id="uh-' . esc_attr( $k ) . '" name="ukfd_home[' . esc_attr( $k ) . ']" placeholder="' . esc_attr( $ph ) . '">' . esc_textarea( (string) ( $o[ $k ] ?? '' ) ) . '</textarea>';
+		} else {
+			echo '<input class="regular-text" style="width:100%;max-width:40em" id="uh-' . esc_attr( $k ) . '" name="ukfd_home[' . esc_attr( $k ) . ']" value="' . $v . '" placeholder="' . esc_attr( $ph ) . '">';
+		}
+		echo '</td></tr>';
+	};
+	echo '<div class="wrap"><h1>Homepage</h1><p>Change the words on the homepage here. Leave a box blank to use the text shown in grey. The design, photo and the live venue counts stay automatic.</p>';
+	echo '<form method="post" action="options.php">';
+	settings_fields( 'ukfd_home' );
+	echo '<h2>Search engines (title and description)</h2>';
+	if ( ukfd_seo_plugin_active() ) {
+		$id = (int) get_option( 'page_on_front' );
+		echo '<div class="notice notice-info inline"><p>An SEO plugin is active, so the homepage title and meta description come <strong>only</strong> from it. Edit them in the SEO box under the homepage editor' . ( $id ? ' (<a href="' . esc_url( get_edit_post_link( $id ) ) . '">Edit homepage</a>)' : '' ) . ', or in the plugin\'s own settings. The theme does not add or change them.</p></div>';
+	} else {
+		echo '<table class="form-table" role="presentation">';
+		$fld( 'seo_title', 'Homepage title tag', ukfd_site_name() . ' – covering all aspects of carp fishing' );
+		$fld( 'seo_desc', 'Homepage meta description', 'Automatic: venue and lodge counts', true );
+		echo '</table>';
+	}
+	echo '<h2>Hero</h2><table class="form-table" role="presentation">';
+	$fld( 'h1a', 'Headline (large)', $d['h1a'] );
+	$fld( 'h1b', 'Headline (second line)', $d['h1b'] );
+	$fld( 'lead', 'Intro text', $d['lead'], true );
+	$fld( 'cta1', 'Button 1 (venue finder)', $d['cta1'] );
+	$fld( 'cta2', 'Button 2 (lodges)', $d['cta2'] );
+	echo '</table><p class="description">Button counts (e.g. 1,287 and 61) are added automatically.</p>';
+	echo '<h2>Section boxes</h2><table class="form-table" role="presentation">';
+	foreach ( ukfd_sections() as $k => $s ) {
+		$fld( 'bt_' . $k, $s[0] . ': title', $s[0] );
+		$fld( 'bd_' . $k, $s[0] . ': text', $s[3], true );
+	}
+	echo '</table><p class="description">"Coming soon" shows by itself while a section has no posts. Menu labels are changed under Appearance → Menus.</p>';
+	submit_button();
+	echo '</form></div>';
+}
+
+/* Link from the homepage editor so Dan finds it. */
+add_action( 'admin_notices', function () {
+	$s = function_exists( 'get_current_screen' ) ? get_current_screen() : null;
+	if ( ! $s || 'page' !== $s->id || ! isset( $_GET['post'] ) || (int) $_GET['post'] !== (int) get_option( 'page_on_front' ) ) { // phpcs:ignore
+		return;
+	}
+	echo '<div class="notice notice-info"><p>Homepage words (headline, intro, buttons, section boxes) are edited under <a href="' . esc_url( admin_url( 'options-general.php?page=ukfd-homepage' ) ) . '">Settings → Homepage</a>. You can also add your own blocks above or below the “Everything Carp homepage” block here.</p></div>';
+} );
+
+/* Block editor: show a clear panel for the homepage block instead of "Your site doesn't include support". */
+add_action( 'enqueue_block_editor_assets', function () {
+	wp_enqueue_script( 'ukfd-home-landing-editor', UKFD_URI . '/assets/js/home-landing-editor.js', array( 'wp-blocks', 'wp-element' ), UKFD_VER, true );
+	wp_localize_script( 'ukfd-home-landing-editor', 'ukfdHome', array( 'settings' => admin_url( 'options-general.php?page=ukfd-homepage' ) ) );
+} );
