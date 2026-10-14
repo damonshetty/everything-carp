@@ -28,7 +28,7 @@ function ukfd_venues_url() {
  */
 function ukfd_sections() {
 	return array(
-		'venues'    => array( 'Find A Venue', 'venues', null, 'Search UK carp venues by place, ticket type, night fishing and more.', 'pin' ),
+		'venues'    => array( 'Find A Venue', 'venues', null, 'Search UK carp venues by place, ticket type, night fishing and more.', 'carp' ),
 		'news'      => array( 'Latest News', 'latest-news', 'news', 'The latest from the carp fishing world.', 'clock' ),
 		'catch'     => array( 'Catch Reports', 'catch-reports', 'catch-reports', 'Sessions from the bank: the venue, the swim and what worked.', 'carp' ),
 		'rigs'      => array( 'Rigs & Methods', 'rigs-methods', 'rigs-methods', 'Rigs, end tackle and approaches that put fish on the bank.', 'rods' ),

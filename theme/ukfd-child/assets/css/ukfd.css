@@ -1603,3 +1603,12 @@ body.uf-hascbar .uf-foot{padding-bottom:90px}
 @media (prefers-reduced-motion:reduce){ .ec-stay{transition:none} .ec-stay:hover{transform:none} }
 .ec-tabs .ec-sub{display:none}
 .ec-tabs .ec-dd:hover>.ec-sub,.ec-tabs .ec-dd:focus-within>.ec-sub,.ec-tabs .ec-dd.is-open>.ec-sub{display:flex}
+/* 1.5.90 (Damon): swimming carp on the homepage Find A Venue box. CSS only (transform = GPU, no layout), off for reduced motion. */
+.ec-box-venues .ec-bi{display:inline-block;transform-origin:50% 60%;animation:ec-swim 3.2s ease-in-out infinite}
+.ec-box-venues .ec-bi svg{transform-origin:30% 50%;animation:ec-sway 1.6s ease-in-out infinite}
+.ec-box-venues:hover .ec-bi svg,.ec-box-venues:focus-visible .ec-bi svg{animation:ec-flick .5s ease-in-out 1,ec-sway 1.6s ease-in-out .5s infinite}
+@keyframes ec-swim{0%,100%{transform:translate(0,0)}50%{transform:translate(4px,-4px)}}
+@keyframes ec-sway{0%,100%{transform:skewY(0) rotate(0)}50%{transform:skewY(-5deg) rotate(3deg)}}
+@keyframes ec-flick{0%{transform:rotate(0)}30%{transform:rotate(-14deg) scale(1.08)}65%{transform:rotate(9deg)}100%{transform:rotate(0)}}
+@media (prefers-reduced-motion:reduce){ .ec-box-venues .ec-bi,.ec-box-venues .ec-bi svg{animation:none!important} }
+.ec-box-venues .ec-bi svg{width:56px;height:56px}
