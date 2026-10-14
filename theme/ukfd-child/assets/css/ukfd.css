@@ -1546,3 +1546,4 @@ body.uf-hascbar .uf-foot{padding-bottom:90px}
 /* 1.5.88: 6 Browse by type tiles = 3 x 2 on desktop (pet tile hidden: 5 tiles still fit) */
 @media (min-width:761px){ .uf-types{grid-template-columns:repeat(3,1fr)} }
 .uf-hdr .ec-tabs .ec-tab.is-on{background:var(--ec-bronze)!important;color:#000!important;border-color:var(--ec-bronze)!important}
+@media (max-width:360px){ .uf-row .uf-rf{flex-wrap:wrap} .uf-row .uf-rf .uf-vlink{margin-left:auto} }
