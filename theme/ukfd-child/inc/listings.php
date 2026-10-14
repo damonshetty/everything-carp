@@ -379,7 +379,8 @@ function ukfd_listing_title() {
 	if ( $c['loc'] && '' === $c['kw'] ) {
 		$t = $h; // already "…: 14 venues within 25 miles"
 	} else {
-		$t = $h . ( false !== strpos( $h, ':' ) ? ' – ' : ': ' ) . ukfd_venues( $c['total'] ) . ( $c['loc'] ? ' within ' . ukfd_num( $c['dist'] ) . ' miles' : '' );
+		// 1.5.90 (REVIEW-1589 SHOULD-8): the heading may already end with the count ("…: 56 venues"); don't repeat it.
+		$t = false !== strpos( $h, ukfd_venues( $c['total'] ) ) ? $h : $h . ( false !== strpos( $h, ':' ) ? ' – ' : ': ' ) . ukfd_venues( $c['total'] ) . ( $c['loc'] ? ' within ' . ukfd_num( $c['dist'] ) . ' miles' : '' );
 	}
 	if ( $c['paged'] > 1 ) {
 		$t .= ' (page ' . $c['paged'] . ')';
@@ -390,7 +391,7 @@ function ukfd_listing_meta_description() {
 	$c  = ukfd_listing_ctx();
 	$st = $c['st'];
 	$d0 = $c['loc'] && '' === $c['kw'] ? preg_replace( '/:.*$/', '', $c['labels']['h1'] ) : $c['labels']['h1'];
-	$d  = $d0 . ( false !== strpos( $d0, ':' ) ? ' – ' : ': ' ) . ukfd_venues( $c['total'] ) . ' listed';
+	$d  = false !== strpos( $d0, ukfd_venues( $c['total'] ) ) ? $d0 . ' listed' : $d0 . ( false !== strpos( $d0, ':' ) ? ' – ' : ': ' ) . ukfd_venues( $c['total'] ) . ' listed';
 	if ( $c['loc'] ) {
 		$d .= ' ' . $c['labels']['radius_phrase'];
 	}

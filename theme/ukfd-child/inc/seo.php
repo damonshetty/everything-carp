@@ -9,7 +9,8 @@ function ukfd_home_description() {
 
 /** 1.5.88 DAN-REDESIGN: the homepage is now the magazine front; the venue finder (old homepage) is /venues/. */
 function ukfd_front_description() {
-	return 'Everything Carp covers all aspects of carp fishing: the latest news, catch reports, rigs and methods, product and bait reviews, specimen hunting, help for beginners and a finder for UK carp venues.';
+	// 1.5.90 (REVIEW-1589 MUST-4): lead with what exists today (the venue finder and lodges), not Coming soon sections.
+	return sprintf( 'Find carp fishing venues across the UK: %s lakes and fisheries, including %s venues with lodges and cabins. Day ticket prices, night fishing rules and contact details from each venue\'s official website.', number_format_i18n( ukfd_home_data()['total'] ), number_format_i18n( (int) ukfd_home_stay_links()['roof'][1] ) );
 }
 function ukfd_home_title() {
 	return ukfd_site_name() . ' – covering all aspects of carp fishing';
@@ -35,12 +36,14 @@ add_filter( 'pre_get_document_title', function ( $t ) {
 add_action( 'wp_head', function () {
 	if ( ukfd_is_venues_page() ) {
 		printf( '<meta name="description" content="%s">' . "\n", esc_attr( ukfd_home_description() ) );
+		printf( '<link rel="canonical" href="%s">' . "\n", esc_url( get_permalink( get_queried_object_id() ) ) ); // 1.5.90 (REVIEW-1589 SHOULD-7)
 		return;
 	}
 	if ( ! is_front_page() ) {
 		return;
 	}
 	printf( '<meta name="description" content="%s">' . "\n", esc_attr( ukfd_front_description() ) );
+	printf( '<link rel="canonical" href="%s">' . "\n", esc_url( home_url( '/' ) ) ); // 1.5.90 (REVIEW-1589 SHOULD-7)
 	$ld = array(
 		'@context'        => 'https://schema.org',
 		'@type'           => 'WebSite',
@@ -64,6 +67,7 @@ add_action( 'wp_head', function () {
 add_action( 'wp', function () {
 	if ( is_front_page() || ukfd_is_venues_page() ) {
 		remove_action( 'wp_head', 'blockstrap_default_meta_description' );
+		remove_action( 'wp_head', 'rel_canonical' ); // ours above (core skips the front page; avoid a double tag on /venues/)
 	}
 } );
 
@@ -73,6 +77,15 @@ add_action( 'wp', function () {
 		return;
 	}
 	$desc = trim( wp_strip_all_tags( (string) get_post_field( 'post_excerpt', get_queried_object_id() ) ) );
+	if ( '' === $desc ) { // 1.5.90 (REVIEW-1589 SHOULD-11): coded defaults for the fixed pages (an excerpt still wins)
+		$defs = array(
+			'contact'        => 'Contact Everything Carp: report a change to a venue listing, suggest a venue or ask a question. We reply by email.',
+			'disclaimer'     => 'How Everything Carp checks venue information, and why you should confirm prices, rules and licences with the venue and the right UK authority before you fish.',
+			'about'          => 'About Everything Carp: an independent directory of UK carp fishing venues, built only from facts published by each venue or its official source.',
+			'privacy-policy' => 'What personal data Everything Carp collects, why, how long we keep it and your rights under UK GDPR.',
+		);
+		$desc = $defs[ get_post_field( 'post_name', get_queried_object_id() ) ] ?? '';
+	}
 	if ( '' === $desc ) {
 		return;
 	}

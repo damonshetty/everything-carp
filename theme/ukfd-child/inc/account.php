@@ -612,8 +612,8 @@ function ukfd_acct_shell( $title, $inner, $cls = '' ) {
 
 function ukfd_render_register() {
 	$v   = $GLOBALS['ukfd_form_val']['register'] ?? array();
-	$pp  = get_page_by_path( 'privacy-policy' );
-	$ppl = ( $pp && 'publish' === $pp->post_status ) ? '<a href="' . esc_url( get_permalink( $pp ) ) . '">privacy notice</a>' : 'privacy notice';
+	$ppu = ukfd_page_url_if_live( 'privacy-policy' ); // 1.5.90
+	$ppl = $ppu ? '<a href="' . esc_url( $ppu ) . '">privacy notice</a>' : 'privacy notice';
 	$h   = ukfd_form_errors( 'register' );
 	$h  .= '<p class="uf-lead">A free account lets you suggest venues. We check every suggestion before it goes on the site.</p>';
 	$h  .= '<form class="uf-acard uf-aform" method="post" action="' . esc_url( ukfd_acct_url( 'register' ) ) . '" novalidate>'

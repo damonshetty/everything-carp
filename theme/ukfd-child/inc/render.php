@@ -23,8 +23,27 @@ function ukfd_render_header() {
 	$nav   = ukfd_main_menu_items();
 	$items = '';
 	$done  = false;
+	// 1.5.90 (REVIEW-1589 NICE-17): Find A Venue is the active tab on /venues/, search/listing results and venue pages.
+	$vurl   = ukfd_venues_url();
+	$invenu = ukfd_is_venues_page() || ( function_exists( 'ukfd_is_venue' ) && ukfd_is_venue() ) || ( function_exists( 'geodir_is_page' ) && ( geodir_is_page( 'search' ) || geodir_is_page( 'archive' ) || geodir_is_page( 'post_type' ) ) );
+	$iscur  = function ( $u ) use ( $vurl, $invenu ) {
+		return ukfd_is_current( $u ) || ( $invenu && untrailingslashit( $u ) === untrailingslashit( $vurl ) );
+	};
 	foreach ( $nav as $n ) {
-		$cur    = ! $done && ukfd_is_current( $n[1] );
+		$kids = $n[2] ?? array();
+		$sub  = '';
+		$kcur = false;
+		foreach ( $kids as $k ) {
+			$kc    = ! $done && $iscur( $k[1] );
+			$kcur  = $kcur || $kc;
+			$done  = $done || $kc;
+			$sub  .= sprintf( '<li><a href="%s"%s>%s</a></li>', esc_url( $k[1] ), $kc ? ' aria-current="page" class="is-on"' : '', esc_html( $k[0] ) );
+		}
+		if ( $kids ) { // drop-down (one level): a button that opens the list, works without JS on hover/focus
+			$items .= sprintf( '<li class="ec-dd"><button type="button" class="uf-pill ec-tab%s" aria-expanded="false" aria-haspopup="true">%s<span class="ec-car" aria-hidden="true">▾</span></button><ul class="ec-sub">%s</ul></li>', $kcur ? ' is-on' : '', esc_html( $n[0] ), $sub );
+			continue;
+		}
+		$cur    = ! $done && $iscur( $n[1] );
 		$done   = $done || $cur;
 		$items .= sprintf( '<li><a class="uf-pill ec-tab%s" href="%s"%s>%s</a></li>', $cur ? ' is-on' : '', esc_url( $n[1] ), $cur ? ' aria-current="page"' : '', esc_html( $n[0] ) );
 	}
@@ -63,13 +82,27 @@ function ukfd_render_header() {
 }
 
 /* ---------------- Footer ---------------- */
-function ukfd_footer_link( $label, $slug ) {
+/**
+ * 1.5.90 (REVIEW-1589 MUST-1/2): URL of a page only when visitors can open it (published, not placeholder text).
+ * Editors also get the preview link of a draft, so drafts (Privacy, About) can be checked in place before publishing.
+ */
+function ukfd_page_url_if_live( $slug ) {
 	$p = get_page_by_path( $slug );
-	// Link only published pages that are not the plugin's placeholder text; otherwise plain text until the page is written.
-	if ( $p && 'publish' === $p->post_status && false === stripos( $p->post_content, 'ENTER YOUR SITE' ) ) {
-		return sprintf( '<a href="%s">%s</a>', esc_url( get_permalink( $p ) ), esc_html( $label ) );
+	if ( ! $p ) {
+		return '';
 	}
-	return sprintf( '<span class="uf-soon" title="Page not published yet">%s</span>', esc_html( $label ) );
+	if ( 'publish' === $p->post_status && false === stripos( $p->post_content, 'ENTER YOUR SITE' ) ) {
+		return get_permalink( $p );
+	}
+	if ( in_array( $p->post_status, array( 'draft', 'pending' ), true ) && current_user_can( 'edit_page', $p->ID ) ) {
+		return get_preview_post_link( $p );
+	}
+	return '';
+}
+function ukfd_footer_link( $label, $slug ) {
+	// Real link when the page is live; left out entirely (never a dead link) until it is published.
+	$u = ukfd_page_url_if_live( $slug );
+	return $u ? sprintf( '<a href="%s">%s</a>', esc_url( $u ), esc_html( $label ) ) : '';
 }
 function ukfd_render_footer() {
 	$L = ukfd_links();
@@ -78,7 +111,7 @@ function ukfd_render_footer() {
 <footer class="uf-foot">
 	<div class="uf-wrap uf-fin">
 		<a class="uf-brand uf-fb" href="<?php echo esc_url( home_url( '/' ) ); ?>"><img class="ec-logo" src="<?php echo ukfd_img( 'ec-logo-h94.webp' ); ?>" srcset="<?php echo ukfd_img( 'ec-logo-h47.webp' ); ?> 240w, <?php echo ukfd_img( 'ec-logo-h94.webp' ); ?> 481w" sizes="(max-width: 640px) 163px, 235px" width="240" height="47" alt="Everything Carp" loading="lazy"></a>
-		<nav aria-label="Footer"><?php echo ukfd_footer_link( 'About', 'about' ); ?><a href="<?php echo esc_url( ukfd_venues_url() ); ?>">Find a venue</a><a href="<?php echo esc_url( $L['add'] ); ?>">Add a venue</a><?php echo ukfd_footer_link( 'Contact', 'contact' ) . ukfd_footer_link( 'Privacy', 'privacy-policy' ) . ukfd_footer_link( 'Terms', 'terms-and-conditions' ) . ukfd_footer_link( 'Disclaimer', 'disclaimer' ) . ukfd_footer_link( 'Rod licence', 'rod-licence' ); ?><a href="<?php echo esc_url( home_url( '/guides/' ) ); ?>">Guides</a><a href="<?php echo esc_url( home_url( '/privacy-policy/' ) ); ?>#analytics" data-ukfd-cc-open hidden>Cookie settings</a></nav><?php /* 1.5.33: shown and wired by the consent banner (mu-plugins/ukfd-iawp-privacy.php) */ ?>
+		<nav aria-label="Footer"><?php echo ukfd_footer_link( 'About', 'about' ); ?><a href="<?php echo esc_url( ukfd_venues_url() ); ?>">Find a venue</a><a href="<?php echo esc_url( $L['add'] ); ?>">Add a venue</a><?php echo ukfd_footer_link( 'Contact', 'contact' ) . ukfd_footer_link( 'Privacy', 'privacy-policy' ) . ukfd_footer_link( 'Terms', 'terms-and-conditions' ) . ukfd_footer_link( 'Disclaimer', 'disclaimer' ) . ukfd_footer_link( 'Rod licence', 'rod-licence' ); ?><a href="<?php echo esc_url( home_url( '/guides/' ) ); ?>">Guides</a><a href="<?php echo esc_url( ukfd_page_url_if_live( 'privacy-policy' ) ?: '#ukfd-cc' ); ?>" data-ukfd-cc-open hidden>Cookie settings</a></nav><?php /* 1.5.33: shown and wired by the consent banner (mu-plugins/ukfd-iawp-privacy.php) */ ?>
 		<p class="uf-osm">Map data © <a href="https://www.openstreetmap.org/copyright" rel="noopener">OpenStreetMap contributors</a></p>
 	</div>
 	<?php if ( ukfd_nl_public() ) : // 1.5.82: hidden until switched on and SMTP is set up ?><div class="uf-wrap uf-fnl"><p class="uf-fnl-h">Get the newsletter</p><?php echo ukfd_nl_form( 'footer' ); // phpcs:ignore -- 1.5.81 ?></div><?php endif; ?>
@@ -124,7 +157,7 @@ function ukfd_render_home_hero() {
 			<button type="button" class="uf-nm" data-uf-near><?php echo ukfd_icon( 'pin' ); ?>Near me</button>
 			<?php $uf_stay = ukfd_home_stay_links(); // 1.5.78 (Damon 12 Oct 2026): lodges, cabins and accommodation up front ?>
 			<a class="uf-chst" href="<?php echo esc_url( $uf_stay['roof'][0] ); ?>"><?php echo ukfd_icon( 'cabin' ); ?>Lodges &amp; cabins</a>
-			<a class="uf-chst" href="<?php echo esc_url( $uf_stay['stay'][0] ); ?>"><?php echo ukfd_icon( 'bed' ); ?>Accommodation</a>
+			<a class="uf-chst" href="<?php echo esc_url( $uf_stay['stay'][0] ); ?>"><?php echo ukfd_icon( 'bed' ); ?>Any accommodation</a>
 			<a href="<?php echo esc_url( $L['nightf'] ); ?>"><?php echo ukfd_icon( 'night' ); ?>Night fishing</a>
 			<a href="<?php echo esc_url( $L['day'] ); ?>"><?php echo ukfd_icon( 'ticket' ); ?>Day ticket</a>
 			<?php // 1.5.73 (Damon 11 Oct 2026): Trout shortcut removed at launch (carp-led); add back here. ?>
@@ -157,6 +190,34 @@ function ukfd_home_stay_links() {
 	return $out;
 }
 
+/* ---------------- Where to stay tiles (1.5.90, Damon 14 Oct 2026: "make stay options prominent") ----------------
+ * Homepage (under the hero) and /venues/ (above Browse by type). Existing filters/guides and live counts only;
+ * a tile with no venues is left out, Hot tub only from 10 confirmed venues.
+ */
+function ukfd_stay_tiles() {
+	$d  = ukfd_home_data();
+	$L  = ukfd_links();
+	$st = ukfd_home_stay_links();
+	$t  = array(
+		array( 'roof', 'cabin', 'Lodges & cabins', 'Lodge, cabin or cottage on site', $st['roof'][1], $st['roof'][0] ),
+		array( 'stay', 'bed', 'Any accommodation', 'Lodges, caravans, camping or rooms', $st['stay'][1], $st['stay'][0] ),
+		array( 'night', 'night', 'Night fishing / bivvy', 'Overnight fishing allowed', (int) $d['night'], $L['nightf'] ),
+	);
+	if ( function_exists( 'ukfd_hot_tub_count' ) && ukfd_hot_tub_count() >= 10 ) {
+		$hp  = get_page_by_path( 'carp-venues-with-hot-tubs' );
+		$t[] = array( 'tub', 'tub', 'Hot tub', 'Hot tub confirmed by the venue', ukfd_hot_tub_count(), ( $hp && 'publish' === $hp->post_status ) ? get_permalink( $hp ) : ukfd_places_url( array( 'acc' => 'hottub' ) ) );
+	}
+	return array_values( array_filter( $t, function ( $x ) { return null === $x[4] || (int) $x[4] > 0; } ) );
+}
+function ukfd_render_stay_tiles( $hid = 'ec-stay-h' ) {
+	$h = '';
+	foreach ( ukfd_stay_tiles() as $x ) {
+		$h .= sprintf( '<a class="ec-stay ec-stay-%1$s" href="%2$s"><span class="ec-si" aria-hidden="true">%3$s</span><span class="ec-st">%4$s</span><span class="ec-sd">%5$s</span>%6$s</a>',
+			esc_attr( $x[0] ), esc_url( $x[5] ), ukfd_icon( $x[1] ), esc_html( $x[2] ), esc_html( $x[3] ), null === $x[4] ? '' : '<span class="ec-sn">' . esc_html( number_format_i18n( $x[4] ) ) . ' venues</span>' );
+	}
+	return '<section class="ec-stays" aria-labelledby="' . esc_attr( $hid ) . '"><div class="uf-wrap"><h2 id="' . esc_attr( $hid ) . '" class="ec-stays-h">Where to stay</h2><div class="ec-stay-row">' . $h . '</div></div></section>';
+}
+
 /* ---------------- Browse by type ---------------- */
 function ukfd_render_home_types() {
 	$d     = ukfd_home_data();
@@ -170,7 +231,7 @@ function ukfd_render_home_types() {
 	$types = array(
 		array( 't1', 'lake', 'Commercial / day ticket waters', 'Commercial fisheries', $d['commercial'], ukfd_places_url( array( 'type' => 'commercial' ) ) ),
 		array( 't6', 'club', 'Club & syndicate waters', 'Run by angling clubs', $d['club'], $L['club'] ),
-		array( 't7', 'bed', "Venues with accom\u{00AD}modation", 'Lodges, cabins, caravans, camping', $stay['stay'][1], $stay['stay'][0] ),
+		// 1.5.90: Lodges & cabins and Any accommodation moved to the Where to stay row above (same labels and counts everywhere).
 		array( 't3', 'night', 'Night fishing', 'Overnight allowed', $d['night'], $L['nightf'] ),
 		array( 't2', 'ticket', 'Day tickets', 'Walk-up or pre-book', $d['day'], $L['day'] ),
 	);
@@ -183,7 +244,7 @@ function ukfd_render_home_types() {
 		$n  = null === $t[4] ? 'See venues' : number_format_i18n( $t[4] ) . ' venues'; // null = fallback link without a count
 		$h .= sprintf( '<a class="uf-type %s" href="%s">%s<span class="nm">%s</span><small>%s</small><b class="n">%s</b></a>', $t[0], esc_url( $t[5] ), ukfd_icon( $t[1] ), esc_html( $t[2] ), esc_html( $t[3] ), esc_html( $n ) );
 	}
-	return '<section class="uf uf-wrap uf-sec"><h2>Browse by type</h2><p class="uf-sub">Venue counts from our listings</p><div class="uf-types">' . $h . '</div></section>';
+	return ukfd_render_stay_tiles( 'uf-stay-h' ) . '<section class="uf uf-wrap uf-sec"><h2>Browse by type</h2><p class="uf-sub">Venue counts from our listings</p><div class="uf-types">' . $h . '</div></section>';
 }
 
 /* ---------------- From the bank: Catch reports + Tips & tricks (1.5.76) ----------------

@@ -76,25 +76,42 @@ add_action( 'after_setup_theme', function () {
 	register_nav_menus( array( 'primary' => 'Main menu (black tabs under the logo)' ) );
 }, 20 );
 
-/** array( array( label, url ), ... ) from the 'primary' menu location, or the coded default (7 sections + Contact us). */
+/**
+ * array( array( label, url, children ), ... ) from the 'primary' menu location, or the coded default.
+ * 1.5.90 (REVIEW-1589 NICE-15): one level of drop-downs. In Appearance > Menus, drag items under a parent
+ * (e.g. "Magazine") to group them; the parent link may be a Custom Link with URL "#".
+ */
 function ukfd_main_menu_items() {
 	$out  = array();
 	$locs = get_nav_menu_locations();
 	if ( ! empty( $locs['primary'] ) ) {
-		foreach ( (array) wp_get_nav_menu_items( $locs['primary'] ) as $it ) {
-			if ( empty( $it->menu_item_parent ) ) { // top level only; the tab bar has no drop-downs
-				$out[] = array( $it->title, $it->url );
+		$all = (array) wp_get_nav_menu_items( $locs['primary'] );
+		$kid = array();
+		foreach ( $all as $it ) {
+			if ( ! empty( $it->menu_item_parent ) ) {
+				$kid[ (int) $it->menu_item_parent ][] = array( $it->title, $it->url, array() );
+			}
+		}
+		foreach ( $all as $it ) {
+			if ( empty( $it->menu_item_parent ) ) {
+				$out[] = array( $it->title, $it->url, $kid[ (int) $it->ID ] ?? array() );
 			}
 		}
 	}
 	if ( $out ) {
 		return $out;
 	}
+	$mag = array();
 	foreach ( ukfd_sections() as $k => $s ) {
-		$out[] = array( $s[0], ukfd_section_url( $k ) );
+		if ( 'venues' === $k ) {
+			$out[] = array( $s[0], ukfd_section_url( $k ), array() );
+		} else {
+			$mag[] = array( $s[0], ukfd_section_url( $k ), array() );
+		}
 	}
+	$out[] = array( 'Magazine', '#', $mag );
 	$c     = get_page_by_path( 'contact' );
-	$out[] = array( 'Contact us', $c ? get_permalink( $c ) : home_url( '/contact/' ) );
+	$out[] = array( 'Contact us', $c ? get_permalink( $c ) : home_url( '/contact/' ), array() );
 	return $out;
 }
 
@@ -112,8 +129,8 @@ function ukfd_render_home_landing() {
 		$n    = ukfd_section_count( $k );
 		$tag  = ( null !== $n && 0 === $n ) ? '<span class="ec-soon">Coming soon</span>' : '';
 		$boxes .= sprintf(
-			'<a class="ec-box ec-box-%1$s" href="%2$s"><span class="ec-bi" aria-hidden="true">%3$s</span><span class="ec-bt">%4$s</span><span class="ec-bd">%5$s</span>%6$s<span class="ec-go" aria-hidden="true">›</span></a>',
-			esc_attr( $k ), esc_url( ukfd_section_url( $k ) ), ukfd_icon( $s[4] ), esc_html( $s[0] ), esc_html( $s[3] ), $tag
+			'<a class="ec-box ec-box-%1$s" href="%2$s"><span class="ec-bi" aria-hidden="true">%3$s</span><span class="ec-bt">%4$s</span><span class="ec-bd">%5$s</span>%6$s%7$s</a>',
+			esc_attr( $k ), esc_url( ukfd_section_url( $k ) ), ukfd_icon( $s[4] ), esc_html( $s[0] ), esc_html( $s[3] ), $tag, $tag ? '' : '<span class="ec-go" aria-hidden="true">›</span>' // 1.5.90 (REVIEW-1589 NICE-14): no arrow on Coming soon
 		);
 	}
 	ob_start();
@@ -125,12 +142,17 @@ function ukfd_render_home_landing() {
 	</picture>
 	<div class="ec-hero-in">
 		<h1 id="ec-h1"><span class="ec-h1a">Everything Carp</span> <span class="ec-h1b">Covering all aspects of carp fishing</span></h1>
-		<p class="ec-lead">For the sport's latest news, catch reports, venue information, product reviews and more.</p>
-		<a class="ec-cta" href="<?php echo esc_url( ukfd_venues_url() ); ?>"><?php echo ukfd_icon( 'search' ); ?>Find a venue</a>
+		<?php $st = ukfd_home_stay_links(); $tot = ukfd_home_data()['total']; // 1.5.90 (REVIEW-1589 MUST-3/4): lead with the venue finder and lodges ?>
+		<p class="ec-lead">Find carp fishing venues across the UK, from day-ticket lakes to venues with lodges and cabins. Every fact comes from the venue's own website or official source.</p>
+		<div class="ec-ctas">
+			<a class="ec-cta" href="<?php echo esc_url( ukfd_venues_url() ); ?>"><?php echo ukfd_icon( 'search' ); ?>Find a venue<span class="ec-cn"><?php echo esc_html( number_format_i18n( $tot ) ); ?></span></a>
+			<a class="ec-cta ec-cta2" href="<?php echo esc_url( $st['roof'][0] ); ?>"><?php echo ukfd_icon( 'cabin' ); ?>Lodges &amp; cabins<?php if ( $st['roof'][1] ) : ?><span class="ec-cn"><?php echo esc_html( number_format_i18n( $st['roof'][1] ) ); ?></span><?php endif; ?></a>
+		</div>
 	</div>
 	<?php /* CC BY-SA 4.0 requires credit + licence link. */ ?>
 	<p class="ec-credit">Photo: <a href="https://commons.wikimedia.org/wiki/File:Carp_Lake_with_angler.jpg" rel="noopener">“Carp Lake with angler”</a>, The Angling Trust, <a href="https://creativecommons.org/licenses/by-sa/4.0/" rel="license noopener">CC BY-SA 4.0</a> (resized)</p>
 </section>
+<?php echo ukfd_render_stay_tiles(); // phpcs:ignore -- 1.5.90 Where to stay row ?>
 <section class="uf ec-sections" aria-labelledby="ec-sec-h">
 	<div class="uf-wrap">
 		<h2 id="ec-sec-h" class="uf-sr">Explore Everything Carp</h2>
@@ -317,8 +339,8 @@ add_shortcode( 'ec_contact_form', function () {
 	$val = function ( $k ) use ( $v ) { return esc_attr( (string) ( $v[ $k ] ?? '' ) ); };
 	$msg = function ( $k ) use ( $e ) { return isset( $e[ $k ] ) ? '<span class="ec-err" id="ec-e-' . $k . '">' . esc_html( $e[ $k ] ) . '</span>' : ''; };
 	$inv = function ( $k ) use ( $e ) { return isset( $e[ $k ] ) ? ' aria-invalid="true" aria-describedby="ec-e-' . $k . '"' : ''; };
-	$pp  = get_page_by_path( 'privacy-policy' );
-	$ppl = ( $pp && 'publish' === $pp->post_status ) ? '<a href="' . esc_url( get_permalink( $pp ) ) . '">Privacy Policy</a>' : 'Privacy Policy';
+	$ppu = ukfd_page_url_if_live( 'privacy-policy' ); // 1.5.90
+	$ppl = $ppu ? '<a href="' . esc_url( $ppu ) . '">Privacy Policy</a>' : 'Privacy Policy';
 	ob_start();
 	?>
 <form id="ec-contact" class="ec-cf" method="post" action="<?php echo esc_url( get_permalink() ); ?>#ec-contact" novalidate>

@@ -107,8 +107,8 @@ function ukfd_nl_form( $where = 'home' ) {
 	$st   = isset( $_GET['uf_nl'] ) ? sanitize_key( $_GET['uf_nl'] ) : '';
 	$show = isset( $msgs[ $st ] ) && ( ( $_GET['uf_nlw'] ?? 'home' ) === $where );
 	$id   = 'uf-nl-' . $where;
-	$priv = get_page_by_path( 'privacy-policy' );
-	$plink = $priv && 'publish' === $priv->post_status ? '<a href="' . esc_url( get_permalink( $priv ) ) . '">privacy notice</a>' : 'privacy notice';
+	$ppu   = ukfd_page_url_if_live( 'privacy-policy' ); // 1.5.90
+	$plink = $ppu ? '<a href="' . esc_url( $ppu ) . '">privacy notice</a>' : 'privacy notice';
 	ob_start();
 	?>
 <form class="uf-nl-form" id="<?php echo esc_attr( $id ); ?>" method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">

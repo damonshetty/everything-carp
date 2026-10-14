@@ -263,3 +263,6 @@
 	}
 	sync();
 } )();
+
+/* 1.5.90: main menu drop-down (Magazine). Opens on hover/focus via CSS; click toggles for touch and keyboard, Esc closes. */
+(function(){document.querySelectorAll('.ec-tabs .ec-dd>button').forEach(function(b){var li=b.parentNode;b.addEventListener('click',function(){var o=!li.classList.contains('is-open');li.classList.toggle('is-open',o);b.setAttribute('aria-expanded',o?'true':'false')});li.addEventListener('keydown',function(e){if(e.key==='Escape'){li.classList.remove('is-open');b.setAttribute('aria-expanded','false');b.focus()}});document.addEventListener('click',function(e){if(!li.contains(e.target)){li.classList.remove('is-open');b.setAttribute('aria-expanded','false')}})})})();

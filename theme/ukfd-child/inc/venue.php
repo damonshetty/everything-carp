@@ -1047,6 +1047,13 @@ function ukfd_render_venue() {
 		}
 	}
 
+	// 1.5.90 (REVIEW-1589 MUST-5): accommodation on site (accommodation_types from the venue's own source).
+	$stayt = ( ! ukfd_os_is_nearby( (string) ( $r['accommodation'] ?? '' ) ) ) ? ukfd_stay_types( $r['accommodation_types'] ?? '' ) : array();
+	$lodge = (bool) array_intersect( $stayt, array( 'Lodges & cabins', 'Cottages & holiday lets' ) );
+	if ( $stayt && ! $cfull ) {
+		$chips .= '<span class="uf-chip s">' . ukfd_icon( 'bed' ) . esc_html( 'Accommodation: ' . implode( ', ', $stayt ) ) . '</span>';
+	}
+
 	/* contact / actions */
 	$web   = ukfd_has( $r['website'] ) && ukfd_url_ok( trim( $r['website'] ) ) ? trim( $r['website'] ) : '';
 	$tel   = ukfd_tel( $r['phone'] );
@@ -1077,6 +1084,16 @@ function ukfd_render_venue() {
 	$dayu = function_exists( 'ukfd_dayticket_url' ) ? ukfd_dayticket_url( $r ) : '';
 	if ( $dayu ) {
 		$acts = ukfd_dayticket_button( $r ) . $acts;
+	}
+	// 1.5.90 (REVIEW-1589 MUST-5): lodge venues get a lodge button. Official links only: the hand-checked booking link,
+	// else the venue's own website. Never shown for a fully closed venue.
+	$lodgeu = '';
+	if ( $lodge && ! $cfull ) {
+		$lodgeu = ukfd_booking_url( $r ) ?: $web;
+		if ( $lodgeu ) {
+			$lbl   = ukfd_booking_url( $r ) ? 'Book a lodge' : 'Check lodge availability';
+			$acts .= '<a class="uf-btn uf-btn-lodge" href="' . esc_url( $lodgeu ) . '" rel="nofollow noopener" target="_blank">' . ukfd_icon( 'cabin' ) . $lbl . '<span class="uf-sr"> (venue’s own site, opens in a new tab)</span></a>';
+		}
 	}
 	$bookm = $bookb . $clubb; // phones: header row is replaced by the bottom bar, so these show in the page
 
@@ -1127,6 +1144,12 @@ function ukfd_render_venue() {
 	$lakes = array_filter( array_map( 'trim', explode( ';', (string) $r['lake_names'] ) ) );
 	$abouth = '';
 	$vsum  = function_exists( 'ukfd_venue_summary_html' ) ? ukfd_venue_summary_html( $r ) : ''; // 1.5.67 AI-SEARCH: plain-sentence summary
+	// 1.5.90 (REVIEW-1589 SHOULD-12): an older import wrote the same kind of one-line summary into the description
+	// ("X is a fishery in …. Species include …. Details from the official source …"). With the generated summary shown,
+	// that text only repeats it, so leave it out (83 venues locally, e.g. Straid Fishery). Real descriptions still show.
+	if ( $vsum && $about && preg_match( '/\bis an? .{0,80}\bin .{0,120}\.\s*Species include\b/u', $about ) && preg_match( '/Details (from the official source|checked)/', $about ) && mb_strlen( $about ) < 400 ) {
+		$about = '';
+	}
 	if ( $about || $lakes || $vsum ) {
 		$abouth = '<section class="uf-box" aria-labelledby="uf-about-h"><h2 id="uf-about-h">' . ukfd_icon( $running ? 'river' : 'lake' ) . 'About this venue</h2>' .
 			$vsum . ( $about ? wpautop( esc_html( $about ) ) : '' ) .
@@ -1439,14 +1462,18 @@ function ukfd_render_venue() {
 
 	/* mobile bar */
 	$mbar = '';
-	if ( $tel || $dir || $web || $dayu ) {
+	if ( $tel || $dir || $web || $dayu || $lodgeu ) {
 		// 1.5.45 (REVIEW-1544 SHOULD-2): "Day tickets" leads the bar (gold) when the club sells them through its ticket page.
 		$dayb  = $dayu ? '<a class="' . ( $ci ? '' : 'g' ) . '" href="' . esc_url( $dayu ) . '" rel="nofollow noopener" target="_blank">' . ukfd_icon( 'ticket' ) . 'Day tickets<span class="uf-sr"> (club site, opens in a new tab)</span></a>' : '';
 		$callb = $tel ? '<a class="' . ( $ci ? ( $cfull ? 'off' : '' ) : ( $dayu ? '' : 'g' ) ) . '" href="' . esc_attr( $tel ) . '">' . ukfd_icon( 'phone' ) . 'Call</a>' : '';
 		$dirb  = $dir ? '<a href="' . esc_url( $dir ) . '" rel="noopener" target="_blank">' . ukfd_icon( 'pin' ) . 'Directions<span class="uf-sr"> (opens in a new tab)</span></a>' : '';
 		$webb  = $web ? '<a' . ( $ci ? ' class="g"' : '' ) . ' href="' . esc_url( $web ) . '" rel="noopener" target="_blank">' . ukfd_icon( 'globe' ) . 'Website<span class="uf-sr"> (opens in a new tab)</span></a>' : '';
 		// With a closure notice the website (where the notice is) is the main action.
-		$mbar = '<nav class="uf-mbar" aria-label="Quick actions">' . ( $ci ? $webb . $dayb . $dirb . $callb : $dayb . $callb . $dirb . $webb ) . '</nav>';
+		$lodb  = $lodgeu ? '<a href="' . esc_url( $lodgeu ) . '" rel="nofollow noopener" target="_blank">' . ukfd_icon( 'cabin' ) . 'Lodges<span class="uf-sr"> (venue’s own site, opens in a new tab)</span></a>' : ''; // 1.5.90
+		if ( $lodb && $webb && $lodgeu === $web ) {
+			$webb = ''; // same link twice: keep the lodge one
+		}
+		$mbar = '<nav class="uf-mbar" aria-label="Quick actions">' . ( $ci ? $webb . $dayb . $dirb . $callb : $dayb . $callb . $lodb . $dirb . $webb ) . '</nav>';
 	}
 
 	$addrline = trim( implode( ', ', array_filter( array_map( 'trim', array_map( 'strval', array( $r['street'] ?? '', $r['city'] ?? '', $r['county'] ?? '', ( 'England' !== ( $r['country'] ?? 'England' ) ) ? $r['country'] : '' ) ) ) ) ) . ' ' . trim( (string) ( $r['zip'] ?? '' ) ) ); // 1.5.55: nation outside England

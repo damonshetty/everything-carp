@@ -252,8 +252,8 @@ function ukfd_claim_form_html( $id ) {
 	foreach ( ukfd_claim_roles() as $k => $l ) {
 		$ro .= '<option value="' . esc_attr( $k ) . '"' . selected( $v['role'] ?? '', $k, false ) . '>' . esc_html( $l ) . '</option>';
 	}
-	$priv = get_page_by_path( 'privacy-policy' );
-	$pl   = $priv && 'publish' === $priv->post_status ? '<a href="' . esc_url( get_permalink( $priv ) ) . '">privacy notice</a>' : 'privacy notice';
+	$ppu  = ukfd_page_url_if_live( 'privacy-policy' ); // 1.5.90
+	$pl   = $ppu ? '<a href="' . esc_url( $ppu ) . '">privacy notice</a>' : 'privacy notice';
 	$name = esc_html( html_entity_decode( get_the_title( $id ), ENT_QUOTES ) );
 	return '<section class="uf-acard uf-claim" id="uf-claim" aria-labelledby="uf-claim-h">'
 		. '<h2 id="uf-claim-h">Claim this listing: ' . $name . '</h2>'
