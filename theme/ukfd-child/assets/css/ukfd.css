@@ -1645,3 +1645,19 @@ body.uf-hascbar .uf-foot{padding-bottom:90px}
 @media (min-width:901px){.ec-stay-row{grid-template-columns:repeat(3,1fr)}}
 /* 1.5.94 hero (Pexels photo 2): on phones show the photo top-anchored so the angler sits above the text */
 @media (max-width:760px){.ec-hero{min-height:700px}.ec-hero-bg{inset:auto;top:-70px;left:0;width:100%;height:auto;object-fit:initial;-webkit-mask-image:linear-gradient(#000 72%,transparent);mask-image:linear-gradient(#000 72%,transparent)}}
+
+/* 1.5.97 grouped footer */
+.uf-foot .uf-fcols{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px 32px;flex:1 1 640px;margin-left:24px}
+.uf-foot .uf-fcol{display:flex;flex-direction:column;gap:0;font-size:15px;font-weight:800}
+.uf-foot .uf-fcol a{min-height:36px}
+.uf-foot .uf-fh{color:#fff;font-size:13px;letter-spacing:.06em;text-transform:uppercase;font-weight:900;margin:0 0 4px!important}
+.uf-foot .uf-fbot{display:flex;flex-wrap:wrap;gap:6px 20px;align-items:center;border-top:1px solid rgba(233,176,73,.25);padding-top:12px;margin-top:12px;font-size:13px}
+.uf-foot .uf-fbot .uf-osm{margin-left:auto!important}
+@media (max-width:760px){
+ .uf-foot .uf-fcols{grid-template-columns:1fr 1fr;margin:16px 0 0;gap:16px 20px;flex-basis:100%}
+ .uf-foot .uf-fcol a{min-height:44px}
+ .uf-foot .uf-fbot{flex-direction:column;align-items:flex-start}
+ .uf-foot .uf-fbot .uf-osm{margin-left:0!important}
+}
+.uf-foot .uf-fin{align-items:flex-start}
+.uf-foot .uf-fbot .uf-osm a{display:inline;min-height:0}.uf-foot .uf-fbot .uf-osm{line-height:1.9}

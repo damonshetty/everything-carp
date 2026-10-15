@@ -114,18 +114,35 @@ function ukfd_footer_link( $label, $slug ) {
 	$u = ukfd_page_url_if_live( $slug );
 	return $u ? sprintf( '<a href="%s">%s</a>', esc_url( $u ), esc_html( $label ) ) : '';
 }
+/**
+ * 1.5.97 (Damon 16 Oct 2026): grouped footer. Privacy and About are hooked but hidden until the partners'
+ * names/address are confirmed: return true from the 'ukfd_footer_show_legal_extra' filter to show them
+ * (they still only appear once the page is published, via ukfd_footer_link()).
+ */
+function ukfd_footer_extra( $label, $slug ) {
+	return apply_filters( 'ukfd_footer_show_legal_extra', false, $slug ) ? ukfd_footer_link( $label, $slug ) : '';
+}
 function ukfd_render_footer() {
-	$L = ukfd_links();
+	$L     = ukfd_links();
+	$stay  = function_exists( 'ukfd_home_stay_links' ) ? ukfd_home_stay_links() : array();
+	$lodge = ! empty( $stay['roof'][0] ) ? $stay['roof'][0] : home_url( '/guides/carp-fishing-lodges-cabins-cottages/' );
+	$terms = ukfd_page_url_if_live( 'terms-and-conditions' ) ?: home_url( '/terms-and-conditions/' );
+	$nat   = array( 'england' => 'England', 'scotland' => 'Scotland', 'wales' => 'Wales', 'northern-ireland' => 'Northern Ireland' );
 	ob_start();
 	?>
 <footer class="uf-foot">
 	<div class="uf-wrap uf-fin">
 		<a class="uf-brand uf-fb" href="<?php echo esc_url( home_url( '/' ) ); ?>"><img class="ec-logo" src="<?php echo ukfd_img( 'ec-logo-h94.webp' ); ?>" srcset="<?php echo ukfd_img( 'ec-logo-h47.webp' ); ?> 240w, <?php echo ukfd_img( 'ec-logo-h94.webp' ); ?> 481w" sizes="(max-width: 640px) 163px, 235px" width="240" height="47" alt="Everything Carp" loading="lazy"></a>
-		<nav aria-label="Footer"><?php echo ukfd_footer_link( 'About', 'about' ); ?><a href="<?php echo esc_url( ukfd_venues_url() ); ?>">Find a venue</a><a href="<?php echo esc_url( $L['add'] ); ?>">Add a venue</a><?php echo ukfd_footer_link( 'Contact', 'contact' ) . ukfd_footer_link( 'Privacy', 'privacy-policy' ) . ukfd_footer_link( 'Terms', 'terms-and-conditions' ) . ukfd_footer_link( 'Disclaimer', 'disclaimer' ) . ukfd_footer_link( 'Rod licence', 'rod-licence' ); ?><a href="<?php echo esc_url( home_url( '/guides/' ) ); ?>">Guides</a><a href="<?php echo esc_url( ukfd_page_url_if_live( 'privacy-policy' ) ?: '#ukfd-cc' ); ?>" data-ukfd-cc-open hidden>Cookie settings</a></nav><?php /* 1.5.33: shown and wired by the consent banner (mu-plugins/ukfd-iawp-privacy.php) */ ?>
-		<p class="uf-osm">Map data © <a href="https://www.openstreetmap.org/copyright" rel="noopener">OpenStreetMap contributors</a></p>
+		<div class="uf-fcols">
+			<nav class="uf-fcol" aria-labelledby="uf-fh1"><p class="uf-fh" id="uf-fh1">Find fishing</p><a href="<?php echo esc_url( ukfd_venues_url() ); ?>">Find a venue</a><a href="<?php echo esc_url( $lodge ); ?>">Lodges &amp; cabins</a><a href="<?php echo esc_url( home_url( '/guides/' ) ); ?>">Guides</a><?php echo ukfd_footer_link( 'Rod licence', 'rod-licence' ); ?></nav>
+			<nav class="uf-fcol" aria-labelledby="uf-fh2"><p class="uf-fh" id="uf-fh2">Browse by nation</p><?php foreach ( $nat as $slug => $name ) { printf( '<a href="%s">%s</a>', esc_url( home_url( '/location/' . $slug . '/' ) ), esc_html( $name ) ); } ?></nav>
+			<nav class="uf-fcol" aria-labelledby="uf-fh3"><p class="uf-fh" id="uf-fh3">Help &amp; info</p><?php echo ukfd_footer_extra( 'About', 'about' ); ?><a href="<?php echo esc_url( $L['add'] ); ?>">Add a venue</a><a href="<?php echo esc_url( home_url( '/report-a-change/' ) ); ?>">Report a change</a><?php echo ukfd_footer_link( 'Contact', 'contact' ); ?></nav>
+			<nav class="uf-fcol" aria-labelledby="uf-fh4"><p class="uf-fh" id="uf-fh4">Legal</p><a href="<?php echo esc_url( $terms ); ?>">Terms</a><?php echo ukfd_footer_extra( 'Privacy', 'privacy-policy' ) . ukfd_footer_link( 'Disclaimer', 'disclaimer' ); ?><a href="<?php echo esc_url( ukfd_page_url_if_live( 'privacy-policy' ) ?: '#ukfd-cc' ); ?>" data-ukfd-cc-open hidden>Cookie settings</a></nav><?php /* 1.5.33: shown and wired by the consent banner (mu-plugins/ukfd-iawp-privacy.php) */ ?>
+		</div>
 	</div>
 	<?php if ( ukfd_nl_public() ) : // 1.5.82: hidden until switched on and SMTP is set up ?><div class="uf-wrap uf-fnl"><p class="uf-fnl-h">Get the newsletter</p><?php echo ukfd_nl_form( 'footer' ); // phpcs:ignore -- 1.5.81 ?></div><?php endif; ?>
 	<p class="uf-wrap uf-srcline">Venue details come from each venue's official website or club. Venue pages show the month the details were last checked against that source.</p>
+	<div class="uf-wrap uf-fbot"><p class="uf-copy">&copy; <?php echo esc_html( wp_date( 'Y' ) ); ?> Everything Carp</p><p class="uf-osm">Map data &copy; <a href="https://www.openstreetmap.org/copyright" rel="noopener">OpenStreetMap contributors</a> &middot; Weather data by <a href="https://open-meteo.com/" rel="noopener">Open-Meteo.com</a> (<a href="https://creativecommons.org/licenses/by/4.0/" rel="noopener">CC BY 4.0</a>)</p></div>
 </footer>
 	<?php
 	return ob_get_clean();
