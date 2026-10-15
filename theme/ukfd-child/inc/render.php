@@ -21,6 +21,16 @@ function ukfd_render_header() {
 	$over = false; // 1.5.88: solid black bar on every page (the new homepage hero sits below it)
 	// 1.5.88 DAN-REDESIGN: main menu = Appearance > Menus 'primary' location (coded default: 7 sections + Contact us).
 	$nav   = ukfd_main_menu_items();
+	// 1.5.95 (approved by Damon): 'Home' is always the first tab (desktop and phone), added in code so the saved menu is untouched;
+	// skipped when the menu already links to the home page.
+	$hu = untrailingslashit( home_url( '/' ) );
+	$hh = false;
+	foreach ( $nav as $n ) {
+		$hh = $hh || untrailingslashit( (string) $n[1] ) === $hu || '/' === (string) $n[1];
+	}
+	if ( ! $hh ) {
+		array_unshift( $nav, array( 'Home', home_url( '/' ), array() ) );
+	}
 	$items = '';
 	$done  = false;
 	// 1.5.90 (REVIEW-1589 NICE-17): Find A Venue is the active tab on /venues/, search/listing results and venue pages.

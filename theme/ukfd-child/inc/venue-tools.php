@@ -1,7 +1,7 @@
 <?php
 /**
  * 1.5.51 (VENUE-FEATURES, approved by Damon 6 Oct 2026)
- * - "Info last checked: Sept 2026": only from inc/data/last-checked.php, built by scripts/last-checked/build.py from the
+ * - "Info last checked: Sept 2026": newest of the GD last_checked field (1.5.95) and inc/data/last-checked.php, built by scripts/last-checked/build.py from the
  *   recorded official-source checks (prelaunch-changes.csv, pinned-venues-recheck.csv, research_notes). Never post_modified.
  * - Directions: only for a confirmed pin (pin_source not osm_approximate); Google Maps dir link with lat,lng, swapped to
  *   maps.apple.com on Apple devices by ukfd.js. No API key.
@@ -18,6 +18,17 @@ function ukfd_checked_map() {
 	if ( null === $m ) {
 		$f = UKFD_DIR . '/inc/data/last-checked.php';
 		$m = is_readable( $f ) ? (array) include $f : array();
+		// 1.5.95: the GeoDirectory last_checked field (set in wp-admin) takes priority; the newest of the two dates wins,
+		// so a fresh wp-admin check is never hidden by the older built file.
+		global $wpdb;
+		$t    = $wpdb->prefix . 'geodir_gd_place_detail';
+		$rows = $wpdb->get_results( "SELECT post_id, last_checked FROM {$t} WHERE last_checked <> ''", ARRAY_A ); // phpcs:ignore
+		foreach ( (array) $rows as $row ) {
+			$d = substr( trim( (string) $row['last_checked'] ), 0, 10 );
+			if ( preg_match( '/^\d{4}-\d\d-\d\d$/', $d ) && $d > (string) ( $m[ (int) $row['post_id'] ] ?? '' ) ) {
+				$m[ (int) $row['post_id'] ] = $d;
+			}
+		}
 	}
 	return $m;
 }

@@ -15,7 +15,7 @@ function ukfd_fn_re() {
 	$label = '(?:adults?|juniors?|child(?:ren)?|seniors?|over[- ]?6[05]s?|disabled|concessions?|OAPs?|guests?|members?|non[- ]members?|family|season|annual|membership|tickets?|permits?|day tickets?|night tickets?|evening|full|off[- ]peak|joining fee|fee)';
 	$num   = '((?!(?:19|20)\d\d\b)\d{1,4}(?:\.\d{2})?)'; // 1.5.6: a bare year (2026) is never treated as a price
 	// 1.5.6: also not a price when followed by an age ("15 and under"), a rod count ("1 or 2 rods") or a fish count ("4 fish", "1 C&R").
-	$stop  = '(?![\d+%:.]\d|\+|\/|\s*\/|-[A-Za-z]|\s+(?:and|or)\s+(?:under|over|above|below|younger|older)\b|\s+(?:or|and)\s+\d+\s*rods?\b|\s*(?:fish|C&R|kill)\b|-?\s?(?:days?|nights?|weeks?|months?|seasons?)\b|\s+(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\b|\s*(?:am|pm|a\.m|p\.m|lb|lbs|kg|%|pegs?|lakes?|acres?|miles?|yards?|yds|hrs?|hours?|h\b|rods?|years?|yrs?|\+|–|-\s*\d|to \d|metres?|m\b|ft\b|in\b|oz))';
+	$stop  = '(?![\d+%:.]\d|\+|\/|\s*\/|-[A-Za-z]|\s+(?:and|or)\s+(?:under|over|above|below|younger|older)\b|\s+(?:or|and)\s+\d+\s*rods?\b|\s*(?:fish|C&R|kill|rainbows?|browns?|trout)\b|-?\s?(?:days?|nights?|weeks?|months?|seasons?)\b|\s+(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\b|\s*(?:am|pm|a\.m|p\.m|lb|lbs|kg|%|pegs?|lakes?|acres?|miles?|yards?|yds|hrs?|hours?|h\b|rods?|years?|yrs?|\+|–|-\s*\d|to \d|metres?|m\b|ft\b|in\b|oz))';
 	$phone = '(?:\+44\s?|0)\d[\d ]{8,12}\d';
 	$r     = compact( 'dur', 'label', 'num', 'stop', 'phone' );
 	return $r;
@@ -104,8 +104,13 @@ function ukfd_fn_warn( $c, $ctx = '', $strict = false ) {
 		$s = preg_replace( '/\bup to \d{1,2}\b(?=\s*\)|\s+free\b|\s*£)/iu', '', $s ); // "juniors up to 12 free", "(up to 18) £15"; not "up to 5 (senior)"
 	}
 	$s = preg_replace( '/\b\d+\s+(?:(?:paying|full|adult|junior|senior|new|fishing|non-fishing|existing)\s+)?(?:members|nights|minutes|mins|permits|places|spaces|bivvies)\b/iu', '', $s );
+	// 1.5.95: fish counts in ticket names ("2 rainbows plus catch and release £36", "3 fish") are never prices.
+	$s = preg_replace( '/\b\d+\s+(?:(?:rainbow|brown|blue|tiger|golden)\s+)?(?:rainbows?|browns?|trout|fish|carp|kills?)\b/iu', '', $s );
 	$s = preg_replace( '/\d+\s*[–-]\s*\d+|(?:over|under)[- ]?\d+/iu', '', $s );
 	$s = preg_replace( '/\d+(?:[:.]\d+)?\s*(?:am|pm)|\d+\+|\d+\s*-?\s*(?:lb|lbs|kg|%|pegs?|lakes?|acres?|miles?|yards?|hrs?|hours?|h\b|rods?|years?|yrs?|m\b|metres?|anglers?|fish\b|days?|weeks?|months?|people|persons?|swims?|visits?|times)|\d+\s*[–-]\s*\d+|\b(?:19|20)\d\d\b|\b(?<!own )(?<!adult )(?<!per )(?<!a )(?:lakes?|pool|swims?|pegs?|lake|no\.?|number|section|zone|junction|(?-i:J|A|M|B))\s*\d+|\d+(?:st|nd|rd|th)\b|\d+\s+(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*/iu', '', $s );
+	if ( preg_match( '/\d/u', $c ) && preg_match( '/:\s*$/u', rtrim( $c, '.' ) ) ) {
+		return array( 'dangling' ); // 1.5.95: a price label with no price after it ("3 Rainbows +C&R:") is never shown
+	}
 	preg_match_all( '/(?<![\w£])\d+(?:\.\d+)?\b/u', $s, $m );
 	$mw = '/ticket|price|rods?\b|membership|member|fee|session|cost|charge|pay|permit|annual|adult|junior|senior|concession|per angler|£/iu';
 	return ( $m[0] && ( $strict || preg_match( $mw, $c ) || preg_match( $mw, $ctx ) ) ) ? $m[0] : array();
