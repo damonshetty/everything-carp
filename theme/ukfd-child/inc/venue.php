@@ -1031,12 +1031,21 @@ function ukfd_render_venue() {
 	$cfull   = $ci && 'full' === $ci['scope'];
 	$dayt    = in_array( $r['booking_type'], array( 'walk_up', 'prebook' ), true );
 	$chips   = ukfd_closure_chip( $r ) . ukfd_membership_chip( $r );
-	$chips  .= function_exists( 'ukfd_status_badge_html' ) ? ukfd_status_badge_html( $r ) : ''; // 1.5.58 status badge
+	// 1.5.99 ONE-STATUS: the status badge and the booking chip both came from booking_type, so walk-up venues showed a
+	// green "Walk-up" badge AND an orange "Walk-up" chip (prebook: "Booking needed" + "Pre-book"). Rule: one status badge per
+	// venue. The closure chip (more detail) replaces a closed/partial badge; the badge replaces the booking chip unless the
+	// chip says something extra (DAERA permit / manual override with a different label).
+	$sbadge  = function_exists( 'ukfd_status_badge' ) ? ukfd_status_badge( $r ) : null;
+	if ( $sbadge && in_array( $sbadge['slug'], array( 'closed', 'partial' ), true ) && $ci ) {
+		$sbadge = null;
+	}
+	$chips  .= $sbadge ? ukfd_status_badge_html( $r ) : ''; // 1.5.58 status badge
 	if ( ukfd_vtype( $r ) ) {
 		$vtl    = ( 'club_water' === $r['venue_type'] && $dayt ) ? 'Club water – day tickets for non-members' : ukfd_vtype( $r );
 		$chips .= '<span class="uf-chip g">' . esc_html( $vtl ) . '</span>';
 	}
-	if ( ukfd_book( $r ) && ! $cfull && ! $mstat && ! ( 'Members only' === ukfd_book( $r ) && in_array( 'Members only', $strip, true ) ) ) { // 1.5.41: strip already says Members only
+	$bkdup = $sbadge && ( in_array( (string) $r['booking_type'], array( 'walk_up', 'prebook', 'members_only' ), true ) && null === ukfd_access_override( $r, 'chip' ) && ! ukfd_is_daera_pae( $r ) || 0 === strcasecmp( ukfd_book( $r ), $sbadge['label'] ) ); // 1.5.99
+	if ( ukfd_book( $r ) && ! $bkdup && ! $cfull && ! $mstat && ! ( 'Members only' === ukfd_book( $r ) && in_array( 'Members only', $strip, true ) ) ) { // 1.5.41: strip already says Members only
 		$chips .= '<span class="uf-chip y">' . esc_html( ukfd_book( $r ) ) . '</span>';
 	}
 	$nf = trim( (string) $r['night_fishing'] );
