@@ -127,6 +127,9 @@ function ukfd_render_home_landing() {
 	$im    = UKFD_URI . '/assets/img/';
 	$boxes = '';
 	foreach ( ukfd_sections() as $k => $s ) {
+		if ( ukfd_home_box_hidden( $k ) ) { // 1.5.93 Settings > Homepage "Show this box"
+			continue;
+		}
 		$n    = ukfd_section_count( $k );
 		$tag  = ( null !== $n && 0 === $n ) ? '<span class="ec-soon">Coming soon</span>' : '';
 		$boxes .= sprintf(

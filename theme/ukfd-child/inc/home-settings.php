@@ -38,6 +38,18 @@ function ukfd_home_text( $k ) {
 	return ukfd_home_opt( $k, ukfd_home_text_defaults()[ $k ] ?? '' );
 }
 
+/**
+ * 1.5.93: "Show this box" per homepage section box. Stored in its own option (ukfd_home_hide = list of hidden keys),
+ * never inside ukfd_home. Missing option = every box shows.
+ */
+function ukfd_home_hidden_boxes() {
+	$h = get_option( 'ukfd_home_hide', array() );
+	return is_array( $h ) ? array_values( array_map( 'strval', $h ) ) : array();
+}
+function ukfd_home_box_hidden( $k ) {
+	return in_array( (string) $k, ukfd_home_hidden_boxes(), true );
+}
+
 add_action( 'admin_menu', function () {
 	add_options_page( 'Homepage', 'Homepage', 'manage_options', 'ukfd-homepage', 'ukfd_home_settings_page' );
 } );
@@ -49,6 +61,22 @@ add_action( 'admin_init', function () {
 			foreach ( (array) $in as $k => $v ) {
 				$k = sanitize_key( $k );
 				$out[ $k ] = in_array( $k, array( 'lead', 'seo_desc' ), true ) || 0 === strpos( $k, 'bd_' ) ? sanitize_textarea_field( $v ) : sanitize_text_field( $v );
+			}
+			return $out;
+		},
+	) );
+	register_setting( 'ukfd_home', 'ukfd_home_hide', array(
+		'type'              => 'array',
+		'sanitize_callback' => function ( $in ) {
+			if ( ! is_array( $in ) || ! isset( $in['_form'] ) ) {
+				return ukfd_home_hidden_boxes(); // not from our form: keep as is
+			}
+			$show = array_map( 'sanitize_key', (array) ( $in['show'] ?? array() ) );
+			$out  = array();
+			foreach ( array_keys( ukfd_sections() ) as $k ) {
+				if ( ! in_array( $k, $show, true ) ) {
+					$out[] = $k;
+				}
 			}
 			return $out;
 		},
@@ -91,11 +119,13 @@ function ukfd_home_settings_page() {
 	$fld( 'cta2', 'Button 2 (lodges)', $d['cta2'] );
 	echo '</table><p class="description">Button counts (e.g. 1,287 and 61) are added automatically.</p>';
 	echo '<h2>Section boxes</h2><table class="form-table" role="presentation">';
+	echo '<input type="hidden" name="ukfd_home_hide[_form]" value="1">';
 	foreach ( ukfd_sections() as $k => $s ) {
+		echo '<tr><th scope="row">' . esc_html( $s[0] ) . '</th><td><label><input type="checkbox" name="ukfd_home_hide[show][]" value="' . esc_attr( $k ) . '"' . checked( ! ukfd_home_box_hidden( $k ), true, false ) . '> Show this box on the homepage</label></td></tr>';
 		$fld( 'bt_' . $k, $s[0] . ': title', $s[0] );
 		$fld( 'bd_' . $k, $s[0] . ': text', $s[3], true );
 	}
-	echo '</table><p class="description">"Coming soon" shows by itself while a section has no posts. Menu labels are changed under Appearance → Menus.</p>';
+	echo '</table><p class="description">"Coming soon" shows by itself while a section has no posts. Untick "Show this box" to hide a box; its page and words are kept, so ticking it again brings it straight back. Menu labels are changed under Appearance → Menus.</p>';
 	submit_button();
 	echo '</form></div>';
 }
