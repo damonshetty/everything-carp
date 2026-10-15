@@ -35,3 +35,15 @@ function ukfd_admin_fix_cf( $fields, $package_id = '', $post_type = '', $loc = '
 	}
 	return $fields;
 }
+
+/*
+ * 1.5.98 PRICE-BLANK: GeoDirectory only turns an empty submitted number into NULL for DECIMAL/INT fields; our price
+ * fields are FLOAT (text inputs), so an empty box was saved as 0.00 in the decimal column. Store NULL instead,
+ * for FLOAT fields only, and only when the submitted value is empty. Other fields are untouched.
+ */
+add_filter( 'geodir_custom_field_value_text', function ( $v, $gd_post, $cf ) {
+	if ( isset( $cf->data_type ) && 'FLOAT' === $cf->data_type && ( null === $v || '' === trim( (string) $v ) ) ) {
+		return null;
+	}
+	return $v;
+}, 10, 3 );

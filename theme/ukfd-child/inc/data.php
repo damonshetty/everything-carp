@@ -345,11 +345,18 @@ function ukfd_links() {
 }
 
 /* ---------- venue formatting (matches the approved card rules) ---------- */
+/** 1.5.98: night prices are never shown when night_fishing is "no". */
+function ukfd_night_ok( $r ) {
+	return 'no' !== strtolower( trim( (string) ( $r['night_fishing'] ?? '' ) ) );
+}
 function ukfd_gbp( $v ) {
 	if ( null === $v || '' === trim( (string) $v ) || ! is_numeric( $v ) ) {
 		return null;
 	}
 	$f = (float) $v;
+	if ( $f <= 0 ) {
+		return null; // 1.5.98: 0.00 / negative = no price stored (wp-admin saves wrote 0.00 into empty price fields)
+	}
 	return floor( $f ) == $f ? '£' . (int) $f : '£' . number_format( $f, 2 );
 }
 function ukfd_vtype( $r ) {
@@ -530,7 +537,7 @@ function ukfd_price_rows( $r ) {
 		$extra = ukfd_gbp( $r['membership_adult'] ?? '' ) ? ' <small>(adult membership ' . ukfd_gbp( $r['membership_adult'] ) . ')</small>' : '';
 		$out[] = array( 'Access', 'Members only – see club for permits' . $extra );
 	}
-	foreach ( array( 'night_24h' => '24h', 'night_session' => 'night', 'night_48h' => '48h' ) as $k => $lab ) {
+	foreach ( ( ukfd_night_ok( $r ) ? array( 'night_24h' => '24h', 'night_session' => 'night', 'night_48h' => '48h' ) : array() ) as $k => $lab ) { // 1.5.98
 		if ( ukfd_gbp( $r[ $k ] ?? '' ) ) {
 			$out[] = array( 'Night ticket', ukfd_gbp( $r[ $k ] ) . ' <small>(' . $lab . ')</small>' );
 			break;

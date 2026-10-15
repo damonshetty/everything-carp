@@ -107,6 +107,9 @@ function ukfd_daera_permit( $r ) {
 	return ( ukfd_is_daera_pae( $r ) && is_numeric( $r['day_per_angler'] ?? '' ) && (float) $r['day_per_angler'] > 0 ) ? (float) $r['day_per_angler'] : null;
 }
 function ukfd_night_price( $r ) {
+	if ( ! ukfd_night_ok( $r ) ) {
+		return null; // 1.5.98
+	}
 	foreach ( array( 'night_24h' => '24h', 'night_session' => 'night', 'night_48h' => '48h' ) as $k => $lab ) {
 		if ( ukfd_gbp( $r[ $k ] ) ) {
 			return array( ukfd_gbp( $r[ $k ] ), $lab );
@@ -161,7 +164,7 @@ function ukfd_venue_prices( $r ) {
 	}
 	$rows = array();
 	foreach ( $f as $k => $d ) {
-		if ( ukfd_gbp( $r[ $k ] ?? null ) ) {
+		if ( ukfd_gbp( $r[ $k ] ?? null ) && ( 'Night' !== $d[1] || ukfd_night_ok( $r ) ) ) { // 1.5.98
 			$rows[] = array( $lbl[ $pid ][ $k ] ?? $d[0], ukfd_gbp( $r[ $k ] ), $d[1], $k );
 		}
 	}
@@ -1175,7 +1178,7 @@ function ukfd_render_venue() {
 		$nfh = ukfd_has( $r['night_fishing_notes'] ) ? '<section class="uf-box" aria-labelledby="uf-nf-h"><h2 id="uf-nf-h">' . ukfd_icon( 'night' ) . 'Night fishing</h2><dl class="uf-rules"><dt>Notes</dt><dd>' . esc_html( ukfd_note_text( $r['night_fishing_notes'] ) ) . '</dd></dl></section>' : '';
 	} elseif ( '' !== $nf ) {
 		$rows = array( array( 'Allowed', 'yes' === strtolower( $nf ) ? 'Yes' : ( 'no' === strtolower( $nf ) ? 'No' : ucfirst( $nf ) ) ) );
-		foreach ( array( 'night_session' => 'Night session', 'night_24h' => '24 hours', 'night_48h' => '48 hours' ) as $k => $lab ) {
+		foreach ( ( ukfd_night_ok( $r ) ? array( 'night_session' => 'Night session', 'night_24h' => '24 hours', 'night_48h' => '48 hours' ) : array() ) as $k => $lab ) { // 1.5.98
 			if ( ukfd_gbp( $r[ $k ] ) ) {
 				$rows[] = array( $lab, ukfd_gbp( $r[ $k ] ) );
 			}

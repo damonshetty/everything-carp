@@ -173,6 +173,9 @@ function ukfd_guide_roof_sql( $t ) {
 
 /** Night ticket price shown on the card (same order as ukfd_price_rows: 24h, night, 48h), or null. */
 function ukfd_guide_night_price( $r ) {
+	if ( isset( $r['night_fishing'] ) && ! ukfd_night_ok( $r ) ) {
+		return null; // 1.5.98
+	}
 	foreach ( array( 'night_24h', 'night_session', 'night_48h' ) as $k ) {
 		if ( is_numeric( $r[ $k ] ?? '' ) && (float) $r[ $k ] > 0 ) {
 			return (float) $r[ $k ];
