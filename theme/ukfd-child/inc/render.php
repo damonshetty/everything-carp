@@ -207,15 +207,36 @@ function ukfd_stay_tiles() {
 		$hp  = get_page_by_path( 'carp-venues-with-hot-tubs' );
 		$t[] = array( 'tub', 'tub', 'Hot tub', 'Hot tub confirmed by the venue', ukfd_hot_tub_count(), ( $hp && 'publish' === $hp->post_status ) ? get_permalink( $hp ) : ukfd_places_url( array( 'acc' => 'hottub' ) ) );
 	}
+	// 1.5.94 (Damon 15 Oct 2026: "Where to fish"): ticket type tiles, same rules as the existing venue filters
+	// (?ticket=day = walk-up or pre-book, not residents-only or DAERA permits; ?ticket=members = members only),
+	// carp venues only (?species=carp), so trout fisheries and non-carp waters are left out.
+	$tk  = ukfd_ticket_tile_counts();
+	$t[] = array( 'dayt', 'ticket', 'Commercial / Day-Ticket Waters', 'Day tickets sold to the public', $tk['day'], ukfd_places_url( array( 'ticket' => 'day', 'species' => 'carp' ) ) );
+	$t[] = array( 'clubw', 'club', 'Club / Syndicate Waters', 'Members-only club and syndicate waters', $tk['members'], ukfd_places_url( array( 'ticket' => 'members', 'species' => 'carp' ) ) );
 	return array_values( array_filter( $t, function ( $x ) { return null === $x[4] || (int) $x[4] > 0; } ) );
 }
-function ukfd_render_stay_tiles( $hid = 'ec-stay-h' ) {
+/** Live counts for the ticket tiles: exactly the venue filter's SQL (ukfd_filter_sql), cached 12 hours. */
+function ukfd_ticket_tile_counts() {
+	$c = get_transient( 'ukfd_ticket_tiles_v1' );
+	if ( is_array( $c ) ) {
+		return $c;
+	}
+	global $wpdb;
+	$J = ukfd_join();
+	$c = array();
+	foreach ( array( 'day', 'members' ) as $k ) {
+		$c[ $k ] = (int) $wpdb->get_var( "SELECT COUNT(*) FROM $J WHERE 1=1" . ukfd_filter_sql( array( 'ticket' => $k, 'species' => 'carp' ), 'd' ) ); // phpcs:ignore
+	}
+	set_transient( 'ukfd_ticket_tiles_v1', $c, 12 * HOUR_IN_SECONDS );
+	return $c;
+}
+function ukfd_render_stay_tiles( $hid = 'ec-stay-h', $title = 'Where to fish' ) { // 1.5.94: was "Where to stay"
 	$h = '';
 	foreach ( ukfd_stay_tiles() as $x ) {
 		$h .= sprintf( '<a class="ec-stay ec-stay-%1$s" href="%2$s"><span class="ec-si" aria-hidden="true">%3$s</span><span class="ec-st">%4$s</span><span class="ec-sd">%5$s</span>%6$s</a>',
 			esc_attr( $x[0] ), esc_url( $x[5] ), ukfd_icon( $x[1] ), esc_html( $x[2] ), esc_html( $x[3] ), null === $x[4] ? '' : '<span class="ec-sn">' . esc_html( number_format_i18n( $x[4] ) ) . ' venues</span>' );
 	}
-	return '<section class="ec-stays" aria-labelledby="' . esc_attr( $hid ) . '"><div class="uf-wrap"><h2 id="' . esc_attr( $hid ) . '" class="ec-stays-h">Where to stay</h2><div class="ec-stay-row">' . $h . '</div></div></section>';
+	return '<section class="ec-stays" aria-labelledby="' . esc_attr( $hid ) . '"><div class="uf-wrap"><h2 id="' . esc_attr( $hid ) . '" class="ec-stays-h">' . esc_html( $title ) . '</h2><div class="ec-stay-row">' . $h . '</div></div></section>';
 }
 
 /* ---------------- Browse by type ---------------- */

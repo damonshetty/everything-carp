@@ -31,10 +31,11 @@ function ukfd_sections() {
 		'venues'    => array( 'Find A Venue', 'venues', null, 'Search UK carp venues by place, ticket type, night fishing and more.', 'carp' ),
 		'news'      => array( 'Latest News', 'latest-news', 'news', 'The latest from the carp fishing world.', 'clock' ),
 		'catch'     => array( 'Catch Reports', 'catch-reports', 'catch-reports', 'Sessions from the bank: the venue, the swim and what worked.', 'carp' ),
-		'rigs'      => array( 'Rigs & Methods', 'rigs-methods', 'rigs-methods', 'Rigs, end tackle and approaches that put fish on the bank.', 'rods' ),
 		'reviews'   => array( 'Product & Bait Reviews', 'product-bait-reviews', 'product-bait-reviews', 'Honest reviews of tackle, kit and bait.', 'bait' ),
-		'specimen'  => array( 'Specimen Hunters', 'specimen-hunters', 'specimen-hunters', 'Big-fish angling: waters, tactics and the stories behind the captures.', 'trophy' ),
+		'specimen'  => array( 'Specimen Lakes', // 1.5.94: was 'Specimen Hunters' (Dan renamed the page)
+			 'specimen-hunters', 'specimen-hunters', 'Big-fish angling: waters, tactics and the stories behind the captures.', 'trophy' ),
 		'beginners' => array( 'Carp Fishing For Beginners', 'carp-fishing-for-beginners', 'carp-fishing-for-beginners', 'Everything you need to know to catch your first carp.', 'eye' ),
+		'rigs'      => array( 'Rigs & Methods', 'rigs-methods', 'rigs-methods', 'Rigs, end tackle and approaches that put fish on the bank.', 'rods' ), // 1.5.94 (Damon): last box, far right
 	);
 }
 function ukfd_section_url( $key ) {
@@ -143,7 +144,7 @@ function ukfd_render_home_landing() {
 <section class="ec-hero" aria-labelledby="ec-h1">
 	<picture>
 		<source media="(max-width: 760px)" srcset="<?php echo esc_url( $im . 'home-hero-m-480.webp' ); ?> 480w, <?php echo esc_url( $im . 'home-hero-m-800.webp' ); ?> 800w" sizes="100vw" width="800" height="1000">
-		<img class="ec-hero-bg" src="<?php echo esc_url( $im . 'home-hero-1280.webp' ); ?>" srcset="<?php echo esc_url( $im . 'home-hero-960.webp' ); ?> 960w, <?php echo esc_url( $im . 'home-hero-1280.webp' ); ?> 1280w, <?php echo esc_url( $im . 'home-hero-1920.webp' ); ?> 1920w" sizes="100vw" width="1920" height="1275" alt="A carp angler with rods and landing net walking the bank of a misty lake at dawn" fetchpriority="high" decoding="async">
+		<img class="ec-hero-bg" src="<?php echo esc_url( $im . 'home-hero-1280.webp' ); ?>" srcset="<?php echo esc_url( $im . 'home-hero-960.webp' ); ?> 960w, <?php echo esc_url( $im . 'home-hero-1280.webp' ); ?> 1280w, <?php echo esc_url( $im . 'home-hero-1920.webp' ); ?> 1920w" sizes="100vw" width="1920" height="1275" alt="An angler casting from a wooden platform on a misty lake at dawn" fetchpriority="high" decoding="async">
 	</picture>
 	<div class="ec-hero-in">
 		<h1 id="ec-h1"><span class="ec-h1a"><?php echo esc_html( ukfd_home_text( 'h1a' ) ); ?></span> <span class="ec-h1b"><?php echo esc_html( ukfd_home_text( 'h1b' ) ); ?></span></h1>
@@ -155,7 +156,6 @@ function ukfd_render_home_landing() {
 		</div>
 	</div>
 	<?php /* CC BY-SA 4.0 requires credit + licence link. */ ?>
-	<p class="ec-credit">Photo: <a href="https://commons.wikimedia.org/wiki/File:Carp_Lake_with_angler.jpg" rel="noopener">“Carp Lake with angler”</a>, The Angling Trust, <a href="https://creativecommons.org/licenses/by-sa/4.0/" rel="license noopener">CC BY-SA 4.0</a> (resized)</p>
 </section>
 <?php echo ukfd_render_stay_tiles(); // phpcs:ignore -- 1.5.90 Where to stay row ?>
 <section class="uf ec-sections" aria-labelledby="ec-sec-h">

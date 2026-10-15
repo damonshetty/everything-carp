@@ -10,7 +10,7 @@
  */
 defined( 'ABSPATH' ) || exit;
 
-define( 'UKFD_VER', '1.5.93' );
+define( 'UKFD_VER', '1.5.94' );
 define( 'UKFD_DIR', get_stylesheet_directory() );
 define( 'UKFD_URI', get_stylesheet_directory_uri() );
 
@@ -46,6 +46,7 @@ require_once UKFD_DIR . '/inc/claims.php'; // 1.5.85 CLAIMS (manual approval; 1.
 require_once UKFD_DIR . '/inc/newsletter.php'; // 1.5.81 NEWSLETTER (double opt-in, SMTP settings)
 require_once UKFD_DIR . '/inc/patterns.php'; // 1.5.86 PAGE-SECTIONS (Everything Carp block patterns)
 require_once UKFD_DIR . '/inc/redesign.php'; // 1.5.88 DAN-REDESIGN (new homepage, /venues/, main menu, contact form)
+require_once UKFD_DIR . '/inc/admin-fields.php'; // 1.5.94 ADMIN-FIELDS (price pattern slashes, street not required in wp-admin)
 
 /** Icon helper: inline SVG from inc/icons.php */
 function ukfd_icon( $name ) {

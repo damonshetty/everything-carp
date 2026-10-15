@@ -13,6 +13,8 @@ foreach ($defs as $d) {
     'show_in'=>'[detail]','data_type'=>'VARCHAR','field_type_key'=>$d['field_type'],
     'admin_title'=>$d['frontend_title'],
   ], $d);
+  // GeoDirectory stores patterns slashed and strips them before output (1.5.94 fix)
+  if (!empty($f['validation_pattern'])) $f['validation_pattern'] = wp_slash($f['validation_pattern']);
   if (isset($f['option_values']) && is_array($f['option_values'])) $f['option_values'] = implode("\n", $f['option_values']);
   $r = geodir_custom_field_save($f);
   echo is_wp_error($r) ? "ERR {$d['htmlvar_name']}: ".$r->get_error_message()."\n" : "OK  {$d['htmlvar_name']} (id $r)\n";

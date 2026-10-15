@@ -345,7 +345,7 @@ function ukfd_listing_intro( $c ) {
 	if ( ! empty( $GLOBALS['ukfd_geo_fail'] ) ) {
 		array_unshift( $out, sprintf( 'We couldn’t find “%s”, showing all venues.', esc_html( $GLOBALS['ukfd_geo_fail'] ) ) );
 	}
-	if ( null !== $st['min'] ) {
+	if ( null !== $st['min'] && 'members' !== ( $c['f']['ticket'] ?? '' ) ) { // 1.5.94: no day-ticket line on members-only results
 		$out[] = sprintf( 'The cheapest day ticket we have is %s, at %s.', ukfd_gbp( $st['min'] ), ukfd_venues( $st['min_n'] ) );
 	}
 	$bits = array();

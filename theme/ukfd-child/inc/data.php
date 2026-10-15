@@ -35,6 +35,7 @@ function ukfd_flush_cache() {
 	delete_transient( 'ukfd_home_data_v3' );
 	delete_transient( 'ukfd_home_data_v4' ); // 1.5.73
 	delete_transient( 'ukfd_home_data_v5' ); // 1.5.88
+	delete_transient( 'ukfd_ticket_tiles_v1' ); // 1.5.94 Where to fish tiles
 	delete_transient( 'ukfd_map_points' );
 	delete_transient( 'ukfd_map_points_v2' );
 	delete_transient( 'ukfd_club_groups_v1' ); // 1.5.28 CLUB-ALSO
