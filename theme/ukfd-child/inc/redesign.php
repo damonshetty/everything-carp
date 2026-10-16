@@ -256,6 +256,45 @@ add_action( 'manage_ukfd_contact_posts_custom_column', function ( $col, $id ) {
 	}
 }, 10, 2 );
 
+/** Email-setup branch: strip anything that could start a new mail header (CR, LF, NUL, angle brackets, quotes, commas). */
+function ukfd_hdr_clean( $s, $max = 100 ) {
+	$s = preg_replace( '/[\r\n\0<>",;]+/', ' ', (string) $s );
+	return mb_substr( trim( preg_replace( '/\s+/', ' ', $s ) ), 0, $max );
+}
+/** Admin notification. Reply-To only when the address is a clean, valid email, so "Reply" in your inbox goes to the visitor. */
+function ukfd_contact_notify_admin( $to, $v ) {
+	$email = sanitize_email( $v['email'] );
+	$name  = ukfd_hdr_clean( $v['name'] );
+	$subj  = ukfd_hdr_clean( $v['subject'], 120 );
+	$hdrs  = array();
+	if ( is_email( $email ) && $email === $v['email'] ) {
+		$hdrs[] = 'Reply-To: ' . ( '' !== $name ? '"' . $name . '" ' : '' ) . '<' . $email . '>';
+	}
+	$body = "New message from the Everything Carp contact form.\n\n"
+		. "Name: {$v['name']}\nEmail: {$v['email']}\nPhone: " . ( '' !== $v['phone'] ? $v['phone'] : '(not given)' ) . "\nSubject: {$v['subject']}\n\n"
+		. "Message:\n{$v['comments']}\n\n"
+		. "Press Reply to answer them directly. All messages are also saved in the dashboard under Contact messages:\n"
+		. admin_url( 'edit.php?post_type=ukfd_contact' ) . "\n";
+	return wp_mail( $to, '[Everything Carp] Contact: ' . $subj, $body, $hdrs );
+}
+/**
+ * Short auto-reply to the visitor. Only when real sending is set up (or on the local box, where mail is captured),
+ * and it never repeats what they typed, so the form can't be used to send someone else spam.
+ */
+function ukfd_contact_autoreply( $v ) {
+	$local = in_array( wp_parse_url( home_url(), PHP_URL_HOST ), array( 'localhost', '127.0.0.1' ), true );
+	if ( ! is_email( $v['email'] ) || ! ( $local || ( function_exists( 'ukfd_smtp_ready' ) && ukfd_smtp_ready() ) ) ) {
+		return false;
+	}
+	$first = ukfd_hdr_clean( strtok( $v['name'], ' ' ), 40 );
+	$body  = 'Hi' . ( '' !== $first ? ' ' . $first : '' ) . ",\n\n"
+		. "Thanks for getting in touch with Everything Carp. This is an automatic reply to let you know we've got your message.\n\n"
+		. "We read every message and we'll get back to you by email as soon as we can. If you're asking about a particular venue's prices, rules or bookings, the venue itself is always the best place to check.\n\n"
+		. "If you didn't send this message, you can ignore this email.\n\n"
+		. "Tight lines,\nEverything Carp\n" . home_url( '/' ) . "\n";
+	return wp_mail( $v['email'], 'Thanks for your message to Everything Carp', $body, array( 'Auto-Submitted: auto-replied' ) );
+}
+
 function ukfd_contact_token() {
 	$t = (string) time();
 	return $t . '.' . substr( hash_hmac( 'sha256', $t, wp_salt( 'nonce' ) ), 0, 20 );
@@ -322,8 +361,8 @@ add_action( 'template_redirect', function () {
 	set_transient( 'ukfd_cf_d_' . $k, $d + 1, DAY_IN_SECONDS );
 
 	$to   = function_exists( 'ukfd_report_recipient' ) ? ukfd_report_recipient() : get_option( 'admin_email' );
-	$body = "New message from the Everything Carp contact form\n\nName: {$v['name']}\nEmail: {$v['email']}\nPhone: {$v['phone']}\nSubject: {$v['subject']}\n\n{$v['comments']}\n";
-	$sent = wp_mail( $to, '[Everything Carp] Contact: ' . $v['subject'], $body, array( 'Reply-To: ' . $v['name'] . ' <' . $v['email'] . '>' ) );
+	$sent = ukfd_contact_notify_admin( $to, $v );
+	ukfd_contact_autoreply( $v );
 	$id   = wp_insert_post( array( 'post_type' => 'ukfd_contact', 'post_status' => 'private', 'post_title' => $v['subject'] ), true );
 	if ( ! is_wp_error( $id ) ) {
 		update_post_meta( $id, '_ukfd_contact', array(
