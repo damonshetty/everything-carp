@@ -805,13 +805,55 @@ add_filter( 'geodir_search_better_search_terms_parts', function ( $terms, $s ) {
 	if ( is_admin() || ! isset( $_GET['geodir_search'] ) ) {
 		return $terms;
 	}
+	global $wpdb;
+	$req = ukfd_kw_required_sql( get_search_query( false ) ); // 1.6.3: every distinctive word must match
+	if ( '' !== $req ) {
+		$terms = ' OR ' . $req . ' ';
+	}
 	$ids = ukfd_kw_extra_ids( get_search_query( false ) );
 	if ( $ids ) {
-		global $wpdb;
 		$terms .= " OR {$wpdb->posts}.ID IN (" . implode( ',', array_map( 'intval', $ids ) ) . ') ';
 	}
 	return $terms;
 }, 10, 2 );
+
+
+/**
+ * 1.6.3 (Damon, 16 Oct 2026): "sandwell council" also listed Walsall, Wandsworth, Northumberland … council waters, because
+ * GeoDirectory ORs every word into the name match. Generic words (council, lake, fishery, AA …) are ranking boosts only:
+ * a multi-word query needs ALL its distinctive words in the venue name. Only-generic or one-word queries are unchanged.
+ * Close spellings, lake names, synonyms and the address / nearby-town venues are still ORed in (ukfd_kw_extra_ids), and
+ * GeoDirectory's whole-phrase description and category matches stay.
+ */
+function ukfd_kw_generic_words() {
+	return apply_filters( 'ukfd_kw_generic_words', array( 'council', 'county', 'fishery', 'fisheries', 'lake', 'lakes', 'pool', 'pools', 'pond', 'ponds', 'park', 'angling', 'anglers', 'club', 'ac', 'aa', 'carp', 'the', 'and', 'of', 'at' ) );
+}
+function ukfd_kw_distinct_words( $kw ) {
+	$w = array_values( array_unique( array_filter( preg_split( '/[^\p{L}\p{N}\']+/u', mb_strtolower( (string) $kw ) ), 'strlen' ) ) );
+	if ( count( $w ) < 2 ) {
+		return array();
+	}
+	$d = array_values( array_diff( $w, ukfd_kw_generic_words() ) );
+	return ( $d && count( $d ) < count( $w ) ) || count( $d ) >= 2 ? $d : array();
+}
+function ukfd_kw_required_sql( $kw ) {
+	$kw = trim( (string) $kw );
+	if ( '' === $kw || false !== strpos( $kw, '"' ) || ukfd_pc_parse( $kw ) ) {
+		return '';
+	}
+	$d = ukfd_kw_distinct_words( $kw );
+	if ( ! $d ) {
+		return '';
+	}
+	global $wpdb;
+	$T   = ukfd_table();
+	$and = array();
+	foreach ( $d as $w ) {
+		$e     = $wpdb->esc_like( $w );
+		$and[] = $wpdb->prepare( "({$wpdb->posts}.post_title LIKE %s OR {$wpdb->posts}.post_title LIKE %s OR {$wpdb->posts}.post_title LIKE %s OR `{$T}`.`_search_title` LIKE %s OR `{$T}`.`_search_title` LIKE %s)", $e . '%', '% ' . $e . '%', '%(' . $e . '%', $e . '%', '% ' . $e . '%' );
+	}
+	return '(' . implode( ' AND ', $and ) . ')';
+}
 
 /** Result card note: "Has a lake called Oxlease Lake". */
 function ukfd_sp_lake_note( $pid, $c ) {
@@ -947,7 +989,8 @@ function ukfd_sp_area_cards( $kw, $args = array(), $skip = '' ) {
 			$sub   = 'Search within ' . ( (int) $a[3] ?: 25 ) . ' miles of ' . $name . ( '' !== $where ? ' (' . $where . ')' : '' );
 			$cta   = 'Search here ›';
 		} else {
-			$title = $name . ': ' . strtolower( ukfd_sp_area_kind( $a ) ) . ' page with ' . ( 1 === (int) $a[3] ? 'its 1 venue' : 'all ' . number_format_i18n( $a[3] ) . ' venues' );
+			// 1.6.3 (REVIEW-162 S3): "2 venues in Warrington town" (was "Warrington: town page with all 2 venues").
+			$title = ( 1 === (int) $a[3] ? '1 venue' : number_format_i18n( $a[3] ) . ' venues' ) . ' in ' . $name . ( 2 === (int) $a[4] ? '' : ' ' . strtolower( ukfd_sp_area_kind( $a ) ) );
 			$sub   = 2 === (int) $a[4] ? 'Every venue in ' . $name . ', UK, by ' . ukfd_area_word( $a[5], false ) . ', with a map'
 				: ( 1 === (int) $a[4] ? $name . ', ' . $where . ': venues, map and nearby towns' : 'Every venue in ' . $name . ( 'England' !== $a[5] ? ', ' . $a[5] : '' ) . ', by town, with a map' );
 			$cta   = 'View area ›';
@@ -1224,6 +1267,11 @@ function ukfd_sp_stay_guide_note( $c ) {
 		$links[] = '<a href="' . esc_url( ukfd_guides_url( 'carp-fishing-lodges-cabins-cottages' ) ) . '">' . esc_html( $G['carp-fishing-lodges-cabins-cottages']['title'] ) . '</a>';
 	}
 	$h = '<p class="uf-nudge uf-guide-note">Planning a carp fishing holiday? See our guide: ' . implode( ' or ', $links ) . '.';
+	// 1.6.3 (REVIEW-162 S7): label the two lodge figures (this list: lodges, cabins or pods, any species; the guide: carp
+	// venues with lodges, cabins or pods OR holiday cottages) so 47 and 61 do not look like a contradiction.
+	if ( array( 'lodges' ) === $acc && isset( $G['carp-fishing-lodges-cabins-cottages'] ) && empty( $f['species'] ) ) {
+		$h .= ' <span class="uf-meta">This list counts venues of any species with lodges, cabins or pods (' . esc_html( number_format_i18n( (int) ( $c['total'] ?? 0 ) ) ) . '). The lodges guide counts ' . esc_html( number_format_i18n( count( $G['carp-fishing-lodges-cabins-cottages']['ids'] ) ) ) . ' carp venues with lodges, cabins, pods or holiday cottages.</span>';
+	}
 	if ( $tub && in_array( 'hottub', $acc, true ) ) { // 1.5.77
 		$h .= ' <span class="uf-meta">Hot tub means the venue’s own website says at least one place to stay on site has one. Often not every unit, so check when you book.</span>';
 	} elseif ( $tub ) {

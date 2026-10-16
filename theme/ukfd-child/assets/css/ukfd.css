@@ -1666,3 +1666,9 @@ body.uf-hascbar .uf-foot{padding-bottom:90px}
 
 /* 1.6.0 NEARBY-TOWNS: venue page line under the address */
 .uf-neart{margin:2px 0 0 28px!important;font-size:14px;color:#5b6557}
+/* 1.6.3 (REVIEW-162 N10): on phones the sticky Call / Directions / Website bar waits until the analytics banner is
+   answered (html.ukfd-cc-on is set by the consent mu-plugin while the banner shows), so the two never stack. */
+@media (max-width:760px){
+ html.ukfd-cc-on .uf-mbar{display:none!important}
+ html.ukfd-cc-on body.uf-venue-body .uf-foot{padding-bottom:0}
+}

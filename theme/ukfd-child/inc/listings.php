@@ -402,7 +402,7 @@ function ukfd_listing_meta_description() {
 	if ( $st['night'] && ! isset( $c['f']['night'] ) ) {
 		$d .= ' ' . number_format_i18n( $st['night'] ) . ' allow night fishing.';
 	}
-	return $d . ' Prices, rules and a map, with the month each venue\'s details were last checked.';
+	return $d . ' Prices, rules and a map, with the date each venue\'s details were last checked.';
 }
 /** Indexable = at most one simple filter, no sort / facilities / radius / search. */
 function ukfd_listing_indexable( $c ) {

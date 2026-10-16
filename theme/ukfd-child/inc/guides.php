@@ -418,7 +418,12 @@ function ukfd_guide_intro( $g ) {
 			foreach ( $cnt as $l => $k ) {
 				$parts[] = ( 'Lodges' === $l ? 'lodges, cabins or pods' : 'holiday cottages or lets' ) . ' ' . number_format_i18n( $k );
 			}
-			return sprintf( 'We list %s carp %s where the venue says you can stay in a lodge, cabin or cottage on site. By type: %s (some venues have both). We have not yet checked which venues let their lodges in winter, so ask the venue before booking a winter trip.', number_format_i18n( $n ), 1 === $n ? 'venue' : 'venues', implode( ', ', $parts ) );
+			// 1.6.3 (REVIEW-162 S7): each figure labelled, so 61 (all) vs 43 (lodges, cabins or pods) is clear.
+			$parts = array();
+			foreach ( $cnt as $l => $k ) {
+				$parts[] = number_format_i18n( $k ) . ' with ' . ( 'Lodges' === $l ? 'lodges, cabins or pods' : 'holiday cottages or lets' );
+			}
+			return sprintf( 'We list %s carp %s where the venue says you can stay in a lodge, cabin or cottage on site: %s (some venues have both). We have not yet checked which venues let their lodges in winter, so ask the venue before booking a winter trip.', number_format_i18n( $n ), 1 === $n ? 'venue' : 'venues', implode( ', ', $parts ) );
 		}
 		return sprintf( 'We list %s carp %s where the venue says you can stay on site, for a carp fishing holiday or a night or two by the lake. By type: %s (some venues have more than one).', number_format_i18n( $n ), 1 === $n ? 'venue' : 'venues', implode( ', ', $parts ) );
 	}
@@ -444,7 +449,7 @@ function ukfd_guide_search_url( $g ) {
 
 function ukfd_guide_meta_description( $g ) {
 	$n = count( $g['ids'] );
-	$d = ukfd_guide_intro( $g ) . ' ' . ukfd_guide_order_text( $g ) . ' Each listing shows prices and the month we last checked it.';
+	$d = ukfd_guide_intro( $g ) . ' ' . ukfd_guide_order_text( $g ) . ' Each listing shows prices and the date we last checked it.';
 	return 1 > $n ? '' : $d;
 }
 
@@ -512,7 +517,7 @@ function ukfd_guide_title( $cur ) {
 }
 
 function ukfd_guides_index_description() {
-	return sprintf( '%d factual lists of UK fishing venues by county, city and feature, built only from the facts on our venue pages, with prices and the month each venue was checked.', count( ukfd_guides() ) );
+	return sprintf( '%d factual lists of UK fishing venues by county, city and feature, built only from the facts on our venue pages, with prices and the date each venue was checked.', count( ukfd_guides() ) );
 }
 
 add_action( 'wp', function () {

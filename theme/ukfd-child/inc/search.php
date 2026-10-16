@@ -534,10 +534,12 @@ function ukfd_kw_tier_orderby( $orderby, $q ) {
 	$ntwn  = array_map( 'intval', array_keys( $xt['near'] ?? array() ) ); // then town in nearby_towns
 	// 1.6.0 NEARBY-TOWNS: a town search lists the exact venue name, then venues in the town (address), then venues near
 	// it (nearby_towns), then other venues with the town in their name (club waters such as "… Warrington AA").
-	$tier  = ( ( $addr || $ntwn ) ? $wpdb->prepare( "CASE WHEN {$wpdb->posts}.post_title = %s THEN 8", $kw )
+	// 1.6.3 (REVIEW-162 S3): name match first (exact name, then name contains the query), then town in the address, then
+	// nearby_towns; commercials first only inside each tier (Warrington: "Ackers Pit (Warrington AA)" before Brookside).
+	$tier  = ( ( $addr || $ntwn ) ? $wpdb->prepare( "CASE WHEN {$wpdb->posts}.post_title = %s THEN 9", $kw )
+			. $wpdb->prepare( " WHEN {$wpdb->posts}.post_title LIKE %s THEN 8", $like )
 			. ( $addr ? " WHEN {$wpdb->posts}.ID IN (" . implode( ',', $addr ) . ') THEN 7' : '' )
 			. ( $ntwn ? " WHEN {$wpdb->posts}.ID IN (" . implode( ',', $ntwn ) . ') THEN 6' : '' ) // commercials first inside each tier (below)
-			. $wpdb->prepare( " WHEN {$wpdb->posts}.post_title LIKE %s THEN 5", $like )
 		: $wpdb->prepare( "CASE WHEN {$wpdb->posts}.post_title LIKE %s THEN 5", $like ) )
 		. ( $typo ? " WHEN {$wpdb->posts}.ID IN (" . implode( ',', $typo ) . ') THEN 4' : '' )
 		. ( $lake ? " WHEN {$wpdb->posts}.ID IN (" . implode( ',', $lake ) . ') THEN 3' : '' )

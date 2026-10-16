@@ -348,7 +348,7 @@ function ukfd_llms_txt() {
 	$lines = array(
 		'# ' . $site,
 		'',
-		sprintf( '> %s is a UK directory of %s fishing venues: lakes, rivers, canals, club waters and trout fisheries in England, Wales, Scotland and Northern Ireland. Listings show facts taken from each venue\'s own official source (the fishery, club, council, Canal & River Trust or DAERA website), with the month the details were last checked. Facts a venue does not publish are left blank, not guessed.', $site, number_format_i18n( $d['total'] ) ),
+		sprintf( '> %s is a UK directory of %s fishing venues: lakes, rivers, canals, club waters and trout fisheries in England, Wales, Scotland and Northern Ireland. Listings show facts taken from each venue\'s own official source (the fishery, club, council, Canal & River Trust or DAERA website), with the date the details were last checked. Facts a venue does not publish are left blank, not guessed.', $site, number_format_i18n( $d['total'] ) ),
 		'',
 		'Each venue page shows, where the venue publishes them: day ticket and night prices, night fishing rules, species, number of lakes, facilities, opening times, contact details, the official website and a map. Prices and rules change, so link to the venue page and advise anglers to check the venue\'s own website before they travel.',
 		'',

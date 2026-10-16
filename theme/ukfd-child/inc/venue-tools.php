@@ -44,8 +44,14 @@ function ukfd_month_label( $ymd ) {
 	$n = array( 1 => 'Jan', 'Feb', 'Mar', 'Apr', 'May', 'June', 'July', 'Aug', 'Sept', 'Oct', 'Nov', 'Dec' );
 	return ( $n[ (int) $m[2] ] ?? '' ) ? $n[ (int) $m[2] ] . ' ' . $m[1] : '';
 }
+/** 1.6.3 (REVIEW-162 N12): full date, "29 September 2026" (j F Y), like the facilities line; was the month only. */
 function ukfd_checked_label( $id ) {
-	return ukfd_month_label( ukfd_checked_date( $id ) );
+	$d = ukfd_checked_date( $id );
+	if ( ! preg_match( '/^\d{4}-\d\d-\d\d$/', $d ) ) {
+		return '';
+	}
+	$t = DateTime::createFromFormat( '!Y-m-d', $d, new DateTimeZone( 'Europe/London' ) );
+	return $t ? wp_date( 'j F Y', $t->getTimestamp() + 43200, new DateTimeZone( 'Europe/London' ) ) : ukfd_month_label( $d );
 }
 
 /* ---------------- Directions ---------------- */

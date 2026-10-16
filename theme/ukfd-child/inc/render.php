@@ -120,7 +120,11 @@ function ukfd_footer_link( $label, $slug ) {
  * (they still only appear once the page is published, via ukfd_footer_link()).
  */
 function ukfd_footer_extra( $label, $slug ) {
-	return apply_filters( 'ukfd_footer_show_legal_extra', false, $slug ) ? ukfd_footer_link( $label, $slug ) : '';
+	// 1.6.3: shown automatically once a published page with that slug exists and no draft placeholder ("[PARTNER NAMES]",
+	// "[CONTACT EMAIL]" …) is left in it; the filter can still force it off (false) or on.
+	$p    = get_page_by_path( $slug );
+	$live = $p && 'publish' === $p->post_status && ! preg_match( '/\[(?:PARTNER NAMES|CONTACT EMAIL|POSTAL ADDRESS|ICO REG NO)[^\]]*\]/i', (string) $p->post_content );
+	return apply_filters( 'ukfd_footer_show_legal_extra', $live, $slug ) ? ukfd_footer_link( $label, $slug ) : '';
 }
 function ukfd_render_footer() {
 	$L     = ukfd_links();
@@ -141,7 +145,7 @@ function ukfd_render_footer() {
 		</div>
 	</div>
 	<?php if ( ukfd_nl_public() ) : // 1.5.82: hidden until switched on and SMTP is set up ?><div class="uf-wrap uf-fnl"><p class="uf-fnl-h">Get the newsletter</p><?php echo ukfd_nl_form( 'footer' ); // phpcs:ignore -- 1.5.81 ?></div><?php endif; ?>
-	<p class="uf-wrap uf-srcline">Venue details come from each venue's official website or club. Venue pages show the month the details were last checked against that source.</p>
+	<p class="uf-wrap uf-srcline">Venue details come from each venue's official website or club. Venue pages show the date the details were last checked against that source.</p>
 	<div class="uf-wrap uf-fbot"><p class="uf-copy">&copy; <?php echo esc_html( wp_date( 'Y' ) ); ?> Everything Carp</p><p class="uf-osm">Map data &copy; <a href="https://www.openstreetmap.org/copyright" rel="noopener">OpenStreetMap contributors</a> &middot; Weather data by <a href="https://open-meteo.com/" rel="noopener">Open-Meteo.com</a> (<a href="https://creativecommons.org/licenses/by/4.0/" rel="noopener">CC BY 4.0</a>) &middot; Town names from <a href="https://www.geonames.org/" rel="noopener">GeoNames</a> (<a href="https://creativecommons.org/licenses/by/4.0/" rel="noopener">CC BY 4.0</a>)</p></div>
 </footer>
 	<?php

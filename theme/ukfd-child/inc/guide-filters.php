@@ -94,7 +94,17 @@ function ukfd_gf_chips( $slug, $g, $all, $f ) {
 		}
 		$h .= '<a class="uf-qchip' . ( $x[2] ? ' on' : '' ) . '" href="' . esc_url( ukfd_gf_url( $slug, $f, $x[4] ) ) . '" rel="nofollow"' . ( $x[2] ? ' aria-current="true"' : '' ) . '>' . ukfd_icon( $x[0] ) . '<span>' . esc_html( $x[1] . ' (' . number_format_i18n( $n ) . ')' ) . '</span>' . ( $x[2] ? '<span class="uf-sr"> (on, select to turn off)</span><span class="x" aria-hidden="true">✓</span>' : '' ) . '</a>';
 	}
-	return '' !== $h ? '<nav class="uf-qchips" aria-label="Quick filters">' . $h . '</nav>' : '';
+	// 1.6.3 (REVIEW-162 N13): explain why this guide's Hot tub count can be lower than the site-wide figure.
+	$note = '';
+	if ( ! $f && function_exists( 'ukfd_hot_tub_count' ) ) {
+		$here = ukfd_gf_count( $cur, $f, array( 'acc' => array( 'hottub' ) ) );
+		$site = ukfd_hot_tub_count();
+		if ( $here > 0 && $site > $here ) {
+			$d    = $site - $here;
+			$note = '<p class="uf-gnote">Hot tub (' . number_format_i18n( $here ) . ') counts the venues in this guide. We list ' . number_format_i18n( $site ) . ' venues with a hot tub in all; ' . ( 1 === $d ? 'the other one offers' : 'the other ' . number_format_i18n( $d ) . ' offer' ) . ' a different kind of stay, so ' . ( 1 === $d ? 'it is' : 'they are' ) . ' not in this guide.</p>';
+		}
+	}
+	return '' !== $h ? '<nav class="uf-qchips" aria-label="Quick filters">' . $h . '</nav>' . $note : '';
 }
 
 /** Filter panel (same markup and JS hooks as the venue lists). */
