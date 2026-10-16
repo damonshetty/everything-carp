@@ -69,6 +69,7 @@ add_action( 'wp_head', function () {
 		'url'             => home_url( '/' ),
 		'description'     => ukfd_front_description(), // 1.5.88
 		'inLanguage'      => 'en-GB', // 1.5.67
+		'email'           => ukfd_site_email(), // 1.6.5 (only printed when no SEO plugin handles schema)
 		'potentialAction' => array(
 			'@type'       => 'SearchAction',
 			'target'      => array(

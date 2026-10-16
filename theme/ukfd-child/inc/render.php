@@ -126,6 +126,27 @@ function ukfd_footer_extra( $label, $slug ) {
 	$live = $p && 'publish' === $p->post_status && ! preg_match( '/\[(?:PARTNER NAMES|CONTACT EMAIL|POSTAL ADDRESS|ICO REG NO)[^\]]*\]/i', (string) $p->post_content );
 	return apply_filters( 'ukfd_footer_show_legal_extra', $live, $slug ) ? ukfd_footer_link( $label, $slug ) : '';
 }
+/**
+ * 1.6.5 (Damon 16 Oct 2026): visible site contact email. Every character of the address (and the mailto:) is
+ * written as a numeric HTML entity, so it reads and clicks normally (no JS needed) but simple scrapers miss it.
+ */
+function ukfd_site_email() {
+	return (string) apply_filters( 'ukfd_site_email', 'hello@everythingcarp.co.uk' );
+}
+function ukfd_email_entities( $s ) {
+	$o = '';
+	foreach ( str_split( (string) $s ) as $c ) {
+		$o .= '&#' . ord( $c ) . ';';
+	}
+	return $o;
+}
+function ukfd_email_link( $class = 'uf-email' ) {
+	$e = ukfd_site_email();
+	if ( ! is_email( $e ) ) {
+		return '';
+	}
+	return '<a class="' . esc_attr( $class ) . '" href="' . ukfd_email_entities( 'mailto:' . $e ) . '">' . ukfd_email_entities( $e ) . '</a>';
+}
 function ukfd_render_footer() {
 	$L     = ukfd_links();
 	$stay  = function_exists( 'ukfd_home_stay_links' ) ? ukfd_home_stay_links() : array();
@@ -145,6 +166,7 @@ function ukfd_render_footer() {
 		</div>
 	</div>
 	<?php if ( ukfd_nl_public() ) : // 1.5.82: hidden until switched on and SMTP is set up ?><div class="uf-wrap uf-fnl"><p class="uf-fnl-h">Get the newsletter</p><?php echo ukfd_nl_form( 'footer' ); // phpcs:ignore -- 1.5.81 ?></div><?php endif; ?>
+	<?php $em = ukfd_email_link(); if ( $em ) : ?><p class="uf-wrap uf-femail">Email us: <?php echo $em; // phpcs:ignore -- entity-encoded, built from is_email() address ?></p><?php endif; ?>
 	<p class="uf-wrap uf-srcline">Venue details come from each venue's official website or club. Venue pages show the date the details were last checked against that source.</p>
 	<div class="uf-wrap uf-fbot"><p class="uf-copy">&copy; <?php echo esc_html( wp_date( 'Y' ) ); ?> Everything Carp</p><p class="uf-osm">Map data &copy; <a href="https://www.openstreetmap.org/copyright" rel="noopener">OpenStreetMap contributors</a> &middot; Weather data by <a href="https://open-meteo.com/" rel="noopener">Open-Meteo.com</a> (<a href="https://creativecommons.org/licenses/by/4.0/" rel="noopener">CC BY 4.0</a>) &middot; Town names from <a href="https://www.geonames.org/" rel="noopener">GeoNames</a> (<a href="https://creativecommons.org/licenses/by/4.0/" rel="noopener">CC BY 4.0</a>)</p></div>
 </footer>

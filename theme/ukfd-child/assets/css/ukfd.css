@@ -1672,3 +1672,10 @@ body.uf-hascbar .uf-foot{padding-bottom:90px}
  html.ukfd-cc-on .uf-mbar{display:none!important}
  html.ukfd-cc-on body.uf-venue-body .uf-foot{padding-bottom:0}
 }
+
+/* 1.6.5: visible contact email (contact page + footer) */
+.ec-cf-email{margin:0 0 14px;font-size:17px}
+.ec-cf-email a{font-weight:800;overflow-wrap:anywhere}
+.uf-foot p.uf-femail{font-size:15px;color:#d9d3c5;margin:0 auto;padding-bottom:8px}
+.uf-foot .uf-femail a{color:#e9b049;font-weight:700;text-decoration:underline;overflow-wrap:anywhere}
+.uf-foot .uf-femail a:hover,.uf-foot .uf-femail a:focus-visible{color:#fff}

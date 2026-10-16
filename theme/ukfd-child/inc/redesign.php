@@ -387,6 +387,7 @@ add_shortcode( 'ec_contact_form', function () {
 	$ppl = $ppu ? '<a href="' . esc_url( $ppu ) . '">Privacy Policy</a>' : 'Privacy Policy';
 	ob_start();
 	?>
+<?php $em = function_exists( 'ukfd_email_link' ) ? ukfd_email_link( 'ec-mail' ) : ''; if ( $em ) : ?><p class="ec-cf-email">Prefer email? <?php echo $em; // phpcs:ignore -- 1.6.5 entity-encoded ?></p><?php endif; ?>
 <form id="ec-contact" class="ec-cf" method="post" action="<?php echo esc_url( get_permalink() ); ?>#ec-contact" novalidate>
 	<?php if ( isset( $e['form'] ) ) : ?><p class="ec-err ec-err-top" role="alert"><?php echo esc_html( $e['form'] ); ?></p><?php elseif ( $e ) : ?><p class="ec-err ec-err-top" role="alert">Please check the highlighted fields.</p><?php endif; ?>
 	<input type="hidden" name="ukfd_form" value="contact">
