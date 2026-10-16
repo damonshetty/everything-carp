@@ -582,9 +582,11 @@ function ukfd_guide_crumbs( $last ) {
 function ukfd_render_guide( $slug ) {
 	global $wpdb;
 	$g   = ukfd_guides()[ $slug ];
-	$ids = $g['ids'];
+	$all = $g['ids'];
+	$gf  = function_exists( 'ukfd_gf_filters' ) ? ukfd_gf_filters( $g ) : array(); // 1.6.1 GUIDE-FILTERS: visitor filters narrow the list
+	$ids = $gf ? ukfd_gf_apply( $all, $gf ) : $all;
 	$rows = array();
-	foreach ( $wpdb->get_results( 'SELECT d.*, p.post_title, p.post_content FROM ' . ukfd_table() . " d JOIN {$wpdb->posts} p ON p.ID = d.post_id WHERE d.post_id IN (" . implode( ',', array_map( 'intval', $ids ) ) . ')', ARRAY_A ) as $r ) {
+	foreach ( $wpdb->get_results( 'SELECT d.*, p.post_title, p.post_content FROM ' . ukfd_table() . " d JOIN {$wpdb->posts} p ON p.ID = d.post_id WHERE d.post_id IN (" . ( $ids ? implode( ',', array_map( 'intval', $ids ) ) : '0' ) . ')', ARRAY_A ) as $r ) {
 		$rows[ (int) $r['post_id'] ] = $r;
 	}
 	$geo = ! empty( $g['geo'] );
@@ -602,7 +604,7 @@ function ukfd_render_guide( $slug ) {
 		$card = ukfd_result_card( $rows[ $id ], $n, $ctx );
 		$cards .= preg_replace( '/<div class="uf-rf">/', $chk . '<div class="uf-rf">', $card, 1 );
 	}
-	$mapdata = array( 'ids' => array_values( $ids ), 'page' => (object) $pnum, 'center' => $geo ? array( $g['geo'][0], $g['geo'][1] ) : null, 'radius' => $geo ? $g['geo'][2] : null, 'q' => 'ids=' . implode( ',', $ids ), 'hub' => 1 );
+	$mapdata = array( 'ids' => array_values( $ids ), 'page' => (object) $pnum, 'center' => $geo ? array( $g['geo'][0], $g['geo'][1] ) : null, 'radius' => $geo ? $g['geo'][2] : null, 'q' => 'ids=' . ( $ids ? implode( ',', $ids ) : '0' ), 'hub' => 1 );
 	$rules  = '';
 	foreach ( ukfd_guide_rules( $g ) as $line ) {
 		$rules .= '<li>' . esc_html( $line ) . '</li>';
@@ -632,7 +634,26 @@ function ukfd_render_guide( $slug ) {
 			<p>No ratings or opinions: order is <?php echo esc_html( ukfd_guide_order_short( $g ) ); ?>.<?php echo $cm ? ' Most recent venue check: ' . esc_html( $cm ) . '.' : ''; ?> Prices and rules change, so check with the venue before you go.</p>
 			<?php if ( $surl ) : ?><p><a href="<?php echo esc_url( $surl ); ?>">See the same search with all venue filters</a></p><?php endif; ?>
 		</details>
-		<p class="uf-count" id="uf-guide-count"><b><?php echo esc_html( ukfd_venues( count( $ids ) ) ); ?></b></p>
+		<?php
+		// 1.6.1 (Damon 16 Oct 2026: "if I click lodges and cabins I don't see the near me link"): the stay guides
+		// (Lodges & cabins, Accommodation) are what the menu, footer and homepage tiles link to, but the guide template had
+		// no Near me. Same button and JS (ukfd.js [data-uf-near]) as the venue lists; it opens the distance search with the
+		// guide's own filters kept (species=carp + roof=yes / stay=yes), so results stay lodges/accommodation only.
+		$nm_keep = '';
+		if ( ! $geo && ( isset( $g['f']['stay'] ) || 'roof' === ( $g['extra'] ?? '' ) ) ) {
+			$nm_keep = http_build_query( array_filter( array( 'species' => $g['f']['species'] ?? '', 'stay' => isset( $g['f']['stay'] ) ? 'yes' : '', 'roof' => 'roof' === ( $g['extra'] ?? '' ) ? 'yes' : '' ) ) );
+		}
+		?>
+		<?php if ( '' !== $nm_keep ) : ?>
+		<div class="uf-nearp uf-gnear"><p><b>Want the nearest?</b> Tap Near me to see these venues sorted by distance from you. Your browser asks first, and your location is only used for this search.</p><button type="button" class="uf-btn green" data-uf-near data-uf-keep="<?php echo esc_attr( $nm_keep ); ?>"><?php echo ukfd_icon( 'pin' ); // phpcs:ignore ?>Near me</button></div>
+		<p class="uf-msg" role="status" aria-live="polite" hidden></p>
+		<?php endif; ?>
+		<?php if ( function_exists( 'ukfd_gf_enabled' ) && ukfd_gf_enabled( $g ) ) : ?>
+		<?php echo ukfd_gf_chips( $slug, $g, $all, $gf ); // escaped inside ?>
+		<?php echo ukfd_gf_form( $slug, $g, $all, $gf ); // escaped inside ?>
+		<?php endif; ?>
+		<p class="uf-count" id="uf-guide-count"><b><?php echo esc_html( ukfd_venues( count( $ids ) ) ); ?></b><?php echo $gf ? esc_html( ' of ' . number_format_i18n( count( $all ) ) . ' match your filters' ) : ''; ?></p>
+		<?php if ( $gf && ! $ids ) : ?><p class="uf-msg" role="status">No venues in this guide match those filters. <a href="<?php echo esc_url( ukfd_guides_url( $slug ) ); ?>">Clear filters</a></p><?php endif; ?>
 		<p class="uf-skipmap"><a href="#uf-guide-list">Skip map · venue list</a></p>
 		<aside class="uf-loc-mapwrap" aria-label="Map of the venues in this guide">
 			<p class="uf-loc-mapcap">Map of the venues in this guide<?php echo $geo ? esc_html( sprintf( ' (circle: %d miles from %s city centre)', (int) $g['geo'][2], $g['area'] ) ) : ''; ?></p>
