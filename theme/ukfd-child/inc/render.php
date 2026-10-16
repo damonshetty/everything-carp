@@ -142,7 +142,7 @@ function ukfd_render_footer() {
 	</div>
 	<?php if ( ukfd_nl_public() ) : // 1.5.82: hidden until switched on and SMTP is set up ?><div class="uf-wrap uf-fnl"><p class="uf-fnl-h">Get the newsletter</p><?php echo ukfd_nl_form( 'footer' ); // phpcs:ignore -- 1.5.81 ?></div><?php endif; ?>
 	<p class="uf-wrap uf-srcline">Venue details come from each venue's official website or club. Venue pages show the month the details were last checked against that source.</p>
-	<div class="uf-wrap uf-fbot"><p class="uf-copy">&copy; <?php echo esc_html( wp_date( 'Y' ) ); ?> Everything Carp</p><p class="uf-osm">Map data &copy; <a href="https://www.openstreetmap.org/copyright" rel="noopener">OpenStreetMap contributors</a> &middot; Weather data by <a href="https://open-meteo.com/" rel="noopener">Open-Meteo.com</a> (<a href="https://creativecommons.org/licenses/by/4.0/" rel="noopener">CC BY 4.0</a>)</p></div>
+	<div class="uf-wrap uf-fbot"><p class="uf-copy">&copy; <?php echo esc_html( wp_date( 'Y' ) ); ?> Everything Carp</p><p class="uf-osm">Map data &copy; <a href="https://www.openstreetmap.org/copyright" rel="noopener">OpenStreetMap contributors</a> &middot; Weather data by <a href="https://open-meteo.com/" rel="noopener">Open-Meteo.com</a> (<a href="https://creativecommons.org/licenses/by/4.0/" rel="noopener">CC BY 4.0</a>) &middot; Town names from <a href="https://www.geonames.org/" rel="noopener">GeoNames</a> (<a href="https://creativecommons.org/licenses/by/4.0/" rel="noopener">CC BY 4.0</a>)</p></div>
 </footer>
 	<?php
 	return ob_get_clean();
