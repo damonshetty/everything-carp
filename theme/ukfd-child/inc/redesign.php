@@ -383,7 +383,7 @@ add_shortcode( 'ec_contact_form', function () {
 	$val = function ( $k ) use ( $v ) { return esc_attr( (string) ( $v[ $k ] ?? '' ) ); };
 	$msg = function ( $k ) use ( $e ) { return isset( $e[ $k ] ) ? '<span class="ec-err" id="ec-e-' . $k . '">' . esc_html( $e[ $k ] ) . '</span>' : ''; };
 	$inv = function ( $k ) use ( $e ) { return isset( $e[ $k ] ) ? ' aria-invalid="true" aria-describedby="ec-e-' . $k . '"' : ''; };
-	$ppu = ukfd_page_url_if_live( 'privacy-policy' ); // 1.5.90
+	$ppu = function_exists( 'ukfd_legal_url_if_ready' ) ? ukfd_legal_url_if_ready( 'privacy-policy' ) : ''; // 1.6.5: plain text until a finished Privacy page is published
 	$ppl = $ppu ? '<a href="' . esc_url( $ppu ) . '">Privacy Policy</a>' : 'Privacy Policy';
 	ob_start();
 	?>

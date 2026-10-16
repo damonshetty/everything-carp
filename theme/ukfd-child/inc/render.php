@@ -119,6 +119,16 @@ function ukfd_footer_link( $label, $slug ) {
  * names/address are confirmed: return true from the 'ukfd_footer_show_legal_extra' filter to show them
  * (they still only appear once the page is published, via ukfd_footer_link()).
  */
+/**
+ * 1.6.5: URL of a legal page only when it is published with no draft placeholder left; '' otherwise (never a dead link).
+ */
+function ukfd_legal_url_if_ready( $slug ) {
+	$p = get_page_by_path( $slug );
+	if ( ! $p || 'publish' !== $p->post_status || preg_match( '/\[(?:PARTNER NAMES|CONTACT EMAIL|POSTAL ADDRESS|ICO REG NO)[^\]]*\]/i', (string) $p->post_content ) ) {
+		return '';
+	}
+	return ukfd_page_url_if_live( $slug );
+}
 function ukfd_footer_extra( $label, $slug ) {
 	// 1.6.3: shown automatically once a published page with that slug exists and no draft placeholder ("[PARTNER NAMES]",
 	// "[CONTACT EMAIL]" …) is left in it; the filter can still force it off (false) or on.
@@ -151,7 +161,7 @@ function ukfd_render_footer() {
 	$L     = ukfd_links();
 	$stay  = function_exists( 'ukfd_home_stay_links' ) ? ukfd_home_stay_links() : array();
 	$lodge = ! empty( $stay['roof'][0] ) ? $stay['roof'][0] : home_url( '/guides/carp-fishing-lodges-cabins-cottages/' );
-	$terms = ukfd_page_url_if_live( 'terms-and-conditions' ) ?: home_url( '/terms-and-conditions/' );
+	$terms = ukfd_footer_extra( 'Terms', 'terms-and-conditions' ); // 1.6.5: hidden until a finished Terms page is published
 	$nat   = array( 'england' => 'England', 'scotland' => 'Scotland', 'wales' => 'Wales', 'northern-ireland' => 'Northern Ireland' );
 	ob_start();
 	?>
@@ -162,7 +172,7 @@ function ukfd_render_footer() {
 			<nav class="uf-fcol" aria-labelledby="uf-fh1"><p class="uf-fh" id="uf-fh1">Find fishing</p><a href="<?php echo esc_url( ukfd_venues_url() ); ?>">Find a venue</a><a href="<?php echo esc_url( $lodge ); ?>">Lodges &amp; cabins</a><a href="<?php echo esc_url( home_url( '/guides/' ) ); ?>">Guides</a><?php echo ukfd_footer_link( 'Rod licence', 'rod-licence' ); ?></nav>
 			<nav class="uf-fcol" aria-labelledby="uf-fh2"><p class="uf-fh" id="uf-fh2">Browse by nation</p><?php foreach ( $nat as $slug => $name ) { printf( '<a href="%s">%s</a>', esc_url( home_url( '/location/' . $slug . '/' ) ), esc_html( $name ) ); } ?></nav>
 			<nav class="uf-fcol" aria-labelledby="uf-fh3"><p class="uf-fh" id="uf-fh3">Help &amp; info</p><?php echo ukfd_footer_extra( 'About', 'about' ); ?><a href="<?php echo esc_url( $L['add'] ); ?>">Add a venue</a><a href="<?php echo esc_url( home_url( '/report-a-change/' ) ); ?>">Report a change</a><?php echo ukfd_footer_link( 'Contact', 'contact' ); ?></nav>
-			<nav class="uf-fcol" aria-labelledby="uf-fh4"><p class="uf-fh" id="uf-fh4">Legal</p><a href="<?php echo esc_url( $terms ); ?>">Terms</a><?php echo ukfd_footer_extra( 'Privacy', 'privacy-policy' ) . ukfd_footer_link( 'Disclaimer', 'disclaimer' ); ?><a href="<?php echo esc_url( ukfd_page_url_if_live( 'privacy-policy' ) ?: '#ukfd-cc' ); ?>" data-ukfd-cc-open hidden>Cookie settings</a></nav><?php /* 1.5.33: shown and wired by the consent banner (mu-plugins/ukfd-iawp-privacy.php) */ ?>
+			<nav class="uf-fcol" aria-labelledby="uf-fh4"><p class="uf-fh" id="uf-fh4">Legal</p><?php echo $terms . ukfd_footer_extra( 'Privacy', 'privacy-policy' ) . ukfd_footer_link( 'Disclaimer', 'disclaimer' ); ?><a href="<?php echo esc_url( ukfd_page_url_if_live( 'privacy-policy' ) ?: '#ukfd-cc' ); ?>" data-ukfd-cc-open hidden>Cookie settings</a></nav><?php /* 1.5.33: shown and wired by the consent banner (mu-plugins/ukfd-iawp-privacy.php) */ ?>
 		</div>
 	</div>
 	<?php if ( ukfd_nl_public() ) : // 1.5.82: hidden until switched on and SMTP is set up ?><div class="uf-wrap uf-fnl"><p class="uf-fnl-h">Get the newsletter</p><?php echo ukfd_nl_form( 'footer' ); // phpcs:ignore -- 1.5.81 ?></div><?php endif; ?>
