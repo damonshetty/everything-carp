@@ -1204,6 +1204,8 @@ html:not(.uf-js) .uf-ctools,html:not(.uf-js) .uf-vtools .uf-save,html:not(.uf-js
 .uf-sharepop a,.uf-sharepop button{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;padding:6px 10px;border-radius:12px;font:800 15px/1.1 "Nunito",Arial,sans-serif;color:var(--uf-ink)!important;background:#fffaf0;border:2px solid #e6dcc4;cursor:pointer;text-decoration:none!important;text-align:left}
 .uf-sharepop a:hover,.uf-sharepop button:hover{border-color:var(--uf-line)}
 .uf-sharepop a:focus-visible,.uf-sharepop button:focus-visible{outline:3px solid #1b66c9;outline-offset:2px}
+.uf-sharepop li[hidden]{display:none}
+.uf-sharepop [data-uf-native]{background:#fff3c4;border-color:var(--uf-line)}
 .uf-sharepop .fi{width:24px;height:24px;flex:none}
 .uf-sharemsg{margin:8px 0 0;font-size:14px;font-weight:700;color:var(--uf-green);overflow-wrap:anywhere}
 .uf-sharemsg:empty{display:none}

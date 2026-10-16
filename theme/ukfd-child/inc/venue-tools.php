@@ -78,12 +78,13 @@ function ukfd_card_tools( $id, $name ) {
 		. '<button type="button" class="uf-tbtn uf-cmp" data-uf-cmp="' . $id . '" data-name="' . $n . '" aria-pressed="false">' . ukfd_tool_icon( 'compare' ) . '<span class="uf-tl">Compare</span><span class="uf-sr"> ' . $n . '</span></button>'
 		. '</span>';
 }
-/** Share links that work without JavaScript (WhatsApp, email, copy). On phones ukfd.js opens the phone's own share sheet instead. */
+/** Share links that work without JavaScript (WhatsApp, email, copy). 1.6.2: plus a hidden "Share…" button (Web Share API) that ukfd.js reveals only where navigator.share exists. */
 function ukfd_share_box( $url, $title, $idp ) {
 	$t = html_entity_decode( $title, ENT_QUOTES );
 	return '<details class="uf-share" data-uf-share data-url="' . esc_attr( $url ) . '" data-title="' . esc_attr( $t ) . '">'
 		. '<summary class="uf-tbtn">' . ukfd_tool_icon( 'share' ) . '<span class="uf-tl">Share</span></summary>'
 		. '<div class="uf-sharepop" id="' . esc_attr( $idp ) . '"><p class="uf-sharet">Share this venue</p><ul>'
+		. '<li class="uf-native" hidden><button type="button" data-uf-native>' . ukfd_tool_icon( 'share' ) . 'Share…<span class="uf-sr"> using your phone\'s apps</span></button></li>'
 		. '<li><a href="' . esc_url( 'https://wa.me/?text=' . rawurlencode( $t . ' ' . $url ) ) . '" rel="noopener nofollow" target="_blank">' . ukfd_tool_icon( 'chat' ) . 'WhatsApp<span class="uf-sr"> (opens in a new tab)</span></a></li>'
 		. '<li><a href="' . esc_attr( 'mailto:?subject=' . rawurlencode( $t ) . '&body=' . rawurlencode( $t . "\n" . $url ) ) . '">' . ukfd_tool_icon( 'mail' ) . 'Email</a></li>'
 		. '<li><button type="button" data-uf-copy="' . esc_attr( $url ) . '">' . ukfd_tool_icon( 'copy' ) . 'Copy link</button></li>'

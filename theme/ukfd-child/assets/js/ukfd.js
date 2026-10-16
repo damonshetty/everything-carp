@@ -116,7 +116,7 @@
 } )();
 
 /* 1.5.51 VENUE-FEATURES: Save (heart) and Compare lists, kept ONLY in this browser (localStorage "ukfd-saved" /
-   "ukfd-compare": venue IDs, no cookie, no account, nothing sent anywhere). Share (phone share sheet, else WhatsApp /
+   "ukfd-compare": venue IDs, no cookie, no account, nothing sent anywhere). Share (native Share… button where supported, plus WhatsApp /
    email / copy links). Directions open Apple Maps on Apple devices. */
 ( function () {
 	var C = window.UKFD || {}, KS = 'ukfd-saved', KC = 'ukfd-compare', MAXC = 3, D = document;
@@ -239,15 +239,18 @@
 		var t = D.createElement( 'textarea' ); t.value = u; t.setAttribute( 'readonly', '' ); t.style.cssText = 'position:fixed;top:0;left:0;opacity:0';
 		D.body.appendChild( t ); t.select(); var r = false; try { r = D.execCommand( 'copy' ); } catch ( e ) {} t.remove(); return r;
 	}
-	var phone = navigator.share && window.matchMedia && matchMedia( '(pointer: coarse)' ).matches;
+	/* 1.6.2: native "Share…" button (Web Share API), shown only when the browser supports it; WhatsApp / Email / Copy link stay as they are */
+	var canShare = typeof navigator.share === 'function';
 	D.querySelectorAll( '[data-uf-share]' ).forEach( function ( d ) {
-		var s = d.querySelector( 'summary' );
+		var s = d.querySelector( 'summary' ), nb = d.querySelector( '[data-uf-native]' );
 		s.setAttribute( 'aria-haspopup', 'true' );
-		s.addEventListener( 'click', function ( e ) {
-			if ( ! phone ) { return; }
-			e.preventDefault();
-			navigator.share( { title: d.getAttribute( 'data-title' ), url: d.getAttribute( 'data-url' ) } ).catch( function ( er ) { if ( er && er.name !== 'AbortError' ) { d.open = true; } } );
-		} );
+		if ( nb && canShare ) {
+			nb.parentNode.hidden = false;
+			nb.addEventListener( 'click', function () {
+				var out = d.querySelector( '.uf-sharemsg' );
+				navigator.share( { title: d.getAttribute( 'data-title' ), url: d.getAttribute( 'data-url' ) } ).then( function () { d.open = false; } ).catch( function ( er ) { if ( er && er.name !== 'AbortError' && out ) { out.textContent = 'Sharing did not work here. Try WhatsApp, Email or Copy link.'; } } );
+			} );
+		}
 		d.addEventListener( 'keydown', function ( e ) { if ( e.key === 'Escape' && d.open ) { d.open = false; s.focus(); } } );
 	} );
 	D.addEventListener( 'click', function ( e ) { D.querySelectorAll( '[data-uf-share][open]' ).forEach( function ( d ) { if ( ! d.contains( e.target ) ) { d.open = false; } } ); } );
