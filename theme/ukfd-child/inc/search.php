@@ -534,12 +534,14 @@ function ukfd_kw_tier_orderby( $orderby, $q ) {
 	$ntwn  = array_map( 'intval', array_keys( $xt['near'] ?? array() ) ); // then town in nearby_towns
 	// 1.6.0 NEARBY-TOWNS: a town search lists the exact venue name, then venues in the town (address), then venues near
 	// it (nearby_towns), then other venues with the town in their name (club waters such as "… Warrington AA").
-	// 1.6.3 (REVIEW-162 S3): name match first (exact name, then name contains the query), then town in the address, then
-	// nearby_towns; commercials first only inside each tier (Warrington: "Ackers Pit (Warrington AA)" before Brookside).
+	// 1.6.3b (Damon, 16 Oct 2026): exact name (or the full multi-word query in the name), then town in the address, then
+	// nearby_towns, then name contains a one-word query (club lists); commercials first inside each tier. Keeps Partridge
+	// Lakes and Meadow View on page 1 for "Warrington" instead of 13 Warrington AA waters.
 	$tier  = ( ( $addr || $ntwn ) ? $wpdb->prepare( "CASE WHEN {$wpdb->posts}.post_title = %s THEN 9", $kw )
-			. $wpdb->prepare( " WHEN {$wpdb->posts}.post_title LIKE %s THEN 8", $like )
-			. ( $addr ? " WHEN {$wpdb->posts}.ID IN (" . implode( ',', $addr ) . ') THEN 7' : '' )
-			. ( $ntwn ? " WHEN {$wpdb->posts}.ID IN (" . implode( ',', $ntwn ) . ') THEN 6' : '' ) // commercials first inside each tier (below)
+			. ( false !== strpos( $kw, ' ' ) ? $wpdb->prepare( " WHEN {$wpdb->posts}.post_title LIKE %s THEN 9", $like ) : '' ) // full multi-word query in the name ("Warrington AA") counts as exact
+			. ( $addr ? " WHEN {$wpdb->posts}.ID IN (" . implode( ',', $addr ) . ') THEN 8' : '' )
+			. ( $ntwn ? " WHEN {$wpdb->posts}.ID IN (" . implode( ',', $ntwn ) . ') THEN 7' : '' ) // commercials first inside each tier (below)
+			. $wpdb->prepare( " WHEN {$wpdb->posts}.post_title LIKE %s THEN 6", $like ) // club lists such as "… (Warrington AA)" last
 		: $wpdb->prepare( "CASE WHEN {$wpdb->posts}.post_title LIKE %s THEN 5", $like ) )
 		. ( $typo ? " WHEN {$wpdb->posts}.ID IN (" . implode( ',', $typo ) . ') THEN 4' : '' )
 		. ( $lake ? " WHEN {$wpdb->posts}.ID IN (" . implode( ',', $lake ) . ') THEN 3' : '' )

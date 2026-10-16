@@ -74,6 +74,21 @@ add_filter( 'wpseo_title', function ( $t ) {
 	return '' !== ukfd_cap_yoast_field( '_yoast_wpseo_title' ) ? $t : ukfd_cap_title( $t );
 }, 99 );
 
+/*
+ * 1.6.3b: social titles. On theme-rendered pages (guides, venue lists, nation/town pages, search, venues) Yoast's
+ * og:title / twitter:title came from the underlying WP object ("Our Blog", "Places Archive", "You searched for …").
+ * Use the page's own capped <title> instead, unless a title is typed in Yoast for that page. Yoast fields untouched.
+ */
+function ukfd_cap_social_title( $t ) {
+	if ( is_admin() || is_front_page() || '' !== ukfd_cap_yoast_field( '_yoast_wpseo_title' ) ) {
+		return $t;
+	}
+	$d = html_entity_decode( (string) wp_get_document_title(), ENT_QUOTES, 'UTF-8' );
+	return '' !== trim( $d ) ? $d : $t;
+}
+add_filter( 'wpseo_opengraph_title', 'ukfd_cap_social_title', 99 );
+add_filter( 'wpseo_twitter_title', 'ukfd_cap_social_title', 99 );
+
 /* Head pass: cap descriptions, add a missing canonical. */
 add_action( 'wp_head', function () {
 	if ( ! is_admin() && ! is_feed() ) {
@@ -108,6 +123,13 @@ function ukfd_cap_head( $h ) {
 		$h = preg_replace_callback( '/(<meta\s+(?:name="description"|property="og:description"|name="twitter:description")\s+content=")([^"]*)(")/i', function ( $m ) {
 			$d = html_entity_decode( $m[2], ENT_QUOTES, 'UTF-8' );
 			return mb_strlen( $d ) <= UKFD_DESC_MAX ? $m[0] : $m[1] . esc_attr( ukfd_cap_words( $d, UKFD_DESC_MAX ) ) . $m[3];
+		}, $h );
+	}
+	// 1.6.3b: one og:title / twitter:title only (inc/ai-search.php also printed an uncapped one after Yoast's).
+	foreach ( array( 'property="og:title"', 'name="twitter:title"' ) as $k ) {
+		$n = 0;
+		$h = preg_replace_callback( '/<meta\s+' . preg_quote( $k, '/' ) . '\s+content="[^"]*"\s*\/?>\s*/i', function ( $m ) use ( &$n ) {
+			return 0 === $n++ ? $m[0] : '';
 		}, $h );
 	}
 	if ( false === stripos( $h, 'rel="canonical"' ) && false === stripos( $h, "rel='canonical'" ) && ! is_404() ) {
