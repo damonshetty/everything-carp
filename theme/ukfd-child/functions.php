@@ -10,7 +10,7 @@
  */
 defined( 'ABSPATH' ) || exit;
 
-define( 'UKFD_VER', '1.6.5' );
+define( 'UKFD_VER', '1.6.6' );
 define( 'UKFD_DIR', get_stylesheet_directory() );
 define( 'UKFD_URI', get_stylesheet_directory_uri() );
 
@@ -22,6 +22,7 @@ require_once UKFD_DIR . '/inc/filters.php';
 require_once UKFD_DIR . '/inc/home-settings.php'; // 1.5.91 HOME-EDITABLE (Settings > Homepage, SEO plugin wins)
 require_once UKFD_DIR . '/inc/seo.php';
 require_once UKFD_DIR . '/inc/sitemap.php';
+require_once UKFD_DIR . '/inc/indexing.php';
 require_once UKFD_DIR . '/inc/listings.php';
 require_once UKFD_DIR . '/inc/location.php';
 require_once UKFD_DIR . '/inc/notes.php';

@@ -157,11 +157,4 @@ add_filter( 'robots_txt', function ( $out, $public ) {
 	return $txt . ltrim( $out );
 }, 10, 2 );
 
-/* robots.txt: reference the sitemap (core only adds it when the site is public). */
-add_filter( 'robots_txt', function ( $out, $public ) {
-	$line = 'Sitemap: ' . home_url( '/wp-sitemap.xml' );
-	if ( false === strpos( $out, $line ) ) {
-		$out = rtrim( $out ) . "\n\n" . $line . "\n";
-	}
-	return $out;
-}, 20, 2 );
+/* robots.txt Sitemap line: see inc/indexing.php (1.6.6: Yoast sitemap_index.xml only). */

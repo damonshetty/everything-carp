@@ -224,6 +224,10 @@ function ukfd_location_counties( $loc ) {
 
 /** Canonical URL of a location hub. */
 function ukfd_location_canonical( $loc ) {
+	// 1.6.6: /places/ is the canonical copy of a town/county/country list (inc/indexing.php).
+	if ( function_exists( 'ukfd_ix_location_twin' ) && ( $twin = ukfd_ix_location_twin() ) ) {
+		return $twin;
+	}
 	if ( 'country' === $loc['type'] ) {
 		return home_url( user_trailingslashit( 'location/' . $loc['country_slug'] ) );
 	}

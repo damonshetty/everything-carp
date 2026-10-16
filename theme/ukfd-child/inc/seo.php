@@ -99,7 +99,7 @@ add_action( 'wp', function () {
 	if ( '' === $desc ) { // 1.5.90 (REVIEW-1589 SHOULD-11): coded defaults for the fixed pages (an excerpt still wins)
 		$defs = array(
 			'contact'        => 'Contact Everything Carp: report a change to a venue listing, suggest a venue or ask a question. We reply by email.',
-			'disclaimer'     => 'How Everything Carp checks venue information, and why you should confirm prices, rules and licences with the venue and the right UK authority before you fish.',
+			'disclaimer'     => 'How Everything Carp checks venue information, and why to confirm prices, rules and licences with the venue before you fish.',
 			'about'          => 'About Everything Carp: an independent directory of UK carp fishing venues, built only from facts published by each venue or its official source.',
 			'privacy-policy' => 'What personal data Everything Carp collects, why, how long we keep it and your rights under UK GDPR.',
 		);
