@@ -141,7 +141,9 @@ function ukfd_ws_venues( $q, $max = 6 ) {
 	if ( $x && ! empty( $x['ambig_only'] ) ) {
 		return $memo[ $q ] = $out; // two places of that name: the area cards say which
 	}
-	$names  = ukfd_ws_name_scores( $q, $n, $trout );
+	ukfd_ws_name_scores( $q, $n, $trout );
+	$names  = $GLOBALS['ukfd_ws_raw'][ $q ] ?? array(); // 1.6.0: name matches only; a town in the address / nearby_towns must not turn a place search into a name search
+	arsort( $names );
 	$strong = array_keys( array_filter( $names, function ( $s ) { return $s >= 0.86; } ) );
 	if ( $names && reset( $names ) >= 3 ) {
 		if ( $x && ! empty( $x['place']['area'] ) && function_exists( 'ukfd_sp_area_url' ) ) { // still offer the place ("Fishing near Chester")
@@ -166,7 +168,8 @@ function ukfd_ws_venues( $q, $max = 6 ) {
 			$dist   = (int) ( $p['dist'] ?? 25 ) ?: 25;
 			$d      = $dist_sql( $p['lat'], $p['lon'] );
 			$where .= " AND d.latitude <> '' AND $d <= $dist";
-			$order  = $wpdb->prepare( 'CASE WHEN d.city = %s THEN 0 ELSE 1 END, ', $p['label'] ) . "$d ASC";
+			$ntn    = function_exists( 'ukfd_nt_ids' ) ? ukfd_nt_ids( $p['label'] )['near'] : array(); // 1.6.0: address town, then nearby towns
+			$order  = $wpdb->prepare( 'CASE WHEN d.city = %s THEN 0', $p['label'] ) . ( $ntn ? ' WHEN d.post_id IN (' . implode( ',', array_map( 'intval', $ntn ) ) . ') THEN 1' : '' ) . " ELSE 2 END, $d ASC";
 			$args   = array( 's' => $x['kw'], 'snear' => $p['label'], 'sgeo_lat' => (string) round( $p['lat'], 5 ), 'sgeo_lon' => (string) round( $p['lon'], 5 ), 'dist' => (string) $dist ) + $fargs;
 			$near   = ! empty( $p['area'] ) && function_exists( 'ukfd_sp_area_url' ) ? ukfd_sp_area_url( $p['area'] ) : ukfd_ws_finder_url( $args );
 			$out['near'] = array( 'label' => $p['label'], 'url' => $near, 'dist' => $dist );
@@ -229,6 +232,18 @@ function ukfd_ws_name_scores( $q, $n, $trout ) {
 	foreach ( ukfd_kw_extra_ids( $q ) as $id ) {
 		$score[ $id ] = max( $score[ $id ] ?? 0, 2 );
 	}
+	// 1.6.0 NEARBY-TOWNS: the words are a town: venues with it in the address (3.6), then venues near it (3.2), above
+	// venues that only carry the town in their name ("… Warrington AA", 3–3.5); an exact venue name (4+) stays first.
+	$GLOBALS['ukfd_ws_raw'][ $q ] = $score; // name-only scores (before the town boosts) for the place-or-name decision
+	$xt = ukfd_kw_extra( $q );
+	foreach ( array_keys( $xt['addr'] ?? array() ) as $id ) {
+		$score[ $id ] = max( $score[ $id ] ?? 0, 3.6 );
+	}
+	$nn = array_keys( $xt['near'] ?? array() ); // commercial fisheries first (as the venue finder), then nearest to the town
+	$cm = function_exists( 'ukfd_commercial_ids' ) ? array_flip( array_map( 'intval', (array) ukfd_commercial_ids() ) ) : array();
+	foreach ( $nn as $i => $id ) {
+		$score[ $id ] = max( $score[ $id ] ?? 0, 3.2 + ( isset( $cm[ (int) $id ] ) ? 0.2 : 0 ) + 0.1 * ( 1 - $i / max( 1, count( $nn ) ) ) );
+	}
 	foreach ( ukfd_fuzzy_suggest( $q, 30, 0.72 ) as $s ) {
 		$score[ $s[0][0] ] = max( $score[ $s[0][0] ] ?? 0, (float) $s[1] );
 	}
@@ -248,6 +263,7 @@ function ukfd_ws_name_scores( $q, $n, $trout ) {
 		$keep  = array_flip( array_map( 'intval', (array) $wpdb->get_col( "SELECT post_id FROM $T WHERE post_id IN ($ids) AND venue_type <> 'trout_fishery'" ) ) );
 		$score = array_intersect_key( $score, $keep );
 	}
+	$GLOBALS['ukfd_ws_raw'][ $q ] = array_intersect_key( $GLOBALS['ukfd_ws_raw'][ $q ] ?? array(), $score ); // same trout rule
 	arsort( $score );
 	return $memo[ $q ] = $score;
 }

@@ -1,0 +1,3 @@
+[
+ {"htmlvar_name":"nearby_towns","frontend_title":"Nearby towns","admin_title":"Nearby towns","field_type":"text","data_type":"VARCHAR","field_icon":"fas fa-map-signs","frontend_desc":"Towns anglers would say this venue is near, comma separated, nearest/best known first (e.g. Warrington, Lymm). Leave out the town already in the address. Searched by the site search and shown as 'Near:' under the address. Pre-filled from the map pin (GeoNames towns of 5,000+ people within 8 miles); correct it freely.","for_admin_use":1,"show_in":"","sort_order":219}
+]

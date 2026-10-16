@@ -1,0 +1,7752 @@
+{
+"source": "GeoNames cities5000 (GB, population >= 5,000), CC BY 4.0, https://download.geonames.org/export/dump/cities5000.zip, file dated 15 Oct 2026",
+"rule": "up to 3 towns within 8 miles of the venue pin: ranked by distance divided by population^0.3 so a big town a little further away beats a small village-sized town next door (GeoNames PPLX suburb rows skipped); most relevant first, excluding any town named in the venue city/street; listed nearest first",
+"venues": {
+"seven-lakes-fishery": {
+"id": 43,
+"lat": 51.3668,
+"lon": -1.1551,
+"towns": "Tadley, Basingstoke, Thatcham"
+},
+"theale-fisheries-island-lake": {
+"id": 44,
+"lat": 51.42509,
+"lon": -1.06892,
+"towns": "Calcot, Reading, Lower Earley"
+},
+"royal-berkshire-fishery": {
+"id": 45,
+"lat": 51.44378,
+"lon": -0.67493,
+"towns": "Ascot, Bracknell, Slough"
+},
+"linear-fisheries": {
+"id": 46,
+"lat": 51.75281,
+"lon": -1.44066,
+"towns": "Oxford, Carterton"
+},
+"upper-farm-fishery": {
+"id": 47,
+"lat": 51.71493,
+"lon": -0.89196,
+"towns": "Princes Risborough, Thame, Aylesbury"
+},
+"panshill-fishery": {
+"id": 48,
+"lat": 51.82881,
+"lon": -1.12508,
+"towns": "Oxford, Bicester, Cowley"
+},
+"orchid-lakes": {
+"id": 49,
+"lat": 51.65496,
+"lon": -1.17738,
+"towns": "Didcot, Abingdon, Oxford"
+},
+"finch-farm-fishery": {
+"id": 50,
+"lat": 51.46758,
+"lon": -0.75048,
+"towns": "Bracknell, Slough, Wokingham"
+},
+"new-farm-fisheries": {
+"id": 51,
+"lat": 51.46758,
+"lon": -0.75048,
+"towns": "Bracknell, Slough, Wokingham"
+},
+"pondwood-fisheries": {
+"id": 52,
+"lat": 51.47141,
+"lon": -0.77486,
+"towns": "Bracknell, Maidenhead, Wokingham"
+},
+"longmoor-lake-california-country-park": {
+"id": 53,
+"lat": 51.37653,
+"lon": -0.8717,
+"towns": "Wokingham, Yateley, Reading"
+},
+"white-swan-lake-dinton-pastures": {
+"id": 54,
+"lat": 51.44207,
+"lon": -0.86847,
+"towns": "Reading, Wokingham, Lower Earley"
+},
+"clattercote-reservoir": {
+"id": 55,
+"lat": 52.14582,
+"lon": -1.33407,
+"towns": "Southam"
+},
+"baulking-lake": {
+"id": 56,
+"lat": 51.60946,
+"lon": -1.53227,
+"towns": "Wantage, Grove, Highworth"
+},
+"partridge-lakes": {
+"id": 57,
+"lat": 53.44571,
+"lon": -2.53372,
+"towns": "Warrington, Newton-le-Willows, Leigh"
+},
+"meadow-view-fisheries": {
+"id": 58,
+"lat": 53.3853,
+"lon": -2.49162,
+"towns": "Warrington, Grappenhall, Altrincham"
+},
+"wrightington-fisheries": {
+"id": 59,
+"lat": 53.60965,
+"lon": -2.70391,
+"towns": "Coppull, Wigan, Appley Bridge"
+},
+"blundells-fishery": {
+"id": 60,
+"lat": 53.41673,
+"lon": -2.48239,
+"towns": "Warrington, Lymm, Partington"
+},
+"wigan-daa-scot-lane-new-pond": {
+"id": 61,
+"lat": 53.55335,
+"lon": -2.66361,
+"towns": "Shevington, Ince-in-Makerfield, Hindley"
+},
+"brookside-fisheries": {
+"id": 62,
+"lat": 53.32962,
+"lon": -2.57876,
+"towns": "Great Sankey, Stockton Heath, Grappenhall"
+},
+"rosemary-wood-fishery": {
+"id": 63,
+"lat": 53.56468,
+"lon": -2.97158,
+"towns": "Maghull, Southport, Formby"
+},
+"newbridge-fishing-lakes": {
+"id": 64,
+"lat": 53.50656,
+"lon": -2.84358,
+"towns": "Kirkby, St Helens, Rainford"
+},
+"charity-farm-fisheries": {
+"id": 65,
+"lat": 53.61784,
+"lon": -2.72699,
+"towns": "Wigan, Coppull, Skelmersdale"
+},
+"sycamore-fisheries": {
+"id": 66,
+"lat": 53.4865,
+"lon": -2.60896,
+"towns": "Ashton in Makerfield, Abram, Wigan"
+},
+"lloyds-meadow-fishery": {
+"id": 67,
+"lat": 53.22909,
+"lon": -2.72957,
+"towns": "Chester, Helsby, Ellesmere Port Town"
+},
+"shakerley-mere-lymm-ac": {
+"id": 68,
+"lat": 53.23702,
+"lon": -2.40462,
+"towns": "Northwich, Middlewich, Holmes Chapel"
+},
+"belmont-estate-pools-lymm-ac": {
+"id": 69,
+"lat": 53.30134,
+"lon": -2.52712,
+"towns": "Northwich, Warrington, Weaverham"
+},
+"top-pool-spring-pool-new-pool-lymm-ac": {
+"id": 70,
+"lat": 53.31706,
+"lon": -2.5569,
+"towns": "Warrington, Northwich, Grappenhall"
+},
+"lymmvale-lymmvale-stock-pond-lymm-ac": {
+"id": 71,
+"lat": 53.21007,
+"lon": -2.58688,
+"towns": "Winsford, Northwich, Weaverham"
+},
+"village-pool-lymm-ac": {
+"id": 72,
+"lat": 53.31417,
+"lon": -2.57528,
+"towns": "Warrington, Northwich, Great Sankey"
+},
+"founders-pool-lymm-ac": {
+"id": 73,
+"lat": 53.3232,
+"lon": -2.53935,
+"towns": "Warrington, Northwich, Grappenhall"
+},
+"farm-pool-lymm-ac": {
+"id": 74,
+"lat": 53.32227,
+"lon": -2.55032,
+"towns": "Warrington, Northwich, Grappenhall"
+},
+"woodside-pool-lymm-ac": {
+"id": 75,
+"lat": 53.29467,
+"lon": -2.60985,
+"towns": "Northwich, Warrington, Weaverham"
+},
+"moss-farm-pools-lymm-ac": {
+"id": 76,
+"lat": 53.26269,
+"lon": -2.31385,
+"towns": "Knutsford, Wilmslow, Macclesfield"
+},
+"nunsmere-lymm-ac": {
+"id": 77,
+"lat": 53.21473,
+"lon": -2.61454,
+"towns": "Winsford, Weaverham, Middlewich"
+},
+"tabley-mere-lymm-ac": {
+"id": 78,
+"lat": 53.29693,
+"lon": -2.41365,
+"towns": "Northwich, Altrincham, Hale"
+},
+"sankey-canal-upper-pound-liverpool-district-aa": {
+"id": 79,
+"lat": 53.446,
+"lon": -2.63527,
+"towns": "St Helens, Warrington, Ashton in Makerfield"
+},
+"sankey-canal-lower-pound-liverpool-district-aa": {
+"id": 80,
+"lat": 53.44115,
+"lon": -2.62929,
+"towns": "Warrington, St Helens, Golborne"
+},
+"bridgewater-canal-runcorn-liverpool-district-aa": {
+"id": 81,
+"lat": 53.34107,
+"lon": -2.73668,
+"towns": "Widnes, Warrington, St Helens"
+},
+"fan-lodge-morans-moat-wigan-district-aa": {
+"id": 82,
+"lat": 53.51067,
+"lon": -2.5669,
+"towns": "Abram, Leigh, Wigan"
+},
+"houghtons-lodge-wigan-district-aa": {
+"id": 83,
+"lat": 53.55447,
+"lon": -2.66547,
+"towns": "Wigan, Shevington, Ince-in-Makerfield"
+},
+"canal-plank-lane-to-east-lancs-road-leigh-district-aa": {
+"id": 84,
+"lat": 53.49241,
+"lon": -2.55712,
+"towns": "Golborne, Abram, Wigan"
+},
+"lower-way-lakes-thatcham-aa": {
+"id": 85,
+"lat": 51.39849,
+"lon": -1.26881,
+"towns": "Newbury, Tadley"
+},
+"widmead-lakes-newbury-aa": {
+"id": 86,
+"lat": 51.39998,
+"lon": -1.2738,
+"towns": "Newbury, Tadley"
+},
+"bellwood-lake-palletts-pool-newbury-aa": {
+"id": 87,
+"lat": 51.40203,
+"lon": -1.2962,
+"towns": "Thatcham"
+},
+"farnham-flint-reading-district-aa": {
+"id": 88,
+"lat": 51.42641,
+"lon": -1.00589,
+"towns": "Reading, Calcot, Lower Earley"
+},
+"englefield-lagoon-reading-district-aa": {
+"id": 89,
+"lat": 51.42641,
+"lon": -1.00589,
+"towns": "Reading, Calcot, Lower Earley"
+},
+"brown-lee-willmotts-pools-reading-district-aa": {
+"id": 90,
+"lat": 51.42641,
+"lon": -1.00589,
+"towns": "Reading, Calcot, Lower Earley"
+},
+"pingewood-lagoon-reading-district-aa": {
+"id": 91,
+"lat": 51.42288,
+"lon": -1.00724,
+"towns": "Reading, Calcot, Lower Earley"
+},
+"cottage-lane-lakes-reading-district-aa": {
+"id": 92,
+"lat": 51.42288,
+"lon": -1.00724,
+"towns": "Reading, Calcot, Lower Earley"
+},
+"sonning-eye-pit-reading-district-aa": {
+"id": 93,
+"lat": 51.4799,
+"lon": -0.92349,
+"towns": "Reading, Lower Earley, Twyford"
+},
+"whistley-mill-lake-reading-district-aa": {
+"id": 94,
+"lat": 51.46449,
+"lon": -0.86781,
+"towns": "Twyford, Reading, Lower Earley"
+},
+"longwater-lake-green-park-reading-district-aa": {
+"id": 95,
+"lat": 51.4263,
+"lon": -0.98756,
+"towns": "Lower Earley, Calcot, Wokingham"
+},
+"marlborough-pool-aoaa": {
+"id": 96,
+"lat": 51.78885,
+"lon": -1.34494,
+"towns": "Oxford, Kidlington, Witney"
+},
+"ackers-pit-warrington-aa": {
+"id": 97,
+"lat": 53.37359,
+"lon": -2.56953,
+"towns": "Warrington, Grappenhall, Great Sankey"
+},
+"appleton-reservoir-warrington-aa": {
+"id": 98,
+"lat": 53.35359,
+"lon": -2.60014,
+"towns": "Warrington, Stockton Heath, Great Sankey"
+},
+"grey-mist-mere-warrington-aa": {
+"id": 99,
+"lat": 53.39545,
+"lon": -2.54178,
+"towns": "Grappenhall, Stockton Heath, Great Sankey"
+},
+"phoenix-park-lake-runcorn-warrington-aa": {
+"id": 100,
+"lat": 53.33897,
+"lon": -2.68341,
+"towns": "Widnes, Warrington, Great Sankey"
+},
+"statham-pool-warrington-aa": {
+"id": 101,
+"lat": 53.38703,
+"lon": -2.4958,
+"towns": "Warrington, Grappenhall, Altrincham"
+},
+"worthington-lakes-standish-warrington-aa": {
+"id": 102,
+"lat": 53.58975,
+"lon": -2.63321,
+"towns": "Wigan, Adlington, Blackrod"
+},
+"spring-view-fisheries": {
+"id": 103,
+"lat": 53.52627,
+"lon": -2.61244,
+"towns": "Wigan, Hindley, Abram"
+},
+"lathom-fisheries": {
+"id": 104,
+"lat": 53.60421,
+"lon": -2.8296,
+"towns": "Ormskirk, Skelmersdale, Southport"
+},
+"gingham-fisheries": {
+"id": 105,
+"lat": 53.60149,
+"lon": -2.52676,
+"towns": "Bolton, Wigan, Westhoughton"
+},
+"brooms-cross-fishery": {
+"id": 106,
+"lat": 53.51005,
+"lon": -2.99795,
+"towns": "Maghull, Bootle, Liverpool"
+},
+"lingmere-fishery": {
+"id": 107,
+"lat": 53.40535,
+"lon": -3.12129,
+"towns": "Wallasey, Birkenhead, Liverpool"
+},
+"larton-coarse-fishing": {
+"id": 108,
+"lat": 53.37442,
+"lon": -3.14698,
+"towns": "Greasby, West Kirby, Moreton"
+},
+"bradshaw-hall-fisheries": {
+"id": 109,
+"lat": 53.61617,
+"lon": -2.40133,
+"towns": "Bury, Tottington, Farnworth"
+},
+"shales-holes-withnell-ac": {
+"id": 110,
+"lat": 53.69008,
+"lon": -2.5617,
+"towns": "Blackburn, Chorley, Preston"
+},
+"junior-lodge-withnell-ac": {
+"id": 111,
+"lat": 53.70232,
+"lon": -2.58897,
+"towns": "Preston, Blackburn, Chorley"
+},
+"croft-lodge-withnell-ac": {
+"id": 112,
+"lat": 53.68572,
+"lon": -2.56796,
+"towns": "Chorley, Blackburn, Preston"
+},
+"lymm-dam-bay-malton-ac": {
+"id": 113,
+"lat": 53.37622,
+"lon": -2.48176,
+"towns": "Warrington, Grappenhall, Altrincham"
+},
+"dunham-fisheries-bay-malton-ac": {
+"id": 114,
+"lat": 53.38618,
+"lon": -2.41235,
+"towns": "Altrincham, Bowdon, Partington"
+},
+"manley-springs-coarse-fishery": {
+"id": 115,
+"lat": 53.23992,
+"lon": -2.7273,
+"towns": "Helsby, Frodsham, Chester"
+},
+"greenwood-fisheries-nature-reserve": {
+"id": 116,
+"lat": 53.32024,
+"lon": -2.58638,
+"towns": "Warrington, Northwich, Great Sankey"
+},
+"heatley-mere-little-mere-dunham-massey-ac": {
+"id": 117,
+"lat": 53.38724,
+"lon": -2.44896,
+"towns": "Warrington, Partington, Altrincham"
+},
+"ocean-pool-winsford-daa": {
+"id": 118,
+"lat": 53.19949,
+"lon": -2.53978,
+"towns": "Northwich, Middlewich, Weaverham"
+},
+"marton-hole-winsford-daa": {
+"id": 119,
+"lat": 53.20602,
+"lon": -2.56085,
+"towns": "Northwich, Weaverham, Middlewich"
+},
+"newbridge-pool-winsford-daa": {
+"id": 120,
+"lat": 53.21632,
+"lon": -2.52077,
+"towns": "Northwich, Middlewich, Weaverham"
+},
+"tommys-hole-winsford-daa": {
+"id": 121,
+"lat": 53.21632,
+"lon": -2.52077,
+"towns": "Northwich, Middlewich, Weaverham"
+},
+"newpool-winsford-daa": {
+"id": 122,
+"lat": 53.21898,
+"lon": -2.55727,
+"towns": "Northwich, Weaverham, Middlewich"
+},
+"top-flash-winsford-daa": {
+"id": 123,
+"lat": 53.17425,
+"lon": -2.49673,
+"towns": "Middlewich, Crewe, Northwich"
+},
+"hampton-springs-fishery": {
+"id": 124,
+"lat": 53.04664,
+"lon": -2.73008,
+"towns": "Whitchurch"
+},
+"coole-acres-fishery": {
+"id": 125,
+"lat": 53.00402,
+"lon": -2.52933,
+"towns": "Crewe, Market Drayton, Whitchurch"
+},
+"home-farm-fisheries": {
+"id": 126,
+"lat": 53.09272,
+"lon": -2.31278,
+"towns": "Kidsgrove, Crewe, Newcastle under Lyme"
+},
+"hurleston-reservoir-nantwich-as": {
+"id": 127,
+"lat": 53.09453,
+"lon": -2.56507,
+"towns": "Crewe, Winsford"
+},
+"goodwins-pool-congleton-as": {
+"id": 128,
+"lat": 53.17048,
+"lon": -2.25548,
+"towns": "Sandbach, Biddulph, Kidsgrove"
+},
+"scholes-yard-ramsbottom-aa": {
+"id": 129,
+"lat": 53.6165,
+"lon": -2.3403,
+"towns": "Bury, Bolton, Ramsbottom"
+},
+"crown-pools-ramsbottom-aa": {
+"id": 130,
+"lat": 53.59911,
+"lon": -2.31034,
+"towns": "Tottington, Radcliffe, Bolton"
+},
+"clarence-lido-ramsbottom-aa": {
+"id": 131,
+"lat": 53.60672,
+"lon": -2.28989,
+"towns": "Tottington, Radcliffe, Ramsbottom"
+},
+"clarendon-street-ramsbottom-aa": {
+"id": 132,
+"lat": 53.6029,
+"lon": -2.28389,
+"towns": "Radcliffe, Tottington, Rochdale"
+},
+"burrs-country-park-lodges-ramsbottom-aa": {
+"id": 133,
+"lat": 53.6071,
+"lon": -2.3028,
+"towns": "Tottington, Radcliffe, Ramsbottom"
+},
+"hazel-hall-lane-pond-ramsbottom-aa": {
+"id": 134,
+"lat": 53.62535,
+"lon": -2.32514,
+"towns": "Tottington, Bury, Ramsbottom"
+},
+"elton-reservoir-bury-das": {
+"id": 135,
+"lat": 53.58037,
+"lon": -2.31972,
+"towns": "Radcliffe, Whitefield, Bolton"
+},
+"deardens-carp-fishery-bury-das": {
+"id": 136,
+"lat": 53.58946,
+"lon": -2.31421,
+"towns": "Radcliffe, Tottington, Whitefield"
+},
+"ashenhurst-broughton-ac": {
+"id": 137,
+"lat": 53.5236,
+"lon": -2.22878,
+"towns": "Manchester, Middleton, Salford"
+},
+"whittlebrook-broughton-ac": {
+"id": 138,
+"lat": 53.52019,
+"lon": -2.38426,
+"towns": "Kearsley, Little Hulton, Swinton"
+},
+"bowker-broughton-ac": {
+"id": 139,
+"lat": 53.52302,
+"lon": -2.24594,
+"towns": "Prestwich, Salford, Middleton"
+},
+"roe-green-pond-salford-ac": {
+"id": 140,
+"lat": 53.51017,
+"lon": -2.38129,
+"towns": "Walkden, Swinton, Kearsley"
+},
+"compstall-reservoir-stockport-daf": {
+"id": 141,
+"lat": 53.41531,
+"lon": -2.05268,
+"towns": "Marple, Hyde, Stockport"
+},
+"woodbank-park-pool-stockport-daf": {
+"id": 142,
+"lat": 53.41006,
+"lon": -2.13123,
+"towns": "Stockport, Bredbury, Hazel Grove"
+},
+"grove-lodge-todmorden-as": {
+"id": 143,
+"lat": 53.65555,
+"lon": -2.08471,
+"towns": "Rochdale, Wardle, Milnrow"
+},
+"trows-lane-lodges-rochdale-das": {
+"id": 144,
+"lat": 53.58769,
+"lon": -2.1674,
+"towns": "Oldham, Middleton, Royton"
+},
+"pennington-flash-leigh-daa": {
+"id": 145,
+"lat": 53.48663,
+"lon": -2.54844,
+"towns": "Golborne, Wigan, Abram"
+},
+"birkenhead-park-lower-lake-wirral-community-anglers": {
+"id": 146,
+"lat": 53.3954,
+"lon": -3.03864,
+"towns": "Liverpool, Wallasey, Prenton"
+},
+"mersey-valley-golf-country-club-fishery": {
+"id": 147,
+"lat": 53.39683,
+"lon": -2.69162,
+"towns": "Great Sankey, St Helens, Widnes"
+},
+"moss-nook-lake-nc-fisheries": {
+"id": 148,
+"lat": 53.44207,
+"lon": -2.6997,
+"towns": "Haydock, Warrington, Ashton in Makerfield"
+},
+"barnacre-coarse-fishery": {
+"id": 149,
+"lat": 53.39025,
+"lon": -3.12755,
+"towns": "Moreton, Greasby, Birkenhead"
+},
+"butts-mill-hyndburn-blackburn-aa": {
+"id": 150,
+"lat": 53.78716,
+"lon": -2.41274,
+"towns": "Rishton, Blackburn, Clayton le Moors"
+},
+"kearns-allens-hyndburn-blackburn-aa": {
+"id": 151,
+"lat": 53.72933,
+"lon": -2.34357,
+"towns": "Accrington, Haslingden, Rossendale"
+},
+"rishton-reservoirs-hyndburn-blackburn-aa": {
+"id": 152,
+"lat": 53.76517,
+"lon": -2.42798,
+"towns": "Blackburn, Great Harwood, Clayton le Moors"
+},
+"dunkirk-ponds-hyndburn-blackburn-aa": {
+"id": 153,
+"lat": 53.80222,
+"lon": -2.36655,
+"towns": "Great Harwood, Padiham, Accrington"
+},
+"platts-lodge-hyndburn-blackburn-aa": {
+"id": 154,
+"lat": 53.74905,
+"lon": -2.37026,
+"towns": "Clayton le Moors, Blackburn, Rishton"
+},
+"leeds-liverpool-canal-bridges-80-92-withnell-ac": {
+"id": 155,
+"lat": 53.71897,
+"lon": -2.55833,
+"towns": "Blackburn, Preston, Darwen"
+},
+"cliviger-fishponds-todmorden-as": {
+"id": 156,
+"lat": 53.75161,
+"lon": -2.18636,
+"towns": "Bacup, Rossendale, Nelson"
+},
+"horns-dam-ribchester-district-ac": {
+"id": 157,
+"lat": 53.84209,
+"lon": -2.6507,
+"towns": "Preston, Longridge, Garstang"
+},
+"bailrigg-lake-lonsdale-ac": {
+"id": 158,
+"lat": 54.02034,
+"lon": -2.78085,
+"towns": "Morecambe, Heysham, Bolton le Sands"
+},
+"wyreside-lakes": {
+"id": 159,
+"lat": 53.96259,
+"lon": -2.74538,
+"towns": "Lancaster, Garstang"
+},
+"manor-house-fisheries": {
+"id": 160,
+"lat": 53.89001,
+"lon": -2.82464,
+"towns": "Garstang, Fylde, Fleetwood"
+},
+"whitmore-fisheries": {
+"id": 161,
+"lat": 53.80238,
+"lon": -2.89678,
+"towns": "Fylde, Kirkham, Blackpool"
+},
+"hudsons-farm-fishery": {
+"id": 162,
+"lat": 53.865,
+"lon": -2.86525,
+"towns": "Fylde, Poulton-le-Fylde, Garstang"
+},
+"pheasants-wood-fishery": {
+"id": 163,
+"lat": 53.86872,
+"lon": -2.89021,
+"towns": "Fylde, Blackpool, Poulton-le-Fylde"
+},
+"wyre-parks-fishery-quarry-lake": {
+"id": 164,
+"lat": 53.94912,
+"lon": -2.73935,
+"towns": "Garstang, Lancaster"
+},
+"king-george-v-pool": {
+"id": 165,
+"lat": 53.3866,
+"lon": -2.33727,
+"towns": "Hale, Timperley, Bowdon"
+},
+"low-mill-lodge-curwens-angling-centre": {
+"id": 166,
+"lat": 53.68564,
+"lon": -2.63649,
+"towns": "Clayton-le-Woods, Leyland, Chorley"
+},
+"hollingworth-lake": {
+"id": 167,
+"lat": 53.6315,
+"lon": -2.09042,
+"towns": "Rochdale, Milnrow, Wardle"
+},
+"gregsons-pool-irlam-dunham-massey-ac": {
+"id": 168,
+"lat": 53.44761,
+"lon": -2.41399,
+"towns": "Urmston, Partington, Manchester"
+},
+"spinnaker-lake-christchurch-ac": {
+"id": 169,
+"lat": 50.86725,
+"lon": -1.77977,
+"towns": "Verwood, St Leonards, Fordingbridge"
+},
+"hucklesbrook-lake-christchurch-ac": {
+"id": 170,
+"lat": 50.89688,
+"lon": -1.7824,
+"towns": "Ringwood, Verwood, St Leonards"
+},
+"ibsley-pools-christchurch-ac": {
+"id": 171,
+"lat": 50.88518,
+"lon": -1.78808,
+"towns": "Verwood, Fordingbridge, St Leonards"
+},
+"wainsford-lake-christchurch-ac": {
+"id": 172,
+"lat": 50.74871,
+"lon": -1.58988,
+"towns": "New Milton, Barton on Sea, Freshwater"
+},
+"wyndhams-pool-hospital-pond-hartley-wintney-as": {
+"id": 173,
+"lat": 51.33073,
+"lon": -0.8232,
+"towns": "Sandhurst, Fleet, Farnborough"
+},
+"anton-lake-anton-lakes-lnr": {
+"id": 174,
+"lat": 51.21726,
+"lon": -1.48954,
+"towns": "Tidworth"
+},
+"foxcotte-lake": {
+"id": 175,
+"lat": 51.21946,
+"lon": -1.49778,
+"towns": "Tidworth"
+},
+"rooksbury-mill-mill-lake": {
+"id": 176,
+"lat": 51.2009,
+"lon": -1.48448,
+"towns": ""
+},
+"bowsaw-billhook-lakes": {
+"id": 177,
+"lat": 51.23644,
+"lon": -0.91078,
+"towns": "Fleet, Farnham, Basingstoke"
+},
+"gold-valley-lakes": {
+"id": 178,
+"lat": 51.25695,
+"lon": -0.7355,
+"towns": "Ash Vale, Farnborough, Farnham"
+},
+"headlands-farm-fishery": {
+"id": 179,
+"lat": 50.97398,
+"lon": -1.56905,
+"towns": "Totton, North Baddesley, Marchwood"
+},
+"lin-brook-carp-fishery": {
+"id": 180,
+"lat": 50.86332,
+"lon": -1.78101,
+"towns": "Verwood, St Leonards, Fordingbridge"
+},
+"river-farm-carp-fishery": {
+"id": 181,
+"lat": 50.8633,
+"lon": -1.22977,
+"towns": "Portsmouth, Gosport, Hedge End"
+},
+"orchard-lakes": {
+"id": 182,
+"lat": 50.7718,
+"lon": -1.6645,
+"towns": "Barton on Sea, Christchurch, Lymington"
+},
+"dandys-ford-fishery": {
+"id": 183,
+"lat": 50.9949,
+"lon": -1.58027,
+"towns": "Romsey, Totton, North Baddesley"
+},
+"fleet-pond": {
+"id": 184,
+"lat": 51.29348,
+"lon": -0.8117,
+"towns": "Cove, Farnborough, Aldershot"
+},
+"broadwater-lake-godalming-as": {
+"id": 185,
+"lat": 51.19672,
+"lon": -0.592,
+"towns": "Guildford, Milford, Witley"
+},
+"johnsons-lake-godalming-as": {
+"id": 186,
+"lat": 51.19672,
+"lon": -0.592,
+"towns": "Godalming, Guildford, Witley"
+},
+"stew-pond-epsom-calpac": {
+"id": 187,
+"lat": 51.33351,
+"lon": -0.30104,
+"towns": "Ashtead, Chessington, Sutton"
+},
+"manor-pond-cobham-calpac": {
+"id": 188,
+"lat": 51.33648,
+"lon": -0.42978,
+"towns": "Esher, Downside, Weybridge"
+},
+"goldsworth-park-lake-goldsworth-park-ac": {
+"id": 189,
+"lat": 51.32337,
+"lon": -0.5945,
+"towns": "Knaphill, Guildford, Lightwater"
+},
+"twynersh-fishing-complex": {
+"id": 190,
+"lat": 51.39479,
+"lon": -0.51516,
+"towns": "Staines, Addlestone, Egham"
+},
+"warwick-wold-waters": {
+"id": 191,
+"lat": 51.26508,
+"lon": -0.12066,
+"towns": "Redhill, Caterham, Purley"
+},
+"thorpe-lea-fishery": {
+"id": 192,
+"lat": 51.41979,
+"lon": -0.5355,
+"towns": "Staines, Chertsey, Ashford"
+},
+"rushmoor-lakes-pine-tree-lake": {
+"id": 193,
+"lat": 51.15469,
+"lon": -0.75402,
+"towns": "Farnham, Hindhead, Haslemere"
+},
+"stammerham-farm-lakes-dorking-as": {
+"id": 194,
+"lat": 51.1249,
+"lon": -0.30216,
+"towns": "Crawley, Horsham, Bewbush"
+},
+"newdigate-estates-fishing-lakes": {
+"id": 195,
+"lat": 51.16508,
+"lon": -0.28671,
+"towns": "Crawley, Dorking, Redhill"
+},
+"brittens-pond-guildford-as": {
+"id": 196,
+"lat": 51.26843,
+"lon": -0.58193,
+"towns": "Guildford, Woking, Burpham"
+},
+"moor-lane-back-lake-brps": {
+"id": 197,
+"lat": 51.44469,
+"lon": -0.52555,
+"towns": "Egham, Stanwell, Ashford"
+},
+"flood-relief-lake-hithermoor-brps": {
+"id": 198,
+"lat": 51.45898,
+"lon": -0.50408,
+"towns": "Staines, Egham, Ashford"
+},
+"the-old-quarry-betchworth": {
+"id": 199,
+"lat": 51.24167,
+"lon": -0.27929,
+"towns": "Dorking, Reigate, Leatherhead"
+},
+"apps-court-lakes": {
+"id": 200,
+"lat": 51.40116,
+"lon": -0.39738,
+"towns": "West Molesey, Sunbury-on-Thames, Hampton"
+},
+"earlswood-lower-lake-horley-piscatorial-society": {
+"id": 201,
+"lat": 51.21923,
+"lon": -0.18352,
+"towns": "Reigate, Horley, Merstham"
+},
+"hedgecourt-lake-east-grinstead-as": {
+"id": 202,
+"lat": 51.14645,
+"lon": -0.06271,
+"towns": "East Grinstead, Crawley, Horley"
+},
+"shawfields-lakes-farnborough-district-as": {
+"id": 203,
+"lat": 51.25027,
+"lon": -0.7325,
+"towns": "Aldershot, Ash Vale, Farnborough"
+},
+"lyne-lake-feltham-twickenham-ps": {
+"id": 204,
+"lat": 51.3937,
+"lon": -0.5524,
+"towns": "Thorpe, Chertsey, Egham"
+},
+"alders-farm-fishery": {
+"id": 205,
+"lat": 51.96019,
+"lon": -0.68776,
+"towns": "Bletchley, Leighton Buzzard, Milton Keynes"
+},
+"farlows-lake": {
+"id": 206,
+"lat": 51.51809,
+"lon": -0.49519,
+"towns": "Uxbridge, West Drayton, Hayes"
+},
+"oakfield-fishery": {
+"id": 207,
+"lat": 51.85549,
+"lon": -1.00383,
+"towns": "Bicester, Thame"
+},
+"lakeside-fishery-cublington": {
+"id": 208,
+"lat": 51.89248,
+"lon": -0.77677,
+"towns": "Aylesbury, Leighton Buzzard, Bletchley"
+},
+"thorney-weir-thorney-weir-the-mets": {
+"id": 209,
+"lat": 51.51392,
+"lon": -0.47987,
+"towns": "West Drayton, Hayes, Uxbridge"
+},
+"bradwell-lake-mkaa": {
+"id": 210,
+"lat": 52.06673,
+"lon": -0.78327,
+"towns": "Newport Pagnell, Bletchley, Water Eaton"
+},
+"willen-lake-mkaa": {
+"id": 211,
+"lat": 52.05337,
+"lon": -0.7134,
+"towns": "Newport Pagnell, Bletchley, Woburn Sands"
+},
+"caldecotte-lake-mkaa": {
+"id": 212,
+"lat": 52.01101,
+"lon": -0.70784,
+"towns": "Bletchley, Water Eaton, Woburn Sands"
+},
+"furzton-lake-mkaa": {
+"id": 213,
+"lat": 52.01396,
+"lon": -0.76509,
+"towns": "Bletchley, Water Eaton, Newport Pagnell"
+},
+"tear-drops-lakes-mkaa": {
+"id": 214,
+"lat": 52.02865,
+"lon": -0.76532,
+"towns": "Bletchley, Water Eaton, Newport Pagnell"
+},
+"lodge-lake-mkaa": {
+"id": 215,
+"lat": 52.038,
+"lon": -0.78691,
+"towns": "Bletchley, Newport Pagnell, Water Eaton"
+},
+"grand-union-canal-milton-keynes-mkaa": {
+"id": 216,
+"lat": 52.06191,
+"lon": -0.79206,
+"towns": "Newport Pagnell, Bletchley, Water Eaton"
+},
+"grand-union-canal-aylesbury-arm-tring-anglers": {
+"id": 217,
+"lat": 51.82063,
+"lon": -0.7382,
+"towns": "Tring, Wendover, Leighton Buzzard"
+},
+"marsworth-reservoir-tring-anglers": {
+"id": 218,
+"lat": 51.81819,
+"lon": -0.66774,
+"towns": "Tring, Aylesbury, Leighton Buzzard"
+},
+"ford-end-farm-mill-pond-tring-anglers": {
+"id": 219,
+"lat": 51.8403,
+"lon": -0.63463,
+"towns": "Tring, Dunstable, Leighton Buzzard"
+},
+"manor-farm-the-ponny-tring-anglers": {
+"id": 220,
+"lat": 51.76568,
+"lon": -0.92751,
+"towns": "Thame, Aylesbury, Princes Risborough"
+},
+"emberton-country-park": {
+"id": 221,
+"lat": 52.14183,
+"lon": -0.70564,
+"towns": "Milton Keynes, Newport Pagnell, Cranfield"
+},
+"spade-oak-pit-marlow-ac": {
+"id": 222,
+"lat": 51.58026,
+"lon": -0.73107,
+"towns": "Bourne End, High Wycombe, Flackwell Heath"
+},
+"claydon-estate-lakes-calvert-ac": {
+"id": 223,
+"lat": 51.92154,
+"lon": -0.95447,
+"towns": "Buckingham"
+},
+"oxford-water-stowe-stowe-ac": {
+"id": 224,
+"lat": 52.02624,
+"lon": -1.0292,
+"towns": "Buckingham, Brackley, Towcester"
+},
+"marriners-pool-uxbridge-rovers": {
+"id": 225,
+"lat": 51.52461,
+"lon": -0.53394,
+"towns": "Iver Heath, Slough, Uxbridge"
+},
+"lavington-angling-club-lakes": {
+"id": 226,
+"lat": 51.28804,
+"lon": -2.02827,
+"towns": "Devizes, Westbury, Melksham"
+},
+"crockerton-lake-warminster-district-ac": {
+"id": 227,
+"lat": 51.18029,
+"lon": -2.19224,
+"towns": "Warminster, Westbury, Frome"
+},
+"dinton-lake-tisbury-angling-club": {
+"id": 228,
+"lat": 51.08501,
+"lon": -1.98881,
+"towns": ""
+},
+"bulford-lake-ratfyn-farm": {
+"id": 229,
+"lat": 51.18083,
+"lon": -1.77109,
+"towns": "Bulford, Salisbury, Tidworth"
+},
+"stanton-lake-south-cerney-angling-club": {
+"id": 230,
+"lat": 51.61267,
+"lon": -1.74614,
+"towns": "Swindon, Highworth, Wroughton"
+},
+"tockenham-reservoir-amalgamated-fisheries": {
+"id": 231,
+"lat": 51.52021,
+"lon": -1.96512,
+"towns": "Royal Wootton Bassett, Calne, Malmesbury"
+},
+"sabre-lake-amalgamated-fisheries": {
+"id": 232,
+"lat": 51.42852,
+"lon": -1.96728,
+"towns": "Devizes, Chippenham, Lyneham"
+},
+"blackland-lakes": {
+"id": 233,
+"lat": 51.41963,
+"lon": -1.99408,
+"towns": "Devizes, Chippenham, Melksham"
+},
+"ivy-house-lakes": {
+"id": 234,
+"lat": 51.54295,
+"lon": -1.94614,
+"towns": "Royal Wootton Bassett, Lyneham, Swindon"
+},
+"walden-estate-fishery": {
+"id": 235,
+"lat": 51.04438,
+"lon": -1.71131,
+"towns": "Salisbury"
+},
+"coate-water-country-park": {
+"id": 236,
+"lat": 51.53696,
+"lon": -1.74578,
+"towns": "Wroughton, Royal Wootton Bassett, Highworth"
+},
+"aspen-lake-fishery-day-ticket-lake": {
+"id": 237,
+"lat": 51.64631,
+"lon": -1.91761,
+"towns": "Cirencester, Royal Wootton Bassett"
+},
+"bowood-lake": {
+"id": 238,
+"lat": 51.42881,
+"lon": -2.03875,
+"towns": "Chippenham, Melksham, Devizes"
+},
+"the-islands-carp-fishery": {
+"id": 239,
+"lat": 51.07209,
+"lon": -2.22264,
+"towns": "Gillingham, Shaftesbury"
+},
+"rood-ashton-lake": {
+"id": 240,
+"lat": 51.30552,
+"lon": -2.15978,
+"towns": "Westbury, Melksham, Bradford on Avon"
+},
+"kennet-avon-canal-marlborough-district-aa": {
+"id": 241,
+"lat": 51.34808,
+"lon": -1.76788,
+"towns": "Marlborough"
+},
+"clivey-fishery-frome-district-aa-members": {
+"id": 242,
+"lat": 51.24942,
+"lon": -2.23558,
+"towns": "Frome, Trowbridge, Warminster"
+},
+"shearwater-lake-longleat-estate": {
+"id": 243,
+"lat": 51.16685,
+"lon": -2.19081,
+"towns": "Frome, Westbury"
+},
+"black-park-lake": {
+"id": 244,
+"lat": 51.53649,
+"lon": -0.55083,
+"towns": "Slough, Iver Heath, Uxbridge"
+},
+"hatchet-pond-and-little-hatchet-forestry-england": {
+"id": 245,
+"lat": 50.80964,
+"lon": -1.47408,
+"towns": "Southampton, Hythe, Lymington"
+},
+"marsh-farm-godalming-as": {
+"id": 246,
+"lat": 51.1615,
+"lon": -0.63657,
+"towns": "Witley, Godalming, Guildford"
+},
+"moor-lane-front-lake-brps": {
+"id": 247,
+"lat": 51.44469,
+"lon": -0.52555,
+"towns": "Egham, Stanwell, Ashford"
+},
+"clarendon-street-hyndburn-blackburn-aa": {
+"id": 248,
+"lat": 53.75363,
+"lon": -2.35457,
+"towns": "Clayton le Moors, Blackburn, Burnley"
+},
+"lancaster-canal-pike-anglers-club": {
+"id": 249,
+"lat": 53.76626,
+"lon": -2.71979,
+"towns": "Leyland, Clayton-le-Woods, Freckleton"
+},
+"leeds-liverpool-canal-liverpool-district-aa": {
+"id": 250,
+"lat": 53.51731,
+"lon": -2.9474,
+"towns": "Kirkby, Liverpool, Bootle"
+},
+"cricket-field-lodge-withnell-ac": {
+"id": 251,
+"lat": 53.70232,
+"lon": -2.58897,
+"towns": "Preston, Blackburn, Chorley"
+},
+"heapey-lodge-no-6-withnell-ac": {
+"id": 252,
+"lat": 53.6671,
+"lon": -2.57827,
+"towns": "Chorley, Blackburn, Leyland"
+},
+"wylies-lagoon-reading-district-aa": {
+"id": 253,
+"lat": 51.40218,
+"lon": -1.28704,
+"towns": "Newbury, Tadley"
+},
+"moatlands-pool-reading-district-aa": {
+"id": 254,
+"lat": 51.42706,
+"lon": -1.03826,
+"towns": "Calcot, Reading, Lower Earley"
+},
+"callow-pool-reading-district-aa": {
+"id": 255,
+"lat": 51.42641,
+"lon": -1.00589,
+"towns": "Reading, Calcot, Lower Earley"
+},
+"grimsditch-mill-pool-lymm-ac": {
+"id": 256,
+"lat": 53.31969,
+"lon": -2.59454,
+"towns": "Warrington, Northwich, Runcorn"
+},
+"riggs-ramsbottom-aa": {
+"id": 257,
+"lat": 53.63107,
+"lon": -2.35659,
+"towns": "Tottington, Ramsbottom, Bury"
+},
+"kennet-avon-canal-reading-district-aa": {
+"id": 258,
+"lat": 51.43147,
+"lon": -1.02216,
+"towns": "Calcot, Lower Earley, Tadley"
+},
+"southlake-southlake-angling-society": {
+"id": 259,
+"lat": 51.44434,
+"lon": -0.91078,
+"towns": "Lower Earley, Reading, Wokingham"
+},
+"redlands-little-redlands-southlake-angling-society": {
+"id": 260,
+"lat": 51.46449,
+"lon": -0.86781,
+"towns": "Twyford, Reading, Lower Earley"
+},
+"causeway-lake-twyford-district-fc": {
+"id": 261,
+"lat": 51.46449,
+"lon": -0.86781,
+"towns": "Reading, Lower Earley, Wokingham"
+},
+"sandhurst-lake": {
+"id": 262,
+"lat": 51.34364,
+"lon": -0.80107,
+"towns": "Yateley, Crowthorne, Camberley"
+},
+"rawlings-retreat-newbury-aa": {
+"id": 263,
+"lat": 51.39998,
+"lon": -1.2738,
+"towns": "Newbury, Tadley"
+},
+"kennet-avon-canal-newbury-aa": {
+"id": 264,
+"lat": 51.40203,
+"lon": -1.2962,
+"towns": "Thatcham"
+},
+"court-farm-fishing-lakes": {
+"id": 265,
+"lat": 51.37694,
+"lon": -1.12754,
+"towns": "Tadley, Thatcham, Calcot"
+},
+"grimsbury-reservoir-banbury-district-aa": {
+"id": 266,
+"lat": 52.07576,
+"lon": -1.33121,
+"towns": ""
+},
+"oxford-canal-banbury-district-aa": {
+"id": 267,
+"lat": 52.06401,
+"lon": -1.3341,
+"towns": ""
+},
+"fernhill-fishery": {
+"id": 268,
+"lat": 52.00904,
+"lon": -1.39933,
+"towns": "Banbury, Chipping Norton"
+},
+"horseshoe-lake-the-carp-society": {
+"id": 269,
+"lat": 51.70951,
+"lon": -1.68043,
+"towns": "Carterton, Highworth"
+},
+"catchpenny-pool-lymm-ac": {
+"id": 270,
+"lat": 53.2374,
+"lon": -2.27359,
+"towns": "Macclesfield, Congleton, Wilmslow"
+},
+"micklewrights-flash-lymm-ac": {
+"id": 271,
+"lat": 53.12309,
+"lon": -2.43393,
+"towns": "Sandbach, Winsford, Nantwich"
+},
+"sparrow-grove-tetton-flash-lymm-ac": {
+"id": 272,
+"lat": 53.15905,
+"lon": -2.42158,
+"towns": "Sandbach, Middlewich, Crewe"
+},
+"little-mill-pool-cotebrook-tarporley-dac": {
+"id": 273,
+"lat": 53.17661,
+"lon": -2.65306,
+"towns": "Winsford, Northwich, Weaverham"
+},
+"the-dell-tarporley-dac": {
+"id": 274,
+"lat": 53.15344,
+"lon": -2.67036,
+"towns": "Winsford"
+},
+"bollington-pools-bollington-royal-oak-as": {
+"id": 275,
+"lat": 53.30136,
+"lon": -2.10013,
+"towns": "Macclesfield, Poynton, Stockport"
+},
+"fields-farm-fisheries": {
+"id": 276,
+"lat": 53.15702,
+"lon": -2.35373,
+"towns": "Crewe, Holmes Chapel, Middlewich"
+},
+"flushing-meadows-fishery": {
+"id": 277,
+"lat": 53.26595,
+"lon": -2.60616,
+"towns": "Weaverham, Northwich, Runcorn"
+},
+"lakemore-fisheries": {
+"id": 278,
+"lat": 53.12205,
+"lon": -2.40114,
+"towns": "Crewe, Sandbach, Alsager"
+},
+"petty-pool-northwich-aa": {
+"id": 279,
+"lat": 53.22639,
+"lon": -2.57264,
+"towns": "Northwich, Winsford, Weaverham"
+},
+"goose-green-farm-fishing-lakes": {
+"id": 280,
+"lat": 53.29982,
+"lon": -2.18857,
+"towns": "Wilmslow, Macclesfield, Stockport"
+},
+"winterley-pool-fishery": {
+"id": 281,
+"lat": 53.11004,
+"lon": -2.37603,
+"towns": "Sandbach, Alsager, Kidsgrove"
+},
+"astbury-mere-stoke-on-trent-as": {
+"id": 282,
+"lat": 53.16304,
+"lon": -2.23234,
+"towns": "Biddulph, Kidsgrove, Sandbach"
+},
+"mere-moor-fishery": {
+"id": 283,
+"lat": 53.08023,
+"lon": -2.37248,
+"towns": "Alsager, Sandbach, Kidsgrove"
+},
+"quarry-lane-lakes-chichester-das": {
+"id": 284,
+"lat": 50.82926,
+"lon": -0.76303,
+"towns": "Bognor Regis, Westergate, Barnham"
+},
+"roosthole-pond-horsham-daa": {
+"id": 285,
+"lat": 51.0527,
+"lon": -0.27478,
+"towns": "Crawley, Broadfield, Southwater"
+},
+"birchenbridge-pond-horsham-daa": {
+"id": 286,
+"lat": 51.05387,
+"lon": -0.29571,
+"towns": "Crawley, Southwater, Broadfield"
+},
+"island-pond-horsham-daa": {
+"id": 287,
+"lat": 51.09783,
+"lon": -0.23225,
+"towns": "Bewbush, Broadfield, Gossops Green"
+},
+"foxhole-horsham-daa": {
+"id": 288,
+"lat": 51.09499,
+"lon": -0.2467,
+"towns": "Bewbush, Crawley, Broadfield"
+},
+"sun-oak-farm-ponds-horsham-daa": {
+"id": 289,
+"lat": 51.05596,
+"lon": -0.29308,
+"towns": "Crawley, Southwater, Broadfield"
+},
+"bury-st-austens-lakes-horsham-daa": {
+"id": 290,
+"lat": 51.1021,
+"lon": -0.41926,
+"towns": "Cranleigh, Billingshurst, Southwater"
+},
+"milton-mount-lake-worth-park-lake-crawley-as": {
+"id": 291,
+"lat": 51.13038,
+"lon": -0.15536,
+"towns": "Maidenbower, Furnace Green, Langley Green"
+},
+"douster-lake-buchan-park-crawley-as": {
+"id": 292,
+"lat": 51.09708,
+"lon": -0.22248,
+"towns": "Bewbush, Broadfield, Gossops Green"
+},
+"ballast-hole-crawley-as": {
+"id": 293,
+"lat": 51.1329,
+"lon": -0.15998,
+"towns": "Maidenbower, Langley Green, Furnace Green"
+},
+"ifield-mill-pond-crawley-as": {
+"id": 294,
+"lat": 51.11112,
+"lon": -0.22215,
+"towns": "Gossops Green, Bewbush, Broadfield"
+},
+"badgers-wood-lake-george-cragg-pond-hassocks-as": {
+"id": 295,
+"lat": 50.9667,
+"lon": -0.20516,
+"towns": "Burgess Hill, Hurstpierpoint, Haywards Heath"
+},
+"new-pond-midhurst-rother-ac": {
+"id": 296,
+"lat": 50.97977,
+"lon": -0.75151,
+"towns": "Haslemere, Liphook, Liss"
+},
+"cooks-pond-milland-rother-ac": {
+"id": 297,
+"lat": 51.02983,
+"lon": -0.81609,
+"towns": "Liphook, Liss, Petersfield"
+},
+"hunters-lodge-fishery": {
+"id": 298,
+"lat": 51.13411,
+"lon": -0.10579,
+"towns": "Crawley, Horley, Maidenbower"
+},
+"menards-carp-fishery": {
+"id": 299,
+"lat": 51.06635,
+"lon": -0.28188,
+"towns": "Crawley, Broadfield, Bewbush"
+},
+"sumners-ponds-fishery": {
+"id": 300,
+"lat": 51.02909,
+"lon": -0.39783,
+"towns": "Southwater, Horsham, Billingshurst"
+},
+"alderwood-ponds-coarse-fishery": {
+"id": 301,
+"lat": 50.90566,
+"lon": -0.3311,
+"towns": "Worthing, Lancing, Shoreham-by-Sea"
+},
+"whitevane-carp-fishery": {
+"id": 302,
+"lat": 51.07082,
+"lon": -0.27228,
+"towns": "Crawley, Broadfield, Bewbush"
+},
+"five-oaks-fishery": {
+"id": 303,
+"lat": 51.04918,
+"lon": -0.42161,
+"towns": "Billingshurst, Horsham, Southwater"
+},
+"daylands-farm-fishery": {
+"id": 304,
+"lat": 50.93813,
+"lon": -0.34625,
+"towns": "Steyning, Storrington, Southwater"
+},
+"tilgate-park-fisheries": {
+"id": 305,
+"lat": 51.0951,
+"lon": -0.17962,
+"towns": "Broadfield, Furnace Green, Maidenbower"
+},
+"chichester-lakeside-fishing-park-holidays": {
+"id": 306,
+"lat": 50.82362,
+"lon": -0.75066,
+"towns": "Bognor Regis, Westergate, Barnham"
+},
+"buckshole-reservoir-hastings-bexhill-dfaa": {
+"id": 307,
+"lat": 50.87,
+"lon": 0.56498,
+"towns": "Saint Leonards-on-Sea, Bexhill-on-Sea, Battle"
+},
+"harmers-pond-hastings-bexhill-dfaa": {
+"id": 308,
+"lat": 50.8658,
+"lon": 0.56636,
+"towns": "Saint Leonards-on-Sea, Bexhill-on-Sea, Battle"
+},
+"wishing-tree-reservoir-hastings-bexhill-dfaa": {
+"id": 309,
+"lat": 50.86748,
+"lon": 0.52922,
+"towns": "Saint Leonards-on-Sea, Bexhill-on-Sea, Battle"
+},
+"hydneye-lake-shinewater-park-shcac": {
+"id": 310,
+"lat": 50.80341,
+"lon": 0.29021,
+"towns": "Hailsham"
+},
+"north-farm-pool-marle-green-shcac": {
+"id": 311,
+"lat": 50.91994,
+"lon": 0.26248,
+"towns": "Hailsham"
+},
+"piddinghoe-lake-old-river-seaford-ac": {
+"id": 312,
+"lat": 50.80771,
+"lon": 0.04184,
+"towns": "Newhaven, Peacehaven, Seaford"
+},
+"pippingford-park-lakes": {
+"id": 313,
+"lat": 51.05733,
+"lon": 0.05437,
+"towns": "Crowborough, East Grinstead, Uckfield"
+},
+"weir-wood-reservoir-club-access": {
+"id": 314,
+"lat": 51.09439,
+"lon": 0.00854,
+"towns": "East Grinstead, Crowborough, Maidenbower"
+},
+"amazon-wood-fishery": {
+"id": 315,
+"lat": 50.84486,
+"lon": 0.24798,
+"towns": "Hailsham, Eastbourne"
+},
+"frant-lakes": {
+"id": 316,
+"lat": 51.10577,
+"lon": 0.30154,
+"towns": "Royal Tunbridge Wells, Pembury, Tonbridge"
+},
+"swanborough-fishing-lakes": {
+"id": 317,
+"lat": 50.92613,
+"lon": -0.03879,
+"towns": "Burgess Hill, Haywards Heath, Uckfield"
+},
+"iden-wood-fishery": {
+"id": 318,
+"lat": 50.97607,
+"lon": 0.70978,
+"towns": "Stone, Tenterden"
+},
+"horam-manor-fishery": {
+"id": 319,
+"lat": 50.93407,
+"lon": 0.24146,
+"towns": "Hailsham, Uckfield"
+},
+"wylands-farm-fishery": {
+"id": 320,
+"lat": 50.89678,
+"lon": 0.46516,
+"towns": "Bexhill-on-Sea, Hastings, Saint Leonards-on-Sea"
+},
+"cackle-hill-lakes": {
+"id": 321,
+"lat": 51.1274,
+"lon": 0.64618,
+"towns": "Tenterden, Staplehurst"
+},
+"hawkhurst-fish-farm": {
+"id": 322,
+"lat": 51.02844,
+"lon": 0.50765,
+"towns": "Battle"
+},
+"darenth-fishing-complex": {
+"id": 323,
+"lat": 51.41781,
+"lon": 0.24405,
+"towns": "Bexley, Longfield, Swanley"
+},
+"lucks-lake-fishery": {
+"id": 324,
+"lat": 51.18417,
+"lon": 0.40768,
+"towns": "Maidstone, Tonbridge, Royal Tunbridge Wells"
+},
+"strawberry-fields": {
+"id": 325,
+"lat": 51.11998,
+"lon": 0.29522,
+"towns": "Royal Tunbridge Wells, Pembury, Tonbridge"
+},
+"cottington-lakes": {
+"id": 326,
+"lat": 51.23064,
+"lon": 1.36849,
+"towns": "Ramsgate, Dover"
+},
+"gabriels-fishery": {
+"id": 327,
+"lat": 51.18056,
+"lon": 0.05646,
+"towns": "East Grinstead, Oxted"
+},
+"coombewood-fishery": {
+"id": 328,
+"lat": 51.10115,
+"lon": 0.74013,
+"towns": "Tenterden, Ashford, Stone"
+},
+"orchard-place-farm-fishing": {
+"id": 329,
+"lat": 51.17026,
+"lon": 0.40912,
+"towns": "Royal Tunbridge Wells, Tonbridge, Pembury"
+},
+"martello-lakes-rkb-leisure": {
+"id": 330,
+"lat": 51.05967,
+"lon": 1.04643,
+"towns": "Folkestone, Hawkinge, New Romney"
+},
+"sams-lakes": {
+"id": 331,
+"lat": 51.16079,
+"lon": 0.66272,
+"towns": "Staplehurst, Tenterden"
+},
+"tricklebrook-fishery": {
+"id": 332,
+"lat": 51.17672,
+"lon": 0.3657,
+"towns": "Paddock Wood, Tonbridge, Royal Tunbridge Wells"
+},
+"monk-lakes": {
+"id": 333,
+"lat": 51.19692,
+"lon": 0.52974,
+"towns": "Maidstone, Paddock Wood"
+},
+"hartley-lands-fishery": {
+"id": 334,
+"lat": 51.08279,
+"lon": 0.52167,
+"towns": "Staplehurst, Tenterden"
+},
+"new-claygate-lakes": {
+"id": 335,
+"lat": 51.16664,
+"lon": 0.45164,
+"towns": "Paddock Wood, Maidstone, Staplehurst"
+},
+"chequertree-fishery": {
+"id": 336,
+"lat": 51.11252,
+"lon": 0.74545,
+"towns": "Ashford, Tenterden, Stone"
+},
+"clay-pit-fishery": {
+"id": 337,
+"lat": 51.16355,
+"lon": 0.93132,
+"towns": ""
+},
+"the-willows-angling-centre-bax-farm": {
+"id": 338,
+"lat": 51.34057,
+"lon": 0.78832,
+"towns": "Sittingbourne, Faversham, Sheerness"
+},
+"charlies-lakes": {
+"id": 339,
+"lat": 51.1059,
+"lon": 0.87384,
+"towns": "Ashford"
+},
+"oak-spring-lake": {
+"id": 340,
+"lat": 51.28939,
+"lon": 0.5513,
+"towns": "Chatham, Gillingham, Larkfield"
+},
+"combe-bank-fisheries": {
+"id": 341,
+"lat": 51.28208,
+"lon": 0.12104,
+"towns": "Sevenoaks, Otford, Biggin Hill"
+},
+"elphicks-fisheries": {
+"id": 342,
+"lat": 51.11511,
+"lon": 0.42859,
+"towns": "Royal Tunbridge Wells, Paddock Wood, Pembury"
+},
+"tonbridge-district-afps-haysden-lakes": {
+"id": 343,
+"lat": 51.19327,
+"lon": 0.25245,
+"towns": "Royal Tunbridge Wells, Sevenoaks, Pembury"
+},
+"laddingford-lake-odaa": {
+"id": 344,
+"lat": 51.20377,
+"lon": 0.39909,
+"towns": "Paddock Wood, Maidstone, Tonbridge"
+},
+"brooklands-lakes-ddaps": {
+"id": 345,
+"lat": 51.43755,
+"lon": 0.2185,
+"towns": "Bexley, Stone, Swanley"
+},
+"horton-kirby-lakes-ddaps": {
+"id": 346,
+"lat": 51.39533,
+"lon": 0.24476,
+"towns": "Bexley, Longfield, Hartley"
+},
+"sutton-at-hone-lakes-ddaps": {
+"id": 347,
+"lat": 51.40888,
+"lon": 0.23737,
+"towns": "Dartford, Bexley, Swanley"
+},
+"devon-road-presidents-lakes-ddaps": {
+"id": 348,
+"lat": 51.40395,
+"lon": 0.24244,
+"towns": "Bexley, Dartford, Longfield"
+},
+"lakes-at-sundridge-formerly-spicers-ddaps": {
+"id": 349,
+"lat": 51.28067,
+"lon": 0.13985,
+"towns": "Sevenoaks, Otford, Kemsing"
+},
+"stonar-lake-cdaa": {
+"id": 350,
+"lat": 51.28243,
+"lon": 1.34812,
+"towns": "Saint Peters, Ramsgate, Deal"
+},
+"marshside-fishery-wantsum-aa": {
+"id": 351,
+"lat": 51.35542,
+"lon": 1.20044,
+"towns": "Herne Bay, Canterbury, Birchington-on-Sea"
+},
+"sutton-valence-reservoirs-linton-as": {
+"id": 352,
+"lat": 51.20426,
+"lon": 0.59749,
+"towns": "Maidstone, Staplehurst"
+},
+"toke-reservoir-linton-as": {
+"id": 353,
+"lat": 51.21852,
+"lon": 0.50428,
+"towns": "Maidstone, Staplehurst, Paddock Wood"
+},
+"manor-farm-reservoir-linton-as": {
+"id": 354,
+"lat": 51.20093,
+"lon": 0.51253,
+"towns": "Maidstone, Staplehurst, Paddock Wood"
+},
+"linton-park-lake-linton-as": {
+"id": 355,
+"lat": 51.22258,
+"lon": 0.5239,
+"towns": "Maidstone, Staplehurst, Larkfield"
+},
+"gedges-lakes-pwaacs": {
+"id": 356,
+"lat": 51.15852,
+"lon": 0.37904,
+"towns": "Royal Tunbridge Wells, Pembury, Tonbridge"
+},
+"owls-castle-lakes-pwaacs": {
+"id": 357,
+"lat": 51.0885,
+"lon": 0.37264,
+"towns": "Royal Tunbridge Wells, Pembury, Paddock Wood"
+},
+"scarletts-lake-bromley-das": {
+"id": 358,
+"lat": 51.14118,
+"lon": 0.05984,
+"towns": "East Grinstead, Edenbridge, Crowborough"
+},
+"westbere-lake-kwca-gold": {
+"id": 359,
+"lat": 51.30214,
+"lon": 1.14409,
+"towns": "Canterbury, Herne Bay, Whitstable"
+},
+"surrenden-lakes-ashford-as": {
+"id": 360,
+"lat": 51.13101,
+"lon": 0.77745,
+"towns": "Ashford, Tenterden"
+},
+"singleton-lake-ashford-as": {
+"id": 361,
+"lat": 51.14345,
+"lon": 0.84528,
+"towns": ""
+},
+"kemsley-lakes-kcaps": {
+"id": 362,
+"lat": 51.3539,
+"lon": 0.74039,
+"towns": "Faversham, Sheerness, Rainham"
+},
+"greenacres-farm-fishery": {
+"id": 363,
+"lat": 51.11771,
+"lon": 0.63056,
+"towns": "Tenterden, Staplehurst"
+},
+"manor-fisheries": {
+"id": 364,
+"lat": 51.16623,
+"lon": 0.64837,
+"towns": "Staplehurst, Tenterden"
+},
+"pittlands-lakes-angling-club": {
+"id": 365,
+"lat": 51.16054,
+"lon": 0.44118,
+"towns": "Paddock Wood, Royal Tunbridge Wells, Tonbridge"
+},
+"stour-valley-fishing-complex-loggies-lakes": {
+"id": 366,
+"lat": 51.25246,
+"lon": 1.00405,
+"towns": "Canterbury, Faversham, Whitstable"
+},
+"blunts-cants-wick-meres-chelmsford-aa": {
+"id": 367,
+"lat": 51.75099,
+"lon": 0.60204,
+"towns": "Maldon, Chelmsford, Witham"
+},
+"tufnell-micklem-meres-chelmsford-aa": {
+"id": 368,
+"lat": 51.78435,
+"lon": 0.44206,
+"towns": "Chelmsford, Great Dunmow, Danbury"
+},
+"broads-green-chelmsford-aa": {
+"id": 369,
+"lat": 51.78135,
+"lon": 0.44351,
+"towns": "Chelmsford, Great Dunmow, Danbury"
+},
+"silver-end-pits-kdaa": {
+"id": 370,
+"lat": 51.84059,
+"lon": 0.6335,
+"towns": "Witham, Braintree, Kelvedon"
+},
+"pennetts-farm-reservoir-kdaa": {
+"id": 371,
+"lat": 51.8452,
+"lon": 0.57591,
+"towns": "Braintree, Witham, Kelvedon"
+},
+"bovington-lakes-colchester-aps": {
+"id": 372,
+"lat": 51.77346,
+"lon": 0.62044,
+"towns": "Witham, Maldon, Chelmsford"
+},
+"brookhall-lake-colchester-aps": {
+"id": 373,
+"lat": 51.80367,
+"lon": 0.78236,
+"towns": "Colchester, Witham, Kelvedon"
+},
+"inworth-grange-lakes-colchester-aps": {
+"id": 374,
+"lat": 51.81112,
+"lon": 0.72207,
+"towns": "Kelvedon, Witham, Maldon"
+},
+"lodge-farm-colchester-aps": {
+"id": 375,
+"lat": 51.79619,
+"lon": 1.08449,
+"towns": "Clacton-on-Sea, Brightlingsea, Frinton-on-Sea"
+},
+"prestons-lake-colchester-aps": {
+"id": 376,
+"lat": 51.96006,
+"lon": 0.70543,
+"towns": "Halstead, Sudbury"
+},
+"rectory-pool-colchester-aps": {
+"id": 377,
+"lat": 51.87771,
+"lon": 0.61933,
+"towns": "Braintree, Witham, Halstead"
+},
+"snake-pit-colchester-aps": {
+"id": 378,
+"lat": 51.86261,
+"lon": 0.93332,
+"towns": "Wivenhoe, Brightlingsea, West Mersea"
+},
+"wellhouse-reservoir-colchester-aps": {
+"id": 379,
+"lat": 51.78728,
+"lon": 0.9217,
+"towns": "Colchester, Brightlingsea, Wivenhoe"
+},
+"bordeaux-pit-saffron-walden-ac": {
+"id": 380,
+"lat": 52.05399,
+"lon": 0.20522,
+"towns": "Saffron Walden, Sawston"
+},
+"hockley-angling-club-lakes": {
+"id": 381,
+"lat": 51.60996,
+"lon": 0.60171,
+"towns": "Wickford, Southend-on-Sea, South Benfleet"
+},
+"beggars-hall-lake-bsdas": {
+"id": 382,
+"lat": 51.86051,
+"lon": 0.21374,
+"towns": "Bishops Stortford, Stansted Mountfitchet, Harlow"
+},
+"the-doctors-pond-great-dunmow": {
+"id": 383,
+"lat": 51.87452,
+"lon": 0.36207,
+"towns": "Stansted Mountfitchet"
+},
+"birds-green-fishing-lakes": {
+"id": 384,
+"lat": 51.75813,
+"lon": 0.30282,
+"towns": "Chelmsford, Sawbridgeworth, Old Harlow"
+},
+"blasford-hill-fishery": {
+"id": 385,
+"lat": 51.77847,
+"lon": 0.47359,
+"towns": "Chelmsford, Braintree, Witham"
+},
+"brook-farm-fishery": {
+"id": 386,
+"lat": 51.64103,
+"lon": 0.20227,
+"towns": "Brentwood, Dagenham, Chigwell"
+},
+"crowsheath-fishery": {
+"id": 387,
+"lat": 51.64584,
+"lon": 0.4819,
+"towns": "Billericay, Wickford, Basildon"
+},
+"holyfield-carp-lakes": {
+"id": 388,
+"lat": 51.70571,
+"lon": -0.00557,
+"towns": "Cheshunt, Waltham Cross, Enfield Town"
+},
+"lakeland-fishery": {
+"id": 389,
+"lat": 51.77346,
+"lon": 0.62044,
+"towns": "Witham, Maldon, Chelmsford"
+},
+"newland-hall-fishery": {
+"id": 390,
+"lat": 51.76196,
+"lon": 0.36932,
+"towns": "Chelmsford, Ingatestone, Great Dunmow"
+},
+"picks-cottage-fishery": {
+"id": 391,
+"lat": 51.65335,
+"lon": -0.00617,
+"towns": "Chingford, Enfield Lock, Enfield Town"
+},
+"rockells-farm-fishing-lake": {
+"id": 392,
+"lat": 52.00767,
+"lon": 0.1364,
+"towns": "Saffron Walden, Royston, Sawston"
+},
+"crow-green-fishery": {
+"id": 393,
+"lat": 51.64489,
+"lon": 0.28668,
+"towns": "Shenfield, Romford, Billericay"
+},
+"woodys-fishing-lake": {
+"id": 394,
+"lat": 51.52293,
+"lon": 0.46351,
+"towns": "Stanford-le-Hope, Basildon, Pitsea"
+},
+"chigborough-farm-fisheries": {
+"id": 395,
+"lat": 51.74173,
+"lon": 0.71885,
+"towns": "Witham, Tiptree, Danbury"
+},
+"churchgate-lakes": {
+"id": 396,
+"lat": 51.63867,
+"lon": 0.57386,
+"towns": "Wickford, Rayleigh, Basildon"
+},
+"blind-lane-fisheries": {
+"id": 397,
+"lat": 51.67064,
+"lon": 0.49393,
+"towns": "Chelmsford, Billericay, Wickford"
+},
+"little-easton-manor-fishery": {
+"id": 398,
+"lat": 51.88782,
+"lon": 0.33023,
+"towns": "Bishops Stortford, Stansted Mountfitchet"
+},
+"totham-pit-maldon-as": {
+"id": 399,
+"lat": 51.76677,
+"lon": 0.6976,
+"towns": "Maldon, Witham, Tiptree"
+},
+"bog-grove-willow-grove-maldon-as": {
+"id": 400,
+"lat": 51.76758,
+"lon": 0.68823,
+"towns": "Witham, Tiptree, Kelvedon"
+},
+"little-london-reservoir-maldon-as": {
+"id": 401,
+"lat": 51.77373,
+"lon": 0.75519,
+"towns": "Tiptree, Maldon, Witham"
+},
+"railway-pond-maldon-as": {
+"id": 402,
+"lat": 51.74036,
+"lon": 0.67765,
+"towns": "Maldon, Witham, Danbury"
+},
+"rook-hall-lakes-maldon-as": {
+"id": 403,
+"lat": 51.7437,
+"lon": 0.72129,
+"towns": "Maldon, Witham, Tiptree"
+},
+"slough-house-farm-slough-house-west-maldon-as": {
+"id": 404,
+"lat": 51.74901,
+"lon": 0.70825,
+"towns": "Maldon, Witham, Tiptree"
+},
+"heron-hall-maldon-as": {
+"id": 405,
+"lat": 51.76997,
+"lon": 0.78986,
+"towns": "Tiptree, Maldon, Witham"
+},
+"brick-kiln-pond-maldon-as": {
+"id": 406,
+"lat": 51.83579,
+"lon": 0.72404,
+"towns": "Tiptree, Witham, Braintree"
+},
+"doggetts-farm-fishery": {
+"id": 407,
+"lat": 51.58895,
+"lon": 0.70693,
+"towns": "Southend-on-Sea, Rayleigh, Hadleigh"
+},
+"colony-lakes": {
+"id": 408,
+"lat": 51.55304,
+"lon": 0.59931,
+"towns": "South Benfleet, Canvey Island, Rayleigh"
+},
+"the-fisheries-entire-farm": {
+"id": 409,
+"lat": 51.7004,
+"lon": 0.36517,
+"towns": "Brentwood, Billericay, Shenfield"
+},
+"nazeing-meads-lee-valley-fisheries": {
+"id": 410,
+"lat": 51.74583,
+"lon": 0.00888,
+"towns": "Hoddesdon, Broxbourne, Cheshunt"
+},
+"hooks-marsh-seventy-acre-lake-fishers-green-consortium": {
+"id": 411,
+"lat": 51.70321,
+"lon": -0.01452,
+"towns": "Cheshunt, Waltham Cross, Enfield Lock"
+},
+"clavering-fishing-lakes": {
+"id": 412,
+"lat": 51.97701,
+"lon": 0.13513,
+"towns": "Bishops Stortford, Stansted Mountfitchet"
+},
+"pebmarsh-lake-colnes-as": {
+"id": 413,
+"lat": 51.96847,
+"lon": 0.69366,
+"towns": "Halstead, Sudbury"
+},
+"oak-lakes-fisheries": {
+"id": 414,
+"lat": 51.65708,
+"lon": 0.83005,
+"towns": "Burnham-on-Crouch, Rochford, Great Wakering"
+},
+"glen-faba-lee-valley-fisheries": {
+"id": 415,
+"lat": 51.75941,
+"lon": 0.02325,
+"towns": "Hoddesdon, Broxbourne, Harlow"
+},
+"barston-lakes": {
+"id": 416,
+"lat": 52.41267,
+"lon": -1.68614,
+"towns": "Solihull, Balsall Common, Coventry"
+},
+"blythe-waters-canal-river-trust": {
+"id": 417,
+"lat": 52.40626,
+"lon": -1.7202,
+"towns": "Solihull, Dorridge, Balsall Common"
+},
+"foxhills-fishery": {
+"id": 418,
+"lat": 52.56736,
+"lon": -1.91624,
+"towns": "Birmingham, Streetly, Aldridge"
+},
+"kingsbury-fishery-kingsbury-water-park": {
+"id": 419,
+"lat": 52.56075,
+"lon": -1.70016,
+"towns": "Sutton Coldfield, Tamworth, Fazeley"
+},
+"makins-fishery": {
+"id": 420,
+"lat": 52.49002,
+"lon": -1.38727,
+"towns": "Hinckley, Bedworth, Coventry"
+},
+"packington-somers-coarse-fishery": {
+"id": 421,
+"lat": 52.4363,
+"lon": -1.66729,
+"towns": "Solihull, Coventry, Balsall Common"
+},
+"tunnel-barn-farm": {
+"id": 422,
+"lat": 52.30368,
+"lon": -1.68725,
+"towns": "Warwick, Kenilworth, Royal Leamington Spa"
+},
+"cuttle-mill-fishery": {
+"id": 423,
+"lat": 52.55385,
+"lon": -1.72034,
+"towns": "Sutton Coldfield, Tamworth, Castle Vale"
+},
+"hoar-park-fishery": {
+"id": 424,
+"lat": 52.52769,
+"lon": -1.5906,
+"towns": "Nuneaton, Hartshill, Atherstone"
+},
+"hopsford-hall-fishery": {
+"id": 425,
+"lat": 52.45273,
+"lon": -1.37631,
+"towns": "Coventry, Bedworth, Nuneaton"
+},
+"oakham-farm-coarse-fishing": {
+"id": 426,
+"lat": 52.17386,
+"lon": -1.61174,
+"towns": "Wellesbourne Mountford, Wellesbourne, Stratford-upon-Avon"
+},
+"the-lake-at-home-farm": {
+"id": 427,
+"lat": 52.26374,
+"lon": -1.32699,
+"towns": "Southam, Rugby, Daventry"
+},
+"bishops-bowl-fishery": {
+"id": 428,
+"lat": 52.22897,
+"lon": -1.42997,
+"towns": "Southam, Royal Leamington Spa, Warwick"
+},
+"jubilee-pools-leamington-aa": {
+"id": 429,
+"lat": 52.36255,
+"lon": -1.42099,
+"towns": "Coventry, Brandon, Rugby"
+},
+"napton-reservoir-leamington-aa": {
+"id": 430,
+"lat": 52.26314,
+"lon": -1.31739,
+"towns": "Southam, Rugby, Daventry"
+},
+"ryton-pool-leamington-aa": {
+"id": 431,
+"lat": 52.35213,
+"lon": -1.45025,
+"towns": "Coventry, Brandon, Royal Leamington Spa"
+},
+"grand-union-canal-at-rowington-leamington-aa": {
+"id": 432,
+"lat": 52.31938,
+"lon": -1.70409,
+"towns": "Solihull, Warwick, Kenilworth"
+},
+"abbots-salford-lake-astwood-bank-ac": {
+"id": 433,
+"lat": 52.14082,
+"lon": -1.89867,
+"towns": "Evesham, Bidford-on-Avon, Alcester"
+},
+"wood-bevington-astwood-bank-ac": {
+"id": 434,
+"lat": 52.1801,
+"lon": -1.92686,
+"towns": "Bidford-on-Avon, Alcester, Evesham"
+},
+"dayhouse-farm-fishery": {
+"id": 435,
+"lat": 52.40354,
+"lon": -2.04832,
+"towns": "Halesowen, Bartley Green, Dudley"
+},
+"haye-farm-fishery": {
+"id": 436,
+"lat": 52.36438,
+"lon": -2.32524,
+"towns": "Stourport-on-Severn, Kidderminster"
+},
+"lower-park-fishery": {
+"id": 437,
+"lat": 52.32304,
+"lon": -1.9228,
+"towns": "Redditch, Bromsgrove, Studley"
+},
+"shatterford-lakes": {
+"id": 438,
+"lat": 52.42544,
+"lon": -2.29859,
+"towns": "Kidderminster, Stourbridge, Stourport-on-Severn"
+},
+"sion-farm-fisheries": {
+"id": 439,
+"lat": 52.38742,
+"lon": -2.15117,
+"towns": "Kidderminster, Stourbridge, Hagley"
+},
+"top-barn-fishery": {
+"id": 440,
+"lat": 52.25424,
+"lon": -2.25064,
+"towns": "Worcester, Droitwich, Stourport-on-Severn"
+},
+"hawford-bridge-fishery": {
+"id": 441,
+"lat": 52.24042,
+"lon": -2.22239,
+"towns": "Worcester, Droitwich, Stourport-on-Severn"
+},
+"moorlands-farm-fishery": {
+"id": 442,
+"lat": 52.328,
+"lon": -2.22616,
+"towns": "Stourport-on-Severn, Kidderminster, Droitwich"
+},
+"elmbridge-fishery": {
+"id": 443,
+"lat": 52.3162,
+"lon": -2.16694,
+"towns": "Droitwich, Bromsgrove, Kidderminster"
+},
+"manor-farm-leisure-windmill-lakes": {
+"id": 444,
+"lat": 52.14032,
+"lon": -1.91119,
+"towns": "Evesham, Bidford-on-Avon, Alcester"
+},
+"solhampton-fishery": {
+"id": 445,
+"lat": 52.30577,
+"lon": -2.29596,
+"towns": "Stourport-on-Severn, Kidderminster, Bewdley"
+},
+"the-wharf-caravan-park-fisheries-holt-fleet": {
+"id": 446,
+"lat": 52.26981,
+"lon": -2.25445,
+"towns": "Worcester, Droitwich, Stourport-on-Severn"
+},
+"wilden-pool-fisheries": {
+"id": 447,
+"lat": 52.35434,
+"lon": -2.26172,
+"towns": "Kidderminster, Bewdley, Droitwich"
+},
+"arrow-valley-lake-arrow-valley-country-park": {
+"id": 448,
+"lat": 52.30171,
+"lon": -1.90345,
+"towns": "Studley, Bromsgrove, Alcester"
+},
+"bradley-green-astwood-bank-ac": {
+"id": 449,
+"lat": 52.23933,
+"lon": -2.02858,
+"towns": "Redditch, Droitwich, Bromsgrove"
+},
+"baden-hall-fishery": {
+"id": 450,
+"lat": 52.88257,
+"lon": -2.23449,
+"towns": "Stone, Stafford"
+},
+"chorley-springs-fishery": {
+"id": 451,
+"lat": 52.70862,
+"lon": -1.91033,
+"towns": "Burntwood, Chasetown, Cannock"
+},
+"coppice-lane-pools": {
+"id": 452,
+"lat": 52.66228,
+"lon": -1.88099,
+"towns": "Burntwood, Lichfield, Chasetown"
+},
+"heronbrook-fisheries": {
+"id": 453,
+"lat": 52.89565,
+"lon": -2.2615,
+"towns": "Newcastle under Lyme, Stone"
+},
+"millbrook-fisheries": {
+"id": 454,
+"lat": 53.0415,
+"lon": -2.05896,
+"towns": "Stoke-on-Trent, Newcastle under Lyme, Longton"
+},
+"pipehill-fisheries": {
+"id": 455,
+"lat": 52.66954,
+"lon": -1.86599,
+"towns": "Burntwood, Chasetown, Walsall"
+},
+"millride-country-sports-coarse-pools": {
+"id": 456,
+"lat": 52.63085,
+"lon": -2.07444,
+"towns": "Featherstone, Wolverhampton, Wednesfield"
+},
+"halfpenny-green-vineyards-fishing-pools": {
+"id": 457,
+"lat": 52.5311,
+"lon": -2.25144,
+"towns": "Wolverhampton, Wombourne, Dudley"
+},
+"basford-shooting-ground-fishing-pools": {
+"id": 458,
+"lat": 53.06099,
+"lon": -2.01574,
+"towns": "Leek, Cheadle, Longton"
+},
+"cudmore-fisheries": {
+"id": 459,
+"lat": 52.96888,
+"lon": -2.28373,
+"towns": "Newcastle under Lyme, Stoke-on-Trent, Longton"
+},
+"trentham-estate-fishery-trentham-lake": {
+"id": 460,
+"lat": 52.96453,
+"lon": -2.19781,
+"towns": "Newcastle under Lyme, Longton, Basford, Stoke-on-Trent"
+},
+"rudyard-lake": {
+"id": 461,
+"lat": 53.12224,
+"lon": -2.07537,
+"towns": "Leek, Biddulph, Congleton"
+},
+"patshull-park-great-lake": {
+"id": 462,
+"lat": 52.59666,
+"lon": -2.29419,
+"towns": "Ryton, Wolverhampton, Codsall"
+},
+"hopton-pools-izaak-walton-stafford-aa": {
+"id": 463,
+"lat": 52.83011,
+"lon": -2.07152,
+"towns": "Rugeley, Stone, Penkridge"
+},
+"kingstanding-pools-burton-mutual-aa": {
+"id": 464,
+"lat": 52.81775,
+"lon": -1.7601,
+"towns": "Burton upon Trent, Uttoxeter"
+},
+"calf-heath-reservoir-blackfords-pas": {
+"id": 465,
+"lat": 52.68837,
+"lon": -2.10719,
+"towns": "Wolverhampton, Featherstone, Penkridge"
+},
+"dilhorne-finneys-pools-fenton-district-as": {
+"id": 466,
+"lat": 52.99054,
+"lon": -2.04584,
+"towns": "Stoke-on-Trent, Cheadle, Longton"
+},
+"black-lake-fenton-district-as": {
+"id": 467,
+"lat": 52.94235,
+"lon": -2.08271,
+"towns": "Stoke-on-Trent, Longton, Newcastle under Lyme"
+},
+"knypersley-reservoir-fenton-district-as": {
+"id": 468,
+"lat": 53.09559,
+"lon": -2.16373,
+"towns": "Kidsgrove, Stoke-on-Trent, Newcastle under Lyme"
+},
+"heron-lawn-pools-consall-fenton-district-as": {
+"id": 469,
+"lat": 53.03197,
+"lon": -2.00842,
+"towns": "Stoke-on-Trent, Cheadle, Leek"
+},
+"caldon-canal-fenton-district-as": {
+"id": 470,
+"lat": 53.06488,
+"lon": -2.11987,
+"towns": "Stoke-on-Trent, Newcastle under Lyme, Biddulph"
+},
+"trent-mersey-canal-fenton-district-as": {
+"id": 471,
+"lat": 53.01463,
+"lon": -2.19047,
+"towns": "Newcastle under Lyme, Basford, Stoke-on-Trent, Longton"
+},
+"stowe-pool": {
+"id": 472,
+"lat": 52.68778,
+"lon": -1.82382,
+"towns": "Burntwood, Tamworth, Chasetown"
+},
+"milking-brook-pool-mill-green-hawks-green-lnr": {
+"id": 473,
+"lat": 52.69631,
+"lon": -2.00047,
+"towns": "Great Wyrley, Burntwood, Norton Canes"
+},
+"hanley-park-lake": {
+"id": 474,
+"lat": 53.01732,
+"lon": -2.17782,
+"towns": "Newcastle under Lyme, Basford, Stoke-on-Trent, Longton"
+},
+"caldon-canal-crt-waterway-wanderers": {
+"id": 475,
+"lat": 53.01529,
+"lon": -2.18119,
+"towns": "Newcastle under Lyme, Basford, Stoke-on-Trent, Longton"
+},
+"trent-mersey-canal-staffordshire-crt-waterway-wanderers": {
+"id": 476,
+"lat": 53.01463,
+"lon": -2.19047,
+"towns": "Newcastle under Lyme, Basford, Stoke-on-Trent, Longton"
+},
+"coventry-canal-staffordshire-crt-waterway-wanderers": {
+"id": 477,
+"lat": 52.62894,
+"lon": -1.67887,
+"towns": "Fazeley, Polesworth, Sutton Coldfield"
+},
+"shropshire-union-canal-staffordshire-crt-waterway-wanderers": {
+"id": 478,
+"lat": 52.67572,
+"lon": -2.17801,
+"towns": "Wolverhampton, Codsall, Cannock"
+},
+"staffordshire-worcestershire-canal-acton-trussell-crt-waterway-wanderers": {
+"id": 479,
+"lat": 52.76103,
+"lon": -2.09854,
+"towns": "Stafford, Penkridge, Cannock"
+},
+"macclesfield-canal-kidsgrove-crt-waterway-wanderers": {
+"id": 480,
+"lat": 53.08841,
+"lon": -2.24699,
+"towns": "Alsager, Stoke-on-Trent, Newcastle under Lyme"
+},
+"spring-cottage-fisheries": {
+"id": 481,
+"lat": 52.74132,
+"lon": -1.55399,
+"towns": "Swadlincote, Burton upon Trent, Ashby-de-la-Zouch"
+},
+"frisby-lakes-fishery": {
+"id": 482,
+"lat": 52.76057,
+"lon": -0.96895,
+"towns": "Syston, Sileby, Barrow upon Soar"
+},
+"lakeside-sporting-hadfield-guns": {
+"id": 483,
+"lat": 52.80214,
+"lon": -1.06133,
+"towns": "Loughborough, Keyworth, Melton Mowbray"
+},
+"mallory-park-fisheries-the-glebe": {
+"id": 484,
+"lat": 52.60706,
+"lon": -1.29216,
+"towns": "Earl Shilton, Leicester, Leicester Forest East"
+},
+"friezeland-pools-bosworth-water-park": {
+"id": 485,
+"lat": 52.62573,
+"lon": -1.42634,
+"towns": "Nuneaton, Hinckley, Earl Shilton"
+},
+"eye-kettleby-lakes": {
+"id": 486,
+"lat": 52.7379,
+"lon": -0.91633,
+"towns": "Syston"
+},
+"shearsby-valley-lakes": {
+"id": 487,
+"lat": 52.51166,
+"lon": -1.07243,
+"towns": "Wigston Magna, Kibworth Harcourt, Countesthorpe"
+},
+"fortway-farm-leisure-fishery": {
+"id": 488,
+"lat": 52.54613,
+"lon": -1.2695,
+"towns": "Earl Shilton, Broughton Astley, Hinckley"
+},
+"shortheath-water": {
+"id": 489,
+"lat": 52.73199,
+"lon": -1.54399,
+"towns": "Swadlincote, Measham, Ashby-de-la-Zouch"
+},
+"dishley-pool-loughborough-soar-as": {
+"id": 490,
+"lat": 52.78518,
+"lon": -1.23084,
+"towns": "Shepshed, East Leake, Quorndon"
+},
+"charnwood-water": {
+"id": 491,
+"lat": 52.76402,
+"lon": -1.19267,
+"towns": "Quorndon, Barrow upon Soar, Mountsorrel"
+},
+"bow-pool-market-bosworth-country-park": {
+"id": 492,
+"lat": 52.62179,
+"lon": -1.394,
+"towns": "Hinckley, Earl Shilton, Nuneaton"
+},
+"whetstone-gorse-fishery": {
+"id": 493,
+"lat": 52.53253,
+"lon": -1.15368,
+"towns": "Leicester, Broughton Astley, Wigston Magna"
+},
+"grand-union-canal-leicester-line-crt-waterway-wanderers": {
+"id": 494,
+"lat": 52.45785,
+"lon": -1.05682,
+"towns": "Market Harborough, Lutterworth, Kibworth Harcourt"
+},
+"clearwater-lakes-fishery": {
+"id": 495,
+"lat": 53.39022,
+"lon": -0.98891,
+"towns": "Bircotes, Retford"
+},
+"hackett-lakes": {
+"id": 496,
+"lat": 52.9445,
+"lon": -1.06912,
+"towns": "Nottingham, Radcliffe on Trent, West Bridgford"
+},
+"hayton-lakes-fishery": {
+"id": 497,
+"lat": 53.33953,
+"lon": -0.93267,
+"towns": "Gainsborough, Bircotes"
+},
+"janson-fishery": {
+"id": 498,
+"lat": 52.93751,
+"lon": -0.87307,
+"towns": "Bingham, Radcliffe on Trent, Cotgrave"
+},
+"office-lake-fishery": {
+"id": 499,
+"lat": 53.02286,
+"lon": -0.94976,
+"towns": "Newark on Trent, Southwell, Bingham"
+},
+"springvale-fishing-lakes": {
+"id": 500,
+"lat": 53.247,
+"lon": -0.94875,
+"towns": "Boughton, Retford, Edwinstowe"
+},
+"woodend-farm-complex-fishery": {
+"id": 501,
+"lat": 53.1359,
+"lon": -1.31402,
+"towns": "Mansfield, Pinxton, Kirkby in Ashfield"
+},
+"sapphire-lakes": {
+"id": 502,
+"lat": 53.14628,
+"lon": -0.81188,
+"towns": "Newark on Trent, Southwell"
+},
+"trent-view-carp-fishery": {
+"id": 503,
+"lat": 53.01231,
+"lon": -0.981,
+"towns": "Arnold, Bingham, Newark on Trent"
+},
+"smeatons-lakes": {
+"id": 504,
+"lat": 53.09657,
+"lon": -0.82401,
+"towns": "Newark on Trent, Southwell"
+},
+"maythorne-caravan-site-fishing-lakes": {
+"id": 505,
+"lat": 53.09324,
+"lon": -0.96077,
+"towns": "Newark on Trent, Calverton, Rainworth"
+},
+"woodview-cottages-coarse-fishing": {
+"id": 506,
+"lat": 52.89407,
+"lon": -1.00643,
+"towns": "Cotgrave, Nottingham, West Bridgford"
+},
+"moorgreen-reservoir-carp-fishery": {
+"id": 507,
+"lat": 53.03418,
+"lon": -1.27667,
+"towns": "Eastwood, Hucknall, Nottingham"
+},
+"oldmoor-pond-strelley-nottingham-aa": {
+"id": 508,
+"lat": 52.97117,
+"lon": -1.25716,
+"towns": "Kimberley, Ilkeston, Nottingham"
+},
+"beeston-canal-nottingham-aa": {
+"id": 509,
+"lat": 52.93903,
+"lon": -1.17863,
+"towns": "West Bridgford, Basford, New Basford"
+},
+"colwick-country-park-nottingham-city-council": {
+"id": 510,
+"lat": 52.94531,
+"lon": -1.10579,
+"towns": "Nottingham, West Bridgford, Arnold"
+},
+"langold-country-park-lake-embryo-angling": {
+"id": 511,
+"lat": 53.37476,
+"lon": -1.12448,
+"towns": "Dinnington, Worksop, Maltby"
+},
+"grantham-canal-owthorpe-crt-waterway-wanderers": {
+"id": 512,
+"lat": 52.88477,
+"lon": -0.99456,
+"towns": "Cotgrave, West Bridgford, Keyworth"
+},
+"brookvale-park-birmingham-city-council": {
+"id": 513,
+"lat": 52.51886,
+"lon": -1.86521,
+"towns": "Birmingham, Sutton Coldfield, West Bromwich"
+},
+"lifford-reservoir-birmingham-city-council": {
+"id": 514,
+"lat": 52.41678,
+"lon": -1.91607,
+"towns": "Birmingham, Solihull, Bartley Green"
+},
+"shard-end-lake-norman-chamberlain-playing-fields-birmingham-city-council": {
+"id": 515,
+"lat": 52.49309,
+"lon": -1.77404,
+"towns": "Birmingham, Chelmsley Wood, Castle Vale"
+},
+"salford-park-reservoir-birmingham-city-council": {
+"id": 516,
+"lat": 52.50671,
+"lon": -1.86587,
+"towns": "Birmingham, Sutton Coldfield, Smethwick"
+},
+"sutton-park-pools-birmingham-city-council": {
+"id": 517,
+"lat": 52.56545,
+"lon": -1.83512,
+"towns": "Birmingham, Streetly, Walsall"
+},
+"swan-pool-sandwell-valley-sandwell-council": {
+"id": 518,
+"lat": 52.52576,
+"lon": -1.96566,
+"towns": "Birmingham, Smethwick, Walsall"
+},
+"victoria-park-tipton-sandwell-council": {
+"id": 519,
+"lat": 52.5252,
+"lon": -2.05883,
+"towns": "Dudley, West Bromwich, Birmingham"
+},
+"babbs-mill-park-solihull-council": {
+"id": 520,
+"lat": 52.49102,
+"lon": -1.74667,
+"towns": "Chelmsley Wood, Birmingham, Solihull"
+},
+"stourbridge-canal-crt-waterway-wanderers": {
+"id": 521,
+"lat": 52.47291,
+"lon": -2.13802,
+"towns": "Brierley Hill, Dudley, Kingswinford"
+},
+"sneyd-pool-wyrley-essington-canal-crt-waterway-wanderers": {
+"id": 522,
+"lat": 52.61582,
+"lon": -2.02798,
+"towns": "Walsall, Willenhall, Wolverhampton"
+},
+"coventry-canal-atherstone-crt-waterway-wanderers": {
+"id": 523,
+"lat": 52.57414,
+"lon": -1.54921,
+"towns": "Hartshill, Nuneaton, Tamworth"
+},
+"rib-valley-fishing-lakes": {
+"id": 524,
+"lat": 51.82607,
+"lon": -0.05745,
+"towns": "Hertford, Hoddesdon, Welwyn Garden City"
+},
+"stanborough-lake-welwyn-garden-city-ac": {
+"id": 525,
+"lat": 51.78521,
+"lon": -0.22115,
+"towns": "Hatfield, St Albans, Marshalswick"
+},
+"holwell-hyde-lake-welwyn-garden-city-ac": {
+"id": 526,
+"lat": 51.78589,
+"lon": -0.17186,
+"towns": "Hatfield, Hertford, St Albans"
+},
+"holwell-court-lake-welwyn-garden-city-ac": {
+"id": 527,
+"lat": 51.77838,
+"lon": -0.15231,
+"towns": "Hatfield, Hoddesdon, St Albans"
+},
+"fairlands-valley-park-main-lake-stevenage-bc-wgcac": {
+"id": 528,
+"lat": 51.90143,
+"lon": -0.1785,
+"towns": "Hitchin, Letchworth Garden City, Codicote"
+},
+"albans-lakes-formerly-willows-lakes": {
+"id": 529,
+"lat": 51.73715,
+"lon": -0.27564,
+"towns": "London Colney, Hatfield, Marshalswick"
+},
+"batchworth-lake-uxbridge-rovers": {
+"id": 530,
+"lat": 51.635,
+"lon": -0.47432,
+"towns": "Batchworth, Croxley Green, Mill End"
+},
+"lowbell-lane-barnet-district-ac": {
+"id": 531,
+"lat": 51.72021,
+"lon": -0.28637,
+"towns": "St Albans, Hatfield, Radlett"
+},
+"shepherds-way-barnet-district-ac": {
+"id": 532,
+"lat": 51.71965,
+"lon": -0.17667,
+"towns": "Potters Bar, Hatfield, Enfield Town"
+},
+"turnford-consortium-pits-railway-lea-marsh": {
+"id": 533,
+"lat": 51.72558,
+"lon": -0.01716,
+"towns": "Cheshunt, Broxbourne, Hoddesdon"
+},
+"admirals-walk-lake-lee-valley-fisheries": {
+"id": 534,
+"lat": 51.7533,
+"lon": -0.00924,
+"towns": "Broxbourne, Cheshunt, Harlow"
+},
+"bowyers-water-lee-valley-fisheries": {
+"id": 535,
+"lat": 51.70305,
+"lon": -0.02335,
+"towns": "Waltham Abbey, Waltham Cross, Enfield Lock"
+},
+"stanstead-innings-abbotts-lake-banjo-lake-stock-pit-lee-valley-fisheries": {
+"id": 536,
+"lat": 51.78352,
+"lon": 0.0089,
+"towns": "Hoddesdon, Ware, Harlow"
+},
+"malcolm-barker-lake-bsdas": {
+"id": 537,
+"lat": 51.85221,
+"lon": 0.16714,
+"towns": "Bishops Stortford, Sawbridgeworth, Harlow"
+},
+"manor-farm-lakes": {
+"id": 538,
+"lat": 52.10659,
+"lon": -0.27591,
+"towns": "Sandy, Henlow, Saint Neots"
+},
+"tiddenfoot-lake-leighton-buzzard-ac": {
+"id": 539,
+"lat": 51.90519,
+"lon": -0.67148,
+"towns": "Dunstable, Bletchley, Water Eaton"
+},
+"decoy-lakes": {
+"id": 540,
+"lat": 52.56505,
+"lon": -0.09795,
+"towns": "Primrose Place, Peterborough, March"
+},
+"fields-end-water": {
+"id": 541,
+"lat": 52.49818,
+"lon": 0.02959,
+"towns": "Chatteris, March, Primrose Place"
+},
+"float-fish-farm": {
+"id": 542,
+"lat": 52.53821,
+"lon": -0.19581,
+"towns": "Whittlesey, Yaxley, Primrose Place"
+},
+"block-fen-a-mepal-cfpas": {
+"id": 543,
+"lat": 52.42935,
+"lon": 0.09201,
+"towns": "Chatteris, Ely"
+},
+"golf-course-lakes-uxbridge-rovers-as": {
+"id": 544,
+"lat": 51.56368,
+"lon": -0.467,
+"towns": "Uxbridge, Ickenham, Ruislip"
+},
+"knightscote-pond-uxbridge-rovers-as": {
+"id": 545,
+"lat": 51.59831,
+"lon": -0.47202,
+"towns": "Uxbridge, Ruislip, Rickmansworth"
+},
+"hampstead-heath-fishing-ponds-city-of-london": {
+"id": 546,
+"lat": 51.5647,
+"lon": -0.15794,
+"towns": "Highgate, Archway, London"
+},
+"battersea-park-lake-wandsworth-council": {
+"id": 547,
+"lat": 51.47801,
+"lon": -0.1494,
+"towns": "London, City of Westminster, Fulham"
+},
+"tooting-common-lake-wandsworth-council": {
+"id": 548,
+"lat": 51.43488,
+"lon": -0.1492,
+"towns": "Streatham, London, Balham"
+},
+"wandsworth-common-lake-wandsworth-council": {
+"id": 549,
+"lat": 51.44779,
+"lon": -0.17039,
+"towns": "London, Earlsfield, Balham"
+},
+"clapham-common-eagle-and-mount-ponds-lambeth-council": {
+"id": 550,
+"lat": 51.45604,
+"lon": -0.14522,
+"towns": "Balham, London, Brixton Hill"
+},
+"danson-park-lake-bexley-council": {
+"id": 551,
+"lat": 51.45283,
+"lon": 0.11924,
+"towns": "Welling, Bexley, Eltham"
+},
+"hollow-ponds-epping-forest": {
+"id": 552,
+"lat": 51.57983,
+"lon": 0.00869,
+"towns": "Snaresbrook, Wanstead, Walthamstow"
+},
+"hertford-union-canal-crt-waterway-wanderers": {
+"id": 553,
+"lat": 51.53399,
+"lon": -0.03841,
+"towns": "London, Islington, Stepney"
+},
+"paddington-arm-grand-union-canal-crt-waterway-wanderers": {
+"id": 554,
+"lat": 51.51644,
+"lon": -0.38482,
+"towns": "Hayes, Greenford, Heston"
+},
+"grand-union-canal-brentford-to-hayes-crt-waterway-wanderers": {
+"id": 555,
+"lat": 51.48727,
+"lon": -0.32061,
+"towns": "Isleworth, Hounslow, Osterley"
+},
+"grand-union-canal-yiewsley-to-denham-crt-waterway-wanderers": {
+"id": 556,
+"lat": 51.51156,
+"lon": -0.47366,
+"towns": "West Drayton, Hayes, Uxbridge"
+},
+"grand-union-canal-cassiobury-park-crt-waterway-wanderers": {
+"id": 557,
+"lat": 51.65576,
+"lon": -0.42761,
+"towns": "Holywell, North Watford, Croxley Green"
+},
+"north-met-pit-lee-valley-fisheries": {
+"id": 558,
+"lat": 51.70844,
+"lon": -0.00305,
+"towns": "Cheshunt, Waltham Cross, Enfield Town"
+},
+"wold-farm-fisheries": {
+"id": 559,
+"lat": 52.2393,
+"lon": -0.61403,
+"towns": "Rushden, Wellingborough, Higham Ferrers"
+},
+"grendon-lakes": {
+"id": 560,
+"lat": 52.23733,
+"lon": -0.71281,
+"towns": "Wellingborough, Northampton, Earls Barton"
+},
+"waterloo-farm-leisure-fishery": {
+"id": 561,
+"lat": 52.45168,
+"lon": -0.91004,
+"towns": "Market Harborough, Desborough, Rothwell"
+},
+"billing-aquadrome-fishing-lakes-meadow-bay": {
+"id": 562,
+"lat": 52.24573,
+"lon": -0.81567,
+"towns": "Northampton, Earls Barton, Wellingborough"
+},
+"barnwell-country-park-lakes-north-northamptonshire-council": {
+"id": 563,
+"lat": 52.47566,
+"lon": -0.47635,
+"towns": "Thrapston"
+},
+"westbrook-mere-boxmoor-district-as": {
+"id": 564,
+"lat": 51.74566,
+"lon": -0.51311,
+"towns": "Hemel Hempstead, Berkhamsted, Bovingdon"
+},
+"durrents-hill-boxmoor-district-as": {
+"id": 565,
+"lat": 51.7377,
+"lon": -0.46636,
+"towns": "Bennetts End, Leverstock Green, Kings Langley"
+},
+"carpdell-fishery-cassiobury-farm": {
+"id": 566,
+"lat": 51.65599,
+"lon": -0.42708,
+"towns": "Holywell, Watford, North Watford"
+},
+"how-end-fisheries": {
+"id": 567,
+"lat": 52.05527,
+"lon": -0.49406,
+"towns": "Ampthill, Kempston Hardwick, Bedford"
+},
+"sibson-fisheries": {
+"id": 568,
+"lat": 52.57222,
+"lon": -0.40146,
+"towns": "Peterborough, Stamford, Yaxley"
+},
+"canons-ashby-estate-lakes-wdnac": {
+"id": 569,
+"lat": 52.15282,
+"lon": -1.15528,
+"towns": "Daventry, Towcester"
+},
+"tring-reservoirs-startops-end-marsworth-wilstone": {
+"id": 570,
+"lat": 51.81453,
+"lon": -0.68468,
+"towns": "Aylesbury, Leighton Buzzard, Wendover"
+},
+"whittlesford-pit-longmoor-lake-saffron-walden-ac": {
+"id": 571,
+"lat": 52.12159,
+"lon": 0.13523,
+"towns": "Sawston, Cambridge"
+},
+"boddington-reservoir-canal-river-trust": {
+"id": 572,
+"lat": 52.1763,
+"lon": -1.26606,
+"towns": "Daventry, Southam"
+},
+"drayton-reservoir-canal-river-trust": {
+"id": 573,
+"lat": 52.2779,
+"lon": -1.16432,
+"towns": "Rugby"
+},
+"naseby-reservoir-canal-river-trust": {
+"id": 574,
+"lat": 52.39561,
+"lon": -0.99142,
+"towns": "Market Harborough, Brixworth, Desborough"
+},
+"hollowell-reservoir-anglian-water": {
+"id": 575,
+"lat": 52.35028,
+"lon": -0.99189,
+"towns": "Brixworth"
+},
+"lawn-farm-fishery": {
+"id": 576,
+"lat": 52.2282,
+"lon": -0.07817,
+"towns": "Cambourne, Saint Ives, Godmanchester"
+},
+"brogborough-pit-ampthill-ac": {
+"id": 577,
+"lat": 52.04638,
+"lon": -0.57632,
+"towns": "Cranfield, Milton Keynes, Ampthill"
+},
+"westminster-pool-ampthill-ac": {
+"id": 578,
+"lat": 52.03321,
+"lon": -0.51281,
+"towns": "Flitwick, Kempston Hardwick, Bedford"
+},
+"green-lagoon-arlesey": {
+"id": 579,
+"lat": 52.00179,
+"lon": -0.26612,
+"towns": "Letchworth Garden City, Stotfold, Henlow"
+},
+"blue-lagoon-arlesey": {
+"id": 580,
+"lat": 52.00179,
+"lon": -0.26612,
+"towns": "Letchworth Garden City, Stotfold, Henlow"
+},
+"south-norwood-lake-croydon-council": {
+"id": 581,
+"lat": 51.41015,
+"lon": -0.07631,
+"towns": "Crystal Palace, Croydon, London"
+},
+"stretton-lakes": {
+"id": 582,
+"lat": 52.73346,
+"lon": -0.59443,
+"towns": "Stamford, Oakham"
+},
+"wing-hall-fishing-lakes": {
+"id": 583,
+"lat": 52.6158,
+"lon": -0.68551,
+"towns": "Oakham"
+},
+"alvingham-fishing-lakes": {
+"id": 584,
+"lat": 53.39563,
+"lon": 0.05025,
+"towns": "Louth, Burwell"
+},
+"langdale-lakes": {
+"id": 585,
+"lat": 53.272,
+"lon": -0.41531,
+"towns": "Lincoln, Dunholme, Washingborough"
+},
+"hunters-lodge-fishery-2": {
+"id": 586,
+"lat": 53.59896,
+"lon": -0.43697,
+"towns": "Brigg, Barton upon Humber"
+},
+"messingham-sands-fishery": {
+"id": 587,
+"lat": 53.52862,
+"lon": -0.68937,
+"towns": "Scunthorpe"
+},
+"lindholme-lakes-country-park": {
+"id": 588,
+"lat": 53.55268,
+"lon": -0.89223,
+"towns": "Thorne, Armthorpe, Kirk Sandall"
+},
+"westwood-lakes": {
+"id": 589,
+"lat": 52.95976,
+"lon": -0.05781,
+"towns": ""
+},
+"lakeside-fishery-baumber": {
+"id": 590,
+"lat": 53.26026,
+"lon": -0.20805,
+"towns": "Horncastle"
+},
+"groobys-pit": {
+"id": 591,
+"lat": 53.1224,
+"lon": 0.19143,
+"towns": "Skegness"
+},
+"sycamore-lakes": {
+"id": 592,
+"lat": 53.15873,
+"lon": 0.25802,
+"towns": ""
+},
+"old-mill-lakes": {
+"id": 593,
+"lat": 53.42701,
+"lon": -0.35223,
+"towns": ""
+},
+"rossways-lakes-lodges": {
+"id": 594,
+"lat": 52.9598,
+"lon": -0.03847,
+"towns": ""
+},
+"belvoir-lakes-ajs-fisheries": {
+"id": 595,
+"lat": 52.86228,
+"lon": -0.70309,
+"towns": "Great Gonerby"
+},
+"lake-helen": {
+"id": 596,
+"lat": 52.90196,
+"lon": -0.10487,
+"towns": "Boston"
+},
+"adh-fisheries": {
+"id": 597,
+"lat": 53.33192,
+"lon": 0.17757,
+"towns": "Mablethorpe, Louth, Burwell"
+},
+"bartles-lodge-lakes": {
+"id": 598,
+"lat": 52.70771,
+"lon": 1.03675,
+"towns": "East Dereham"
+},
+"felthorpe-lakes": {
+"id": 599,
+"lat": 52.73935,
+"lon": 1.23978,
+"towns": "Aylsham, Bowthorpe"
+},
+"marsh-view-fishery": {
+"id": 600,
+"lat": 52.58702,
+"lon": 1.65675,
+"towns": "Bradwell, Gorleston-on-Sea, Caister-on-Sea"
+},
+"reepham-fishery": {
+"id": 601,
+"lat": 52.76239,
+"lon": 1.12069,
+"towns": "Aylsham"
+},
+"waveney-valley-lakes": {
+"id": 602,
+"lat": 52.41549,
+"lon": 1.35231,
+"towns": "Bungay, Halesworth"
+},
+"barford-lakes": {
+"id": 603,
+"lat": 52.63021,
+"lon": 1.13183,
+"towns": "Bowthorpe, Norwich, Hethersett"
+},
+"broome-pits": {
+"id": 604,
+"lat": 52.46705,
+"lon": 1.45219,
+"towns": "Bungay, Beccles"
+},
+"bluewater-middle-reservoir-bury-st-edmunds-aa": {
+"id": 605,
+"lat": 52.19794,
+"lon": 0.76622,
+"towns": "Bury St Edmunds"
+},
+"suffolk-water-park": {
+"id": 606,
+"lat": 52.08494,
+"lon": 1.09182,
+"towns": "Ipswich, Kesgrave, Hadleigh"
+},
+"springside-lake-klaa": {
+"id": 607,
+"lat": 52.86252,
+"lon": 0.49247,
+"towns": "Hunstanton"
+},
+"lincoln-lane-lakes": {
+"id": 608,
+"lat": 53.37769,
+"lon": -0.37695,
+"towns": "Dunholme"
+},
+"woodland-waters": {
+"id": 609,
+"lat": 52.98064,
+"lon": -0.54473,
+"towns": "Grantham, Sleaford, Great Gonerby"
+},
+"bain-valley-fisheries": {
+"id": 610,
+"lat": 53.12464,
+"lon": -0.1824,
+"towns": "Horncastle"
+},
+"tallington-lakes-coarse-fishery": {
+"id": 611,
+"lat": 52.67011,
+"lon": -0.37949,
+"towns": "Market Deeping, Stamford, Bourne"
+},
+"bainside-coarse-fishery": {
+"id": 612,
+"lat": 53.14958,
+"lon": -0.14769,
+"towns": "Horncastle"
+},
+"oasis-lakes-and-holidays": {
+"id": 613,
+"lat": 53.44236,
+"lon": 0.151,
+"towns": ""
+},
+"cobbleacre-park": {
+"id": 614,
+"lat": 52.73935,
+"lon": 1.23978,
+"towns": "Aylsham, Bowthorpe"
+},
+"billingford-lakes": {
+"id": 615,
+"lat": 52.74972,
+"lon": 0.96777,
+"towns": "East Dereham, Fakenham"
+},
+"cross-drove-fishery": {
+"id": 616,
+"lat": 52.45704,
+"lon": 0.52208,
+"towns": "Mildenhall"
+},
+"narborough-fisheries": {
+"id": 617,
+"lat": 52.68828,
+"lon": 0.5836,
+"towns": "Swaffham"
+},
+"kirton-hall-lake": {
+"id": 618,
+"lat": 52.01248,
+"lon": 1.31643,
+"towns": "Felixstowe, Ipswich, Harwich"
+},
+"high-lodge-fishing-lakes": {
+"id": 619,
+"lat": 52.29064,
+"lon": 1.54966,
+"towns": "Halesworth, Leiston"
+},
+"alton-water": {
+"id": 620,
+"lat": 51.97079,
+"lon": 1.13458,
+"towns": "Ipswich, Manningtree, Harwich"
+},
+"north-view-lakes": {
+"id": 621,
+"lat": 52.69344,
+"lon": -0.01292,
+"towns": "Wisbech, Holbeach"
+},
+"blickling-lake": {
+"id": 622,
+"lat": 52.81178,
+"lon": 1.2316,
+"towns": "Aylsham, North Walsham"
+},
+"glen-farm-lakes": {
+"id": 623,
+"lat": 52.88048,
+"lon": 1.2644,
+"towns": "Cromer, Sheringham, North Walsham"
+},
+"birch-house-lakes": {
+"id": 624,
+"lat": 52.9707,
+"lon": -1.64451,
+"towns": "Derby, Ashbourne, Belper"
+},
+"beehive-woodland-lakes": {
+"id": 625,
+"lat": 52.74216,
+"lon": -1.63127,
+"towns": "Burton upon Trent, Swadlincote, Tamworth"
+},
+"press-manor-fishing-lakes": {
+"id": 626,
+"lat": 53.1836,
+"lon": -1.45334,
+"towns": "Wingerworth, Chesterfield, Matlock"
+},
+"callow-top-holiday-park": {
+"id": 627,
+"lat": 53.02739,
+"lon": -1.7352,
+"towns": "Wirksworth"
+},
+"bank-end-fisheries": {
+"id": 628,
+"lat": 53.49221,
+"lon": -0.96179,
+"towns": "Doncaster, Armthorpe, Kirk Sandall"
+},
+"candy-corner-fisheries": {
+"id": 629,
+"lat": 53.519,
+"lon": -0.94871,
+"towns": "Doncaster, Armthorpe, Kirk Sandall"
+},
+"the-oaks-lakes": {
+"id": 630,
+"lat": 54.17794,
+"lon": -1.30415,
+"towns": "Thirsk"
+},
+"woodland-lakes-fishery": {
+"id": 631,
+"lat": 54.22344,
+"lon": -1.3954,
+"towns": ""
+},
+"raker-lakes": {
+"id": 632,
+"lat": 53.89917,
+"lon": -0.96489,
+"towns": "York, Pocklington"
+},
+"renny-lake": {
+"id": 633,
+"lat": 54.40061,
+"lon": -1.35851,
+"towns": "Yarm"
+},
+"birkwood-farm-fisheries": {
+"id": 634,
+"lat": 53.70838,
+"lon": -1.45484,
+"towns": "Wakefield, Lofthouse, Leeds"
+},
+"ladywood-lakes": {
+"id": 635,
+"lat": 53.67279,
+"lon": -1.67211,
+"towns": "Dewsbury, Batley, Heckmondwike"
+},
+"springwood-fisheries": {
+"id": 636,
+"lat": 52.80227,
+"lon": -1.43012,
+"towns": "Swadlincote, Ashby-de-la-Zouch, Coalville"
+},
+"coopers-lake-derby": {
+"id": 637,
+"lat": 52.85021,
+"lon": -1.40314,
+"towns": "Derby, Castle Donington, Sinfin"
+},
+"forest-lane-fishery": {
+"id": 638,
+"lat": 54.0912,
+"lon": -1.22084,
+"towns": ""
+},
+"lambwath-lakes": {
+"id": 639,
+"lat": 53.83569,
+"lon": -0.09591,
+"towns": "Hornsea, Hedon"
+},
+"hemsworth-water-park": {
+"id": 640,
+"lat": 53.62646,
+"lon": -1.35834,
+"towns": "Ryhill, Pontefract, South Elmsall"
+},
+"allestree-park-lake-earl-of-harrington-ac": {
+"id": 641,
+"lat": 52.95956,
+"lon": -1.4852,
+"towns": "Oakwood, Chaddesden, Belper"
+},
+"ravenfield-ponds": {
+"id": 642,
+"lat": 53.44965,
+"lon": -1.26918,
+"towns": "Conisbrough, Rawmarsh, Mexborough"
+},
+"butterley-reservoir": {
+"id": 643,
+"lat": 53.05999,
+"lon": -1.40419,
+"towns": "Alfreton, Heanor, Belper"
+},
+"newhay-lakes": {
+"id": 644,
+"lat": 53.76541,
+"lon": -0.99609,
+"towns": "Selby, Goole, Skelton"
+},
+"elton-carp-catfish-lakes": {
+"id": 645,
+"lat": 51.82498,
+"lon": -2.45315,
+"towns": "Cinderford, Coleford, Lydney"
+},
+"boyd-valley-lake": {
+"id": 646,
+"lat": 51.43209,
+"lon": -2.45307,
+"towns": "Kingswood, Keynsham, Bristol"
+},
+"harescombe-fisheries": {
+"id": 647,
+"lat": 51.79157,
+"lon": -2.24033,
+"towns": "Stroud, Gloucester, Stonehouse"
+},
+"hillview-lakes-and-cabins": {
+"id": 648,
+"lat": 52.02832,
+"lon": -2.15974,
+"towns": "Tewkesbury, Bishops Cleeve, Pershore"
+},
+"cannop-ponds-yorkley-district-ac": {
+"id": 649,
+"lat": 51.78672,
+"lon": -2.57076,
+"towns": "Coleford, Cinderford, Lydney"
+},
+"apperley-pools-birmingham-anglers-association": {
+"id": 650,
+"lat": 51.95347,
+"lon": -2.21219,
+"towns": "Gloucester, Cheltenham, Churchdown"
+},
+"south-cerney-angling-club-cerney-wick-south-cerney-lakes": {
+"id": 651,
+"lat": 51.65993,
+"lon": -1.91355,
+"towns": "Cirencester"
+},
+"churn-pool-fishery": {
+"id": 652,
+"lat": 51.66417,
+"lon": -1.89175,
+"towns": "Cirencester"
+},
+"horcott-lakes": {
+"id": 653,
+"lat": 51.70301,
+"lon": -1.78253,
+"towns": "Highworth"
+},
+"claydon-park-fishery": {
+"id": 654,
+"lat": 51.69966,
+"lon": -1.738,
+"towns": "Highworth, Carterton, Faringdon"
+},
+"hayles-fruit-farm-fishery": {
+"id": 655,
+"lat": 51.96968,
+"lon": -1.93041,
+"towns": "Cheltenham, Bishops Cleeve, Charlton Kings"
+},
+"emerald-pool-fishery": {
+"id": 656,
+"lat": 51.19619,
+"lon": -2.97906,
+"towns": "Burnham-on-Sea, Bridgwater"
+},
+"trinity-waters-fishery": {
+"id": 657,
+"lat": 51.15398,
+"lon": -3.00517,
+"towns": "Burnham-on-Sea"
+},
+"burton-springs-fishery": {
+"id": 658,
+"lat": 51.19022,
+"lon": -3.15489,
+"towns": "Burnham-on-Sea"
+},
+"viaduct-fishery-holiday-lodges": {
+"id": 659,
+"lat": 51.05751,
+"lon": -2.72966,
+"towns": "Street, Glastonbury"
+},
+"follyfoot-fishery": {
+"id": 660,
+"lat": 51.07786,
+"lon": -3.01969,
+"towns": "Bridgwater, Taunton"
+},
+"higher-farm-coarse-fishery": {
+"id": 661,
+"lat": 51.0799,
+"lon": -2.46625,
+"towns": "Wincanton"
+},
+"summerhayes-fisheries": {
+"id": 662,
+"lat": 51.11575,
+"lon": -2.98321,
+"towns": ""
+},
+"the-sedges-fishery": {
+"id": 663,
+"lat": 51.11355,
+"lon": -2.97642,
+"towns": ""
+},
+"henstridge-golf-leisure-fishing-lake": {
+"id": 664,
+"lat": 50.9812,
+"lon": -2.36871,
+"towns": "Gillingham, Manston, Wincanton"
+},
+"bullock-farm-fishing-lakes": {
+"id": 665,
+"lat": 51.40513,
+"lon": -2.85957,
+"towns": "Yatton, Clevedon, Weston-super-Mare"
+},
+"avalon-fisheries": {
+"id": 666,
+"lat": 51.17403,
+"lon": -2.8173,
+"towns": "Street, Glastonbury, Wells"
+},
+"watermeadow-lakes-and-lodges": {
+"id": 667,
+"lat": 50.8861,
+"lon": -2.74706,
+"towns": "Crewkerne, Yeovil, Ilminster"
+},
+"highbridge-angling-association-newtown-lake-apex-park": {
+"id": 668,
+"lat": 51.22058,
+"lon": -2.97677,
+"towns": "Burnham-on-Sea, Bridgwater"
+},
+"chard-reservoir-chard-angling-club": {
+"id": 669,
+"lat": 50.88591,
+"lon": -2.9434,
+"towns": "Ilminster, Crewkerne, Axminster"
+},
+"witham-friary-lakes-warminster-district-ac": {
+"id": 670,
+"lat": 51.17649,
+"lon": -2.34437,
+"towns": "Frome, Warminster"
+},
+"dave-crookes-fishery-at-hunstrete-bathampton-aa": {
+"id": 671,
+"lat": 51.35943,
+"lon": -2.5068,
+"towns": "Bristol, Keynsham, Bath"
+},
+"wych-lodge-lake-taunton-aa": {
+"id": 672,
+"lat": 50.96721,
+"lon": -3.05305,
+"towns": "Taunton, Chard, Ilminster"
+},
+"maunsel-ponds-taunton-aa": {
+"id": 673,
+"lat": 51.06546,
+"lon": -2.99405,
+"towns": "Bridgwater, Taunton"
+},
+"berkley-lake-warminster-district-ac": {
+"id": 674,
+"lat": 51.24505,
+"lon": -2.27213,
+"towns": "Westbury, Trowbridge, Warminster"
+},
+"bagwood-lake-woodlands-golf-country-club": {
+"id": 675,
+"lat": 51.54449,
+"lon": -2.54139,
+"towns": "Stoke Gifford, Bristol, Mangotsfield"
+},
+"bristol-harbour-feeder-canal-bristol-city-council": {
+"id": 676,
+"lat": 51.45092,
+"lon": -2.56492,
+"towns": "Kingswood, Mangotsfield, Keynsham"
+},
+"whitemoor-lakes": {
+"id": 677,
+"lat": 50.82967,
+"lon": -1.94402,
+"towns": "Ferndown, Wimborne Minster, Verwood"
+},
+"coking-farm-fishery": {
+"id": 678,
+"lat": 50.99334,
+"lon": -2.34157,
+"towns": "Manston, Wincanton, Shaftesbury"
+},
+"riverside-lakes-campsite-fishing": {
+"id": 679,
+"lat": 50.8643,
+"lon": -1.92042,
+"towns": "Verwood, Ferndown, St Leonards"
+},
+"wallys-lake-meadow-lake-rosewall-camping": {
+"id": 680,
+"lat": 50.63786,
+"lon": -2.37552,
+"towns": "Dorchester, Portland, Easton"
+},
+"highway-farm-fishing-lakes": {
+"id": 681,
+"lat": 50.73309,
+"lon": -2.7912,
+"towns": ""
+},
+"todber-manor-fisheries": {
+"id": 682,
+"lat": 50.98362,
+"lon": -2.28046,
+"towns": "Manston, Gillingham, Shaftesbury"
+},
+"the-victorian-barn-dairy-house-farm-fishery": {
+"id": 683,
+"lat": 50.86588,
+"lon": -2.32809,
+"towns": "Manston"
+},
+"dorchester-district-angling-society-stillwaters": {
+"id": 684,
+"lat": 50.79688,
+"lon": -2.64421,
+"towns": "Bridport"
+},
+"lodden-lakes-gillingham-district-aa": {
+"id": 685,
+"lat": 51.03192,
+"lon": -2.27073,
+"towns": "Shaftesbury, Manston, Wincanton"
+},
+"christchurch-angling-club-stillwaters": {
+"id": 686,
+"lat": 50.74264,
+"lon": -1.71609,
+"towns": "New Milton, Barton on Sea, Bournemouth"
+},
+"breach-pond-wareham-district-as": {
+"id": 687,
+"lat": 50.64549,
+"lon": -2.12256,
+"towns": "Poole, Swanage"
+},
+"wimborne-district-angling-club-stillwaters": {
+"id": 688,
+"lat": 50.74494,
+"lon": -1.98087,
+"towns": "Poole, Broadstone, Parkstone"
+},
+"longham-lake-south-west-lakes-trust": {
+"id": 689,
+"lat": 50.78292,
+"lon": -1.90851,
+"towns": "Bournemouth, Poole, Wimborne Minster"
+},
+"creedy-lakes": {
+"id": 690,
+"lat": 50.80317,
+"lon": -3.64586,
+"towns": "Exeter"
+},
+"darts-farm-fishing-ponds": {
+"id": 691,
+"lat": 50.68471,
+"lon": -3.44828,
+"towns": "Exmouth, Dawlish, Budleigh Salterton"
+},
+"furzebray-carp-lakes": {
+"id": 692,
+"lat": 51.0106,
+"lon": -3.83768,
+"towns": ""
+},
+"coombe-water-fishery-coombe-farm": {
+"id": 693,
+"lat": 50.29886,
+"lon": -3.77818,
+"towns": ""
+},
+"legge-farm-coarse-fishery": {
+"id": 694,
+"lat": 50.82416,
+"lon": -4.13301,
+"towns": ""
+},
+"milemead-lakes": {
+"id": 695,
+"lat": 50.55159,
+"lon": -4.18581,
+"towns": "Callington"
+},
+"riverton-lakes-holiday-cottages": {
+"id": 696,
+"lat": 51.05341,
+"lon": -3.94575,
+"towns": "South Molton"
+},
+"cadover-lakes-plymouth-district-coarse-angling-club": {
+"id": 697,
+"lat": 50.46914,
+"lon": -4.03114,
+"towns": "Plympton, Plymstock, Tavistock"
+},
+"upham-farm-fishing": {
+"id": 698,
+"lat": 50.71009,
+"lon": -3.391,
+"towns": "Exmouth, Sidmouth, Budleigh Salterton"
+},
+"newbarn-farm-fishery-angling-centre": {
+"id": 699,
+"lat": 50.4282,
+"lon": -3.61555,
+"towns": "Torquay, Cockington, Brixham"
+},
+"four-ponds-fishery": {
+"id": 700,
+"lat": 51.01311,
+"lon": -3.44901,
+"towns": ""
+},
+"digger-lakes": {
+"id": 701,
+"lat": 50.87935,
+"lon": -3.37657,
+"towns": "Tiverton"
+},
+"newcourt-barton-coarse-fishing-ponds": {
+"id": 702,
+"lat": 50.81888,
+"lon": -3.3837,
+"towns": "Tiverton"
+},
+"anglers-paradise-day-ticket-lakes-nirvana-eldorado": {
+"id": 703,
+"lat": 50.78867,
+"lon": -4.20059,
+"towns": ""
+},
+"lower-slade-reservoir-south-west-lakes-trust": {
+"id": 704,
+"lat": 51.18872,
+"lon": -4.1223,
+"towns": "Barnstaple, Braunton"
+},
+"jennetts-reservoir-south-west-lakes-trust": {
+"id": 705,
+"lat": 51.00269,
+"lon": -4.21251,
+"towns": "Northam, Great Torrington, Braunton"
+},
+"darracott-reservoir-south-west-lakes-trust": {
+"id": 706,
+"lat": 50.97479,
+"lon": -4.12723,
+"towns": "Great Torrington, Bideford, Barnstaple"
+},
+"squabmoor-reservoir-south-west-lakes-trust": {
+"id": 707,
+"lat": 50.64202,
+"lon": -3.35478,
+"towns": "Budleigh Salterton, Sidmouth, Dawlish"
+},
+"lower-tamar-lake-south-west-lakes-trust": {
+"id": 708,
+"lat": 50.87488,
+"lon": -4.43072,
+"towns": ""
+},
+"eastmoore-m-b-fishery": {
+"id": 709,
+"lat": 50.41506,
+"lon": -3.76608,
+"towns": "Ivybridge"
+},
+"home-farm-fishery": {
+"id": 710,
+"lat": 50.61877,
+"lon": -3.50232,
+"towns": "Dawlish, Exmouth, Teignmouth"
+},
+"oaktree-fishery": {
+"id": 711,
+"lat": 51.01727,
+"lon": -3.69157,
+"towns": ""
+},
+"higher-shorston-lakes": {
+"id": 712,
+"lat": 50.805,
+"lon": -4.33598,
+"towns": ""
+},
+"stafford-moor-fishery": {
+"id": 713,
+"lat": 50.89136,
+"lon": -4.0034,
+"towns": "Great Torrington"
+},
+"riverside-caravan-camping-park-lakes": {
+"id": 714,
+"lat": 51.03285,
+"lon": -3.81876,
+"towns": ""
+},
+"hele-barton-fishing-lakes": {
+"id": 715,
+"lat": 50.74532,
+"lon": -4.52919,
+"towns": ""
+},
+"penvose-farm-fishing-lakes": {
+"id": 716,
+"lat": 50.44749,
+"lon": -5.02779,
+"towns": ""
+},
+"trebellan-park-coarse-fishing-lakes": {
+"id": 717,
+"lat": 50.37238,
+"lon": -5.11038,
+"towns": "Truro"
+},
+"mawgan-porth-pools": {
+"id": 718,
+"lat": 50.46299,
+"lon": -5.00725,
+"towns": ""
+},
+"snowland-holiday-park-fishing-lakes": {
+"id": 719,
+"lat": 50.35231,
+"lon": -4.70584,
+"towns": "Saint Blazey, St Austell"
+},
+"waterside-cornwall-fisheries": {
+"id": 720,
+"lat": 50.43472,
+"lon": -4.79716,
+"towns": "St Austell, Wadebridge, Saint Blazey"
+},
+"marazion-angling-club-st-erth-lake": {
+"id": 721,
+"lat": 50.17002,
+"lon": -5.4307,
+"towns": "St Ives, Penzance, Camborne"
+},
+"argal-reservoir-south-west-lakes-trust": {
+"id": 722,
+"lat": 50.14827,
+"lon": -5.12448,
+"towns": "Falmouth, Redruth, Helston"
+},
+"bussow-reservoir-south-west-lakes-trust": {
+"id": 723,
+"lat": 50.20018,
+"lon": -5.50388,
+"towns": "Hayle, Penzance"
+},
+"kernow-coarse-fishery": {
+"id": 724,
+"lat": 50.17869,
+"lon": -5.40677,
+"towns": "Camborne, St Ives, Penzance"
+},
+"amalwhidden-farm-coarse-fishery": {
+"id": 725,
+"lat": 50.18057,
+"lon": -5.51899,
+"towns": "Penzance, Hayle"
+},
+"glenleigh-farm-fishery": {
+"id": 726,
+"lat": 50.31951,
+"lon": -4.84856,
+"towns": "Par, Saint Blazey"
+},
+"gwinear-fishing-lakes": {
+"id": 727,
+"lat": 50.37534,
+"lon": -5.08965,
+"towns": "Truro"
+},
+"pensagillas-park-fishing-lake": {
+"id": 728,
+"lat": 50.28574,
+"lon": -4.84912,
+"towns": "St Austell, Par, Saint Blazey"
+},
+"bake-fishing-lakes": {
+"id": 729,
+"lat": 50.40244,
+"lon": -4.36316,
+"towns": "Liskeard, Looe, Torpoint"
+},
+"meadow-lakes-island-fish-farm": {
+"id": 730,
+"lat": 50.63482,
+"lon": -1.37536,
+"towns": "Newport, Freshwater, Ventnor"
+},
+"combley-carp-fisheries": {
+"id": 731,
+"lat": 50.69043,
+"lon": -1.23309,
+"towns": "Newport, Ryde, Sandown"
+},
+"forest-ponds": {
+"id": 732,
+"lat": 50.70211,
+"lon": -1.35153,
+"towns": "Cowes, East Cowes, Freshwater"
+},
+"pavyotts-mill-carp-fishery": {
+"id": 733,
+"lat": 50.91668,
+"lon": -2.63901,
+"towns": "Sherborne, Crewkerne"
+},
+"plantations-lakes": {
+"id": 734,
+"lat": 51.40157,
+"lon": -2.87264,
+"towns": "Yatton, Weston-super-Mare, Nailsea"
+},
+"boldings-pools": {
+"id": 735,
+"lat": 52.5707,
+"lon": -2.42208,
+"towns": "Telford, Ryton, Broseley"
+},
+"sundorne-castle-fishery": {
+"id": 736,
+"lat": 52.71011,
+"lon": -2.66056,
+"towns": "Wellington, Bayston Hill, Hadley"
+},
+"furnace-mill-fishery": {
+"id": 737,
+"lat": 52.38512,
+"lon": -2.41287,
+"towns": "Kidderminster, Bewdley, Loughton"
+},
+"woodside-fishery": {
+"id": 738,
+"lat": 52.36293,
+"lon": -2.51128,
+"towns": "Loughton"
+},
+"merrington-carp-fishery": {
+"id": 739,
+"lat": 52.78483,
+"lon": -2.80202,
+"towns": "Wem, Bayston Hill"
+},
+"rh-fisheries-the-monument-the-mere": {
+"id": 740,
+"lat": 52.66298,
+"lon": -2.35759,
+"towns": "Telford, Ryton, Oakengates"
+},
+"earlsdale-retreat": {
+"id": 741,
+"lat": 52.64263,
+"lon": -2.87867,
+"towns": "Bayston Hill"
+},
+"spring-heath-log-cabins-fishery": {
+"id": 742,
+"lat": 52.78881,
+"lon": -2.99414,
+"towns": ""
+},
+"wellfield-pools": {
+"id": 743,
+"lat": 52.40503,
+"lon": -2.43006,
+"towns": "Loughton, Kidderminster, Stourport-on-Severn"
+},
+"woodlands-lodge-pools-kinver-freeliners-ac": {
+"id": 744,
+"lat": 52.53849,
+"lon": -2.44125,
+"towns": "Ryton, Broseley"
+},
+"nordley-marsh-pools-birmingham-anglers-association": {
+"id": 745,
+"lat": 52.57187,
+"lon": -2.46466,
+"towns": "Telford, Broseley, Ryton"
+},
+"apley-pool-telford-aa": {
+"id": 746,
+"lat": 52.71953,
+"lon": -2.51195,
+"towns": "Wellington, Hadley, Oakengates"
+},
+"stirchley-pools-dawley-angling-society": {
+"id": 747,
+"lat": 52.66283,
+"lon": -2.45281,
+"towns": "Oakengates, Hadley, Wellington"
+},
+"howle-pool-fisheries": {
+"id": 748,
+"lat": 52.80847,
+"lon": -2.45764,
+"towns": "Wellington, Market Drayton, Hadley"
+},
+"weston-pools": {
+"id": 749,
+"lat": 52.84639,
+"lon": -3.04873,
+"towns": ""
+},
+"weston-park-fishery-rh-fisheries": {
+"id": 750,
+"lat": 52.5942,
+"lon": -2.34331,
+"towns": "Ryton, Telford, Bridgnorth"
+},
+"the-waters-edge-fishery": {
+"id": 751,
+"lat": 52.57289,
+"lon": -2.61779,
+"towns": "Broseley"
+},
+"dudmaston-bridgnorth-stillwaters-kinver-freeliners-ac": {
+"id": 752,
+"lat": 52.49636,
+"lon": -2.37878,
+"towns": ""
+},
+"froggatts-pools": {
+"id": 753,
+"lat": 52.32229,
+"lon": -2.71193,
+"towns": "Leominster"
+},
+"wem-angling-club-hawk-lake-tilley-pools": {
+"id": 754,
+"lat": 52.86781,
+"lon": -2.63445,
+"towns": "Market Drayton, Whitchurch"
+},
+"leegomery-pool": {
+"id": 755,
+"lat": 52.70889,
+"lon": -2.49675,
+"towns": "Hadley, Wellington, Oakengates"
+},
+"docklow-pools": {
+"id": 756,
+"lat": 52.21072,
+"lon": -2.65102,
+"towns": ""
+},
+"andys-fishing-lake": {
+"id": 757,
+"lat": 51.92985,
+"lon": -2.70515,
+"towns": "Ross on Wye"
+},
+"evesbatch-old-lake": {
+"id": 758,
+"lat": 52.13124,
+"lon": -2.46177,
+"towns": "Great Malvern, Ledbury"
+},
+"trippenkennett-farm-fishery": {
+"id": 759,
+"lat": 51.89679,
+"lon": -2.72761,
+"towns": "Monmouth, Ross on Wye"
+},
+"mill-farm-fishery": {
+"id": 760,
+"lat": 52.08281,
+"lon": -2.80594,
+"towns": "Hereford"
+},
+"red-lion-piscators-little-woodhouse-pools": {
+"id": 761,
+"lat": 52.25628,
+"lon": -2.91159,
+"towns": "Leominster"
+},
+"brookmeadow-pool-pencoyd-hereford-district-aa": {
+"id": 762,
+"lat": 51.93352,
+"lon": -2.71737,
+"towns": "Ross on Wye"
+},
+"gorsty-hall-fishery": {
+"id": 763,
+"lat": 53.05269,
+"lon": -2.37674,
+"towns": "Crewe, Newcastle under Lyme, Audley"
+},
+"mirehouse-ponds-haig-angling-club": {
+"id": 764,
+"lat": 54.52218,
+"lon": -3.57888,
+"towns": "Cleator Moor, Egremont"
+},
+"furness-fishing-association-coarse-section-waters": {
+"id": 765,
+"lat": 54.12607,
+"lon": -3.23347,
+"towns": "Dalton in Furness, Millom, Ulverston"
+},
+"aldin-grange-lakes": {
+"id": 766,
+"lat": 54.78099,
+"lon": -1.61623,
+"towns": "Ushaw Moor, Brandon, Sacriston"
+},
+"eden-grange-fishery": {
+"id": 767,
+"lat": 54.62017,
+"lon": -1.62821,
+"towns": "Newton Aycliffe, Bishop Auckland, Darlington"
+},
+"wansbeck-cramlington-ac-qeii-lake-brenkley-horton-grange-milkhope": {
+"id": 768,
+"lat": 55.1972,
+"lon": -1.55418,
+"towns": "Newbiggin-by-the-Sea, Stakeford, Blyth"
+},
+"angel-lakes-angel-of-the-north-fishing-lakes": {
+"id": 769,
+"lat": 54.90826,
+"lon": -1.56842,
+"towns": "Washington, Newcastle upon Tyne, Gateshead"
+},
+"tyne-anglers-alliance-killingworth-lake-throckley-reigh": {
+"id": 770,
+"lat": 55.03299,
+"lon": -1.57402,
+"towns": "Newcastle upon Tyne, Wallsend, Wideopen"
+},
+"felton-fence-fisheries": {
+"id": 771,
+"lat": 55.30065,
+"lon": -1.75022,
+"towns": "Amble, Alnwick"
+},
+"river-kennet-reading-district-aa": {
+"id": 772,
+"lat": 51.43147,
+"lon": -1.02216,
+"towns": "Reading, Calcot, Lower Earley"
+},
+"holy-brook-reading-district-aa": {
+"id": 773,
+"lat": 51.42706,
+"lon": -1.03826,
+"towns": "Reading, Lower Earley, Tadley"
+},
+"river-loddon-whistley-mill-reading-district-aa": {
+"id": 774,
+"lat": 51.45053,
+"lon": -0.86531,
+"towns": "Reading, Twyford, Wokingham"
+},
+"st-patricks-stream-twyford-district-fc": {
+"id": 775,
+"lat": 51.49437,
+"lon": -0.8793,
+"towns": "Reading, Twyford, Henley-on-Thames"
+},
+"river-loddon-twyford-district-fc": {
+"id": 776,
+"lat": 51.44693,
+"lon": -0.86826,
+"towns": "Reading, Lower Earley, Wokingham"
+},
+"river-thames-charvil-twyford-district-fc": {
+"id": 777,
+"lat": 51.49437,
+"lon": -0.8793,
+"towns": "Reading, Twyford, Henley-on-Thames"
+},
+"river-kennet-woolhampton-twyford-district-fc": {
+"id": 778,
+"lat": 51.39651,
+"lon": -1.15891,
+"towns": "Tadley, Thatcham, Newbury"
+},
+"river-kennet-newbury-aa": {
+"id": 779,
+"lat": 51.40203,
+"lon": -1.2962,
+"towns": "Thatcham"
+},
+"river-colne-brook-wraysbury-blenheim-as": {
+"id": 780,
+"lat": 51.45455,
+"lon": -0.55656,
+"towns": "Egham, Old Windsor, Staines"
+},
+"barton-court-estate-river-kennet": {
+"id": 781,
+"lat": 51.40721,
+"lon": -1.45246,
+"towns": "Hungerford, Newbury"
+},
+"river-thames-reading-district-aa": {
+"id": 782,
+"lat": 51.6065,
+"lon": -1.12458,
+"towns": "Benson, Didcot"
+},
+"river-thames-abingdon-town-council-fishery": {
+"id": 783,
+"lat": 51.67001,
+"lon": -1.2805,
+"towns": "Oxford, Didcot, Cowley"
+},
+"river-bollin-mill-length-lymm-ac": {
+"id": 784,
+"lat": 53.39412,
+"lon": -2.44861,
+"towns": "Partington, Warrington, Altrincham"
+},
+"river-irwell-burrs-country-park-ramsbottom-aa": {
+"id": 785,
+"lat": 53.6071,
+"lon": -2.3028,
+"towns": "Tottington, Radcliffe, Ramsbottom"
+},
+"royal-military-canal-rother-fishery-association": {
+"id": 786,
+"lat": 51.03465,
+"lon": 0.79338,
+"towns": "Stone, Tenterden, Rye"
+},
+"river-wantsum-wantsum-aa": {
+"id": 787,
+"lat": 51.3617,
+"lon": 1.23044,
+"towns": "Birchington-on-Sea, Herne Bay, Margate"
+},
+"river-beult-yalding-paddock-wood-aacs": {
+"id": 788,
+"lat": 51.21674,
+"lon": 0.45012,
+"towns": "Maidstone, Paddock Wood, Tonbridge"
+},
+"river-stour-colchester-aps": {
+"id": 789,
+"lat": 51.95716,
+"lon": 1.05738,
+"towns": "Hadleigh"
+},
+"white-kemp-sewer-cranbrook-dac": {
+"id": 790,
+"lat": 50.98777,
+"lon": 0.81668,
+"towns": "Stone, Rye, New Romney"
+},
+"lower-itchen-fishery": {
+"id": 791,
+"lat": 50.9376,
+"lon": -1.35624,
+"towns": "Eastleigh, Portswood, Bishopstoke"
+},
+"timsbury-fishery-river-test": {
+"id": 792,
+"lat": 51.01569,
+"lon": -1.4925,
+"towns": "North Baddesley, Eastleigh, Totton"
+},
+"river-avon-seven-meadows-stannells-stratford-upon-avon-aa": {
+"id": 793,
+"lat": 52.18475,
+"lon": -1.71249,
+"towns": "Wellesbourne Mountford, Wellesbourne, Alcester"
+},
+"river-stour-preston-wimpstone-stratford-upon-avon-aa": {
+"id": 794,
+"lat": 52.1473,
+"lon": -1.703,
+"towns": "Wellesbourne Mountford, Wellesbourne, Shipston on Stour"
+},
+"river-nene-peterborough-peterborough-daa": {
+"id": 795,
+"lat": 52.56978,
+"lon": -0.17985,
+"towns": "Whittlesey, Primrose Place, Yaxley"
+},
+"river-welland-coronation-channel-spalding-peterborough-daa": {
+"id": 796,
+"lat": 52.7197,
+"lon": -0.14997,
+"towns": "Market Deeping"
+},
+"louth-canal-alvingham-to-tetney-lock-scunthorpe-amalgamated-anglers": {
+"id": 797,
+"lat": 53.45119,
+"lon": 0.03205,
+"towns": "Cleethorpes, Humberston, Waltham"
+},
+"river-hull-bethells-bridge-hull-daa": {
+"id": 798,
+"lat": 53.9375,
+"lon": -0.34433,
+"towns": "Watton, Beverley, Driffield"
+},
+"river-rye-butterwick-hull-daa": {
+"id": 799,
+"lat": 54.18837,
+"lon": -0.87821,
+"towns": "Norton, Pickering"
+},
+"driffield-canal-wansford-hull-daa": {
+"id": 800,
+"lat": 53.98993,
+"lon": -0.37739,
+"towns": "Watton"
+},
+"erewash-canal-long-eaton-lock-to-trent-lock-long-eaton-victoria-as": {
+"id": 801,
+"lat": 52.89921,
+"lon": -1.27502,
+"towns": "Toton, Stapleford, Chilwell"
+},
+"grand-western-canal-tiverton-dac": {
+"id": 802,
+"lat": 50.90141,
+"lon": -3.47645,
+"towns": "Cullompton"
+},
+"exeter-canal-exeter-daa": {
+"id": 803,
+"lat": 50.7148,
+"lon": -3.52758,
+"towns": "Crediton"
+},
+"river-torridge-half-moon-inn-sheepwash": {
+"id": 804,
+"lat": 50.83684,
+"lon": -4.15071,
+"towns": ""
+},
+"royalty-fishery-hampshire-avon-south-west-lakes-trust": {
+"id": 805,
+"lat": 50.73799,
+"lon": -1.77994,
+"towns": "Bournemouth, New Milton, Barton on Sea"
+},
+"river-wye-holme-lacy-luggs-mouth-to-lucksall-hereford-daa": {
+"id": 806,
+"lat": 52.02381,
+"lon": -2.63054,
+"towns": "Ross on Wye"
+},
+"barn-elms-fly-fishery": {
+"id": 807,
+"lat": 51.4552,
+"lon": -1.1268,
+"towns": "Reading, Calcot, Thatcham"
+},
+"felix-farm-trout-fishery": {
+"id": 808,
+"lat": 51.45544,
+"lon": -0.77677,
+"towns": "Bracknell, Wokingham, Maidenhead"
+},
+"sportfish-game-fishing-centre-haywards-farm-hobby-lakes": {
+"id": 809,
+"lat": 51.43166,
+"lon": -1.0747,
+"towns": "Calcot, Reading, Lower Earley"
+},
+"farmoor-fishery-farmoor-reservoir": {
+"id": 810,
+"lat": 51.75798,
+"lon": -1.34749,
+"towns": "Oxford, Abingdon, Witney"
+},
+"salford-trout-lakes": {
+"id": 811,
+"lat": 51.95237,
+"lon": -1.57762,
+"towns": "Shipston on Stour"
+},
+"upper-aynho-fishery": {
+"id": 812,
+"lat": 51.98393,
+"lon": -1.23212,
+"towns": "Banbury, Brackley, Bicester"
+},
+"arnfield-fly-fishery": {
+"id": 813,
+"lat": 53.47484,
+"lon": -1.97353,
+"towns": "Longdendale, Glossop, Stalybridge"
+},
+"clay-lane-farm-trout-fishery": {
+"id": 814,
+"lat": 53.31037,
+"lon": -2.28918,
+"towns": "Wilmslow, Knutsford, Altrincham"
+},
+"westlow-mere-fishery-congleton-district-fly-fishers": {
+"id": 815,
+"lat": 53.17455,
+"lon": -2.21979,
+"towns": "Biddulph, Macclesfield, Kidsgrove"
+},
+"danebridge-fisheries": {
+"id": 816,
+"lat": 53.18422,
+"lon": -2.05772,
+"towns": "Macclesfield, Leek, Congleton"
+},
+"bank-house-fly-fishery": {
+"id": 817,
+"lat": 54.07585,
+"lon": -2.72389,
+"towns": "Lancaster, Morecambe, Bolton le Sands"
+},
+"laneshaw-reservoir-colne-water-ac": {
+"id": 818,
+"lat": 53.871,
+"lon": -2.08295,
+"towns": "Burnley, Nelson, Glusburn"
+},
+"avington-trout-fishery": {
+"id": 819,
+"lat": 51.09056,
+"lon": -1.22693,
+"towns": "Winchester, New Alresford, Four Marks"
+},
+"holbury-lakes-trout-fishery": {
+"id": 820,
+"lat": 51.04201,
+"lon": -1.5884,
+"towns": "Romsey, North Baddesley"
+},
+"leominstead-lake-fishery-salisbury-district-ac": {
+"id": 821,
+"lat": 50.8833,
+"lon": -1.60044,
+"towns": "Totton, Marchwood"
+},
+"meon-springs-fly-fishery": {
+"id": 822,
+"lat": 50.98785,
+"lon": -1.06362,
+"towns": "Waterlooville, Petersfield, Denmead"
+},
+"moorhen-trout-fishery": {
+"id": 823,
+"lat": 51.00406,
+"lon": -1.11382,
+"towns": "Bishops Waltham, Petersfield, New Alresford"
+},
+"john-o-gaunts-fishery": {
+"id": 824,
+"lat": 51.08635,
+"lon": -1.50226,
+"towns": "Romsey, North Baddesley"
+},
+"frensham-trout-fishery-robinswood": {
+"id": 825,
+"lat": 51.14173,
+"lon": -0.78945,
+"towns": "Bordon, Farnham, Hindhead"
+},
+"coltsford-mill-trout-fishery": {
+"id": 826,
+"lat": 51.23841,
+"lon": 0.00337,
+"towns": "Caterham, Edenbridge, Redhill"
+},
+"rowes-flashe-lake-winkworth-winkworth-flyfishers-godalming-as": {
+"id": 827,
+"lat": 51.16129,
+"lon": -0.57816,
+"towns": "Godalming, Guildford, Witley"
+},
+"tillingbourne-farm-trout-fishing": {
+"id": 828,
+"lat": 51.21686,
+"lon": -0.43728,
+"towns": "Guildford, Leatherhead, East Horsley"
+},
+"the-mere-fly-fishing-halliford-mere": {
+"id": 829,
+"lat": 51.39033,
+"lon": -0.46096,
+"towns": "Weybridge, Sunbury-on-Thames, Walton-on-Thames"
+},
+"avon-springs-fishing-lakes": {
+"id": 830,
+"lat": 51.20065,
+"lon": -1.77052,
+"towns": "Bulford, Amesbury, Tidworth"
+},
+"manningford-trout-fishery": {
+"id": 831,
+"lat": 51.31884,
+"lon": -1.81191,
+"towns": "Marlborough"
+},
+"mill-farm-trout-lakes": {
+"id": 832,
+"lat": 51.30912,
+"lon": -2.02649,
+"towns": "Devizes, Trowbridge, Melksham"
+},
+"chalk-springs-trout-fishery": {
+"id": 833,
+"lat": 50.85886,
+"lon": -0.56975,
+"towns": "Littlehampton, Barnham, Yapton"
+},
+"duncton-mill-trout-fishery": {
+"id": 834,
+"lat": 50.9414,
+"lon": -0.62879,
+"towns": "Midhurst, Barnham, Westergate"
+},
+"brick-farm-lakes-trout-fishery": {
+"id": 835,
+"lat": 50.88687,
+"lon": 0.33632,
+"towns": "Hailsham, Bexhill-on-Sea, Battle"
+},
+"bewl-water-trout-fishery": {
+"id": 836,
+"lat": 51.08209,
+"lon": 0.39348,
+"towns": "Royal Tunbridge Wells, Pembury, Paddock Wood"
+},
+"chalybeate-springs-trout-fishery": {
+"id": 837,
+"lat": 51.08308,
+"lon": 0.23054,
+"towns": "Royal Tunbridge Wells, Crowborough, Tonbridge"
+},
+"spring-hill-trout-waters": {
+"id": 838,
+"lat": 51.14974,
+"lon": 0.34869,
+"towns": "Royal Tunbridge Wells, Paddock Wood, Tonbridge"
+},
+"hanningfield-reservoir-trout-fishery-waterside-parks": {
+"id": 839,
+"lat": 51.64908,
+"lon": 0.51253,
+"towns": "Wickford, Basildon, Billericay"
+},
+"norton-fishery": {
+"id": 840,
+"lat": 51.66642,
+"lon": 0.1461,
+"towns": "Romford, Chingford, Harlow"
+},
+"thornwood-springs-trout-fishery": {
+"id": 841,
+"lat": 51.72098,
+"lon": 0.12714,
+"towns": "Epping, Harlow, Cheshunt"
+},
+"essex-fly-fishers-club-leez-lakes": {
+"id": 842,
+"lat": 51.83867,
+"lon": 0.48364,
+"towns": "Braintree, Chelmsford, Witham"
+},
+"draycote-water-trout-fishery": {
+"id": 843,
+"lat": 52.3252,
+"lon": -1.32513,
+"towns": "Brandon, Southam"
+},
+"broad-oak-trout-lakes": {
+"id": 844,
+"lat": 52.07086,
+"lon": -2.27205,
+"towns": "Great Malvern, Tewkesbury, Ledbury"
+},
+"blithfield-reservoir-blithfield-anglers": {
+"id": 845,
+"lat": 52.81403,
+"lon": -1.91342,
+"towns": "Rugeley, Uttoxeter"
+},
+"grafham-water-trout-fishery": {
+"id": 846,
+"lat": 52.29768,
+"lon": -0.28913,
+"towns": "Huntingdon, Saint Neots, Godmanchester"
+},
+"pitsford-water-trout-fishery": {
+"id": 847,
+"lat": 52.32216,
+"lon": -0.86965,
+"towns": "Brixworth, Northampton, Wellingborough"
+},
+"rutland-water-trout-fishery": {
+"id": 848,
+"lat": 52.65442,
+"lon": -0.6555,
+"towns": "Stamford"
+},
+"elinor-trout-fishery": {
+"id": 849,
+"lat": 52.42137,
+"lon": -0.52014,
+"towns": "Thrapston, Oundle, Raunds"
+},
+"cleatham-trout-fishery": {
+"id": 850,
+"lat": 53.49344,
+"lon": -0.62493,
+"towns": "Scunthorpe, Brigg"
+},
+"otby-trout-lake": {
+"id": 851,
+"lat": 53.42662,
+"lon": -0.28754,
+"towns": ""
+},
+"withern-mill-trout-farm": {
+"id": 852,
+"lat": 53.31668,
+"lon": 0.13977,
+"towns": "Mablethorpe, Burwell, Louth"
+},
+"norfolk-suffolk-flyfishers-east-tuddenham-lakes": {
+"id": 853,
+"lat": 52.6589,
+"lon": 1.07162,
+"towns": "East Dereham, Bowthorpe, Hethersett"
+},
+"kilnsey-park-fly-fishing-lakes": {
+"id": 854,
+"lat": 54.1058,
+"lon": -2.04057,
+"towns": ""
+},
+"chew-valley-lake-trout-fishery": {
+"id": 855,
+"lat": 51.34359,
+"lon": -2.62498,
+"towns": "Bristol, Keynsham, Midsomer Norton"
+},
+"blagdon-lake-trout-fishery": {
+"id": 856,
+"lat": 51.33376,
+"lon": -2.69668,
+"towns": "Nailsea, Cheddar, Yatton"
+},
+"wimbleball-fly-fishery": {
+"id": 857,
+"lat": 51.06482,
+"lon": -3.47537,
+"towns": ""
+},
+"drift-fly-fishing-club-drift-reservoir": {
+"id": 858,
+"lat": 50.1023,
+"lon": -5.58372,
+"towns": ""
+},
+"tavistock-trout-fishery": {
+"id": 859,
+"lat": 50.56251,
+"lon": -4.12855,
+"towns": ""
+},
+"hatchlands-trout-farm": {
+"id": 860,
+"lat": 50.4316,
+"lon": -3.78823,
+"towns": "Totnes, Ivybridge"
+},
+"hollies-trout-farm": {
+"id": 861,
+"lat": 50.86681,
+"lon": -3.25554,
+"towns": "Honiton, Cullompton"
+},
+"flowers-farm-trout-lakes": {
+"id": 862,
+"lat": 50.83817,
+"lon": -2.5256,
+"towns": "Sherborne"
+},
+"wessex-fly-fishing-trout-lakes-tolpuddle": {
+"id": 863,
+"lat": 50.74491,
+"lon": -2.29618,
+"towns": "Dorchester"
+},
+"exe-valley-fly-fishing": {
+"id": 864,
+"lat": 51.0102,
+"lon": -3.52738,
+"towns": "Tiverton"
+},
+"bigwell-fly-fishery": {
+"id": 865,
+"lat": 51.7841,
+"lon": -2.6699,
+"towns": "Coleford, Monmouth, Cinderford"
+},
+"witcombe-waters-trout-fishery": {
+"id": 866,
+"lat": 51.83562,
+"lon": -2.13691,
+"towns": "Gloucester, Cheltenham, Churchdown"
+},
+"kingfisher-trout-lake": {
+"id": 867,
+"lat": 52.19026,
+"lon": -2.55346,
+"towns": ""
+},
+"ellerdine-lakes-trout-fishery": {
+"id": 868,
+"lat": 52.78343,
+"lon": -2.58188,
+"towns": "Wellington, Hadley, Wem"
+},
+"blencarn-lake-fly-fishing": {
+"id": 869,
+"lat": 54.67527,
+"lon": -2.56301,
+"towns": "Penrith"
+},
+"esthwaite-water-trout-fishery": {
+"id": 870,
+"lat": 54.35452,
+"lon": -2.99033,
+"towns": "Windermere"
+},
+"new-mills-trout-fishing-park": {
+"id": 871,
+"lat": 54.9484,
+"lon": -2.70501,
+"towns": ""
+},
+"crummock-water-national-trust": {
+"id": 872,
+"lat": 54.58331,
+"lon": -3.32184,
+"towns": "Cockermouth"
+},
+"loweswater-national-trust": {
+"id": 873,
+"lat": 54.58314,
+"lon": -3.35608,
+"towns": "Cockermouth, Cleator Moor"
+},
+"cogra-moss-trout-fishery-cockermouth-aa": {
+"id": 874,
+"lat": 54.56305,
+"lon": -3.40033,
+"towns": "Whitehaven, Cleator Moor, Workington"
+},
+"poaka-beck-reservoir-barrow-aa": {
+"id": 875,
+"lat": 54.19517,
+"lon": -3.16197,
+"towns": "Ulverston, Dalton in Furness, Barrow in Furness"
+},
+"derwent-reservoir-waterside-parks": {
+"id": 876,
+"lat": 54.85615,
+"lon": -1.95236,
+"towns": ""
+},
+"grassholme-reservoir-waterside-parks": {
+"id": 877,
+"lat": 54.59522,
+"lon": -2.08771,
+"towns": "Barnard Castle"
+},
+"balderhead-reservoir-waterside-parks": {
+"id": 878,
+"lat": 54.56564,
+"lon": -2.11691,
+"towns": ""
+},
+"cow-green-reservoir-waterside-parks": {
+"id": 879,
+"lat": 54.68631,
+"lon": -2.27388,
+"towns": ""
+},
+"fontburn-reservoir-waterside-parks": {
+"id": 880,
+"lat": 55.23921,
+"lon": -1.92299,
+"towns": ""
+},
+"kielder-water-waterside-parks": {
+"id": 881,
+"lat": 55.18316,
+"lon": -2.5346,
+"towns": ""
+},
+"west-house-trout-lakes": {
+"id": 882,
+"lat": 54.59796,
+"lon": -1.42259,
+"towns": "Stockton-on-Tees, Middlesbrough, Billingham"
+},
+"chatton-trout-fishery": {
+"id": 883,
+"lat": 55.55114,
+"lon": -1.89572,
+"towns": ""
+},
+"langley-dam-fishery": {
+"id": 884,
+"lat": 54.94181,
+"lon": -2.27262,
+"towns": "Hexham"
+},
+"thrunton-long-crag-trout-fishery": {
+"id": 885,
+"lat": 55.38136,
+"lon": -1.85343,
+"towns": "Alnwick"
+},
+"sweethope-loughs": {
+"id": 886,
+"lat": 55.13503,
+"lon": -2.08593,
+"towns": ""
+},
+"hallington-reservoirs-westwater-fly-fishing-club": {
+"id": 887,
+"lat": 55.07884,
+"lon": -2.04903,
+"towns": "Hexham"
+},
+"coatenhill-reservoir-river-east-allen-avac": {
+"id": 888,
+"lat": 54.82732,
+"lon": -2.24082,
+"towns": ""
+},
+"kennington-park-lakes-kpac": {
+"id": 903,
+"lat": 51.50877,
+"lon": 0.24996,
+"towns": "South Ockendon, Purfleet-on-Thames, Grays"
+},
+"leacroft-pool-blackfords-pas": {
+"id": 904,
+"lat": 52.67686,
+"lon": -2.01905,
+"towns": "Great Wyrley, Norton Canes, Bloxwich"
+},
+"purple-badger-fishing-lakes-formerly-spring-grange-fisheries": {
+"id": 905,
+"lat": 52.67222,
+"lon": -1.00617,
+"towns": "Leicester, Syston, Humberstone"
+},
+"clumber-park-lake-clumber-park-angling": {
+"id": 906,
+"lat": 53.26965,
+"lon": -1.06222,
+"towns": "Retford, Warsop, Boughton"
+},
+"edgbaston-reservoir-birmingham-city-council": {
+"id": 907,
+"lat": 52.478,
+"lon": -1.93411,
+"towns": "Birmingham, Smethwick, West Bromwich"
+},
+"andersons-lake-longstanton-cfpas": {
+"id": 908,
+"lat": 52.27919,
+"lon": 0.04707,
+"towns": "Cambridge, Histon, Cottenham"
+},
+"stanwick-lakes-fisheries": {
+"id": 909,
+"lat": 52.32948,
+"lon": -0.55728,
+"towns": "Raunds, Rushden, Irthlingborough"
+},
+"rackerhayes-complex-newton-abbot-fa": {
+"id": 910,
+"lat": 50.54093,
+"lon": -3.60215,
+"towns": "Newton Abbot, Torquay, Teignmouth"
+},
+"oakside-fishery": {
+"id": 911,
+"lat": 50.39251,
+"lon": -4.98387,
+"towns": ""
+},
+"river-blackwater-swallowfield-twyford-district-fc": {
+"id": 912,
+"lat": 51.36994,
+"lon": -0.93846,
+"towns": "Reading, Lower Earley, Wokingham"
+},
+"martins-lane-trout-lake-standlake-abingdon-oxford-aa": {
+"id": 913,
+"lat": 51.734,
+"lon": -1.42993,
+"towns": "Witney, Oxford, Abingdon"
+},
+"millets-farm-fly-fishing-club": {
+"id": 914,
+"lat": 51.67251,
+"lon": -1.38186,
+"towns": "Abingdon, Oxford, Grove"
+},
+"stowting-trout-lake": {
+"id": 915,
+"lat": 51.1327,
+"lon": 1.02934,
+"towns": "Ashford, Folkestone, Hythe"
+},
+"beaver-farm-fishery": {
+"id": 916,
+"lat": 51.15626,
+"lon": -0.05092,
+"towns": "East Grinstead, Crawley, Horley"
+},
+"south-lagoon-wyboston-luton-ac": {
+"id": 917,
+"lat": 52.20112,
+"lon": -0.29125,
+"towns": "Saint Neots, Eaton Socon, Sandy"
+},
+"river-ouse-wyboston-luton-ac": {
+"id": 918,
+"lat": 52.20112,
+"lon": -0.29125,
+"towns": "Saint Neots, Eaton Socon, Sandy"
+},
+"north-house-lake-wyboston-luton-ac": {
+"id": 919,
+"lat": 52.20112,
+"lon": -0.29125,
+"towns": "Saint Neots, Eaton Socon, Sandy"
+},
+"rowley-lake-pendle-burnley-daa": {
+"id": 920,
+"lat": 53.7934,
+"lon": -2.21057,
+"towns": "Nelson, Brierfield, Colne"
+},
+"sale-water-park-sale-water-park-angling-group": {
+"id": 921,
+"lat": 53.42875,
+"lon": -2.29334,
+"towns": "Stretford, Manchester, Urmston"
+},
+"budworth-mere-northwich-aa": {
+"id": 922,
+"lat": 53.28731,
+"lon": -2.51721,
+"towns": "Northwich, Warrington, Weaverham"
+},
+"pick-mere-northwich-aa": {
+"id": 923,
+"lat": 53.28986,
+"lon": -2.47873,
+"towns": "Northwich, Knutsford, Winsford"
+},
+"river-wey-navigations-national-trust": {
+"id": 924,
+"lat": 51.23354,
+"lon": -0.57575,
+"towns": "Burpham, Godalming, Woking"
+},
+"marchamley-pools": {
+"id": 933,
+"lat": 52.86195,
+"lon": -2.60163,
+"towns": "Market Drayton, Wem, Whitchurch"
+},
+"badshot-lea-big-pond-farnham-as": {
+"id": 934,
+"lat": 51.23241,
+"lon": -0.7645,
+"towns": "Aldershot, Farnborough, Fleet"
+},
+"badshot-lea-small-pond-farnham-as": {
+"id": 935,
+"lat": 51.23487,
+"lon": -0.758,
+"towns": "Farnham, Farnborough, Ash Vale"
+},
+"kings-pond-badshot-lea-farnham-as": {
+"id": 936,
+"lat": 51.23241,
+"lon": -0.7645,
+"towns": "Aldershot, Farnborough, Fleet"
+},
+"winchfield-court-farm-pond-farnham-as": {
+"id": 937,
+"lat": 51.28508,
+"lon": -0.91129,
+"towns": "Fleet, Hook, Basingstoke"
+},
+"mill-lane-yateley-farnham-as": {
+"id": 938,
+"lat": 51.34351,
+"lon": -0.82531,
+"towns": "Sandhurst, Crowthorne, Camberley"
+},
+"frensham-great-pond-farnham-as": {
+"id": 939,
+"lat": 51.1529,
+"lon": -0.798,
+"towns": "Bordon, Aldershot, Hindhead"
+},
+"stockbridge-pond-tilford-farnham-as": {
+"id": 940,
+"lat": 51.17668,
+"lon": -0.74775,
+"towns": "Farnham, Aldershot, Godalming"
+},
+"lodge-pond-alice-holt-farnham-as": {
+"id": 941,
+"lat": 51.16811,
+"lon": -0.8427,
+"towns": "Farnham, Bordon, Aldershot"
+},
+"tarn-pond-cutt-mill-farnham-as": {
+"id": 942,
+"lat": 51.20519,
+"lon": -0.69224,
+"towns": "Godalming, Aldershot, Guildford"
+},
+"warren-pond-farnham-as": {
+"id": 943,
+"lat": 51.20427,
+"lon": -0.70259,
+"towns": "Aldershot, Farnham, Godalming"
+},
+"wyke-farm-pond-farnham-as": {
+"id": 944,
+"lat": 51.24745,
+"lon": -0.69832,
+"towns": "Aldershot, Ash Vale, Farnborough"
+},
+"stillwater-front-lake-ash-vale-farnham-as": {
+"id": 945,
+"lat": 51.25879,
+"lon": -0.72341,
+"towns": "Aldershot, Farnborough, Farnham"
+},
+"stillwater-back-lake-ash-vale-farnham-as": {
+"id": 946,
+"lat": 51.25879,
+"lon": -0.72341,
+"towns": "Aldershot, Farnborough, Farnham"
+},
+"chiphall-lake-trout-fishery": {
+"id": 947,
+"lat": 50.90801,
+"lon": -1.1741,
+"towns": "Fareham, Waterlooville, Bishops Waltham"
+},
+"hordle-lakes": {
+"id": 948,
+"lat": 50.7607,
+"lon": -1.62512,
+"towns": "Barton on Sea, Lymington, Christchurch"
+},
+"limbrick-fishery": {
+"id": 949,
+"lat": 53.63568,
+"lon": -2.59837,
+"towns": "Adlington, Horwich, Coppull"
+},
+"willow-park-fishery": {
+"id": 950,
+"lat": 51.2502,
+"lon": -0.72736,
+"towns": "Aldershot, Ash Vale, Farnborough"
+},
+"mansbridge-reservoir-southampton-city-council": {
+"id": 951,
+"lat": 50.93961,
+"lon": -1.3657,
+"towns": "Eastleigh, Portswood, Bishopstoke"
+},
+"chiddingstone-castle-lake": {
+"id": 952,
+"lat": 51.18569,
+"lon": 0.14203,
+"towns": "Royal Tunbridge Wells, Tonbridge, Sevenoaks"
+},
+"stones-fishing-lakes": {
+"id": 953,
+"lat": 51.42837,
+"lon": 0.77429,
+"towns": "Southend-on-Sea, Sittingbourne"
+},
+"lodge-farm-fisheries": {
+"id": 954,
+"lat": 53.39402,
+"lon": -1.01641,
+"towns": "Bircotes, Retford, Worksop"
+},
+"carney-pools": {
+"id": 955,
+"lat": 52.78605,
+"lon": -1.96928,
+"towns": "Stafford, Cannock, Burntwood"
+},
+"pillaton-hall-farm-fishing-pools": {
+"id": 956,
+"lat": 52.71662,
+"lon": -2.08592,
+"towns": "Cannock, Stafford, Great Wyrley"
+},
+"hintlesham-fisheries": {
+"id": 957,
+"lat": 52.05165,
+"lon": 1.07127,
+"towns": "Kesgrave, Manningtree"
+},
+"mount-pleasant-farm-fishery": {
+"id": 958,
+"lat": 54.10918,
+"lon": -2.78046,
+"towns": "Bolton le Sands, Morecambe, Lancaster"
+},
+"thursland-hill-fisheries": {
+"id": 959,
+"lat": 53.98207,
+"lon": -2.8461,
+"towns": "Morecambe, Heysham, Fleetwood"
+},
+"shorne-country-park-lakes-twaps": {
+"id": 960,
+"lat": 51.40382,
+"lon": 0.41875,
+"towns": "Chatham, Gillingham, Rochester"
+},
+"inn-on-the-lake-twaps": {
+"id": 961,
+"lat": 51.40301,
+"lon": 0.40731,
+"towns": "Chatham, Gillingham, Grays"
+},
+"heron-pool-bold-newton-le-willows-aa": {
+"id": 962,
+"lat": 53.42166,
+"lon": -2.67335,
+"towns": "Great Sankey, Warrington, Haydock"
+},
+"mallard-pool-bold-newton-le-willows-aa": {
+"id": 963,
+"lat": 53.42166,
+"lon": -2.67335,
+"towns": "Great Sankey, Warrington, Haydock"
+},
+"teal-pool-bold-newton-le-willows-aa": {
+"id": 964,
+"lat": 53.42166,
+"lon": -2.67335,
+"towns": "Great Sankey, Warrington, Haydock"
+},
+"beech-pool-whitedoor-dam-newton-le-willows-aa": {
+"id": 965,
+"lat": 53.47444,
+"lon": -2.61171,
+"towns": "Golborne, Ashton in Makerfield, Wigan"
+},
+"oak-pool-whitedoor-dam-newton-le-willows-aa": {
+"id": 966,
+"lat": 53.47444,
+"lon": -2.61171,
+"towns": "Golborne, Ashton in Makerfield, Wigan"
+},
+"sankey-brook-newton-le-willows-aa": {
+"id": 967,
+"lat": 53.446,
+"lon": -2.63527,
+"towns": "St Helens, Warrington, Ashton in Makerfield"
+},
+"penkford-bridge-sankey-canal-newton-le-willows-aa": {
+"id": 968,
+"lat": 53.4505,
+"lon": -2.66018,
+"towns": "Haydock, St Helens, Ashton in Makerfield"
+},
+"vulcan-reservoir-newton-le-willows-aa": {
+"id": 969,
+"lat": 53.44446,
+"lon": -2.62799,
+"towns": "Warrington, St Helens, Golborne"
+},
+"yew-tree-reservoir-haydock-newton-le-willows-aa": {
+"id": 970,
+"lat": 53.47483,
+"lon": -2.64814,
+"towns": "Ashton in Makerfield, Garswood, St Helens"
+},
+"havannah-flash-newton-le-willows-aa": {
+"id": 971,
+"lat": 53.45173,
+"lon": -2.68262,
+"towns": "Haydock, Ashton in Makerfield, Warrington"
+},
+"clock-house-farm-bon-fleur-boxley-maidstone-victory-as": {
+"id": 972,
+"lat": 51.21498,
+"lon": 0.48573,
+"towns": "Paddock Wood, Staplehurst, Larkfield"
+},
+"crabtree-lake-civil-service-as": {
+"id": 973,
+"lat": 51.41586,
+"lon": -0.53422,
+"towns": "Thorpe, Staines, Chertsey"
+},
+"littleton-lake-ellis-water-civil-service-as": {
+"id": 974,
+"lat": 51.40242,
+"lon": -0.46534,
+"towns": "Sunbury-on-Thames, Ashford, Staines"
+},
+"park-lime-pits-walsall-council": {
+"id": 978,
+"lat": 52.59463,
+"lon": -1.95984,
+"towns": "Walsall, Aldridge, Bloxwich"
+},
+"walsall-arboretum-lake-walsall-council": {
+"id": 979,
+"lat": 52.59055,
+"lon": -1.97366,
+"towns": "Bloxwich, Aldridge, Willenhall"
+},
+"willenhall-memorial-park-walsall-council": {
+"id": 980,
+"lat": 52.58636,
+"lon": -2.06035,
+"towns": "Wednesfield, Wolverhampton, Walsall"
+},
+"reedswood-pool-walsall-council": {
+"id": 981,
+"lat": 52.59149,
+"lon": -2.00128,
+"towns": "Bloxwich, Willenhall, Wolverhampton"
+},
+"cricket-ground-pool-victoria-biddulph-as": {
+"id": 982,
+"lat": 53.10278,
+"lon": -2.18018,
+"towns": "Kidsgrove, Stoke-on-Trent, Congleton"
+},
+"whittle-dene-reservoirs-waterside-parks": {
+"id": 983,
+"lat": 55.00113,
+"lon": -1.87742,
+"towns": "Prudhoe, Newburn, Blaydon-on-Tyne"
+},
+"bolam-lake-country-park-northumberland-county-council": {
+"id": 984,
+"lat": 55.1293,
+"lon": -1.86922,
+"towns": "Morpeth, Ponteland"
+},
+"riverside-fishery-bawtry": {
+"id": 985,
+"lat": 53.41748,
+"lon": -1.02836,
+"towns": "Bircotes, Retford, Maltby"
+},
+"bennetts-lake-ddaps": {
+"id": 986,
+"lat": 51.19921,
+"lon": 0.24592,
+"towns": "Tonbridge, Royal Tunbridge Wells, Sevenoaks"
+},
+"danbury-country-park-essex-county-council": {
+"id": 987,
+"lat": 51.71275,
+"lon": 0.55627,
+"towns": "Chelmsford, Maldon, Wickford"
+},
+"weald-country-park-essex-county-council": {
+"id": 988,
+"lat": 51.62448,
+"lon": 0.26192,
+"towns": "Romford, Dagenham, Shenfield"
+},
+"henfold-lakes-meadow-bay": {
+"id": 989,
+"lat": 51.17788,
+"lon": -0.30178,
+"towns": "Crawley, Dorking, Redhill"
+},
+"proctors-park-river-soar-and-lakes": {
+"id": 990,
+"lat": 52.74972,
+"lon": -1.15283,
+"towns": "Quorndon, Loughborough, Mountsorrel"
+},
+"willow-lakes-fields": {
+"id": 991,
+"lat": 52.42561,
+"lon": -1.35117,
+"towns": "Coventry, Rugby, Brandon"
+},
+"a1-pits-south-muskham-fisheries": {
+"id": 992,
+"lat": 53.10706,
+"lon": -0.81851,
+"towns": "Newark on Trent, Southwell"
+},
+"jeagor-park-lakes": {
+"id": 993,
+"lat": 52.3709,
+"lon": 0.51416,
+"towns": "Mildenhall, Soham"
+},
+"frog-island-fishery-tillingbourne-farm": {
+"id": 994,
+"lat": 51.21686,
+"lon": -0.43728,
+"towns": "Guildford, Leatherhead, East Horsley"
+},
+"buscot-park-lake": {
+"id": 995,
+"lat": 51.66984,
+"lon": -1.6528,
+"towns": "Highworth, Carterton"
+},
+"adwell-estate-fly-fishing": {
+"id": 996,
+"lat": 51.69151,
+"lon": -0.99321,
+"towns": "Chinnor, Princes Risborough, Benson"
+},
+"woodfields-lake-buckingham-daa": {
+"id": 997,
+"lat": 51.9742,
+"lon": -1.05581,
+"towns": "Buckingham, Bicester, Brackley"
+},
+"cannon-hill-park-birmingham-city-council": {
+"id": 998,
+"lat": 52.45083,
+"lon": -1.89992,
+"towns": "Birmingham, Smethwick, Solihull"
+},
+"fox-hollies-park-birmingham-city-council": {
+"id": 999,
+"lat": 52.43718,
+"lon": -1.82999,
+"towns": "Birmingham, Solihull, Smethwick"
+},
+"manor-farm-park-birmingham-city-council": {
+"id": 1000,
+"lat": 52.42321,
+"lon": -1.95939,
+"towns": "Birmingham, Bartley Green, Halesowen"
+},
+"perry-park-birmingham-city-council": {
+"id": 1001,
+"lat": 52.53186,
+"lon": -1.91273,
+"towns": "Birmingham, West Bromwich, Walsall"
+},
+"pype-hayes-park-birmingham-city-council": {
+"id": 1002,
+"lat": 52.52343,
+"lon": -1.80698,
+"towns": "Castle Vale, Birmingham, Sutton Coldfield"
+},
+"shenley-fields-recreation-ground-birmingham-city-council": {
+"id": 1003,
+"lat": 52.43569,
+"lon": -1.95981,
+"towns": "Birmingham, Bartley Green, Halesowen"
+},
+"swanshurst-park-birmingham-city-council": {
+"id": 1004,
+"lat": 52.42965,
+"lon": -1.86454,
+"towns": "Birmingham, Solihull, Smethwick"
+},
+"trittiford-mill-pool-birmingham-city-council": {
+"id": 1005,
+"lat": 52.41523,
+"lon": -1.85637,
+"towns": "Birmingham, Solihull, Smethwick"
+},
+"rockford-lake-ringwood-daa": {
+"id": 1020,
+"lat": 50.87074,
+"lon": -1.77881,
+"towns": "Verwood, Fordingbridge, St Leonards"
+},
+"chaley-park-ponds-worplesdon-farnham-as": {
+"id": 1021,
+"lat": 51.26625,
+"lon": -0.6429,
+"towns": "Guildford, Woking, Farnborough"
+},
+"frensham-little-pond-farnham-as": {
+"id": 1022,
+"lat": 51.16978,
+"lon": -0.78508,
+"towns": "Farnham, Aldershot, Bordon"
+},
+"summer-pit-yateley-farnham-as": {
+"id": 1023,
+"lat": 51.34231,
+"lon": -0.8181,
+"towns": "Sandhurst, Crowthorne, Camberley"
+},
+"copse-lake-yateley-farnham-as": {
+"id": 1024,
+"lat": 51.34231,
+"lon": -0.8181,
+"towns": "Sandhurst, Crowthorne, Camberley"
+},
+"dairy-pond-yateley-farnham-as": {
+"id": 1025,
+"lat": 51.34677,
+"lon": -0.8226,
+"towns": "Sandhurst, Crowthorne, Camberley"
+},
+"horseshoe-lake-yateley-farnham-as": {
+"id": 1026,
+"lat": 51.34231,
+"lon": -0.8181,
+"towns": "Sandhurst, Crowthorne, Camberley"
+},
+"match-lake-yateley-farnham-as": {
+"id": 1027,
+"lat": 51.34231,
+"lon": -0.8181,
+"towns": "Sandhurst, Crowthorne, Camberley"
+},
+"nursery-lake-yateley-farnham-as": {
+"id": 1028,
+"lat": 51.34231,
+"lon": -0.8181,
+"towns": "Sandhurst, Crowthorne, Camberley"
+},
+"pumphouse-lake-yateley-farnham-as": {
+"id": 1029,
+"lat": 51.34231,
+"lon": -0.8181,
+"towns": "Sandhurst, Crowthorne, Camberley"
+},
+"south-lake-yateley-farnham-as": {
+"id": 1030,
+"lat": 51.34231,
+"lon": -0.8181,
+"towns": "Sandhurst, Crowthorne, Camberley"
+},
+"tree-lake-yateley-farnham-as": {
+"id": 1031,
+"lat": 51.34231,
+"lon": -0.8181,
+"towns": "Sandhurst, Crowthorne, Camberley"
+},
+"harrold-odell-country-park-lakes-bedford-borough-council": {
+"id": 1037,
+"lat": 52.20362,
+"lon": -0.59757,
+"towns": "Bedford, Rushden, Wellingborough"
+},
+"priory-country-park-lakes-bedford-borough-council": {
+"id": 1038,
+"lat": 52.12896,
+"lon": -0.43435,
+"towns": "Kempston, Kempston Hardwick, Sandy"
+},
+"eastville-park-lake-bristol-city-council": {
+"id": 1039,
+"lat": 51.47696,
+"lon": -2.55461,
+"towns": "Mangotsfield, Kingswood, Stoke Gifford"
+},
+"three-island-lake-mount-pleasant-farm": {
+"id": 1040,
+"lat": 51.91056,
+"lon": -0.76774,
+"towns": "Leighton Buzzard, Bletchley, Aylesbury"
+},
+"woburn-sands-lake-vauxhall-ac": {
+"id": 1041,
+"lat": 52.01601,
+"lon": -0.65901,
+"towns": "Milton Keynes, Bletchley, Water Eaton"
+},
+"fenland-fisheries": {
+"id": 1042,
+"lat": 52.36367,
+"lon": 0.04012,
+"towns": "Saint Ives, Chatteris, Cottenham"
+},
+"hinchingbrooke-country-park-main-lake-brampton-as": {
+"id": 1043,
+"lat": 52.32556,
+"lon": -0.20901,
+"towns": "Godmanchester, Saint Ives, Saint Neots"
+},
+"linford-fisheries-great-linford-lakes": {
+"id": 1044,
+"lat": 52.07711,
+"lon": -0.76649,
+"towns": "Newport Pagnell, Bletchley, Olney"
+},
+"waterside-fishery": {
+"id": 1045,
+"lat": 51.69249,
+"lon": -0.59613,
+"towns": "Amersham on the Hill, Amersham, High Wycombe"
+},
+"holloway-pond-marlow-ac": {
+"id": 1046,
+"lat": 51.59203,
+"lon": -0.63408,
+"towns": "High Wycombe, Slough, Gerrards Cross"
+},
+"westhorpe-lake-and-ski-lake-marlow-ac": {
+"id": 1047,
+"lat": 51.57567,
+"lon": -0.75432,
+"towns": "High Wycombe, Bourne End, Maidenhead"
+},
+"river-great-ouse-offord-offord-buckden-as": {
+"id": 1048,
+"lat": 52.28905,
+"lon": -0.2203,
+"towns": "Huntingdon, Godmanchester, Saint Neots"
+},
+"rookery-waters": {
+"id": 1049,
+"lat": 52.40363,
+"lon": -0.02695,
+"towns": "Saint Ives, Chatteris, Ramsey"
+},
+"farm-pond-clotton-tarporley-dac": {
+"id": 1050,
+"lat": 53.16469,
+"lon": -2.72112,
+"towns": "Chester, Helsby"
+},
+"heesoms-pool-barnton-frodsham-ac": {
+"id": 1051,
+"lat": 53.31872,
+"lon": -2.58189,
+"towns": "Warrington, Northwich, Great Sankey"
+},
+"high-legh-fisheries-warrington-aa": {
+"id": 1052,
+"lat": 53.33724,
+"lon": -2.50243,
+"towns": "Warrington, Lymm, Grappenhall"
+},
+"little-budworth-mill-pool-tarporley-dac": {
+"id": 1053,
+"lat": 53.18571,
+"lon": -2.60234,
+"towns": "Winsford, Northwich, Middlewich"
+},
+"moore-quarry-warrington-aa": {
+"id": 1054,
+"lat": 53.36265,
+"lon": -2.63384,
+"towns": "Warrington, Great Sankey, Widnes"
+},
+"rixton-clay-pits-warrington-aa": {
+"id": 1055,
+"lat": 53.41276,
+"lon": -2.47784,
+"towns": "Warrington, Lymm, Partington"
+},
+"sandiway-lakes-warrington-aa": {
+"id": 1056,
+"lat": 53.21576,
+"lon": -2.5947,
+"towns": "Northwich, Weaverham, Middlewich"
+},
+"river-fowey-liskeard-dac": {
+"id": 1057,
+"lat": 50.49071,
+"lon": -4.50628,
+"towns": ""
+},
+"river-lynher-liskeard-dac": {
+"id": 1058,
+"lat": 50.48127,
+"lon": -4.3324,
+"towns": "Saltash, Liskeard"
+},
+"river-derwent-keswick-keswick-anglers-association": {
+"id": 1059,
+"lat": 54.60373,
+"lon": -3.15709,
+"towns": ""
+},
+"river-greta-keswick-keswick-anglers-association": {
+"id": 1060,
+"lat": 54.61276,
+"lon": -3.08445,
+"towns": ""
+},
+"barlow-country-club": {
+"id": 1061,
+"lat": 53.27675,
+"lon": -1.49696,
+"towns": "Dronfield, Chesterfield, Sheffield"
+},
+"mainsforth-pond-ferryhill-district-ac": {
+"id": 1062,
+"lat": 54.6776,
+"lon": -1.51989,
+"towns": "Spennymoor, Newton Aycliffe, Durham"
+},
+"greencroft-pond-stanley-district-angling-club": {
+"id": 1063,
+"lat": 54.84995,
+"lon": -1.74196,
+"towns": "Annfield Plain, Consett, Chester-le-Street"
+},
+"edmondsley-pond-langley-park-aa": {
+"id": 1064,
+"lat": 54.83528,
+"lon": -1.63184,
+"towns": "Sacriston, Chester-le-Street, Stanley"
+},
+"boreham-mere-chelmsford-aa": {
+"id": 1065,
+"lat": 51.77383,
+"lon": 0.54784,
+"towns": "Chelmsford, Witham, Braintree"
+},
+"braxted-lakes-chelmsford-aa": {
+"id": 1066,
+"lat": 51.80238,
+"lon": 0.66289,
+"towns": "Witham, Tiptree, Maldon"
+},
+"rayne-lodge-fishery": {
+"id": 1069,
+"lat": 51.87808,
+"lon": 0.53215,
+"towns": "Witham, Halstead, Great Dunmow"
+},
+"the-willows-chelmsford-aa": {
+"id": 1070,
+"lat": 51.80312,
+"lon": 0.65806,
+"towns": "Witham, Tiptree, Maldon"
+},
+"big-little-carcass-bury-das": {
+"id": 1071,
+"lat": 53.61524,
+"lon": -2.33146,
+"towns": "Tottington, Ramsbottom, Bolton"
+},
+"cartwheel-lodge-bury-das": {
+"id": 1072,
+"lat": 53.61884,
+"lon": -2.33528,
+"towns": "Tottington, Ramsbottom, Bolton"
+},
+"croft-head-lower-townhouse-todmorden-as": {
+"id": 1073,
+"lat": 53.65241,
+"lon": -2.10062,
+"towns": "Wardle, Rochdale, Milnrow"
+},
+"field-lodge-bury-das": {
+"id": 1074,
+"lat": 53.61841,
+"lon": -2.33906,
+"towns": "Tottington, Ramsbottom, Bolton"
+},
+"hurst-ac-ponds": {
+"id": 1075,
+"lat": 53.49891,
+"lon": -2.0888,
+"towns": "Stalybridge, Oldham, Dukinfield"
+},
+"orrell-water-park-warrington-aa": {
+"id": 1076,
+"lat": 53.5265,
+"lon": -2.70571,
+"towns": "Wigan, Skelmersdale, St Helens"
+},
+"red-bridge-lodge-radcliffe-as": {
+"id": 1077,
+"lat": 53.58632,
+"lon": -2.37616,
+"towns": "Bolton, Little Lever, Bury"
+},
+"starmount-lodges-radcliffe-as": {
+"id": 1078,
+"lat": 53.57393,
+"lon": -2.36974,
+"towns": "Little Lever, Bolton, Farnworth"
+},
+"woodshaw-reservoir-warrington-aa": {
+"id": 1079,
+"lat": 53.5555,
+"lon": -2.59033,
+"towns": "Wigan, Hindley, Ince-in-Makerfield"
+},
+"ashmoor-lakes": {
+"id": 1080,
+"lat": 51.28145,
+"lon": -1.00896,
+"towns": "Basingstoke, Hook, Fleet"
+},
+"sutton-springs-testwood-trout-fishery": {
+"id": 1081,
+"lat": 51.19197,
+"lon": -1.38096,
+"towns": "Andover"
+},
+"tenterden-trout-waters": {
+"id": 1082,
+"lat": 51.0777,
+"lon": 0.67516,
+"towns": "Stone, Staplehurst"
+},
+"brian-crowhurst-ringstead-fishery-wdnac": {
+"id": 1083,
+"lat": 52.35884,
+"lon": -0.58218,
+"towns": "Raunds, Irthlingborough, Rushden"
+},
+"spinney-lakes-wdnac": {
+"id": 1084,
+"lat": 52.29527,
+"lon": -0.66264,
+"towns": "Rushden, Irthlingborough, Higham Ferrers"
+},
+"river-blyth-bedlington-blagdon-aa": {
+"id": 1085,
+"lat": 55.11668,
+"lon": -1.62768,
+"towns": "Cramlington, Blyth, Ashington"
+},
+"dorchester-lake-aoaa": {
+"id": 1086,
+"lat": 51.64999,
+"lon": -1.16295,
+"towns": "Didcot, Abingdon, Benson"
+},
+"river-cherwell-holywell-meadows-abingdon-oxford-anglers-alliance": {
+"id": 1087,
+"lat": 51.76005,
+"lon": -1.24624,
+"towns": "Cowley, Kidlington, Abingdon"
+},
+"river-evenlode-abingdon-oxford-anglers-alliance": {
+"id": 1088,
+"lat": 51.78853,
+"lon": -1.35235,
+"towns": "Oxford, Kidlington, Witney"
+},
+"river-thames-abingdon-oxford-anglers-alliance": {
+"id": 1089,
+"lat": 51.77505,
+"lon": -1.35413,
+"towns": "Oxford, Kidlington, Witney"
+},
+"century-ponds-keynsham-angling-association": {
+"id": 1090,
+"lat": 51.41392,
+"lon": -2.51808,
+"towns": "Bristol, Kingswood, Mangotsfield"
+},
+"sherwood-water-buss-creek-southwold-district-faps": {
+"id": 1091,
+"lat": 52.33445,
+"lon": 1.66448,
+"towns": "Halesworth"
+},
+"barnett-pond-shamley-green-as": {
+"id": 1092,
+"lat": 51.18642,
+"lon": -0.5365,
+"towns": "Guildford, Godalming, Cranleigh"
+},
+"river-calder-horbury-bridge-calder-grove-wakefield-ac": {
+"id": 1094,
+"lat": 53.65676,
+"lon": -1.57679,
+"towns": "Horbury, Ossett, Dewsbury"
+},
+"whitefriars-lake-south-cerney-angling-club": {
+"id": 1095,
+"lat": 51.6606,
+"lon": -1.93231,
+"towns": "Cirencester"
+},
+"aldington-maidstone-victory-as": {
+"id": 1096,
+"lat": 51.10369,
+"lon": 0.95279,
+"towns": "Ashford, Hythe"
+},
+"long-pits-dungeness-lydd-ac": {
+"id": 1097,
+"lat": 50.93286,
+"lon": 0.95794,
+"towns": "New Romney"
+},
+"harting-combe-petersfield-dac": {
+"id": 1098,
+"lat": 51.03615,
+"lon": -0.83862,
+"towns": "Liss, Liphook, Petersfield"
+},
+"oulton-mill-pool-tarporley-dac": {
+"id": 1099,
+"lat": 53.18256,
+"lon": -2.63167,
+"towns": "Winsford, Northwich, Weaverham"
+},
+"calder-hebble-navigation-horbury-wakefield-ac": {
+"id": 1101,
+"lat": 53.64969,
+"lon": -1.5422,
+"towns": "Wakefield, Ossett, Dewsbury"
+},
+"halstead-reservoir-halstead-hedingham-ac": {
+"id": 1102,
+"lat": 51.92855,
+"lon": 0.62992,
+"towns": "Braintree, Kelvedon"
+},
+"priory-park-lake-parks-angling-club": {
+"id": 1103,
+"lat": 51.55251,
+"lon": 0.70621,
+"towns": "Rochford, Hadleigh, Rayleigh"
+},
+"shoebury-park-lake-parks-angling-club": {
+"id": 1104,
+"lat": 51.53569,
+"lon": 0.7826,
+"towns": "Southend-on-Sea, Great Wakering, Rochford"
+},
+"connaught-water-epping-forest": {
+"id": 1105,
+"lat": 51.6385,
+"lon": 0.0272,
+"towns": "Buckhurst Hill, Woodford Green, Walthamstow"
+},
+"highams-park-lake-epping-forest": {
+"id": 1106,
+"lat": 51.6109,
+"lon": 0.01025,
+"towns": "Woodford Green, Chingford, Walthamstow"
+},
+"keston-ponds-bromley-council": {
+"id": 1107,
+"lat": 51.35909,
+"lon": 0.03661,
+"towns": "Hayes, Farnborough, West Wickham"
+},
+"limehouse-cut-crt-waterway-wanderers": {
+"id": 1108,
+"lat": 51.51652,
+"lon": -0.02173,
+"towns": "London, Stepney, Stratford"
+},
+"regents-canal-crt-waterway-wanderers": {
+"id": 1109,
+"lat": 51.54112,
+"lon": -0.1455,
+"towns": "Camden Town, Chalk Farm, London"
+},
+"waggoners-wells-lakes-grayshott-ac": {
+"id": 1110,
+"lat": 51.10205,
+"lon": -0.77282,
+"towns": "Hindhead, Haslemere, Liphook"
+},
+"brookfield-lake-cheshunt-north-reservoir-kings-arms-as": {
+"id": 1111,
+"lat": 51.71515,
+"lon": -0.04423,
+"towns": "Waltham Abbey, Waltham Cross, Enfield Town"
+},
+"kings-weir-fishery-river-lea-weir-pool": {
+"id": 1112,
+"lat": 51.72756,
+"lon": -0.01304,
+"towns": "Broxbourne, Cheshunt, Hoddesdon"
+},
+"river-lee-navigation-towpath-fishery-ware-ac-hertford-ac": {
+"id": 1113,
+"lat": 51.7435,
+"lon": -0.00226,
+"towns": "Hoddesdon, Cheshunt, Harlow"
+},
+"river-ribble-ribchester-ribchester-district-ac": {
+"id": 1114,
+"lat": 53.81136,
+"lon": -2.53072,
+"towns": "Blackburn, Preston, Longridge"
+},
+"river-wyre-st-michaels-aa": {
+"id": 1115,
+"lat": 53.86406,
+"lon": -2.81866,
+"towns": "Fylde, Garstang, Poulton-le-Fylde"
+},
+"bennion-pools-fishery": {
+"id": 1116,
+"lat": 52.676,
+"lon": -1.15749,
+"towns": "Anstey, Birstall, Belgrave"
+},
+"kegworth-zouch-loughborough-barrow-canals-loughborough-soar-as": {
+"id": 1117,
+"lat": 52.83648,
+"lon": -1.27131,
+"towns": "Long Eaton, Castle Donington, East Leake"
+},
+"dudley-canal-no-1-crt-waterway-wanderers": {
+"id": 1118,
+"lat": 52.47654,
+"lon": -2.12115,
+"towns": "Dudley, Stourbridge, Kingswinford"
+},
+"chichester-canal-petworth-bognor-ac": {
+"id": 1119,
+"lat": 50.80968,
+"lon": -0.79409,
+"towns": "Bognor Regis, Selsey, East Wittering"
+},
+"watermead-lake-aylesbury-angling": {
+"id": 1120,
+"lat": 51.83311,
+"lon": -0.80865,
+"towns": "Wendover, Tring, Princes Risborough"
+},
+"river-nene-oundle-barnwell-wellingborough-dnac": {
+"id": 1121,
+"lat": 52.47024,
+"lon": -0.47335,
+"towns": "Thrapston"
+},
+"river-thame-cuddesdon-mill-village-aa": {
+"id": 1122,
+"lat": 51.68441,
+"lon": -1.14225,
+"towns": "Oxford, Cowley, Abingdon"
+},
+"central-forest-park-lake": {
+"id": 1123,
+"lat": 53.03568,
+"lon": -2.17245,
+"towns": "Newcastle under Lyme, Basford, Stoke-on-Trent, Tunstall"
+},
+"dorking-mill-pond-dorking-as": {
+"id": 1124,
+"lat": 51.23565,
+"lon": -0.32943,
+"towns": "Leatherhead, Great Bookham, Fetcham"
+},
+"hydes-road-pool-sandwell-council": {
+"id": 1125,
+"lat": 52.54755,
+"lon": -2.00912,
+"towns": "West Bromwich, Walsall, Birmingham"
+},
+"west-smethwick-park-sandwell-council": {
+"id": 1126,
+"lat": 52.49659,
+"lon": -1.99378,
+"towns": "West Bromwich, Oldbury, Birmingham"
+},
+"westmorland-park-bracknell-herons-ac": {
+"id": 1127,
+"lat": 51.43061,
+"lon": -0.7282,
+"towns": "Ascot, Wokingham, Slough"
+},
+"barns-lane-pool-walsall-council": {
+"id": 1128,
+"lat": 52.61297,
+"lon": -1.94836,
+"towns": "Aldridge, Pelsall, Brownhills"
+},
+"smithpool-lake-fenton-stone-private-ac": {
+"id": 1129,
+"lat": 52.99603,
+"lon": -2.16786,
+"towns": "Stoke-on-Trent, Longton, Newcastle under Lyme"
+},
+"ardleigh-reservoir-anglian-water": {
+"id": 1130,
+"lat": 51.92343,
+"lon": 0.95944,
+"towns": "Wivenhoe, Manningtree"
+},
+"derwentwater-keswick-aa": {
+"id": 1131,
+"lat": 54.59461,
+"lon": -3.1408,
+"towns": ""
+},
+"ullswater-free-fishing-lake-district-npa": {
+"id": 1132,
+"lat": 54.57513,
+"lon": -2.88746,
+"towns": ""
+},
+"coniston-water-free-fishing-lake-district-npa": {
+"id": 1133,
+"lat": 54.36454,
+"lon": -3.06736,
+"towns": "Windermere"
+},
+"bassenthwaite-lake-lake-district-npa-permit": {
+"id": 1134,
+"lat": 54.6662,
+"lon": -3.23674,
+"towns": "Cockermouth"
+},
+"adlestrop-lake-moreton-ac": {
+"id": 1135,
+"lat": 51.93731,
+"lon": -1.65536,
+"towns": "Chipping Norton"
+},
+"ladygrove-lakes-didcot-town-council": {
+"id": 1136,
+"lat": 51.616,
+"lon": -1.23693,
+"towns": "Abingdon, Wallingford, Benson"
+},
+"basingstoke-canal-basingstoke-canal-authority": {
+"id": 1137,
+"lat": 51.30507,
+"lon": -0.64405,
+"towns": "Knaphill, Farnborough, Guildford"
+},
+"burton-mill-pond-sussex-piscatorial-society": {
+"id": 1138,
+"lat": 50.95063,
+"lon": -0.61092,
+"towns": "Midhurst, Storrington"
+},
+"wake-valley-pond-epping-forest": {
+"id": 1139,
+"lat": 51.66967,
+"lon": 0.05311,
+"towns": "Chingford, Waltham Abbey, Enfield Town"
+},
+"heath-pond-petersfield-petersfield-town-council": {
+"id": 1140,
+"lat": 51.00003,
+"lon": -0.92879,
+"towns": "Liss, Liphook"
+},
+"hatfield-forest-lake-national-trust": {
+"id": 1141,
+"lat": 51.8569,
+"lon": 0.23571,
+"towns": "Bishops Stortford, Harlow, Stansted Mountfitchet"
+},
+"straits-mill-lakes-billericay-dac": {
+"id": 1142,
+"lat": 51.88691,
+"lon": 0.56118,
+"towns": "Halstead, Witham, Kelvedon"
+},
+"upshers-lake-colchester-aps": {
+"id": 1143,
+"lat": 51.8434,
+"lon": 0.96326,
+"towns": "Wivenhoe, Colchester, Brightlingsea"
+},
+"olivers-lake-colchester-aps": {
+"id": 1144,
+"lat": 51.77896,
+"lon": 0.64007,
+"towns": "Maldon, Chelmsford, Braintree"
+},
+"jeans-pond-braybrooke-braybrooke-community-nature-fishing-club": {
+"id": 1146,
+"lat": 51.42439,
+"lon": -0.75091,
+"towns": "Wokingham, Ascot, Crowthorne"
+},
+"biddulph-grange-country-park-lake": {
+"id": 1147,
+"lat": 53.12902,
+"lon": -2.15216,
+"towns": "Congleton, Kidsgrove, Leek"
+},
+"layer-pit-colchester-aps": {
+"id": 1148,
+"lat": 51.84021,
+"lon": 0.85496,
+"towns": "Colchester, Wivenhoe, Tiptree"
+},
+"hoddlesden-reservoir-darwen-loyal-ac": {
+"id": 1149,
+"lat": 53.70039,
+"lon": -2.43166,
+"towns": "Darwen, Blackburn, Accrington"
+},
+"frobury-farm-fishery": {
+"id": 1150,
+"lat": 51.33309,
+"lon": -1.26658,
+"towns": "Thatcham, Newbury, Tadley"
+},
+"seabrooks-reservoir-kdaa": {
+"id": 1151,
+"lat": 51.8217,
+"lon": 0.49606,
+"towns": "Braintree, Chelmsford, Witham"
+},
+"bourton-lake-moreton-ac": {
+"id": 1152,
+"lat": 51.87886,
+"lon": -1.74173,
+"towns": ""
+},
+"campanile-lake-dartford-twaps": {
+"id": 1153,
+"lat": 51.45665,
+"lon": 0.25722,
+"towns": "Stone, Greenhithe, Grays"
+},
+"grove-volley-pond-wantage-grove-ac": {
+"id": 1154,
+"lat": 51.62026,
+"lon": -1.40801,
+"towns": "Wantage, Abingdon, Didcot"
+},
+"beechdale-pool-walsall-council": {
+"id": 1155,
+"lat": 52.60619,
+"lon": -2.01698,
+"towns": "Bloxwich, Willenhall, Wolverhampton"
+},
+"eddison-pond-newton-abbot-fa": {
+"id": 1167,
+"lat": 50.55787,
+"lon": -3.60828,
+"towns": "Newton Abbot, Torquay, Teignmouth"
+},
+"bradley-pond-newton-abbot-fa": {
+"id": 1168,
+"lat": 50.58937,
+"lon": -3.65753,
+"towns": "Newton Abbot, Kingsteignton, Teignmouth"
+},
+"wapperwell-newton-abbot-fa": {
+"id": 1169,
+"lat": 50.59144,
+"lon": -3.5801,
+"towns": "Kingsteignton, Newton Abbot, Teignmouth"
+},
+"mythe-pool-birmingham-anglers-association": {
+"id": 1171,
+"lat": 52.01221,
+"lon": -2.17847,
+"towns": "Bishops Cleeve"
+},
+"perry-street-pond-chard-angling-club": {
+"id": 1172,
+"lat": 50.84004,
+"lon": -2.94509,
+"towns": "Axminster, Ilminster, Crewkerne"
+},
+"belmont-pool-hereford-district-aa": {
+"id": 1174,
+"lat": 52.03877,
+"lon": -2.74637,
+"towns": ""
+},
+"filham-lake-plymouth-district-coarse-angling-club": {
+"id": 1176,
+"lat": 50.3835,
+"lon": -3.91241,
+"towns": "Plympton"
+},
+"st-germans-lakes-plymouth-district-coarse-angling-club": {
+"id": 1177,
+"lat": 50.39736,
+"lon": -4.30974,
+"towns": "Plymouth, Saltash, Torpoint"
+},
+"the-tilery-ferryhill-district-ac": {
+"id": 1179,
+"lat": 54.64643,
+"lon": -1.49483,
+"towns": "Newton Aycliffe, Ferryhill, Spennymoor"
+},
+"tursdale-pond-langley-park-aa": {
+"id": 1181,
+"lat": 54.71238,
+"lon": -1.51915,
+"towns": "Spennymoor, Durham, Brandon"
+},
+"markeaton-park-lake-mill-dam-earl-of-harrington-ac": {
+"id": 1183,
+"lat": 52.9311,
+"lon": -1.50184,
+"towns": "Chaddesden, Oakwood, Sinfin"
+},
+"alvaston-park-lake-earl-of-harrington-ac": {
+"id": 1184,
+"lat": 52.90737,
+"lon": -1.43954,
+"towns": "Chaddesden, Oakwood, Sinfin"
+},
+"heatherton-pond-earl-of-harrington-ac": {
+"id": 1185,
+"lat": 52.89033,
+"lon": -1.52006,
+"towns": "Sinfin, Burton upon Trent, Chaddesden"
+},
+"pathfields-newton-abbot-fa": {
+"id": 1186,
+"lat": 50.62275,
+"lon": -3.46481,
+"towns": "Exmouth, Dawlish, Exeter"
+},
+"castle-dandy-wide-waters-telford-aa": {
+"id": 1188,
+"lat": 52.64984,
+"lon": -2.46537,
+"towns": "Broseley, Hadley, Wellington"
+},
+"blue-pool-randlay-pool-telford-aa": {
+"id": 1189,
+"lat": 52.66811,
+"lon": -2.43963,
+"towns": "Oakengates, Hadley, Wellington"
+},
+"tee-lake-dothill-pool-telford-aa": {
+"id": 1190,
+"lat": 52.71306,
+"lon": -2.53083,
+"towns": "Wellington, Hadley, Oakengates"
+},
+"holmer-lake-telford-aa": {
+"id": 1191,
+"lat": 52.65005,
+"lon": -2.43148,
+"towns": "Shifnal, Oakengates, Ryton"
+},
+"horsehay-pool-telford-aa": {
+"id": 1192,
+"lat": 52.66336,
+"lon": -2.48336,
+"towns": "Hadley, Wellington, Oakengates"
+},
+"little-apley-pool-telford-aa": {
+"id": 1193,
+"lat": 52.7081,
+"lon": -2.51683,
+"towns": "Wellington, Hadley, Oakengates"
+},
+"mad-brook-pools-telford-aa": {
+"id": 1194,
+"lat": 52.65744,
+"lon": -2.43805,
+"towns": "Oakengates, Hadley, Shifnal"
+},
+"middle-pool-telford-aa": {
+"id": 1195,
+"lat": 52.70355,
+"lon": -2.462,
+"towns": "Oakengates, Hadley, Wellington"
+},
+"priorslee-flash-telford-aa": {
+"id": 1196,
+"lat": 52.68881,
+"lon": -2.42896,
+"towns": "Oakengates, Hadley, Wellington"
+},
+"trench-pool-telford-aa": {
+"id": 1197,
+"lat": 52.70921,
+"lon": -2.46512,
+"towns": "Hadley, Oakengates, Wellington"
+},
+"churn-clough-reservoir-colne-water-ac": {
+"id": 1205,
+"lat": 53.84025,
+"lon": -2.32736,
+"towns": "Burnley, Padiham, Clitheroe"
+},
+"colne-water-colne-water-ac": {
+"id": 1206,
+"lat": 53.85952,
+"lon": -2.13806,
+"towns": "Nelson, Burnley, Barrowford"
+},
+"kennick-reservoir-south-west-lakes-trust": {
+"id": 1207,
+"lat": 50.64376,
+"lon": -3.69401,
+"towns": ""
+},
+"siblyback-lake-south-west-lakes-trust": {
+"id": 1208,
+"lat": 50.51029,
+"lon": -4.48824,
+"towns": "Callington"
+},
+"stithians-lake-south-west-lakes-trust": {
+"id": 1209,
+"lat": 50.18415,
+"lon": -5.19559,
+"towns": "Camborne, Falmouth, Penryn"
+},
+"burrator-reservoir-south-west-lakes-trust": {
+"id": 1210,
+"lat": 50.49869,
+"lon": -4.04324,
+"towns": "Tavistock, Plympton"
+},
+"colliford-lake-south-west-lakes-trust": {
+"id": 1211,
+"lat": 50.52925,
+"lon": -4.59186,
+"towns": "Liskeard"
+},
+"fernworthy-reservoir-south-west-lakes-trust": {
+"id": 1212,
+"lat": 50.63941,
+"lon": -3.88327,
+"towns": ""
+},
+"roadford-lake-south-west-lakes-trust": {
+"id": 1213,
+"lat": 50.70054,
+"lon": -4.2361,
+"towns": "Launceston"
+},
+"wistlandpound-reservoir-south-west-lakes-trust": {
+"id": 1214,
+"lat": 51.16394,
+"lon": -3.93797,
+"towns": ""
+},
+"sutton-bingham-reservoir-wessex-water": {
+"id": 1215,
+"lat": 50.89832,
+"lon": -2.64461,
+"towns": "Sherborne, Crewkerne"
+},
+"fewston-reservoir-yorkshire-water": {
+"id": 1216,
+"lat": 53.97901,
+"lon": -1.71661,
+"towns": "Harrogate, Otley, Ilkley"
+},
+"swinsty-reservoir-yorkshire-water": {
+"id": 1217,
+"lat": 53.97913,
+"lon": -1.7067,
+"towns": "Harrogate, Otley, Yeadon"
+},
+"thruscross-reservoir-yorkshire-water": {
+"id": 1218,
+"lat": 54.01228,
+"lon": -1.7667,
+"towns": "Ilkley, Otley, Burley in Wharfedale"
+},
+"barrow-tanks-bristol-water": {
+"id": 1219,
+"lat": 51.4019,
+"lon": -2.66826,
+"towns": "Bristol, Long Ashton, Nailsea"
+},
+"stocks-reservoir-prince-albert-as": {
+"id": 1220,
+"lat": 53.9931,
+"lon": -2.43,
+"towns": ""
+},
+"embsay-reservoir-skipton-aa": {
+"id": 1221,
+"lat": 53.98569,
+"lon": -2.0032,
+"towns": "Skipton, Cross Hills, Silsden"
+},
+"llyn-tecwyn-isaf-artro-talsarnau-aa": {
+"id": 1227,
+"lat": 52.9129,
+"lon": -4.0394,
+"towns": ""
+},
+"bron-eifion-fishing-lakes": {
+"id": 1228,
+"lat": 52.92849,
+"lon": -4.24999,
+"towns": ""
+},
+"trap-pool-buckley-aa": {
+"id": 1229,
+"lat": 53.17587,
+"lon": -3.08017,
+"towns": "Deeside, Hawarden, Mold"
+},
+"cefn-mably-lakes": {
+"id": 1230,
+"lat": 51.55745,
+"lon": -3.11397,
+"towns": "Cardiff, Newport, Risca"
+},
+"cray-reservoir-cnewr-estate": {
+"id": 1231,
+"lat": 51.88115,
+"lon": -3.62386,
+"towns": ""
+},
+"llwyn-on-reservoir": {
+"id": 1232,
+"lat": 51.79923,
+"lon": -3.44237,
+"towns": "Aberdare, Hirwaun, Abercanaid"
+},
+"llyn-carfan-fishery-pembrokeshire-coarse-fishery": {
+"id": 1233,
+"lat": 51.79698,
+"lon": -4.64462,
+"towns": ""
+},
+"nine-oaks-fishery": {
+"id": 1234,
+"lat": 52.19745,
+"lon": -4.2652,
+"towns": ""
+},
+"parc-bryn-bach-lake": {
+"id": 1235,
+"lat": 51.78238,
+"lon": -3.26431,
+"towns": "Ebbw Vale, Rhymney, Brynmawr"
+},
+"llyn-trawsfynydd-prysor-aa": {
+"id": 1236,
+"lat": 52.92499,
+"lon": -3.94937,
+"towns": ""
+},
+"redhill-fishery": {
+"id": 1237,
+"lat": 51.79968,
+"lon": -2.74408,
+"towns": "Coleford"
+},
+"spring-rock-fishery": {
+"id": 1238,
+"lat": 52.25689,
+"lon": -3.27979,
+"towns": "Llandrindod Wells"
+},
+"talybont-reservoir": {
+"id": 1239,
+"lat": 51.86388,
+"lon": -3.30779,
+"towns": "Ebbw Vale, Tredegar, Brynmawr"
+},
+"tan-y-mynydd-trout-fishery": {
+"id": 1240,
+"lat": 53.25713,
+"lon": -3.56997,
+"towns": "Rhyl, Colwyn Bay"
+},
+"usk-reservoir": {
+"id": 1241,
+"lat": 51.94522,
+"lon": -3.71252,
+"towns": ""
+},
+"llyn-coron-fly-fishery": {
+"id": 1242,
+"lat": 53.20181,
+"lon": -4.43046,
+"towns": "Caernarfon"
+},
+"bangour-trout-fishery": {
+"id": 1243,
+"lat": 55.92899,
+"lon": -3.58169,
+"towns": "Livingston, Bathgate, Linlithgow"
+},
+"lanark-loch-scottish-carp-group": {
+"id": 1244,
+"lat": 55.66738,
+"lon": -3.75403,
+"towns": "Carluke, Dalserf"
+},
+"loch-insch-fishery": {
+"id": 1245,
+"lat": 57.36503,
+"lon": -2.60008,
+"towns": ""
+},
+"magiscroft-fishery": {
+"id": 1246,
+"lat": 55.92387,
+"lon": -4.0025,
+"towns": "Airdrie, Coatbridge, Moodiesburn"
+},
+"logie-trout-fishery": {
+"id": 1247,
+"lat": 56.99178,
+"lon": -2.18885,
+"towns": "Portlethen"
+},
+"craigluscar-fishery": {
+"id": 1248,
+"lat": 56.0975,
+"lon": -3.50548,
+"towns": "Rosyth, Kelty, Cowdenbeath"
+},
+"dunlichity-trout-fishery": {
+"id": 1249,
+"lat": 57.36816,
+"lon": -4.22108,
+"towns": "Westhill"
+},
+"harperrig-reservoir-harperrig-fishery": {
+"id": 1250,
+"lat": 55.83144,
+"lon": -3.45561,
+"towns": "Livingston, Broxburn, Balerno"
+},
+"loganlea-fishery": {
+"id": 1251,
+"lat": 55.84648,
+"lon": -3.29153,
+"towns": "Balerno, Currie, Colinton"
+},
+"newmill-trout-fishery": {
+"id": 1252,
+"lat": 55.69209,
+"lon": -3.72381,
+"towns": "Carluke"
+},
+"parkley-fishery": {
+"id": 1253,
+"lat": 55.96726,
+"lon": -3.56941,
+"towns": "Livingston, Bo’ness, Broxburn"
+},
+"cameron-reservoir-st-andrews-angling-club": {
+"id": 1254,
+"lat": 56.2923,
+"lon": -2.84383,
+"towns": "Saint Andrews, Cupar"
+},
+"copeland-reservoir": {
+"id": 1255,
+"lat": 54.75231,
+"lon": -5.78197,
+"towns": "Bangor, Larne, Greenisland"
+},
+"dungonnell-reservoir": {
+"id": 1256,
+"lat": 54.9882,
+"lon": -6.13785,
+"towns": ""
+},
+"killylane-reservoir": {
+"id": 1257,
+"lat": 54.8175,
+"lon": -5.99669,
+"towns": "Ballyclare"
+},
+"lower-south-woodburn-reservoir": {
+"id": 1258,
+"lat": 54.733,
+"lon": -5.8628,
+"towns": "Greenisland, Newtownabbey, Jordanstown"
+},
+"middle-south-woodburn-reservoir": {
+"id": 1259,
+"lat": 54.73292,
+"lon": -5.87137,
+"towns": "Greenisland, Newtownabbey, Jordanstown"
+},
+"north-woodburn-reservoir": {
+"id": 1260,
+"lat": 54.75204,
+"lon": -5.87205,
+"towns": "Newtownabbey, Greenisland, Ballyclare"
+},
+"upper-south-woodburn-reservoir": {
+"id": 1261,
+"lat": 54.73006,
+"lon": -5.88488,
+"towns": "Greenisland, Newtownabbey, Jordanstown"
+},
+"carnagh-forest-lakes": {
+"id": 1262,
+"lat": 54.20476,
+"lon": -6.7324,
+"towns": ""
+},
+"clay-lake": {
+"id": 1263,
+"lat": 54.23334,
+"lon": -6.72542,
+"towns": ""
+},
+"stoneyford-reservoir": {
+"id": 1264,
+"lat": 54.5607,
+"lon": -6.12509,
+"towns": "Crumlin"
+},
+"binevenagh-lake": {
+"id": 1265,
+"lat": 55.1174,
+"lon": -6.92019,
+"towns": ""
+},
+"ballykeel-lough-erne": {
+"id": 1266,
+"lat": 54.44123,
+"lon": -5.95808,
+"towns": "Lisburn, Carryduff, Dromore"
+},
+"castlewellan-forest-lake": {
+"id": 1267,
+"lat": 54.26186,
+"lon": -5.95599,
+"towns": "Newcastle"
+},
+"cypress-pond": {
+"id": 1268,
+"lat": 54.2684,
+"lon": -5.96972,
+"towns": "Newcastle"
+},
+"hillsborough-lake": {
+"id": 1269,
+"lat": 54.45833,
+"lon": -6.08199,
+"towns": "Lisburn, Dromore"
+},
+"lough-brickland": {
+"id": 1270,
+"lat": 54.30772,
+"lon": -6.29666,
+"towns": ""
+},
+"lough-cowey": {
+"id": 1271,
+"lat": 54.41222,
+"lon": -5.54027,
+"towns": ""
+},
+"lough-island-reavy": {
+"id": 1272,
+"lat": 54.23917,
+"lon": -6.02726,
+"towns": "Newcastle"
+},
+"lough-money": {
+"id": 1273,
+"lat": 54.33357,
+"lon": -5.64469,
+"towns": ""
+},
+"spelga-reservoir": {
+"id": 1274,
+"lat": 54.17915,
+"lon": -6.06084,
+"towns": "Newcastle"
+},
+"corranny-lake": {
+"id": 1275,
+"lat": 54.24542,
+"lon": -7.26905,
+"towns": ""
+},
+"killyfole-lough": {
+"id": 1276,
+"lat": 54.22966,
+"lon": -7.28635,
+"towns": ""
+},
+"lough-achork": {
+"id": 1277,
+"lat": 54.4474,
+"lon": -7.93965,
+"towns": ""
+},
+"lough-corry": {
+"id": 1278,
+"lat": 54.27434,
+"lon": -7.28749,
+"towns": ""
+},
+"lough-erne-lower": {
+"id": 1279,
+"lat": 54.482,
+"lon": -7.81622,
+"towns": ""
+},
+"lough-erne-upper": {
+"id": 1280,
+"lat": 54.22228,
+"lon": -7.51202,
+"towns": ""
+},
+"lough-glencreawan": {
+"id": 1281,
+"lat": 54.45574,
+"lon": -7.9638,
+"towns": ""
+},
+"lough-keenaghan": {
+"id": 1282,
+"lat": 54.48864,
+"lon": -8.04052,
+"towns": ""
+},
+"lough-meenameen": {
+"id": 1283,
+"lat": 54.45054,
+"lon": -7.96085,
+"towns": ""
+},
+"mill-lough-bellanaleck": {
+"id": 1284,
+"lat": 54.29452,
+"lon": -7.62886,
+"towns": ""
+},
+"upper-lough-macnean": {
+"id": 1285,
+"lat": 54.30911,
+"lon": -7.92661,
+"towns": ""
+},
+"lough-bradan": {
+"id": 1286,
+"lat": 54.59492,
+"lon": -7.60526,
+"towns": ""
+},
+"lough-carrick": {
+"id": 1287,
+"lat": 54.43978,
+"lon": -6.88766,
+"towns": "Dungannon"
+},
+"lough-creeve": {
+"id": 1288,
+"lat": 54.40198,
+"lon": -6.86299,
+"towns": "Dungannon"
+},
+"lough-fea": {
+"id": 1289,
+"lat": 54.7209,
+"lon": -6.81507,
+"towns": ""
+},
+"lough-lee": {
+"id": 1290,
+"lat": 54.63261,
+"lon": -7.61005,
+"towns": ""
+},
+"lough-macronan": {
+"id": 1291,
+"lat": 54.42422,
+"lon": -6.83747,
+"towns": "Dungannon"
+},
+"tullygiven-lough": {
+"id": 1292,
+"lat": 54.41628,
+"lon": -6.80586,
+"towns": "Dungannon, Armagh"
+},
+"white-lough": {
+"id": 1293,
+"lat": 54.41567,
+"lon": -6.91757,
+"towns": ""
+},
+"lough-doo": {
+"id": 1294,
+"lat": 55.22222,
+"lon": -6.1568,
+"towns": ""
+},
+"lough-na-cranagh": {
+"id": 1295,
+"lat": 55.2186,
+"lon": -6.15107,
+"towns": ""
+},
+"gentle-owens-lake": {
+"id": 1296,
+"lat": 54.21172,
+"lon": -6.71636,
+"towns": ""
+},
+"seagahan-reservoir": {
+"id": 1297,
+"lat": 54.28023,
+"lon": -6.61908,
+"towns": ""
+},
+"dunalis-reservoir": {
+"id": 1298,
+"lat": 55.11787,
+"lon": -6.74097,
+"towns": "Portstewart, Portrush"
+},
+"boomers-reservoir": {
+"id": 1299,
+"lat": 54.53261,
+"lon": -6.06763,
+"towns": "Belfast, Castlereagh, Carryduff"
+},
+"church-road-reservoir-upper-holywood": {
+"id": 1300,
+"lat": 54.62263,
+"lon": -5.81652,
+"towns": "Belfast, Dundonald, Newtownabbey"
+},
+"llyn-eiddew-mawr-artro-talsarnau-aa": {
+"id": 1303,
+"lat": 52.8845,
+"lon": -4.0133,
+"towns": ""
+},
+"llyn-tecwyn-uchaf-artro-talsarnau-aa": {
+"id": 1304,
+"lat": 52.924,
+"lon": -4.0233,
+"towns": ""
+},
+"llyn-y-fedw-artro-talsarnau-aa": {
+"id": 1305,
+"lat": 52.8761,
+"lon": -4.0436,
+"towns": ""
+},
+"bala-lake-llyn-tegid": {
+"id": 1306,
+"lat": 52.89961,
+"lon": -3.6063,
+"towns": ""
+},
+"llyn-cwmprysor-bala-and-district-aa": {
+"id": 1307,
+"lat": 52.9304,
+"lon": -3.80337,
+"towns": ""
+},
+"beacons-reservoir": {
+"id": 1308,
+"lat": 51.85674,
+"lon": -3.47248,
+"towns": ""
+},
+"llyn-bychan": {
+"id": 1309,
+"lat": 53.11633,
+"lon": -3.86627,
+"towns": ""
+},
+"llyn-elsi": {
+"id": 1310,
+"lat": 53.08055,
+"lon": -3.81814,
+"towns": ""
+},
+"llyn-goddionduon": {
+"id": 1311,
+"lat": 53.11035,
+"lon": -3.86352,
+"towns": ""
+},
+"brymbo-angling-club": {
+"id": 1312,
+"lat": 53.07707,
+"lon": -3.06572,
+"towns": "Brymbo, Coedpoeth, Rhosllannerchrugog"
+},
+"llyn-conglog": {
+"id": 1313,
+"lat": 53.00681,
+"lon": -3.97717,
+"towns": ""
+},
+"llyn-cwm-corsiog": {
+"id": 1314,
+"lat": 53.00443,
+"lon": -3.99262,
+"towns": ""
+},
+"llyn-cwm-foel": {
+"id": 1315,
+"lat": 53.00257,
+"lon": -4.00497,
+"towns": ""
+},
+"llyn-cwmorthin": {
+"id": 1316,
+"lat": 52.99844,
+"lon": -3.97305,
+"towns": ""
+},
+"llyn-dubach-y-bont": {
+"id": 1317,
+"lat": 52.96436,
+"lon": -3.86898,
+"towns": ""
+},
+"llyn-dwr-oer": {
+"id": 1318,
+"lat": 52.99142,
+"lon": -3.9137,
+"towns": ""
+},
+"llyn-ffridd-y-bwlch": {
+"id": 1319,
+"lat": 53.01383,
+"lon": -3.94661,
+"towns": ""
+},
+"llynnoedd-gamallt": {
+"id": 1320,
+"lat": 52.98036,
+"lon": -3.86524,
+"towns": ""
+},
+"llyn-llagi": {
+"id": 1321,
+"lat": 53.01476,
+"lon": -4.01493,
+"towns": ""
+},
+"llyn-manod": {
+"id": 1322,
+"lat": 52.98635,
+"lon": -3.91194,
+"towns": ""
+},
+"llyn-morwynion": {
+"id": 1323,
+"lat": 52.96382,
+"lon": -3.88155,
+"towns": ""
+},
+"llyn-yr-adar": {
+"id": 1324,
+"lat": 53.01228,
+"lon": -4.00532,
+"towns": ""
+},
+"llynoedd-barlwyd": {
+"id": 1325,
+"lat": 53.01714,
+"lon": -3.92464,
+"towns": ""
+},
+"llyn-dubach": {
+"id": 1326,
+"lat": 52.99648,
+"lon": -3.90902,
+"towns": ""
+},
+"claerwen-reservoir": {
+"id": 1327,
+"lat": 52.26851,
+"lon": -3.6635,
+"towns": ""
+},
+"llyn-cynwch": {
+"id": 1328,
+"lat": 52.76984,
+"lon": -3.87316,
+"towns": ""
+},
+"garnffrwd-fishery": {
+"id": 1329,
+"lat": 51.80622,
+"lon": -4.16594,
+"towns": "Ammanford"
+},
+"glasfryn-parc": {
+"id": 1330,
+"lat": 52.9506,
+"lon": -4.38882,
+"towns": ""
+},
+"llyn-alarch": {
+"id": 1331,
+"lat": 52.14525,
+"lon": -3.42408,
+"towns": "Llandrindod Wells"
+},
+"gweryd-lakes": {
+"id": 1332,
+"lat": 53.08719,
+"lon": -3.23398,
+"towns": "Brymbo, Mold, Coedpoeth"
+},
+"pant-yr-eos-reservoir": {
+"id": 1333,
+"lat": 51.61788,
+"lon": -3.07565,
+"towns": "Newport, Cwmbran, Abercarn"
+},
+"pen-y-fan-pond": {
+"id": 1334,
+"lat": 51.69757,
+"lon": -3.16296,
+"towns": "Crumlin, Blackwood, Abertillery"
+},
+"lake-vyrnwy": {
+"id": 1335,
+"lat": 52.76628,
+"lon": -3.45426,
+"towns": ""
+},
+"lamby-park-lake": {
+"id": 1336,
+"lat": 51.499,
+"lon": -3.12861,
+"towns": "Penarth, Whitchurch, Rhiwbina"
+},
+"latchygors-trout-fishery": {
+"id": 1337,
+"lat": 51.84976,
+"lon": -4.66472,
+"towns": ""
+},
+"llanddulas-angling-club": {
+"id": 1338,
+"lat": 53.21504,
+"lon": -3.76557,
+"towns": "Colwyn Bay, Deganwy"
+},
+"llyn-clywedog-fishery-llanidloes-district-angling-association": {
+"id": 1339,
+"lat": 52.48179,
+"lon": -3.60643,
+"towns": ""
+},
+"llyn-bodgynydd": {
+"id": 1340,
+"lat": 53.11684,
+"lon": -3.85204,
+"towns": ""
+},
+"llyn-cowlyd": {
+"id": 1341,
+"lat": 53.14429,
+"lon": -3.90393,
+"towns": ""
+},
+"llyn-cwmystradllyn-pwllheli-district-angling-association": {
+"id": 1342,
+"lat": 52.97514,
+"lon": -4.14968,
+"towns": ""
+},
+"llyn-gynon": {
+"id": 1343,
+"lat": 52.26889,
+"lon": -3.76273,
+"towns": ""
+},
+"llyn-melynllyn-dolgarrog-fishing-club": {
+"id": 1344,
+"lat": 53.17208,
+"lon": -3.94394,
+"towns": ""
+},
+"llyn-y-gorlan": {
+"id": 1345,
+"lat": 52.28699,
+"lon": -3.78054,
+"towns": ""
+},
+"lower-lliw-reservoir-south-wales-fishing-society": {
+"id": 1346,
+"lat": 51.71427,
+"lon": -3.95404,
+"towns": "Swansea, Pontarddulais, Gorseinon"
+},
+"luxe-lakes": {
+"id": 1347,
+"lat": 51.85462,
+"lon": -4.18982,
+"towns": ""
+},
+"moel-y-garth-pools": {
+"id": 1348,
+"lat": 52.68793,
+"lon": -3.1707,
+"towns": ""
+},
+"moor-farm": {
+"id": 1349,
+"lat": 51.74974,
+"lon": -4.95893,
+"towns": "Haverfordwest, Milford Haven, Pembroke Dock"
+},
+"penderyn-reservoir": {
+"id": 1350,
+"lat": 51.75309,
+"lon": -3.53891,
+"towns": "Hirwaun, Aberdare, Glyn-neath"
+},
+"ystradfellte-reservoir": {
+"id": 1351,
+"lat": 51.84911,
+"lon": -3.52968,
+"towns": "Hirwaun, Glyn-neath"
+},
+"tynrhos-camping-and-fishing-new-bethlehem-coarse-fishery": {
+"id": 1352,
+"lat": 52.23239,
+"lon": -4.15968,
+"towns": ""
+},
+"newport-reservoirs-fly-fishing-association-ynys-y-fro-reservoirs": {
+"id": 1353,
+"lat": 51.59625,
+"lon": -3.03601,
+"towns": "Risca, Cwmbran, Caerleon"
+},
+"llyn-ffynnon-lloer": {
+"id": 1354,
+"lat": 53.13934,
+"lon": -4.00055,
+"towns": ""
+},
+"llyn-bochlwyd": {
+"id": 1355,
+"lat": 53.1139,
+"lon": -4.01154,
+"towns": ""
+},
+"llyn-ogwen": {
+"id": 1356,
+"lat": 53.12456,
+"lon": -4.00536,
+"towns": ""
+},
+"pant-y-llyn": {
+"id": 1357,
+"lat": 52.10932,
+"lon": -3.40516,
+"towns": ""
+},
+"pen-y-llan-fisheries": {
+"id": 1358,
+"lat": 53.02403,
+"lon": -2.96768,
+"towns": "Rhosllannerchrugog, Brymbo, Gresford"
+},
+"llyn-crud-y-gwynt": {
+"id": 1359,
+"lat": 53.15454,
+"lon": -3.40832,
+"towns": "Ruthin"
+},
+"roath-park-lake": {
+"id": 1360,
+"lat": 51.5092,
+"lon": -3.17487,
+"towns": "Whitchurch, Rhiwbina, Thornhill"
+},
+"south-wales-fishing-society": {
+"id": 1361,
+"lat": 51.6445,
+"lon": -3.92483,
+"towns": "Clydach, Briton Ferry, Neath"
+},
+"swansea-angling-club": {
+"id": 1362,
+"lat": 51.62174,
+"lon": -4.07744,
+"towns": "Swansea, Gorseinon, Llanelli"
+},
+"swiss-valley-angling-association-lower-swiss-valley-reservoir-lower-lliedi-reservoir": {
+"id": 1363,
+"lat": 51.70756,
+"lon": -4.14569,
+"towns": "Gorseinon, Pontarddulais, Burry Port"
+},
+"the-pluck-lake-south-wales-fishing-society": {
+"id": 1364,
+"lat": 51.6445,
+"lon": -3.92483,
+"towns": "Clydach, Briton Ferry, Neath"
+},
+"llyn-berwyn": {
+"id": 1365,
+"lat": 52.19646,
+"lon": -3.83963,
+"towns": ""
+},
+"llyn-egnant": {
+"id": 1366,
+"lat": 52.29036,
+"lon": -3.77192,
+"towns": ""
+},
+"llyn-hir": {
+"id": 1367,
+"lat": 52.29348,
+"lon": -3.77669,
+"towns": ""
+},
+"llyn-teifi": {
+"id": 1368,
+"lat": 52.29322,
+"lon": -3.78617,
+"towns": ""
+},
+"upper-rhondda-angling-association-llyn-fawr": {
+"id": 1369,
+"lat": 51.71967,
+"lon": -3.56858,
+"towns": "Hirwaun, Glyn-neath, Aberdare"
+},
+"llyn-clywedog-saron": {
+"id": 1370,
+"lat": 53.10533,
+"lon": -3.47938,
+"towns": "Ruthin"
+},
+"warren-mill-fishery": {
+"id": 1371,
+"lat": 51.47391,
+"lon": -3.3684,
+"towns": "Barry, Pontyclun, Llantrisant"
+},
+"the-mount-pool": {
+"id": 1372,
+"lat": 53.17356,
+"lon": -3.06841,
+"towns": "Hawarden, Deeside, Mold"
+},
+"lake-hill-fishery": {
+"id": 1373,
+"lat": 53.08389,
+"lon": -3.1704,
+"towns": "Brymbo, Buckley, Wrexham"
+},
+"castle-loch-fishery": {
+"id": 1374,
+"lat": 55.12033,
+"lon": -3.43068,
+"towns": "Dumfries, Locharbriggs"
+},
+"forbes-of-kingennie-fishing-pools": {
+"id": 1375,
+"lat": 56.51531,
+"lon": -2.84887,
+"towns": "Dundee, Carnoustie"
+},
+"glen-of-rothes-trout-fishery": {
+"id": 1376,
+"lat": 57.55511,
+"lon": -3.24101,
+"towns": ""
+},
+"harelaw-trout-fishery": {
+"id": 1377,
+"lat": 55.75309,
+"lon": -4.43444,
+"towns": "Paisley, Barrhead, Newton Mearns"
+},
+"lake-of-menteith-fisheries": {
+"id": 1378,
+"lat": 56.17539,
+"lon": -4.30312,
+"towns": ""
+},
+"loch-arkaig": {
+"id": 1379,
+"lat": 56.95368,
+"lon": -5.00729,
+"towns": ""
+},
+"orchill-loch-trout-fishery": {
+"id": 1380,
+"lat": 56.27571,
+"lon": -3.83112,
+"towns": "Crieff, Dunblane"
+},
+"pottishaw-fly-fishery": {
+"id": 1381,
+"lat": 55.87309,
+"lon": -3.67362,
+"towns": "Armadale, Bathgate, Blackburn"
+},
+"raemoir-trout-fishery": {
+"id": 1382,
+"lat": 57.06938,
+"lon": -2.50408,
+"towns": ""
+},
+"allandale-tarn-fisheries": {
+"id": 1383,
+"lat": 55.8645,
+"lon": -3.56156,
+"towns": "Bathgate, Blackburn, Whitburn"
+},
+"annbank-fishery": {
+"id": 1384,
+"lat": 55.46993,
+"lon": -4.52352,
+"towns": "Ayr, Troon"
+},
+"burnhouse-lochan-fishery": {
+"id": 1385,
+"lat": 55.97782,
+"lon": -3.91512,
+"towns": "Cumbernauld, Denny, Falkirk"
+},
+"glenquicken-troutmasters-fishery": {
+"id": 1386,
+"lat": 54.90723,
+"lon": -4.32228,
+"towns": ""
+},
+"greenwood-loch-holiday-park-activity-centre": {
+"id": 1387,
+"lat": 57.61431,
+"lon": -2.36057,
+"towns": "Turriff"
+},
+"linlithgow-loch": {
+"id": 1388,
+"lat": 55.9802,
+"lon": -3.60581,
+"towns": "Bo’ness, Livingston, Grangemouth"
+},
+"lintrathen-trout-fishing": {
+"id": 1389,
+"lat": 56.68053,
+"lon": -3.18939,
+"towns": "Kirriemuir"
+},
+"midmar-still-waters-fishery": {
+"id": 1390,
+"lat": 57.15786,
+"lon": -2.50554,
+"towns": "Banchory"
+},
+"millhall-reservoir": {
+"id": 1391,
+"lat": 55.99261,
+"lon": -3.69414,
+"towns": "Polmont, Falkirk, Bo’ness"
+},
+"monikie-reservoir-monikie-ac": {
+"id": 1392,
+"lat": 56.53349,
+"lon": -2.80531,
+"towns": "Dundee, Carnoustie"
+},
+"the-watch-water-fishery": {
+"id": 1393,
+"lat": 55.80024,
+"lon": -2.54784,
+"towns": ""
+},
+"broadwater-canal": {
+"id": 1394,
+"lat": 54.50196,
+"lon": -6.22869,
+"towns": "Lisburn, Craigavon, Dromore"
+},
+"hillhead-fishery": {
+"id": 1395,
+"lat": 54.87034,
+"lon": -6.31808,
+"towns": ""
+},
+"islandderry-trout-fishery": {
+"id": 1396,
+"lat": 54.43067,
+"lon": -6.21735,
+"towns": "Craigavon, Banbridge"
+},
+"lough-fadden-trout-fishery": {
+"id": 1397,
+"lat": 55.21227,
+"lon": -6.13638,
+"towns": ""
+},
+"rectory-lodge-trout-fishery": {
+"id": 1398,
+"lat": 54.64949,
+"lon": -6.85206,
+"towns": ""
+},
+"straid-fishery": {
+"id": 1399,
+"lat": 54.76499,
+"lon": -5.93182,
+"towns": "Newtownabbey, Carrickfergus, Greenisland"
+},
+"the-oaks-fishery": {
+"id": 1400,
+"lat": 55.0211,
+"lon": -7.27399,
+"towns": "Derry"
+},
+"altnahinch-reservoir": {
+"id": 1401,
+"lat": 55.04553,
+"lon": -6.24572,
+"towns": ""
+},
+"upper-conlig-reservoir-ross-jord": {
+"id": 1402,
+"lat": 54.62947,
+"lon": -5.6805,
+"towns": "Bangor, Dundonald, Holywood"
+},
+"lower-conlig-reservoir": {
+"id": 1403,
+"lat": 54.63332,
+"lon": -5.67956,
+"towns": "Bangor, Dundonald, Holywood"
+},
+"ian-heaps-fishing-resort": {
+"id": 1404,
+"lat": 51.82078,
+"lon": -4.82235,
+"towns": "Haverfordwest"
+},
+"llandyfan-camping-fishing": {
+"id": 1405,
+"lat": 51.83449,
+"lon": -3.96105,
+"towns": "Brynamman"
+},
+"springwater-lakes": {
+"id": 1406,
+"lat": 52.06737,
+"lon": -3.98173,
+"towns": ""
+},
+"greenhill-fishery": {
+"id": 1407,
+"lat": 54.89953,
+"lon": -3.82104,
+"towns": ""
+},
+"treowen-pools": {
+"id": 1410,
+"lat": 51.79606,
+"lon": -2.78223,
+"towns": "Coleford"
+},
+"cloybank-fishery": {
+"id": 1411,
+"lat": 55.99326,
+"lon": -3.95676,
+"towns": "Cumbernauld, Denny, Kilsyth"
+},
+"burns-trout-fishery": {
+"id": 1412,
+"lat": 55.51919,
+"lon": -4.49642,
+"towns": "Kilmarnock, Ayr, Prestwick"
+},
+"festival-lake-festival-angling-club": {
+"id": 1413,
+"lat": 51.74873,
+"lon": -3.19301,
+"towns": "Tredegar, Abertillery, Brynmawr"
+},
+"the-cheshire-fishery": {
+"id": 1447,
+"lat": 53.13725,
+"lon": -2.21404,
+"towns": "Congleton, Biddulph, Kidsgrove"
+},
+"mere-lane-fishery": {
+"id": 1448,
+"lat": 53.6501,
+"lon": -2.88187,
+"towns": "Southport, Tarleton, Burscough"
+},
+"chester-lakes": {
+"id": 1449,
+"lat": 53.15372,
+"lon": -2.94001,
+"towns": "Chester, Broughton, Hawarden"
+}
+}
+}

@@ -1501,6 +1501,7 @@ function ukfd_render_venue() {
 						<div class="uf-ttl"><span class="uf-ticon <?php echo esc_attr( $icls ); ?>" aria-hidden="true"><?php echo ukfd_icon( $ic ); // phpcs:ignore ?></span><h1><?php echo esc_html( $name ); ?></h1></div>
 						<?php echo $notice; // phpcs:ignore ?>
 						<?php if ( '' !== $addrline ) : ?><p class="uf-addr"><?php echo ukfd_icon( 'pin' ); // phpcs:ignore ?><span><?php echo esc_html( $addrline ); ?></span></p><?php endif; ?>
+						<?php echo function_exists( 'ukfd_nt_line' ) ? ukfd_nt_line( $r ) : ''; // phpcs:ignore -- 1.6.0 NEARBY-TOWNS ?>
 						<?php if ( $trust ) : ?><p class="uf-trust"><?php echo esc_html( $trust ); ?></p><?php endif; // 1.5.51: "Report a change" is now a button in the row below ?>
 						<?php if ( $strip ) : ?><p class="uf-strip"><?php echo implode( '', array_map( function ( $x ) { return '<span>' . esc_html( $x ) . '</span>'; }, $strip ) ); // phpcs:ignore ?></p><?php endif; ?>
 						<?php if ( $chips ) : ?><div class="uf-tags uf-vchips"><?php echo $chips; // phpcs:ignore ?></div><?php endif; ?>

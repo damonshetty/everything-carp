@@ -530,7 +530,15 @@ function ukfd_kw_tier_orderby( $orderby, $q ) {
 	$xt    = function_exists( 'ukfd_kw_extra' ) ? ukfd_kw_extra( $kw ) : array( 'typo' => array(), 'lake' => array() );
 	$typo  = array_map( 'intval', array_merge( array_keys( $xt['typo'] ), array_keys( $xt['syn'] ?? array() ) ) ); // + synonym venues ("game" => trout fisheries)
 	$lake  = array_map( 'intval', array_keys( $xt['lake'] ) );
-	$tier  = $wpdb->prepare( "CASE WHEN {$wpdb->posts}.post_title LIKE %s THEN 5", $like )
+	$addr  = array_map( 'intval', array_keys( $xt['addr'] ?? array() ) ); // 1.6.0 NEARBY-TOWNS: town in the address
+	$ntwn  = array_map( 'intval', array_keys( $xt['near'] ?? array() ) ); // then town in nearby_towns
+	// 1.6.0 NEARBY-TOWNS: a town search lists the exact venue name, then venues in the town (address), then venues near
+	// it (nearby_towns), then other venues with the town in their name (club waters such as "… Warrington AA").
+	$tier  = ( ( $addr || $ntwn ) ? $wpdb->prepare( "CASE WHEN {$wpdb->posts}.post_title = %s THEN 8", $kw )
+			. ( $addr ? " WHEN {$wpdb->posts}.ID IN (" . implode( ',', $addr ) . ') THEN 7' : '' )
+			. ( $ntwn ? " WHEN {$wpdb->posts}.ID IN (" . implode( ',', $ntwn ) . ') THEN 6' : '' ) // commercials first inside each tier (below)
+			. $wpdb->prepare( " WHEN {$wpdb->posts}.post_title LIKE %s THEN 5", $like )
+		: $wpdb->prepare( "CASE WHEN {$wpdb->posts}.post_title LIKE %s THEN 5", $like ) )
 		. ( $typo ? " WHEN {$wpdb->posts}.ID IN (" . implode( ',', $typo ) . ') THEN 4' : '' )
 		. ( $lake ? " WHEN {$wpdb->posts}.ID IN (" . implode( ',', $lake ) . ') THEN 3' : '' )
 		// One word: GeoDirectory's WHERE already matched it in the title or description, so a description tier adds

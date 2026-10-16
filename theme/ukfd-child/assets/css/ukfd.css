@@ -1661,3 +1661,6 @@ body.uf-hascbar .uf-foot{padding-bottom:90px}
 }
 .uf-foot .uf-fin{align-items:flex-start}
 .uf-foot .uf-fbot .uf-osm a{display:inline;min-height:0}.uf-foot .uf-fbot .uf-osm{line-height:1.9}
+
+/* 1.6.0 NEARBY-TOWNS: venue page line under the address */
+.uf-neart{margin:2px 0 0 28px!important;font-size:14px;color:#5b6557}

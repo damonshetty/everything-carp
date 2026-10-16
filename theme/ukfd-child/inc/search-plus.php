@@ -777,8 +777,13 @@ function ukfd_kw_extra( $kw ) {
 	if ( isset( $memo[ $kw ] ) ) {
 		return $memo[ $kw ];
 	}
-	$r = array( 'lake' => array(), 'typo' => array(), 'fix' => '', 'syn' => array() );
+	$r = array( 'lake' => array(), 'typo' => array(), 'fix' => '', 'syn' => array(), 'addr' => array(), 'near' => array() );
 	if ( '' !== $kw && mb_strlen( $kw ) <= 60 && ! ukfd_pc_parse( $kw ) ) {
+		if ( function_exists( 'ukfd_nt_ids' ) ) { // 1.6.0 NEARBY-TOWNS: town in the address, then in nearby_towns
+			$nt        = ukfd_nt_ids( $kw );
+			$r['addr'] = array_fill_keys( $nt['addr'], 1 );
+			$r['near'] = array_fill_keys( $nt['near'], 1 );
+		}
 		$r['syn'] = ukfd_sp_synonym_ids( $kw );
 		$idx      = ukfd_search_index();
 		foreach ( ukfd_sp_lake_match( $kw ) as $ri => $names ) {
@@ -792,7 +797,7 @@ function ukfd_kw_extra( $kw ) {
 }
 function ukfd_kw_extra_ids( $kw ) {
 	$x = ukfd_kw_extra( $kw );
-	return array_values( array_unique( array_merge( array_keys( $x['lake'] ), array_keys( $x['typo'] ), array_keys( $x['syn'] ) ) ) );
+	return array_values( array_unique( array_merge( array_keys( $x['lake'] ), array_keys( $x['typo'] ), array_keys( $x['syn'] ), array_keys( $x['addr'] ?? array() ), array_keys( $x['near'] ?? array() ) ) ) );
 }
 
 /* GeoDirectory keyword search: OR the lake / typo venues into the keyword clause (filters, radius and status still apply). */
@@ -1783,7 +1788,8 @@ function ukfd_sp_town_first( $orderby, $q ) {
 		return $orderby;
 	}
 	global $wpdb;
-	return $wpdb->prepare( 'CASE WHEN ' . ukfd_table() . '.city = %s THEN 0 ELSE 1 END ASC', $x['place']['label'] ) . ( '' !== trim( $orderby ) ? ', ' . $orderby : '' );
+	$near = function_exists( 'ukfd_nt_ids' ) ? ukfd_nt_ids( $x['place']['label'] )['near'] : array(); // 1.6.0: then venues near the town
+	return $wpdb->prepare( 'CASE WHEN ' . ukfd_table() . '.city = %s THEN 0', $x['place']['label'] ) . ( $near ? ' WHEN ' . ukfd_table() . '.post_id IN (' . implode( ',', array_map( 'intval', $near ) ) . ') THEN 1' : '' ) . ' ELSE 2 END ASC' . ( '' !== trim( $orderby ) ? ', ' . $orderby : '' );
 }
 
 /** Under the search box: "Add a town or postcode" (no place given) or the Near me prompt ("fishing near me"). */

@@ -10,7 +10,7 @@
  */
 defined( 'ABSPATH' ) || exit;
 
-define( 'UKFD_VER', '1.5.99' );
+define( 'UKFD_VER', '1.6.0' );
 define( 'UKFD_DIR', get_stylesheet_directory() );
 define( 'UKFD_URI', get_stylesheet_directory_uri() );
 
@@ -34,6 +34,7 @@ require_once UKFD_DIR . '/inc/reports.php';
 require_once UKFD_DIR . '/inc/search.php';
 require_once UKFD_DIR . '/inc/club-search.php';
 require_once UKFD_DIR . '/inc/search-plus.php'; // 1.5.48 SEARCH-UPGRADE
+require_once UKFD_DIR . '/inc/nearby-towns.php'; // 1.6.0 NEARBY-TOWNS (nearby_towns field in search + venue page)
 require_once UKFD_DIR . '/inc/near.php'; // 1.5.70 NEAR-NI (typed towns in the location box, all nations)
 require_once UKFD_DIR . '/inc/site-search.php'; // 1.5.92 SITE-SEARCH (/?s= venues first, then pages and posts)
 require_once UKFD_DIR . '/inc/venue-tools.php'; // 1.5.51 VENUE-FEATURES (last checked, save, compare, share, directions)
