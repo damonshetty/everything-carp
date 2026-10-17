@@ -204,6 +204,10 @@ function ukfd_ws_venues( $q, $max = 6 ) {
 		if ( ! empty( $x['place_fix'] ) && ! $strong ) {
 			$out['fix'] = $x['place_fix']['to'];
 		}
+		$cr = function_exists( 'ukfd_commercial_rank_sql' ) ? ukfd_commercial_rank_sql( 'p.ID' ) : ''; // 1.6.8 COMMERCIAL-PRIORITY
+		if ( '' !== $cr ) {
+			$order = "{$cr} ASC, {$order}";
+		}
 		list( $out['ids'], $out['total'] ) = $sql_ids( $where, $order, $max );
 		if ( $strong && ! $x['f'] ) { // a close spelling of a venue name goes first ("chestr lakes" → Chester Lakes)
 			$top          = array_slice( array_map( 'intval', $strong ), 0, 3 );
@@ -220,6 +224,17 @@ function ukfd_ws_venues( $q, $max = 6 ) {
 	// Keep the close ones: a clear name hit is not padded out with weak fuzzy guesses.
 	$top   = $score ? reset( $score ) : 0;
 	$score = array_filter( $score, function ( $s ) use ( $top ) { return $s >= min( $top - 0.2, 2 ); } );
+	// 1.6.8 COMMERCIAL-PRIORITY: an exact venue name (score 4+) stays on top, then commercial fisheries, then the others;
+	// best score first inside each group (stable sort keeps arsort's order for equal keys).
+	$cm  = function_exists( 'ukfd_commercial_ids' ) ? array_flip( array_map( 'intval', (array) ukfd_commercial_ids() ) ) : array();
+	$ord = array_keys( $score );
+	$pos = array_flip( $ord );
+	usort( $ord, function ( $a, $b ) use ( $score, $cm, $pos ) {
+		$ga = ( $score[ $a ] >= 4 ? 0 : ( isset( $cm[ (int) $a ] ) ? 1 : 2 ) );
+		$gb = ( $score[ $b ] >= 4 ? 0 : ( isset( $cm[ (int) $b ] ) ? 1 : 2 ) );
+		return $ga <=> $gb ?: $pos[ $a ] <=> $pos[ $b ];
+	} );
+	$score = array_replace( array_flip( $ord ), $score );
 	$out['ids']   = array_slice( array_map( 'intval', array_keys( $score ) ), 0, $max );
 	$out['total'] = count( $score );
 	return $memo[ $q ] = $out;

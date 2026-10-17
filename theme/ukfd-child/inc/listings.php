@@ -846,7 +846,7 @@ function ukfd_render_listings() {
 	// Count line.
 	$from = $c['total'] ? $off + 1 : 0;
 	$to   = min( $c['total'], $off + $c['per_page'] );
-	$cnt  = '<b>' . ukfd_venues( $c['total'] ) . '</b>' . ( $c['loc'] ? ' within ' . ukfd_num( $c['dist'] ) . ' miles' : '' ) . ' · ' . esc_html( 'commercial' === $scur ? 'commercial fisheries first, then ' . ( $c['loc'] ? 'nearest' : ( '' !== $c['kw'] ? 'best match' : 'A–Z' ) ) : ( strtolower( $sorts[ $scur ] ) === 'distance' ? 'nearest first' : 'sorted by ' . strtolower( $sorts[ $scur ] ) ) );
+	$cnt  = '<b>' . ukfd_venues( $c['total'] ) . '</b>' . ( $c['loc'] ? ' within ' . ukfd_num( $c['dist'] ) . ' miles' : '' ) . ' · ' . esc_html( 'commercial fisheries first, then ' . ( 'commercial' === $scur ? ( $c['loc'] ? 'nearest' : ( '' !== $c['kw'] ? 'best match' : 'A–Z' ) ) : ( 'distance_asc' === $scur ? 'nearest' : strtolower( $sorts[ $scur ] ) ) ) ); // 1.6.8 COMMERCIAL-PRIORITY: every sort
 
 	// Pagination (real links).
 	$pag = '';
