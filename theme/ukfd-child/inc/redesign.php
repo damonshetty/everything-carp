@@ -127,7 +127,7 @@ function ukfd_render_home_landing() {
 			continue;
 		}
 		$n    = ukfd_section_count( $k );
-		$tag  = ( null !== $n && 0 === $n ) ? '<span class="ec-soon">Coming soon</span>' : '';
+		$tag  = ( null !== $n && 0 === $n && ! ( 'specimen' === $k && function_exists( 'ukfd_specimen_has_list' ) && ukfd_specimen_has_list() ) ) ? '<span class="ec-soon">Coming soon</span>' : ''; // 1.6.10: Specimen Lakes has its 30lb+ list
 		$boxes .= sprintf(
 			'<a class="ec-box ec-box-%1$s" href="%2$s"><span class="ec-bi" aria-hidden="true">%3$s</span><span class="ec-bt">%4$s</span><span class="ec-bd">%5$s</span>%6$s%7$s</a>',
 			esc_attr( $k ), esc_url( ukfd_section_url( $k ) ), ukfd_icon( $s[4] ), esc_html( ukfd_home_opt( 'bt_' . $k, $s[0] ) ), esc_html( ukfd_home_opt( 'bd_' . $k, $s[3] ) ), // 1.5.91 Settings > Homepage
@@ -159,6 +159,7 @@ function ukfd_render_home_landing() {
 		<div class="ec-boxes"><?php echo $boxes; // phpcs:ignore ?></div>
 	</div>
 </section>
+<?php echo function_exists( 'ukfd_render_specimen_block' ) ? ukfd_render_specimen_block() : ''; // phpcs:ignore -- 1.6.10 SPECIMEN-30 (escaped inside) ?>
 	<?php
 	return ob_get_clean();
 }
@@ -195,7 +196,7 @@ add_shortcode( 'ec_section_posts', function ( $atts ) {
 /** Empty sections and empty categories stay out of Google until they have content (site-wide noindex is separate). */
 add_filter( 'wp_robots', function ( $r ) {
 	$k = ukfd_current_section();
-	$empty = ( $k && 0 === ukfd_section_count( $k ) ) || ( is_category() && 0 === (int) get_queried_object()->count );
+	$empty = ( $k && 0 === ukfd_section_count( $k ) && ! ( 'specimen' === $k && function_exists( 'ukfd_specimen_has_list' ) && ukfd_specimen_has_list() ) ) || ( is_category() && 0 === (int) get_queried_object()->count ); // 1.6.10: Specimen Lakes page has its list
 	if ( $empty ) {
 		$r['noindex'] = true;
 		unset( $r['max-image-preview'] );
