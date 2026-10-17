@@ -588,8 +588,9 @@ function ukfd_venue_class( $r ) {
 }
 /** 1.6.8: why a commercial venue is not lifted ('' = lifted): fully closed, residents only, membership closed. */
 function ukfd_commercial_hold( $r ) {
-	// Trout fisheries count as commercial under Damon's rule; filter ukfd_commercial_trout (default true) false = not lifted.
-	if ( 'trout_fishery' === ( $r['venue_type'] ?? '' ) && ! apply_filters( 'ukfd_commercial_trout', true ) ) {
+	// Damon 17 Oct 2026: boost carp commercials only. Trout fisheries are not lifted (they sort with the others);
+	// filter ukfd_commercial_trout true lifts commercial trout fisheries too.
+	if ( 'trout_fishery' === ( $r['venue_type'] ?? '' ) && ! apply_filters( 'ukfd_commercial_trout', false ) ) {
 		return 'trout fishery';
 	}
 	$ci = function_exists( 'ukfd_closure_info' ) ? ukfd_closure_info( $r ) : null;
