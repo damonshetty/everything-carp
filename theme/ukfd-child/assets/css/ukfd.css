@@ -1681,3 +1681,24 @@ body.uf-hascbar .uf-foot{padding-bottom:90px}
 .uf-foot p.uf-femail{font-size:15px;color:#d9d3c5;margin:0 auto;padding-bottom:8px}
 .uf-foot .uf-femail a{color:#e9b049;font-weight:700;text-decoration:underline;overflow-wrap:anywhere}
 .uf-foot .uf-femail a:hover,.uf-foot .uf-femail a:focus-visible{color:#fff}
+/* 1.6.10 SPECIMEN-30: "Specimen lakes: carp over 30lb" (homepage block under the section boxes + Specimen Lakes page list) */
+.ec-spec{background:var(--ec-black);padding:0 0 46px;color:#e9e4d8}
+.ec-spec-top{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap;border-top:1px solid #5a4520;padding-top:26px;margin-bottom:14px}
+.ec-spec-h{display:flex;align-items:center;gap:10px;margin:0;font-family:"Baloo 2","Nunito",sans-serif;font-weight:800;font-size:26px;line-height:1.1;color:var(--ec-bronze)}
+.ec-spec-h svg{width:32px;height:32px;flex:none}
+.ec-spec-all{font-weight:800;color:var(--ec-bronze)!important;text-decoration:none;white-space:nowrap}
+.ec-spec-all:hover{text-decoration:underline}
+.ec-spec-list{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.ec-spx a{position:relative;display:flex;flex-direction:column;gap:2px;height:100%;background:#000;border:1px solid #5a4520;border-radius:6px;padding:12px 14px 12px 50px;color:#e9e4d8!important;text-decoration:none;transition:border-color .15s,transform .15s}
+.ec-spx a:hover,.ec-spx a:focus-visible{border-color:var(--ec-bronze);transform:translateY(-2px)}
+.ec-spr{position:absolute;left:12px;top:12px;width:28px;height:28px;border-radius:50%;background:var(--ec-bronze);color:#000;font-weight:800;font-size:14px;display:flex;align-items:center;justify-content:center}
+.ec-spn{font-weight:800;font-size:16px;line-height:1.25;color:#fff}
+.ec-spc{font-size:13px;opacity:.8}
+.ec-spw{margin-top:4px;font-family:"Baloo 2","Nunito",sans-serif;font-weight:800;font-size:19px;line-height:1.1;color:var(--ec-bronze)}
+.ec-spec-note{margin:12px 0 0;font-size:13px;opacity:.75}
+.ec-spec-page{background:none;color:inherit;padding:8px 0 24px}
+.ec-spec-page .ec-spec-h{color:inherit;font-size:24px}
+.ec-spec-page .ec-spec-note{margin:4px 0 12px}
+.ec-spec-page .ec-spec-list{grid-template-columns:repeat(3,1fr)}
+@media (max-width:1000px){ .ec-spec-list,.ec-spec-page .ec-spec-list{grid-template-columns:repeat(2,1fr)} }
+@media (max-width:560px){ .ec-spec-list,.ec-spec-page .ec-spec-list{grid-template-columns:1fr;gap:8px} .ec-spec-h{font-size:22px} .ec-spec-top{padding-top:20px} }

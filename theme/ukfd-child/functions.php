@@ -49,6 +49,7 @@ require_once UKFD_DIR . '/inc/claims.php'; // 1.5.85 CLAIMS (manual approval; 1.
 require_once UKFD_DIR . '/inc/newsletter.php'; // 1.5.81 NEWSLETTER (double opt-in, SMTP settings)
 require_once UKFD_DIR . '/inc/patterns.php'; // 1.5.86 PAGE-SECTIONS (Everything Carp block patterns)
 require_once UKFD_DIR . '/inc/redesign.php'; // 1.5.88 DAN-REDESIGN (new homepage, /venues/, main menu, contact form)
+require_once UKFD_DIR . '/inc/specimen.php'; // 1.6.10 SPECIMEN-30 (homepage block + Specimen Lakes list)
 require_once UKFD_DIR . '/inc/admin-fields.php'; // 1.5.94 ADMIN-FIELDS (price pattern slashes, street not required in wp-admin)
 require_once UKFD_DIR . '/inc/legal-date.php'; // 1.5.96 LEGAL-DATE (automatic Last updated on legal pages)
 require_once UKFD_DIR . '/inc/seo-caps.php'; // 1.6.3 SEO-CAPS (title 60 / description 150 caps, missing self-canonicals)
