@@ -227,11 +227,11 @@ function ukfd_guide_run( $def ) {
 		}
 		return null;
 	};
-	// 1.5.73 COMMERCIALS-FIRST: A–Z guides list commercial fisheries first, then A–Z; price / distance guides keep their
-	// order and use commercials first only for ties (same price or distance), before A–Z.
+	// 1.5.73 COMMERCIALS-FIRST, 1.6.8 COMMERCIAL-PRIORITY: every guide lists commercial fisheries first, then the
+	// guide's own order inside each group (A–Z, cheapest day / night ticket, nearest).
 	$com = function ( $r ) { return ukfd_is_commercial_first( $r['post_id'] ) ? 0 : 1; };
 	usort( $keep, function ( $a, $b ) use ( $key, $name, $com, $def ) {
-		if ( 'az' === $def['sort'] && $com( $a ) !== $com( $b ) ) {
+		if ( $com( $a ) !== $com( $b ) ) {
 			return $com( $a ) <=> $com( $b );
 		}
 		$ka = $key( $a );

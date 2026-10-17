@@ -525,8 +525,8 @@ function ukfd_price_sort_orderby( $orderby, $q ) {
 		$m[] = 'IF(' . ukfd_day_col_sql( $t, $k ) . ' > 0, ' . ukfd_day_col_sql( $t, $k ) . ', 999999)'; // 1.5.68: not Straid's family session
 	}
 	$min = "IF(IFNULL({$t}.club_or_owner, '') LIKE 'DAERA Public Angling Estate%', 999999, LEAST(" . implode( ', ', $m ) . '))'; // 1.5.55: a DAERA 3-day permit is not a day ticket
-	$rank = ukfd_commercial_rank_sql( "{$wpdb->posts}.ID" ); // 1.5.73: same price = commercial fisheries first
-	return "({$min} >= 999999) ASC, {$min} ASC, " . ( '' !== $rank ? "{$rank} ASC, " : '' ) . "{$wpdb->posts}.post_title ASC";
+	$rank = ukfd_commercial_rank_sql( "{$wpdb->posts}.ID" ); // 1.6.8 COMMERCIAL-PRIORITY: commercial group first, then cheapest inside each group
+	return ( '' !== $rank ? ukfd_commercial_exact_sql() . "{$rank} ASC, " : '' ) . "({$min} >= 999999) ASC, {$min} ASC, {$wpdb->posts}.post_title ASC";
 }
 // GeoDirectory's pre_get_posts calls remove_all_filters( 'posts_orderby' ), so attach after it has set up its own.
 add_action( 'geodir_after_pre_get_posts', function ( $q ) {
@@ -536,37 +536,91 @@ add_action( 'geodir_after_pre_get_posts', function ( $q ) {
 } );
 
 /*
- * 1.5.73 COMMERCIALS-FIRST (Damon/Daniel 11 Oct 2026): commercial fisheries are listed first in the default order of
- * every venue list. "Commercial fishery" = venue_type commercial_fishery (the venue page's "Commercial fishery" label),
- * not the broader coarse-fishery category. Venues we list as fully closed, syndicates, residents-only waters and clubs
- * not taking members are not lifted (same rule as the guides and the homepage cards); they keep their normal place.
- *  - /places/, category/tag pages, /search/ without a keyword: new default sort "Commercial fisheries first"
- *    (sort_by=commercial or no sort_by): commercials first, then A–Z, or nearest first when a location is searched
- *    (venues in the typed town still come before others inside each group, ukfd_sp_town_first).
- *  - Keyword searches keep "Best match" as the default: name matches stay on top; inside each match level commercials come first.
- *  - Sorts the visitor picks (Name A–Z, Distance, Cheapest day ticket, Recently updated) keep their order;
- *    commercials first only breaks ties (e.g. two venues at the same price).
+ * 1.5.73 COMMERCIALS-FIRST (Damon/Daniel 11 Oct 2026), widened in 1.6.8 COMMERCIAL-PRIORITY (Damon, 17 Oct 2026):
+ * commercial fisheries come first in every venue list (Find a venue results, near me, town / county / country pages,
+ * /places/, category and tag pages, guides, the [venue_list] shortcode and the venue cards of the plain site search),
+ * whatever sort the visitor picks. Inside each group the visitor's order is kept (nearest, cheapest day ticket, A–Z,
+ * best match, recently updated). Nothing is hidden, filtered out or re-counted: only the ORDER BY changes, so
+ * pagination, counts, the map and the filters stay exactly as they were.
+ *
+ * "Commercial" (Damon): any venue that is NOT a club water, a syndicate or a council water — see ukfd_venue_class().
+ * Not lifted (they keep their place in the "others" group, still listed): venues we list as fully closed,
+ * residents-only waters and waters whose membership is closed (same rule as 1.5.73, guides and homepage cards).
+ * One exception to the group order: on a keyword search, a venue whose name is exactly the words typed stays on top.
  */
+
+/**
+ * 1.6.8: class of one venue row (needs venue_type, club_or_owner, post_tags): array( class, reason ).
+ * class: 'commercial' | 'club' | 'syndicate' | 'council'.
+ *  1. tag Syndicate -> syndicate.
+ *  2. venue_type club_water -> club; council_water -> council; commercial_fishery -> commercial (our researched type
+ *     wins over the owner's name: "Aylesbury Angling", "… Golf & Country Club" are commercial businesses).
+ *  3. Other types (Canal & River Trust, river stretch, trout fishery, public angling water) by who runs it
+ *     (club_or_owner): a council / public body (council, borough, corporation, authority, DAERA) -> council; an
+ *     angling club, association or society -> club; anyone else (Canal & River Trust's own day-ticket waters, private
+ *     estates and fishery businesses) -> commercial.
+ */
+function ukfd_venue_class( $r ) {
+	$tags  = array_map( 'trim', explode( ',', (string) ( $r['post_tags'] ?? '' ) ) );
+	$type  = (string) ( $r['venue_type'] ?? '' );
+	$owner = html_entity_decode( trim( (string) ( $r['club_or_owner'] ?? '' ) ), ENT_QUOTES, 'UTF-8' );
+	if ( in_array( 'Syndicate', $tags, true ) ) {
+		return array( 'syndicate', 'Syndicate tag' );
+	}
+	if ( 'club_water' === $type ) {
+		return array( 'club', 'Venue type: club water' );
+	}
+	if ( 'council_water' === $type ) {
+		return array( 'council', 'Venue type: council water' );
+	}
+	if ( 'commercial_fishery' === $type ) {
+		return array( 'commercial', 'Venue type: commercial fishery' );
+	}
+	$tl = array( 'canal_crt' => 'Canal & River Trust', 'river_stretch' => 'River stretch', 'trout_fishery' => 'Trout fishery', 'public_water' => 'Public angling water' )[ $type ] ?? ( '' !== $type ? $type : 'No venue type' );
+	if ( 'public_water' === $type || preg_match( '/\b(?:council|borough|corporation|authority|DAERA)\b/i', $owner ) ) {
+		return array( 'council', $tl . ', run by a council or public body' . ( '' !== $owner ? ' (' . $owner . ')' : '' ) );
+	}
+	$o = preg_replace( '/\b(?:angling centre|golf (?:&|and) country club|country club|golf club)\b/i', '', $owner );
+	if ( preg_match( '/\b(?:angling|anglers?|anglers\'|club|society|association|alliance|amalgamated|preservation|fly ?fishers\'?|AA|AC|AS|APS|DAA|DAC|DNAC|AACS|FC)\b/iu', $o ) ) {
+		return array( 'club', $tl . ', run by a club (' . $owner . ')' );
+	}
+	return array( 'commercial', $tl . ( '' !== $owner ? ', run by ' . $owner : '' ) . ' (not a club or council)' );
+}
+/** 1.6.8: why a commercial venue is not lifted ('' = lifted): fully closed, residents only, membership closed. */
+function ukfd_commercial_hold( $r ) {
+	// Trout fisheries count as commercial under Damon's rule; filter ukfd_commercial_trout (default true) false = not lifted.
+	if ( 'trout_fishery' === ( $r['venue_type'] ?? '' ) && ! apply_filters( 'ukfd_commercial_trout', true ) ) {
+		return 'trout fishery';
+	}
+	$ci = function_exists( 'ukfd_closure_info' ) ? ukfd_closure_info( $r ) : null;
+	if ( $ci && 'full' === $ci['scope'] ) {
+		return 'listed as closed';
+	}
+	$ms = function_exists( 'ukfd_membership_status' ) ? ukfd_membership_status( $r ) : null;
+	if ( $ms ) {
+		return 'residents' === ( $ms['kind'] ?? '' ) ? 'residents only' : ( 'Syndicate' === ( $ms['label'] ?? '' ) ? 'syndicate' : 'membership closed' );
+	}
+	return '';
+}
 function ukfd_commercial_ids() {
 	static $ids = null;
 	if ( null !== $ids ) {
 		return $ids;
 	}
-	$c = get_transient( 'ukfd_commercial_ids_v1' );
+	$c = get_transient( 'ukfd_commercial_ids_v2' ); // 1.6.8: v2 = Damon's wider rule (v1 was venue_type commercial_fishery only)
 	if ( is_array( $c ) ) {
 		return $ids = $c;
 	}
 	global $wpdb;
 	$ids = array();
-	foreach ( $wpdb->get_results( 'SELECT d.*, p.post_title, p.post_content FROM ' . ukfd_join() . " WHERE d.venue_type = 'commercial_fishery'", ARRAY_A ) as $r ) {
-		$ci = ukfd_closure_info( $r );
-		if ( ( $ci && 'full' === $ci['scope'] ) || ukfd_membership_status( $r ) ) {
+	foreach ( $wpdb->get_results( 'SELECT d.*, p.post_title, p.post_content FROM ' . ukfd_join(), ARRAY_A ) as $r ) {
+		if ( 'commercial' !== ukfd_venue_class( $r )[0] || '' !== ukfd_commercial_hold( $r ) ) {
 			continue;
 		}
 		$ids[] = (int) $r['post_id'];
 	}
 	sort( $ids );
-	set_transient( 'ukfd_commercial_ids_v1', $ids, 12 * HOUR_IN_SECONDS );
+	set_transient( 'ukfd_commercial_ids_v2', $ids, 12 * HOUR_IN_SECONDS );
 	return $ids;
 }
 function ukfd_is_commercial_first( $id ) {
@@ -581,7 +635,7 @@ function ukfd_commercial_rank_sql( $idcol ) {
 	$ids = ukfd_commercial_ids();
 	return $ids ? "CASE WHEN {$idcol} IN (" . implode( ',', $ids ) . ') THEN 0 ELSE 1 END' : '';
 }
-/** Sort mode of the current listing request: 'first' (commercials first), 'tie' (tie-break only) or '' (none). */
+/** Sort mode of the current listing request: 'first' (commercials first) or '' (none). 1.6.8: always 'first'. */
 function ukfd_commercial_mode() {
 	return (string) ( $GLOBALS['ukfd_commercial_mode'] ?? '' );
 }
@@ -593,30 +647,33 @@ add_action( 'parse_request', function () {
 	$req     = sanitize_key( $_GET['sort_by'] ?? '' );
 	$located = ! empty( $_REQUEST['sgeo_lat'] ) && ! empty( $_REQUEST['sgeo_lon'] );
 	$keyword = isset( $_REQUEST['s'] ) && '' !== trim( (string) $_REQUEST['s'] );
+	$GLOBALS['ukfd_commercial_mode'] = 'first'; // 1.6.8: every sort (was: tie-break only for the sorts a visitor picks)
 	if ( 'commercial' === $req || ( '' === $req && ( $located || ! $keyword ) ) ) {
-		$GLOBALS['ukfd_commercial_mode'] = 'first';
-		$_REQUEST['sort_by']             = $located ? 'distance_asc' : ( $keyword ? 'search_best' : 'az' );
-	} else {
-		$GLOBALS['ukfd_commercial_mode'] = 'tie';
+		$_REQUEST['sort_by'] = $located ? 'distance_asc' : ( $keyword ? 'search_best' : 'az' );
 	}
 }, 2 );
+/** 1.6.8: on a keyword search, a venue named exactly as typed stays above the groups (SQL CASE, '' when no keyword). */
+function ukfd_commercial_exact_sql() {
+	if ( ! isset( $_GET['geodir_search'] ) ) {
+		return '';
+	}
+	$kw = trim( preg_replace( '/\s+/', ' ', (string) get_search_query( false ) ) );
+	if ( '' === $kw ) {
+		return '';
+	}
+	global $wpdb;
+	return $wpdb->prepare( "CASE WHEN {$wpdb->posts}.post_title = %s THEN 0 ELSE 1 END ASC, ", $kw );
+}
 function ukfd_commercial_orderby( $orderby, $q ) {
 	if ( is_admin() || ! $q->is_main_query() ) {
 		return $orderby;
 	}
 	global $wpdb;
 	$rank = ukfd_commercial_rank_sql( "{$wpdb->posts}.ID" );
-	$mode = ukfd_commercial_mode();
-	if ( '' === $rank || '' === $mode || 'price_asc' === sanitize_key( $_GET['sort_by'] ?? '' ) ) {
-		return $orderby; // the price sort adds its own tie-break
+	if ( '' === $rank || 'first' !== ukfd_commercial_mode() || 'price_asc' === sanitize_key( $_GET['sort_by'] ?? '' ) ) {
+		return $orderby; // the price sort (priority 50) puts the groups first itself
 	}
-	if ( 'search_best' === ( $_REQUEST['sort_by'] ?? '' ) && ! empty( $GLOBALS['ukfd_kw_tier_done'] ) ) {
-		return $orderby; // keyword tiers already put commercials first inside each tier
-	}
-	if ( 'first' === $mode ) {
-		return "{$rank} ASC" . ( '' !== trim( $orderby ) ? ', ' . $orderby : '' );
-	}
-	return '' !== trim( $orderby ) ? $orderby . ", {$rank} ASC" : $orderby;
+	return ukfd_commercial_exact_sql() . "{$rank} ASC" . ( '' !== trim( $orderby ) ? ', ' . $orderby : '' );
 }
 add_action( 'geodir_after_pre_get_posts', function () {
 	if ( ! has_filter( 'posts_orderby', 'ukfd_commercial_orderby' ) ) {
