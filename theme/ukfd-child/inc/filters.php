@@ -14,6 +14,7 @@
  *   ?acc=camping,lodges   (1.5.50) places to stay of these types (accommodation_types)
  *   ?acc=hottub           (1.5.77) Hot tub: hot_tub = yes (the venue's own website says a place to stay on site has one).
  *                          Offered in the panel / smart search only from UKFD_HOT_TUB_MIN venues (ukfd_acc_auto_hidden()).
+ *   ?lx=yes               (1.6.11) Lake exclusive: venue carries the GD tag "Lake exclusive" (official site offers the whole lake to book; inc/lake-exclusive.php)
  *   ?le10=yes             (1.5.49) £10 or less day ticket: lowest adult day-ticket price (day_per_angler / day_1rod..3rod) of £10 or less, walk-up or pre-book, not Residents only (?u10=yes from 1.5.48 still works)
  *   ?water=canal           water_type field equals the value (lake | reservoir | pond | canal | river; see ukfd_water_options) (1.5.18, all five 1.5.19)
  *   ?fac[]=parking ...     facility stored as available (parking, toilets, cafe, tackle_shop, disabled_access, showers, dogs)
@@ -167,6 +168,9 @@ function ukfd_active_filters() {
 	if ( ( isset( $_GET['le10'] ) && 'yes' === $_GET['le10'] ) || ( isset( $_GET['u10'] ) && 'yes' === $_GET['u10'] ) ) { // 1.5.49: £10 or less day ticket (u10 = the 1.5.48 name)
 		$f['le10'] = 'yes';
 	}
+	if ( isset( $_GET['lx'] ) && 'yes' === $_GET['lx'] && function_exists( 'ukfd_lx_sql' ) ) { // 1.6.11 LAKE-EXCLUSIVE
+		$f['lx'] = 'yes';
+	}
 	foreach ( array( 'spec', 'book' ) as $k ) { // 1.5.50: specimen waters, book online
 		if ( isset( $_GET[ $k ] ) && 'yes' === $_GET[ $k ] ) {
 			$f[ $k ] = 'yes';
@@ -256,6 +260,9 @@ function ukfd_filter_sql( $f, $t ) {
 			$m[] = 'IF(' . ukfd_day_col_sql( $t, $k ) . ' > 0, ' . ukfd_day_col_sql( $t, $k ) . ', 999999)'; // 1.5.68: not Straid's family session
 		}
 		$where .= " AND {$t}.booking_type IN ('walk_up','prebook') AND NOT FIND_IN_SET('Residents only', {$t}.post_tags) AND IFNULL({$t}.club_or_owner, '') NOT LIKE 'DAERA Public Angling Estate%' AND LEAST(" . implode( ', ', $m ) . ') <= 10'; // 1.5.55: not DAERA 3-day permits
+	}
+	if ( isset( $f['lx'] ) ) { // 1.6.11 LAKE-EXCLUSIVE: tagged Lake exclusive
+		$where .= ' AND ' . ukfd_lx_sql( $t );
 	}
 	if ( isset( $f['spec'] ) ) { // 1.5.50: venue lists Specimen among its fishing types
 		$where .= " AND FIND_IN_SET('Specimen', REPLACE({$t}.fishing_type, ' ', ''))";

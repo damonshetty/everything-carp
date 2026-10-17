@@ -367,6 +367,10 @@ function ukfd_llms_txt() {
 	if ( $cat && ! is_wp_error( get_term_link( $cat ) ) ) {
 		$lines[] = '- [Day ticket carp fishing](' . get_term_link( $cat ) . '): carp venues that sell day tickets';
 	}
+	$lxt = get_term_by( 'slug', 'lake-exclusive', 'gd_place_tags' ); // 1.6.11 LAKE-EXCLUSIVE
+	if ( $lxt && function_exists( 'ukfd_lx_count' ) && ukfd_lx_count() >= UKFD_LX_LOC_MIN && ! is_wp_error( get_term_link( $lxt ) ) ) {
+		$lines[] = '- [Lake exclusive venues](' . get_term_link( $lxt ) . '): venues whose own website offers the whole lake (or the whole fishery) to book for your group';
+	}
 	$pages = array(
 		'rod-licence'     => 'Rod licence: which licence or permit you need in each UK nation',
 		'about'           => 'About ' . $site,

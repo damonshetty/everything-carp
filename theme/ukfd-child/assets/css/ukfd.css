@@ -1702,3 +1702,7 @@ body.uf-hascbar .uf-foot{padding-bottom:90px}
 .ec-spec-page .ec-spec-list{grid-template-columns:repeat(3,1fr)}
 @media (max-width:1000px){ .ec-spec-list,.ec-spec-page .ec-spec-list{grid-template-columns:repeat(2,1fr)} }
 @media (max-width:560px){ .ec-spec-list,.ec-spec-page .ec-spec-list{grid-template-columns:1fr;gap:8px} .ec-spec-h{font-size:22px} .ec-spec-top{padding-top:20px} }
+
+/* 1.6.11 LAKE-EXCLUSIVE: venue page line (Tickets box) */
+.uf-lx-src{color:var(--uf-muted);font-weight:600;font-size:.93em}
+.uf-lx-src a{color:inherit;text-decoration:underline}

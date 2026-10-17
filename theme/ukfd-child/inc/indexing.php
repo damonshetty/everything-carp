@@ -159,6 +159,9 @@ function ukfd_ix_noindex() {
 	if ( '' === ukfd_ix_location_twin() ) {
 		return $r = true;
 	}
+	if ( function_exists( 'ukfd_lx_noindex' ) && ukfd_lx_noindex() ) { // 1.6.11: Lake exclusive tag + location page under UKFD_LX_LOC_MIN venues
+		return $r = true;
+	}
 	return $r;
 }
 
