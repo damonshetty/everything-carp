@@ -23,7 +23,8 @@
  *   ?type=club | ?type=club,trout | ?type[]=club&type[]=trout
  *                          venue type = GeoDirectory category (several types = any of them)
  *   ?sort_by=az | post_modified_desc | distance_asc   (GeoDirectory sort keys)
- *   ?sort_by=commercial    (1.5.73) commercial fisheries first, then A–Z or nearest (the default; see COMMERCIALS-FIRST below)
+ *   ?sort_by=commercial    (1.5.73) removed in 1.6.9: commercial fisheries come first in every sort, so an old URL with it
+ *                           falls back to the default (Best match for a keyword search, nearest when located, else A–Z)
  *   ?sort_by=price_asc     cheapest adult day ticket first (lowest of day_per_angler / day_1rod..3rod); no price last (1.5.10)
  */
 defined( 'ABSPATH' ) || exit;
@@ -120,12 +121,12 @@ function ukfd_acc_auto_hidden( $k ) {
 	return 'hottub' === (string) $k && ukfd_hot_tub_count() < UKFD_HOT_TUB_MIN;
 }
 function ukfd_sort_options( $located, $keyword ) {
-	$o = array( 'commercial' => 'Commercial fisheries first' ); // 1.5.73 COMMERCIALS-FIRST (default unless a keyword is searched)
+	$o = array(); // 1.6.9: no "Commercial fisheries first" option (commercial fisheries come first in every sort)
+	if ( $keyword ) {
+		$o['search_best'] = 'Best match'; // 1.6.9: first and the default for a keyword search
+	}
 	if ( $located ) {
 		$o['distance_asc'] = 'Distance';
-	}
-	if ( $keyword ) {
-		$o['search_best'] = 'Best match';
 	}
 	$o['az']                 = 'Name A–Z';
 	$o['price_asc']          = 'Cheapest day ticket';
@@ -379,7 +380,7 @@ function ukfd_geocode( $q ) {
 /** Only allow known sort keys; default to name A–Z when there is no location or keyword. */
 add_action( 'parse_request', function ( $wp ) {
 	if ( isset( $_REQUEST['sort_by'] ) ) {
-		$ok = array( 'commercial', 'az', 'post_modified_desc', 'distance_asc', 'search_best', 'price_asc' ); // 1.5.73: + commercial
+		$ok = array( 'az', 'post_modified_desc', 'distance_asc', 'search_best', 'price_asc' ); // 1.6.9: 'commercial' dropped (old URLs fall back to the default)
 		if ( ! in_array( $_REQUEST['sort_by'], $ok, true ) ) {
 			unset( $_REQUEST['sort_by'], $_GET['sort_by'] );
 		}
@@ -649,7 +650,7 @@ add_action( 'parse_request', function () {
 	$located = ! empty( $_REQUEST['sgeo_lat'] ) && ! empty( $_REQUEST['sgeo_lon'] );
 	$keyword = isset( $_REQUEST['s'] ) && '' !== trim( (string) $_REQUEST['s'] );
 	$GLOBALS['ukfd_commercial_mode'] = 'first'; // 1.6.8: every sort (was: tie-break only for the sorts a visitor picks)
-	if ( 'commercial' === $req || ( '' === $req && ( $located || ! $keyword ) ) ) {
+	if ( '' === $req && ( $located || ! $keyword ) ) { // keyword without a place: GeoDirectory's Best match (tiers in inc/search.php)
 		$_REQUEST['sort_by'] = $located ? 'distance_asc' : ( $keyword ? 'search_best' : 'az' );
 	}
 }, 2 );

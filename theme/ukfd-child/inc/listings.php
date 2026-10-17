@@ -740,13 +740,29 @@ function ukfd_render_listings() {
 	$pos   = array_flip( $c['ids'] );
 	$cards = '';
 	$pnum  = array();
+	// 1.6.9 HUBS-AFTER-COMMERCIAL: $cards_a = the leading commercial group on page 1, $cards_b = the rest. The club and
+	// area cards go between them (see the list column below); $hub_start = number of the first $cards_b result.
+	$cards_a   = '';
+	$cards_b   = '';
+	$hub_start = 0;
+	$in_lead   = true;
 	foreach ( $page_ids as $i => $id ) {
 		if ( ! isset( $rows[ $id ] ) ) {
 			continue;
 		}
 		$num         = isset( $pos[ $id ] ) ? $pos[ $id ] + 1 : $off + $i + 1;
 		$pnum[ $id ] = $num;
-		$cards      .= ukfd_result_card( $rows[ $id ], $num, $c );
+		$card        = ukfd_result_card( $rows[ $id ], $num, $c );
+		$cards      .= $card;
+		if ( $in_lead && ! ( function_exists( 'ukfd_is_commercial_first' ) && ukfd_is_commercial_first( $id ) ) ) {
+			$in_lead   = false;
+			$hub_start = $num;
+		}
+		if ( $in_lead ) {
+			$cards_a .= $card;
+		} else {
+			$cards_b .= $card;
+		}
 	}
 
 	// Breadcrumbs.
@@ -801,7 +817,7 @@ function ukfd_render_listings() {
 	$sorts = ukfd_sort_options( $c['loc'], '' !== $c['kw'] );
 	$scur  = sanitize_key( $_GET['sort_by'] ?? '' );
 	if ( '' === $scur || ! isset( $sorts[ $scur ] ) ) {
-		$scur = ! $c['loc'] && '' !== $c['kw'] ? 'search_best' : 'commercial'; // 1.5.73 COMMERCIALS-FIRST default
+		$scur = $c['loc'] ? 'distance_asc' : ( '' !== $c['kw'] ? 'search_best' : 'az' ); // 1.6.9: same defaults as parse_request (inc/filters.php)
 	}
 	$radius = '';
 	if ( $c['loc'] ) {
@@ -840,13 +856,13 @@ function ukfd_render_listings() {
 		. ( '' !== $facs ? '<details class="uf-dd uf-facd' . ( $nfac ? ' on' : '' ) . '"><summary>' . esc_html( ukfd_fs_heading( 'fac' ) ) . ( $nfac ? ' (' . $nfac . ')' : '' ) . '</summary><div class="uf-facl"><p class="uf-note">Only venues where the facility is recorded.</p>' . $facs . '<button type="submit" class="uf-apply-s">Apply</button></div></details>' : '' )
 		. $radius
 		. '<div class="uf-factions"><button type="submit" class="uf-apply" data-kw="' . ( '' !== $c['kw'] ? '1' : '' ) . '">' . esc_html( '' !== $c['kw'] ? 'Show venues' : 'Show ' . ukfd_venues( $c['total'] ) ) . '</button>' . $clear . '</div></div>'
-		. '<div class="uf-sortw">' . ukfd_select( 'sort_by', 'Sort by', $sorts, $scur, null, array( 'price_asc' => 'Cheapest', 'commercial' => 'Commercials first' ), array( 'commercial' => 'Commercials', 'az' => 'A–Z', 'post_modified_desc' => 'Recent', 'search_best' => 'Best', 'price_asc' => 'Cheapest' ) ) . '</div>'
+		. '<div class="uf-sortw">' . ukfd_select( 'sort_by', 'Sort by', $sorts, $scur, null, array( 'price_asc' => 'Cheapest' ), array( 'az' => 'A–Z', 'post_modified_desc' => 'Recent', 'search_best' => 'Best', 'price_asc' => 'Cheapest' ) ) . '</div>'
 		. '</form>';
 
 	// Count line.
 	$from = $c['total'] ? $off + 1 : 0;
 	$to   = min( $c['total'], $off + $c['per_page'] );
-	$cnt  = '<b>' . ukfd_venues( $c['total'] ) . '</b>' . ( $c['loc'] ? ' within ' . ukfd_num( $c['dist'] ) . ' miles' : '' ) . ' · ' . esc_html( 'commercial fisheries first, then ' . ( 'commercial' === $scur ? ( $c['loc'] ? 'nearest' : ( '' !== $c['kw'] ? 'best match' : 'A–Z' ) ) : ( 'distance_asc' === $scur ? 'nearest' : strtolower( $sorts[ $scur ] ) ) ) ); // 1.6.8 COMMERCIAL-PRIORITY: every sort
+	$cnt  = '<b>' . ukfd_venues( $c['total'] ) . '</b>' . ( $c['loc'] ? ' within ' . ukfd_num( $c['dist'] ) . ' miles' : '' ) . ' · ' . esc_html( 'commercial fisheries first, then ' . ( array( 'distance_asc' => 'nearest', 'az' => 'A–Z', 'search_best' => 'best match' )[ $scur ] ?? strtolower( $sorts[ $scur ] ) ) ); // 1.6.8 COMMERCIAL-PRIORITY: every sort
 
 	// Pagination (real links).
 	$pag = '';
@@ -942,9 +958,11 @@ function ukfd_render_listings() {
 		<button type="button" class="uf-maptog" aria-pressed="false"><span class="im"><?php echo ukfd_icon( 'map' ); ?>Map</span><span class="il"><?php echo ukfd_icon( 'list' ); ?>List</span></button>
 		<div class="uf-lay">
 			<div class="uf-listcol">
-				<?php echo ( $c['search'] && '' !== $c['kw'] && 1 === $c['paged'] ) ? ukfd_club_search_html( $c['kw'] ) : ''; // 1.5.47 CLUB-SEARCH: matching club hubs first (escaped inside) ?>
 				<?php
-				echo ( 1 === $c['paged'] && function_exists( 'ukfd_near_cards' ) ) ? ukfd_near_cards() : ''; // 1.5.70 "did you mean" for a typed place with more than one match (escaped inside)
+				// 1.6.9 HUBS-AFTER-COMMERCIAL (Damon, 17 Oct 2026): the club card ("Warrington Anglers Association, 13 waters") and
+				// the town / county area card come after the commercial fisheries on page 1: just before the first other result,
+				// at the top when page 1 starts with another result, at the end of page 1 when every result on it is commercial.
+				$hubs = ( $c['search'] && '' !== $c['kw'] && 1 === $c['paged'] ) ? ukfd_club_search_html( $c['kw'] ) : ''; // 1.5.47 CLUB-SEARCH (escaped inside)
 				// 1.5.48 town / county page card (escaped inside). 1.5.55: also for a place typed on its own ("Fife", "Wales"),
 				// and "Bangor" cards keep the typed filters ("carp bangor" => carp within 25 miles of either Bangor).
 				if ( $c['search'] && 1 === $c['paged'] && function_exists( 'ukfd_sp_area_cards' ) ) {
@@ -953,15 +971,15 @@ function ukfd_render_listings() {
 					foreach ( (array) ( $ix['f'] ?? array() ) as $fk => $fv ) {
 						$ca[ $fk ] = ( is_array( $fv ) && 'fac' !== $fk ) ? implode( ',', $fv ) : $fv;
 					}
-					echo '' !== $c['kw'] ? ukfd_sp_area_cards( $c['kw'], $ca ) : ( ! empty( $ix['card'] ) ? ukfd_sp_area_cards( $ix['card'] ) : '' );
+					$hubs .= '' !== $c['kw'] ? ukfd_sp_area_cards( $c['kw'], $ca ) : ( ! empty( $ix['card'] ) ? ukfd_sp_area_cards( $ix['card'] ) : '' );
+				}
+				echo ( 1 === $c['paged'] && function_exists( 'ukfd_near_cards' ) ) ? ukfd_near_cards() : ''; // 1.5.70 "did you mean" for a typed place with more than one match (escaped inside)
+				echo function_exists( 'ukfd_sp_fix_note' ) ? ukfd_sp_fix_note( $c ) : ''; // 1.5.48 close spellings (escaped inside)
+				echo ukfd_hubs_layout( $cards, $cards_a, $cards_b, $hub_start, $hubs, 1 === $c['paged'] ); // phpcs:ignore -- escaped inside the cards
+				if ( ! $cards ) {
+					echo ukfd_no_results( $c['kw'], $c ); // escaped inside (inc/search.php)
 				}
 				?>
-				<?php echo function_exists( 'ukfd_sp_fix_note' ) ? ukfd_sp_fix_note( $c ) : ''; // 1.5.48 close spellings (escaped inside) ?>
-				<?php if ( $cards ) : ?>
-				<ol class="uf-list" aria-labelledby="uf-count"><?php echo $cards; // phpcs:ignore ?></ol>
-				<?php else : ?>
-				<?php echo ukfd_no_results( $c['kw'], $c ); // escaped inside (inc/search.php) ?>
-				<?php endif; ?>
 				<?php echo $pag; // phpcs:ignore ?>
 			</div>
 			<aside class="uf-mapcol" aria-label="Map of results">
@@ -977,4 +995,18 @@ function ukfd_render_listings() {
 </div>
 	<?php
 	return ob_get_clean();
+}
+
+/**
+ * 1.6.9 HUBS-AFTER-COMMERCIAL: list column markup. $hubs (club / area cards, page 1 only) sit between the leading
+ * commercial group ($a) and the rest ($b, first number $start). No results: hubs only (the no-results help follows).
+ */
+function ukfd_hubs_layout( $cards, $a, $b, $start, $hubs, $page1 ) {
+	$ol = function ( $html, $first = 0 ) {
+		return '' === $html ? '' : '<ol class="uf-list" aria-labelledby="uf-count"' . ( $first > 1 ? ' start="' . (int) $first . '"' : '' ) . '>' . $html . '</ol>';
+	};
+	if ( '' === $hubs || ! $page1 || '' === $cards || '' === $a ) {
+		return $hubs . $ol( $cards ); // no hubs / not page 1 / no results / page starts with another result: hubs on top
+	}
+	return $ol( $a ) . $hubs . $ol( $b, $start ); // after the commercial group ($b empty = all commercial: hubs at the end)
 }
