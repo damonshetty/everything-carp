@@ -55,6 +55,22 @@ add_filter( 'wp_robots', function ( $r ) {
 	return $r;
 }, 99 );
 
+/* 1.6.8: same rule as an HTTP header on every search page (/?s= and /search/?s=), whatever prints the head. */
+add_action( 'template_redirect', function () {
+	if ( is_search() && ! headers_sent() ) {
+		header( 'X-Robots-Tag: noindex, follow', true );
+	}
+}, 1 );
+
+/*
+ * 1.6.8: venue search titles hold the visitor's own words, and WordPress core prints a pre_get_document_title value as
+ * it is. Escape it last (after the 60-character cap); esc_html does not double-encode, so Yoast's own escaping and the
+ * og:title / twitter:title copies (which decode first) are unchanged.
+ */
+add_filter( 'pre_get_document_title', function ( $t ) {
+	return '' !== (string) $t && is_search() ? esc_html( $t ) : $t;
+}, PHP_INT_MAX );
+
 /* Lean page (theme JS/CSS only, like the venue finder). */
 add_filter( 'ukfd_lean_js', function ( $lean ) {
 	return $lean || ukfd_ws_is();

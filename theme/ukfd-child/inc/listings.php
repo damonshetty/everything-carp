@@ -376,7 +376,10 @@ function ukfd_listing_intro( $c ) {
 function ukfd_listing_title() {
 	$c = ukfd_listing_ctx();
 	$h = $c['labels']['h1'];
-	if ( $c['loc'] && '' === $c['kw'] ) {
+	if ( '' !== $c['kw'] && function_exists( 'ukfd_search_title' ) ) {
+		// 1.6.8 DAN-SEARCH-TITLE: Settings > Homepage > Search results title (default "Results for “{search}”: {count} venues").
+		$t = ukfd_search_title( $c['kw'], $c['total'] ) . ( $c['loc'] ? ' within ' . ukfd_num( $c['dist'] ) . ' miles' : '' );
+	} elseif ( $c['loc'] && '' === $c['kw'] ) {
 		$t = $h; // already "…: 14 venues within 25 miles"
 	} else {
 		// 1.5.90 (REVIEW-1589 SHOULD-8): the heading may already end with the count ("…: 56 venues"); don't repeat it.
