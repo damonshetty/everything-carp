@@ -508,7 +508,7 @@ function ukfd_kw_tier_orderby( $orderby, $q ) {
 		return $orderby;
 	}
 	$sort = sanitize_key( $_GET['sort_by'] ?? '' );
-	if ( '' !== $sort && 'search_best' !== $sort && 'commercial' !== $sort ) { // 1.5.73: + commercial (commercials first, then these tiers)
+	if ( '' !== $sort && 'search_best' !== $sort ) { // 1.6.9: 'commercial' is no longer a sort (dropped in parse_request)
 		return $orderby;
 	}
 	if ( ! empty( $_GET['sgeo_lat'] ) && '' === $sort ) {
