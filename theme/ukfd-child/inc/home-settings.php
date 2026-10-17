@@ -31,7 +31,10 @@ function ukfd_home_text_defaults() {
 		'h1b'  => 'Covering all aspects of carp fishing',
 		'lead' => 'Find carp fishing venues across the UK, from day-ticket lakes to venues with lodges and cabins. Every fact comes from the venue\'s own website or official source.',
 		'cta1' => 'Find a venue',
-		'cta2' => 'Lodges & cabins',
+		'cta2' => 'Lodges & cabins', // 1.6.7: no longer shown (Dan removed the hero lodges button); kept so old saved text is harmless
+		// 1.6.7 DAN-ALT: alt text for theme images (logo and hero photo are theme files, so they are not in the Media Library).
+		'logo_alt' => 'Everything Carp',
+		'hero_alt' => 'Carp fishing',
 	);
 }
 function ukfd_home_text( $k ) {
@@ -116,8 +119,12 @@ function ukfd_home_settings_page() {
 	$fld( 'h1b', 'Headline (second line)', $d['h1b'] );
 	$fld( 'lead', 'Intro text', $d['lead'], true );
 	$fld( 'cta1', 'Button 1 (venue finder)', $d['cta1'] );
-	$fld( 'cta2', 'Button 2 (lodges)', $d['cta2'] );
-	echo '</table><p class="description">Button counts (e.g. 1,287 and 61) are added automatically.</p>';
+	echo '</table><p class="description">The venue count on the button (e.g. 1,290) is added automatically.</p>';
+	// 1.6.7 DAN-ALT: the logo and hero photo are part of the theme, not the Media Library, so their alt text is set here.
+	echo '<h2>Image alt text</h2><p>The logo and the homepage photo are built into the theme, so they do not appear in Media → Library. Change their alt text here.</p><table class="form-table" role="presentation">';
+	$fld( 'logo_alt', 'Logo (header and footer)', $d['logo_alt'] );
+	$fld( 'hero_alt', 'Homepage photo', $d['hero_alt'] );
+	echo '</table>';
 	echo '<h2>Section boxes</h2><table class="form-table" role="presentation">';
 	echo '<input type="hidden" name="ukfd_home_hide[_form]" value="1">';
 	foreach ( ukfd_sections() as $k => $s ) {

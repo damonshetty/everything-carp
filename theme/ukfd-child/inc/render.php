@@ -76,7 +76,7 @@ function ukfd_render_header() {
 	?>
 <div class="uf-hdr <?php echo $over ? 'is-over' : 'is-bar'; ?>">
 	<div class="uf-wrap uf-hdr-in">
-		<a class="uf-brand" href="<?php echo esc_url( home_url( '/' ) ); ?>"><img class="ec-logo" src="<?php echo ukfd_img( 'ec-logo-h94.webp' ); ?>" srcset="<?php echo ukfd_img( 'ec-logo-h47.webp' ); ?> 240w, <?php echo ukfd_img( 'ec-logo-h94.webp' ); ?> 481w" sizes="(max-width: 640px) 163px, 235px" width="240" height="47" alt="Everything Carp"></a>
+		<a class="uf-brand" href="<?php echo esc_url( home_url( '/' ) ); ?>"><img class="ec-logo" src="<?php echo ukfd_img( 'ec-logo-h94.webp' ); ?>" srcset="<?php echo ukfd_img( 'ec-logo-h47.webp' ); ?> 240w, <?php echo ukfd_img( 'ec-logo-h94.webp' ); ?> 481w" sizes="(max-width: 640px) 163px, 235px" width="240" height="47" alt="<?php echo esc_attr( ukfd_home_text( 'logo_alt' ) ); // 1.6.7 DAN-ALT ?>"></a>
 		<a class="uf-svd<?php echo is_page( 'saved' ) ? ' is-on' : ''; ?>" href="<?php echo esc_url( home_url( '/saved/' ) ); ?>" data-uf-savedlink<?php echo is_page( 'saved' ) ? ' aria-current="page"' : ''; ?>><?php echo ukfd_tool_icon( 'heart' ); // phpcs:ignore ?><span class="uf-sr">My saved venues</span><span class="uf-svdn" data-uf-savedn hidden></span></a>
 		<div class="uf-acts"><?php echo $acct . $add; // phpcs:ignore ?></div>
 		<button class="uf-burger" type="button" aria-expanded="false" aria-controls="uf-mnav" aria-label="Open menu"><span class="b"><?php echo ukfd_icon( 'burger' ); ?></span><span class="x"><?php echo ukfd_icon( 'close' ); ?></span></button>
@@ -167,7 +167,7 @@ function ukfd_render_footer() {
 	?>
 <footer class="uf-foot">
 	<div class="uf-wrap uf-fin">
-		<a class="uf-brand uf-fb" href="<?php echo esc_url( home_url( '/' ) ); ?>"><img class="ec-logo" src="<?php echo ukfd_img( 'ec-logo-h94.webp' ); ?>" srcset="<?php echo ukfd_img( 'ec-logo-h47.webp' ); ?> 240w, <?php echo ukfd_img( 'ec-logo-h94.webp' ); ?> 481w" sizes="(max-width: 640px) 163px, 235px" width="240" height="47" alt="Everything Carp" loading="lazy"></a>
+		<a class="uf-brand uf-fb" href="<?php echo esc_url( home_url( '/' ) ); ?>"><img class="ec-logo" src="<?php echo ukfd_img( 'ec-logo-h94.webp' ); ?>" srcset="<?php echo ukfd_img( 'ec-logo-h47.webp' ); ?> 240w, <?php echo ukfd_img( 'ec-logo-h94.webp' ); ?> 481w" sizes="(max-width: 640px) 163px, 235px" width="240" height="47" alt="<?php echo esc_attr( ukfd_home_text( 'logo_alt' ) ); // 1.6.7 DAN-ALT ?>" loading="lazy"></a>
 		<div class="uf-fcols">
 			<nav class="uf-fcol" aria-labelledby="uf-fh1"><p class="uf-fh" id="uf-fh1">Find fishing</p><a href="<?php echo esc_url( ukfd_venues_url() ); ?>">Find a venue</a><a href="<?php echo esc_url( $lodge ); ?>">Lodges &amp; cabins</a><a href="<?php echo esc_url( home_url( '/guides/' ) ); ?>">Guides</a><?php echo ukfd_footer_link( 'Rod licence', 'rod-licence' ); ?></nav>
 			<nav class="uf-fcol" aria-labelledby="uf-fh2"><p class="uf-fh" id="uf-fh2">Browse by nation</p><?php foreach ( $nat as $slug => $name ) { printf( '<a href="%s">%s</a>', esc_url( home_url( '/location/' . $slug . '/' ) ), esc_html( $name ) ); } ?></nav>
