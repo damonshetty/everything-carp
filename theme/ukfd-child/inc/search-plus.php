@@ -1104,8 +1104,8 @@ function ukfd_sp_no_results( $kw, $c = null ) {
 		$secs .= '<div class="uf-dym"><h2>' . esc_html( $h ) . '</h2><ul>' . $l . '</ul></div>';
 	}
 	$links = array();
-	if ( $c && ! empty( $c['f'] ) && array_intersect( array_keys( $c['f'] ), array( 'species', 'ticket', 'water', 'night', 'match', 'stay', 'fac', 'acc', 'type', 'le10', 'spec', 'book' ) ) ) {
-		$links[] = '<a class="uf-btn green" href="' . esc_url( ukfd_listing_url( array( 'species' => null, 'ticket' => null, 'water' => null, 'night' => null, 'match' => null, 'stay' => null, 'fac' => null, 'acc' => null, 'type' => null, 'le10' => null, 'spec' => null, 'book' => null ) ) ) . '">Clear filters</a>';
+	if ( $c && ! empty( $c['f'] ) && array_intersect( array_keys( $c['f'] ), array( 'species', 'ticket', 'water', 'night', 'match', 'stay', 'fac', 'acc', 'type', 'le10', 'spec', 'lx', 'book' ) ) ) {
+		$links[] = '<a class="uf-btn green" href="' . esc_url( ukfd_listing_url( array( 'species' => null, 'ticket' => null, 'water' => null, 'night' => null, 'match' => null, 'stay' => null, 'fac' => null, 'acc' => null, 'type' => null, 'le10' => null, 'spec' => null, 'lx' => null, 'book' => null ) ) ) . '">Clear filters</a>';
 	}
 	if ( $loc && isset( $c['dist'] ) && $c['dist'] < 50 ) {
 		$links[] = '<a class="uf-btn" href="' . esc_url( ukfd_listing_url( array( 'dist' => 50 ) ) ) . '">Search within 50 miles</a>';
@@ -1162,6 +1162,15 @@ function ukfd_quick_chips( $c = null ) {
 			$it[] = array( $y[1], $y[2], $y[3], $y[4] );
 		} elseif ( $y[3] || $n[ $y[0] ] > 0 ) {
 			$it[] = array( $y[1], $y[2] . ' (' . number_format_i18n( $n[ $y[0] ] ) . ')', $y[3], $y[4] );
+		}
+	}
+	// 1.6.11 LAKE-EXCLUSIVE: "Lake exclusive (n)" only when the current results include one (or the filter is on);
+	// not on the Lake exclusive tag page itself, and not where there is no result set (homepage use).
+	if ( $c && function_exists( 'ukfd_lx_chip_count' ) && ! ukfd_lx_is_term( $c ) ) {
+		$lxon = isset( $f['lx'] );
+		$lxn  = ukfd_lx_chip_count( $c );
+		if ( null !== $lxn && ( $lxon || $lxn > 0 ) ) {
+			$it[] = array( 'lake', UKFD_LX_LABEL . ' (' . number_format_i18n( $lxn ) . ')', $lxon, ukfd_listing_url( array( 'lx' => $lxon ? null : 'yes' ) ) );
 		}
 	}
 	$h = '';

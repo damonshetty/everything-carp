@@ -1254,6 +1254,10 @@ function ukfd_render_venue() {
 			$tn[] = '<dt>' . esc_html( $lab ) . '</dt><dd>' . esc_html( $v ) . '</dd>';
 		}
 	}
+	// 1.6.11 LAKE-EXCLUSIVE: whole-lake booking confirmed on the official site (first line of the Tickets box; not when closed).
+	if ( function_exists( 'ukfd_lx_line_html' ) && empty( $cfull ) && '' !== ( $lxh = ukfd_lx_line_html( $r ) ) ) {
+		array_unshift( $tn, '<dt>Lake exclusive</dt><dd class="uf-lx">' . $lxh . '</dd>' );
+	}
 	if ( '' !== ukfd_payment_text( $r ) ) {
 		$tn[] = '<dt>Payment</dt><dd>' . esc_html( ukfd_payment_text( $r ) ) . '</dd>';
 	}
