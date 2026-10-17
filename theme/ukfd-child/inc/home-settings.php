@@ -35,10 +35,33 @@ function ukfd_home_text_defaults() {
 		// 1.6.7 DAN-ALT: alt text for theme images (logo and hero photo are theme files, so they are not in the Media Library).
 		'logo_alt' => 'Everything Carp',
 		'hero_alt' => 'Carp fishing',
+		// 1.6.8 DAN-SEARCH-TITLE: venue search results title ({search} = words searched, {count} = venues found).
+		'search_title' => 'Results for “{search}”: {count} venues',
 	);
 }
 function ukfd_home_text( $k ) {
 	return ukfd_home_opt( $k, ukfd_home_text_defaults()[ $k ] ?? '' );
+}
+
+/**
+ * 1.6.8 DAN-SEARCH-TITLE: title of the venue search results page (/search/?s=…), without the " | Everything Carp"
+ * suffix (ukfd_listing_title adds it, plus " (page N)"). Settings > Homepage > Search results title; blank = default.
+ * {search} = the words searched, {count} = venues found ("1,234"; "{count} venues" reads "1 venue" for one).
+ * Plain text: tags stripped here; the title is escaped when printed (Yoast / ukfd_search_title_esc).
+ */
+function ukfd_search_title( $kw, $n, $tpl = null ) {
+	$d   = ukfd_home_text_defaults()['search_title'];
+	$tpl = trim( wp_strip_all_tags( (string) ( null === $tpl ? ukfd_home_text( 'search_title' ) : $tpl ) ) );
+	if ( '' === $tpl ) {
+		$tpl = $d;
+	}
+	$n = (int) $n;
+	if ( 1 === $n ) {
+		$tpl = preg_replace( '/\{count\}(\s+)venues\b/u', '{count}$1venue', $tpl );
+	}
+	$kw  = trim( preg_replace( '/\s+/u', ' ', wp_strip_all_tags( (string) $kw ) ) );
+	$out = trim( preg_replace( '/\s+/u', ' ', str_replace( array( '{search}', '{count}' ), array( $kw, number_format_i18n( $n ) ), $tpl ) ) );
+	return '' === $out ? trim( str_replace( array( '{search}', '{count}' ), array( $kw, number_format_i18n( $n ) ), $d ) ) : $out;
 }
 
 /**
@@ -64,6 +87,9 @@ add_action( 'admin_init', function () {
 			foreach ( (array) $in as $k => $v ) {
 				$k = sanitize_key( $k );
 				$out[ $k ] = in_array( $k, array( 'lead', 'seo_desc' ), true ) || 0 === strpos( $k, 'bd_' ) ? sanitize_textarea_field( $v ) : sanitize_text_field( $v );
+				if ( 'search_title' === $k ) { // 1.6.8: one line, at most 120 characters
+					$out[ $k ] = mb_substr( $out[ $k ], 0, 120 );
+				}
 			}
 			return $out;
 		},
@@ -125,6 +151,10 @@ function ukfd_home_settings_page() {
 	$fld( 'logo_alt', 'Logo (header and footer)', $d['logo_alt'] );
 	$fld( 'hero_alt', 'Homepage photo', $d['hero_alt'] );
 	echo '</table>';
+	// 1.6.8 DAN-SEARCH-TITLE: the venue search results title is built by the theme, so it is set here (not in Yoast).
+	echo '<h2>Search results page</h2><p>The title of the venue search results page (for example a search for “Warrington” from Find a venue). It is the browser tab title and the title used when the page is shared (og:title and twitter:title). Use <code>{search}</code> for the words searched and <code>{count}</code> for the number of venues found. “ | ' . esc_html( ukfd_site_name() ) . '” is added on the end automatically. Leave blank to use the default shown in grey. Search results pages stay hidden from Google (noindex, follow) whatever this says.</p><table class="form-table" role="presentation">';
+	$fld( 'search_title', 'Search results title', $d['search_title'] );
+	echo '</table><p class="description">Example: “' . esc_html( ukfd_search_title( 'Warrington', 39 ) ) . ' | ' . esc_html( ukfd_site_name() ) . '”. Titles over 60 characters are shortened automatically. The plain site search (/?s=) title is set in Yoast SEO → Settings → Special pages → Search pages.</p>';
 	echo '<h2>Section boxes</h2><table class="form-table" role="presentation">';
 	echo '<input type="hidden" name="ukfd_home_hide[_form]" value="1">';
 	foreach ( ukfd_sections() as $k => $s ) {

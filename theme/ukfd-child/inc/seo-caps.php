@@ -132,6 +132,11 @@ function ukfd_cap_head( $h ) {
 			return 0 === $n++ ? $m[0] : '';
 		}, $h );
 	}
+	// 1.6.8: every search page (/?s= and /search/?s=) carries noindex,follow. Yoast prints it already; this only adds one
+	// when nothing printed a robots meta (e.g. Yoast off), so there is never a second, conflicting tag.
+	if ( is_search() && ! preg_match( '/<meta\s+name=["\']robots["\']/i', $h ) ) {
+		$h .= '<meta name="robots" content="noindex, follow">' . "\n";
+	}
 	if ( false === stripos( $h, 'rel="canonical"' ) && false === stripos( $h, "rel='canonical'" ) && ! is_404() ) {
 		$u = ukfd_cap_canonical_url();
 		if ( '' !== $u ) {
