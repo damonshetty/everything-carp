@@ -102,15 +102,10 @@ function ukfd_main_menu_items() {
 	if ( $out ) {
 		return $out;
 	}
-	$mag = array();
+	// 1.6.7 (Dan): no 'Magazine' drop-down in the coded default either; sections sit on the top nav.
 	foreach ( ukfd_sections() as $k => $s ) {
-		if ( 'venues' === $k ) {
-			$out[] = array( $s[0], ukfd_section_url( $k ), array() );
-		} else {
-			$mag[] = array( $s[0], ukfd_section_url( $k ), array() );
-		}
+		$out[] = array( $s[0], ukfd_section_url( $k ), array() );
 	}
-	$out[] = array( 'Magazine', '#', $mag );
 	$c     = get_page_by_path( 'contact' );
 	$out[] = array( 'Contact us', $c ? get_permalink( $c ) : home_url( '/contact/' ), array() );
 	return $out;
@@ -144,15 +139,15 @@ function ukfd_render_home_landing() {
 <section class="ec-hero" aria-labelledby="ec-h1">
 	<picture>
 		<source media="(max-width: 760px)" srcset="<?php echo esc_url( $im . 'home-hero-m-480.webp' ); ?> 480w, <?php echo esc_url( $im . 'home-hero-m-800.webp' ); ?> 800w" sizes="100vw" width="800" height="1000">
-		<img class="ec-hero-bg" src="<?php echo esc_url( $im . 'home-hero-1280.webp' ); ?>" srcset="<?php echo esc_url( $im . 'home-hero-960.webp' ); ?> 960w, <?php echo esc_url( $im . 'home-hero-1280.webp' ); ?> 1280w, <?php echo esc_url( $im . 'home-hero-1920.webp' ); ?> 1920w" sizes="100vw" width="1920" height="1275" alt="An angler casting from a wooden platform on a misty lake at dawn" fetchpriority="high" decoding="async">
+		<img class="ec-hero-bg" src="<?php echo esc_url( $im . 'home-hero-1280.webp' ); ?>" srcset="<?php echo esc_url( $im . 'home-hero-960.webp' ); ?> 960w, <?php echo esc_url( $im . 'home-hero-1280.webp' ); ?> 1280w, <?php echo esc_url( $im . 'home-hero-1920.webp' ); ?> 1920w" sizes="100vw" width="1920" height="1275" alt="<?php echo esc_attr( ukfd_home_text( 'hero_alt' ) ); // 1.6.7 DAN-ALT ?>" fetchpriority="high" decoding="async">
 	</picture>
 	<div class="ec-hero-in">
 		<h1 id="ec-h1"><span class="ec-h1a"><?php echo esc_html( ukfd_home_text( 'h1a' ) ); ?></span> <span class="ec-h1b"><?php echo esc_html( ukfd_home_text( 'h1b' ) ); ?></span></h1>
-		<?php $st = ukfd_home_stay_links(); $tot = ukfd_home_data()['total']; // 1.5.90 (REVIEW-1589 MUST-3/4): lead with the venue finder and lodges ?>
+		<?php $tot = ukfd_home_data()['total']; // 1.5.90 (REVIEW-1589 MUST-3/4): lead with the venue finder and lodges ?>
 		<p class="ec-lead"><?php echo esc_html( ukfd_home_text( 'lead' ) ); ?></p>
 		<div class="ec-ctas">
 			<a class="ec-cta" href="<?php echo esc_url( ukfd_venues_url() ); ?>"><?php echo ukfd_icon( 'search' ); ?><?php echo esc_html( ukfd_home_text( 'cta1' ) ); ?><span class="ec-cn"><?php echo esc_html( number_format_i18n( $tot ) ); ?></span></a>
-			<a class="ec-cta ec-cta2" href="<?php echo esc_url( $st['roof'][0] ); ?>"><?php echo ukfd_icon( 'cabin' ); ?><?php echo esc_html( ukfd_home_text( 'cta2' ) ); ?><?php if ( $st['roof'][1] ) : ?><span class="ec-cn"><?php echo esc_html( number_format_i18n( $st['roof'][1] ) ); ?></span><?php endif; ?></a>
+			<?php /* 1.6.7 (Dan): Lodges & cabins hero button removed; Find a venue runs the full width of the text. Lodges stay in the tiles below. */ ?>
 		</div>
 	</div>
 	<?php /* CC BY-SA 4.0 requires credit + licence link. */ ?>

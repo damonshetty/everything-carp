@@ -1570,6 +1570,8 @@ body.uf-hascbar .uf-foot{padding-bottom:90px}
 .ec-ctas{display:flex;flex-wrap:wrap;gap:12px}
 .ec-cta2{background:#fff;color:#000!important}
 .ec-cta2:hover{background:#f6ead0}
+/* 1.6.7 (Dan): one hero button, full width of the text above it */
+.ec-hero .ec-ctas .ec-cta{flex:1 1 100%;justify-content:center;box-sizing:border-box}
 .ec-cn{margin-left:4px;padding:2px 8px;border-radius:999px;background:rgba(0,0,0,.14);font-size:14px;font-weight:900}
 .ec-credit{background:rgba(0,0,0,.72);color:#fff;padding:4px 9px;border-radius:4px;font-size:12.5px;text-shadow:none}
 /* Footer: black, gold links */
