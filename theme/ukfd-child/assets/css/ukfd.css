@@ -1706,3 +1706,9 @@ body.uf-hascbar .uf-foot{padding-bottom:90px}
 /* 1.6.11 LAKE-EXCLUSIVE: venue page line (Tickets box) */
 .uf-lx-src{color:var(--uf-muted);font-weight:600;font-size:.93em}
 .uf-lx-src a{color:inherit;text-decoration:underline}
+
+/* 1.6.12 WINTER: venue page Winter box (after On site) */
+.uf-win .uf-rules dt{align-self:start}
+.uf-win-badge{display:inline-block;border-radius:999px;padding:3px 12px;font-weight:800;font-size:.92em;white-space:nowrap;border:2px solid currentColor}
+.uf-win-open{background:#e7f6ff;color:#0b5a86}
+.uf-win-closed{background:#fff1e6;color:#8a3b0f}
