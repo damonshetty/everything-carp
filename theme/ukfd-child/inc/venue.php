@@ -1179,6 +1179,8 @@ function ukfd_render_venue() {
 	}
 	/* On site: confirmed items only (yes / no exactly as the venue states). Blank fields are "not stated" and never shown. */
 	$fach = ukfd_onsite_html( $r );
+	// 1.6.12 WINTER: winter opening / closure from the official site, right after On site (Places to stay). Not when closed.
+	$winh = ( function_exists( 'ukfd_winter_box_html' ) && empty( $cfull ) ) ? ukfd_winter_box_html( $r ) : '';
 
 	/* night fishing */
 	$nfh = '';
@@ -1514,7 +1516,7 @@ function ukfd_render_venue() {
 						<?php echo ukfd_venue_tools( $r ); // 1.5.51 Save / Compare / Share / Report a change // phpcs:ignore ?>
 					</header>
 					<div class="uf-banner" role="img" aria-label="Illustration of a fishing lake"><span class="uf-illus">Illustration – no photos of this venue yet</span></div>
-					<?php echo $abouth . $fach . $nfh . $rulesh . $tickh . $gaph . $loch . $rev; // phpcs:ignore ?>
+					<?php echo $abouth . $fach . $winh . $nfh . $rulesh . $tickh . $gaph . $loch . $rev; // phpcs:ignore ?>
 				</div>
 				<aside class="uf-vside" aria-label="Key facts and contact"><?php echo $kfh . $cth . ( function_exists( 'ukfd_weather_box' ) ? ukfd_weather_box( $r ) : '' ); // phpcs:ignore ?></aside>
 			</div>
