@@ -1350,6 +1350,9 @@ function ukfd_sp_intent_words() {
 	$set( 'acc', 'hookups', array( 'hook up', 'hook ups', 'hookup', 'hookups', 'electric', 'electric hook up', 'electric hook ups' ) );
 	$set( 'acc', 'lodges', array( 'lodge', 'lodges', 'cabin', 'cabins' ) );
 	$set( 'acc', 'cottages', array( 'cottage', 'cottages' ) );
+	if ( function_exists( 'ukfd_lx_search_on' ) && ukfd_lx_search_on() ) {
+		$set( 'yes', 'lx', ukfd_lx_phrases() ); // 1.6.13 LX-SEARCH: 'exclusive lake', 'whole lake hire' ... => ?lx=yes (inc/lake-exclusive.php)
+	}
 	$set( 'acc', 'hottub', ukfd_sp_hottub_phrases() ); // 1.5.77: Hot tub filter (hot_tub = yes); a hidden / held-back filter leaves the words as a keyword
 	// 1.5.72 FILTER-SETTINGS: species added on the Filters page, by their word ("ide"); hidden filters are not applied
 	// from typed words (the word stays a plain keyword, so "trout" still finds trout venues by text).
