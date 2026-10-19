@@ -192,3 +192,24 @@ add_filter( 'wpseo_sitemap_entry', function ( $url ) {
 	}
 	return $url;
 }, 98 );
+
+/**
+ * 1.6.13 LX-SEARCH: typed words that ask for a lake you can book for your group alone (search box, site search, as-you-type
+ * row). They set ?lx=yes like the filter chip (ukfd_sp_intent_words() in inc/search-plus.php; same list in assets/js/search.js
+ * IW 'lx'). Normalised (ukfd_fz_norm), longest phrase wins, max 4 words, so "exclusive hire" beats "hire" (= tackle hire) and
+ * "book the whole lake" beats "book" (= book online). Only while at least one venue is tagged; otherwise the words stay a
+ * plain keyword search.
+ */
+function ukfd_lx_phrases() {
+	return array(
+		'lake exclusive', 'lake exclusives', 'exclusive lake', 'exclusive lakes', 'exclusive', 'exclusives',
+		'exclusive hire', 'exclusive lake hire', 'exclusive use', 'exclusive booking', 'exclusive bookings',
+		'whole lake', 'whole lake hire', 'whole lake hires', 'whole lake booking', 'lake hire', 'sole use',
+		'hire whole lake', 'hire the whole lake', 'hire a whole lake', 'book whole lake', 'book the whole lake', 'book a whole lake',
+		'rent whole lake', 'rent the whole lake', 'rent a whole lake',
+	);
+}
+/** True when typed lake-exclusive words should become the filter (tag has venues). */
+function ukfd_lx_search_on() {
+	return function_exists( 'ukfd_lx_count' ) && ukfd_lx_count() > 0;
+}

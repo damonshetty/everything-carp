@@ -195,6 +195,7 @@ add_action( 'wp_enqueue_scripts', function () {
 		'v'   => $v,
 		'url' => add_query_arg( 'v', $v, rest_url( 'ukfd/v1/search-index' ) ),
 		'hide' => function_exists( 'ukfd_fs_js_hidden' ) ? ukfd_fs_js_hidden() : array(), // 1.5.72: filters hidden on the Filters page
+		'lx'   => function_exists( 'ukfd_lx_search_on' ) && ukfd_lx_search_on() ? 1 : 0, // 1.6.13 LX-SEARCH: lake-exclusive words are a filter only while venues are tagged
 	) );
 }, 25 );
 

@@ -53,6 +53,7 @@
 		add( 'q', 'lodge', 'with lodges', 'lodge,lodges,cabin,cabins' );
 		add( 'q', 'cott', 'with cottages', 'cottage,cottages' );
 		add( 'q', 'tub', 'with a hot tub', 'hot tub,hot tubs,hottub,hottubs,host tub,host tubs,jacuzzi,jacuzzis,spa bath,spa baths' ); /* 1.5.77 (?acc=hottub) */
+		if ( C.lx ) { add( 'q', 'lx', 'with lake exclusive bookings', 'lake exclusive,lake exclusives,exclusive lake,exclusive lakes,exclusive,exclusives,exclusive hire,exclusive lake hire,exclusive use,exclusive booking,exclusive bookings,whole lake,whole lake hire,whole lake hires,whole lake booking,lake hire,sole use,hire whole lake,hire the whole lake,hire a whole lake,book whole lake,book the whole lake,book a whole lake,rent whole lake,rent the whole lake,rent a whole lake' ); } /* 1.6.13 LX-SEARCH (?lx=yes), same list as ukfd_lx_phrases() */
 		/* 1.5.72: species / venue types hidden on the Filters settings page are not suggested as filters (UKFDS.hide). */
 		var H = C.hide || {}, hs = H.sp || [], ht = H.ty || [], ha = H.acc || [];
 		Object.keys( t ).forEach( function ( w ) {
