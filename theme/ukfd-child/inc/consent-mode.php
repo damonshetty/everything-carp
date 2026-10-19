@@ -1,6 +1,6 @@
 <?php
 /**
- * 1.6.13 CONSENT-GTAG (draft, Damon 19 Oct 2026): Google tag (Site Kit by Google, GT-KVFT86D4) waits for the analytics
+ * 1.6.13 CONSENT-GTAG + CONSENT-V2 (draft, Damon 19 Oct 2026; one banner, one Accept for both): Google tag (Site Kit by Google, GT-KVFT86D4) waits for the analytics
  * banner's Accept, the same banner that gates Independent Analytics (mu-plugins/ukfd-iawp-privacy.php, cookie ukfd_consent).
  *
  * Two layers, both theme-side so Dan's Site Kit settings, connection and dashboard are untouched:
@@ -63,7 +63,13 @@ add_filter( 'wp_resource_hints', function ( $urls, $type ) {
 	} ) );
 }, 99, 2 );
 
-/* Accept / Decline wiring: listens to the existing banner buttons ([data-ukfd-cc]); the banner itself is unchanged. */
+/* 1.6.13 CONSENT-V2: the ONE banner (mu-plugins/ukfd-iawp-privacy.php 2.1.0+) is also printed when only the Google tag is on
+   the page (e.g. Independent Analytics switched off), so Accept / Decline and the footer "Cookie settings" link always work. */
+add_filter( 'ukfd_cc_banner_needed', function ( $need ) {
+	return $need || ( ukfd_gtag_gate_on() && ( wp_script_is( 'google_gtagjs', 'done' ) || wp_script_is( 'google_gtagjs', 'enqueued' ) ) );
+} );
+
+/* Accept / Decline wiring: listens to the existing banner buttons ([data-ukfd-cc]); the banner wording names Google Analytics from mu-plugin 2.1.0 (CONSENT-V2). */
 add_action( 'wp_footer', function () {
 	if ( ! ukfd_gtag_gate_on() ) {
 		return;
