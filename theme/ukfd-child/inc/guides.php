@@ -444,7 +444,9 @@ function ukfd_guide_search_url( $g ) {
 	if ( isset( $a['acc'] ) ) {
 		$a['acc'] = implode( ',', $a['acc'] );
 	}
-	return add_query_arg( array_map( function ( $v ) { return is_array( $v ) ? $v : rawurlencode( (string) $v ); }, $a ), ukfd_places_url() );
+	// 1.6.14 LINK-404-AUDIT: a near-a-place search goes straight to /search/ (it was /places/?geodir_search=..., which 302-redirected there).
+	$base = ! empty( $g['geo'] ) ? ukfd_search_url() : ukfd_places_url();
+	return add_query_arg( array_map( function ( $v ) { return is_array( $v ) ? $v : rawurlencode( (string) $v ); }, $a ), $base );
 }
 
 function ukfd_guide_meta_description( $g ) {

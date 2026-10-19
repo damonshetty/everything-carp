@@ -432,6 +432,16 @@ function ukfd_listing_base_url() {
 	return $c['search'] ? ukfd_search_url() : ukfd_places_url();
 }
 /** Current URL with page reset and optional changes (used for canonical, filters, pagination). */
+/**
+ * 1.6.14 LINK-404-AUDIT: page 1 of any paginated list links to the list itself, never .../page/1/ (which 301-redirects).
+ * paginate_links() builds the "1" and "‹ Previous" links from a base that holds page/%#%/ (listings) and leaves page/1/ in;
+ * this applies to every paginate_links() call (venue lists: category, tag, location, search; site search; news/posts).
+ */
+function ukfd_strip_page_one( $link ) {
+	return preg_replace( '#/page/1/?(?=$|[?\#])#', '/', (string) $link );
+}
+add_filter( 'paginate_links', 'ukfd_strip_page_one' );
+
 function ukfd_listing_url( $changes = array(), $page = 1 ) {
 	$args = array();
 	foreach ( $_GET as $k => $v ) {
