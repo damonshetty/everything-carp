@@ -475,6 +475,7 @@ function ukfd_render_location() {
 		);
 	}
 	$intro .= ukfd_location_licence_note( $loc ); // 1.5.55: licence / permit line for Wales, Scotland and Northern Ireland
+	$intro .= ukfd_location_facts_line( $loc, $ids ); // 1.6.15 SEO: data-only facts on the larger county / town pages
 
 	$map_caption = ( 'city' === $loc['type'] )
 		? sprintf( 'Map of fishing venues in %s and nearby', $loc['city'] )
@@ -875,3 +876,59 @@ add_action( 'template_redirect', function () {
 		}
 	}
 }, 0 );
+
+/**
+ * 1.6.15 (overnight SEO draft): a short facts line for the larger county pages (16+ venues, about the top 30)
+ * and town pages (10+ venues), counted from our own venue fields only. Hidden trout venues are not counted,
+ * fully closed venues are not counted as selling day tickets, £0 prices never count (ukfd_min_day() needs > 0).
+ * Lodges = accommodation_types "lodges" on site (not "nearby" wording). No adjectives, no claims beyond the counts.
+ */
+function ukfd_location_facts_line( $loc, $ids ) {
+	$min = 'city' === $loc['type'] ? 10 : 16;
+	if ( ! in_array( $loc['type'], array( 'region', 'city' ), true ) || count( $ids ) < (int) apply_filters( 'ukfd_location_facts_min', $min, $loc ) ) {
+		return '';
+	}
+	global $wpdb;
+	$all  = count( $ids );
+	$skip = function_exists( 'ukfd_ix_trout_ids' ) ? array_flip( ukfd_ix_trout_ids() ) : array();
+	$ids  = array_values( array_filter( array_map( 'intval', $ids ), function ( $i ) use ( $skip ) { return ! isset( $skip[ $i ] ); } ) );
+	if ( ! $ids ) {
+		return '';
+	}
+	$rows = $wpdb->get_results( 'SELECT d.*, p.post_title FROM ' . ukfd_join() . ' WHERE d.post_id IN (' . implode( ',', $ids ) . ')', ARRAY_A );
+	$n = count( $rows );
+	if ( $n < 10 ) {
+		return ''; // mostly trout-only waters: too few to be worth a facts line
+	} $day = 0; $night = 0; $lodge = 0; $cheap = null;
+	foreach ( $rows as $r ) {
+		$ci = ukfd_closure_info( $r );
+		$md = ukfd_min_day( $r );
+		if ( null !== $md && ! ( $ci && 'full' === $ci['scope'] ) ) {
+			$day++;
+			$cheap = null === $cheap ? $md : min( $cheap, $md );
+		}
+		if ( 'yes' === strtolower( trim( (string) $r['night_fishing'] ) ) ) {
+			$night++;
+		}
+		if ( in_array( 'lodges', array_map( 'trim', explode( ',', strtolower( (string) $r['accommodation_types'] ) ) ), true ) && ! ukfd_os_is_nearby( (string) $r['accommodation'] ) ) {
+			$lodge++;
+		}
+	}
+	$v = function ( $c, $one, $many ) { return number_format_i18n( $c ) . ' ' . ( 1 === $c ? $one : $many ); };
+	$bits = array();
+	if ( $day ) {
+		$bits[] = $v( $day, 'lists', 'list' ) . ' day ticket prices' . ( null !== $cheap ? ' (cheapest listed ' . ukfd_gbp( $cheap ) . ')' : '' );
+	}
+	if ( $night ) {
+		$bits[] = $v( $night, 'allows', 'allow' ) . ' night fishing';
+	}
+	if ( $lodge ) {
+		$bits[] = $v( $lodge, 'has', 'have' ) . ' lodges or cabins on site';
+	}
+	if ( ! $bits ) {
+		return '';
+	}
+	$last = array_pop( $bits );
+	$txt  = ( $n < $all ? 'Not counting trout-only fisheries, of the ' : 'Of the ' ) . number_format_i18n( $n ) . ' venues here, ' . ( $bits ? implode( ', ', $bits ) . ' and ' : '' ) . $last . '.';
+	return '</p><p class="uf-locfacts">' . esc_html( $txt ) . ' Figures come from each venue\'s own published information.';
+}

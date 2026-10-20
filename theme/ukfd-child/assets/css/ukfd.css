@@ -496,7 +496,7 @@ body.uf-venue-body{background:var(--uf-cream)}
 .uf-reviews .alert-info{color:#0b5563!important}
 /* nearby */
 .uf-nearby h2{font-size:30px}
-.uf-nbs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px;margin-top:16px!important;list-style:none;padding:0}
+.uf-nbs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:16px!important;list-style:none;padding:0}
 .uf-nbc{position:relative;display:flex;flex-direction:column;gap:10px;background:#fff;border:3px solid var(--uf-line);border-radius:20px;box-shadow:0 4px 0 var(--uf-line);padding:16px;transition:transform .12s}
 .uf-nbc:hover,.uf-nbc:focus-within{transform:translateY(-2px)}
 .uf-nbc .uf-rh{padding-right:26px;gap:10px}
@@ -1712,3 +1712,7 @@ body.uf-hascbar .uf-foot{padding-bottom:90px}
 .uf-win-badge{display:inline-block;border-radius:999px;padding:3px 12px;font-weight:800;font-size:.92em;white-space:nowrap;border:2px solid currentColor}
 .uf-win-open{background:#e7f6ff;color:#0b5a86}
 .uf-win-closed{background:#fff1e6;color:#8a3b0f}
+
+/* 1.6.15 area links under Nearby venues */
+.uf-arealinks{margin:14px 0 0;font-size:.95rem}.uf-arealinks a{font-weight:700}
+.uf-locfacts{margin:.5rem 0 0;font-size:.95rem}
