@@ -1,6 +1,6 @@
 # Deploy 1.6.18: SEO (H2s, H1, thin pages, topic pages, browser caching)
 
-Prepared 21 Oct 2026 about 00:55 BST. Damon approved the 4 SEO calls on 21 Oct ("Lets do all 4 please"). NOT run on live yet.
+Prepared 21 Oct 2026 about 00:55 BST, rebuilt 00:52 BST with the venue-title change. Damon approved the 4 SEO calls on 21 Oct ("Lets do all 4 please"). NOT run on live yet.
 
 ## Source
 - GitHub branch drafts-1618 (main 1.6.17 merged in). Theme 1.6.18 = the earlier SEO draft (venue H2s with the venue name,
@@ -47,3 +47,8 @@ Reverts: pages-revert SQL put the tick back; htaccess&revert=1 gave a byte-ident
 No PHP errors logged. Local DB restored from the dump, local .htaccess restored; theme left at 1.6.18 (identical to drafts-1618).
 Not testable locally: Yoast itself (no Yoast on the local copy), so Yoast robots output and the sitemap counts are
 checked on live by step=verify; the "homepage not 200 -> put .htaccess back" path was not triggered.
+
+## Rebuild with the venue-title change (run 2, localtest/*.txt; run 1 in localtest/run1/)
+Theme now also sets venue titles "Name, Town: carp fishing & prices" (see repo commit c36d128). Run 2 repeated check, backup,
+download (sha256 match), pages, deploy, htaccess apply/again, verify (all OK), htaccess revert (byte-identical) and cleanup (404).
+The "deploy without a fresh backup is refused" check is from run 1 (run 2's backup from run 1 was still under 2 hours old).
