@@ -1153,12 +1153,18 @@ function ukfd_quick_chips( $c = null ) {
 	}
 	$stay_items[] = array( 'roof', 'cabin', ukfd_stay_group_label( 'roof' ), isset( $f['roof'] ), $c ? ukfd_listing_url( array( 'roof' => isset( $f['roof'] ) ? null : 'yes' ) ) : ukfd_places_url( array( 'roof' => 'yes' ) ) );
 	$stay_items[] = array( 'camp', 'bed', ukfd_stay_group_label( 'camp' ), isset( $f['camp'] ), $c ? ukfd_listing_url( array( 'camp' => isset( $f['camp'] ) ? null : 'yes' ) ) : ukfd_places_url( array( 'camp' => 'yes' ) ) );
+	$stay_items[] = array( 'glamp', 'pod', ukfd_stay_group_label( 'glamp' ), isset( $f['glamp'] ), $c ? ukfd_listing_url( array( 'glamp' => isset( $f['glamp'] ) ? null : 'yes' ) ) : ukfd_places_url( array( 'glamp' => 'yes' ) ) ); // 1.6.17 GLAMP
 	if ( isset( ukfd_fs_visible( 'acc', ukfd_acc_map(), $acc )['hottub'] ) ) {
 		$on   = in_array( 'hottub', $acc, true );
 		$na   = $on ? array_diff( $acc, array( 'hottub' ) ) : array_merge( $acc, array( 'hottub' ) );
 		$stay_items[] = array( 'tub', 'tub', ukfd_acc_map()['hottub'][0], $on, $c ? ukfd_listing_url( array( 'acc' => $na ? implode( ',', $na ) : null ) ) : ukfd_places_url( array( 'acc' => 'hottub' ) ) );
 	}
+	// 1.6.17 (review S7): when one stay group is on, the other stay chips count venues with BOTH, so they read "+ …".
+	$stay_on = isset( $f['roof'] ) || isset( $f['camp'] ) || isset( $f['glamp'] );
 	foreach ( $stay_items as $y ) {
+		if ( $stay_on && ! $y[3] && in_array( $y[0], array( 'roof', 'camp', 'glamp' ), true ) ) {
+			$y[2] = '+ ' . $y[2];
+		}
 		if ( null === $n ) { // no result set (e.g. homepage use): plain chip
 			$it[] = array( $y[1], $y[2], $y[3], $y[4] );
 		} elseif ( $y[3] || $n[ $y[0] ] > 0 ) {
@@ -1178,7 +1184,9 @@ function ukfd_quick_chips( $c = null ) {
 	foreach ( $it as $x ) {
 		$h .= '<a class="uf-qchip' . ( $x[2] ? ' on' : '' ) . '" href="' . esc_url( $x[3] ) . '"' . ( $x[2] ? ' aria-current="true"' : '' ) . '>' . ukfd_icon( $x[0] ) . '<span>' . esc_html( $x[1] ) . '</span>' . ( $x[2] ? '<span class="uf-sr"> (on, select to turn off)</span><span class="x" aria-hidden="true">✓</span>' : '' ) . '</a>';
 	}
-	return '<nav class="uf-qchips" aria-label="Quick filters">' . $h . '</nav>';
+	// 1.6.17 (review S6): bivvy anglers belong under Night fishing, not Camping.
+	$hint = $c ? '<p class="uf-stayhint">Fishing overnight in your bivvy? Use <a href="' . esc_url( ukfd_listing_url( array( 'night' => 'yes' ) ) ) . '">Night fishing</a>.</p>' : '';
+	return '<nav class="uf-qchips" aria-label="Quick filters">' . $h . '</nav>' . $hint;
 }
 
 /**
@@ -1191,10 +1199,10 @@ function ukfd_stay_chip_counts( $c ) {
 	}
 	$ids = array_map( 'intval', (array) $c['ids'] );
 	if ( ! $ids ) {
-		return array( 'stay' => 0, 'roof' => 0, 'camp' => 0, 'tub' => 0 );
+		return array( 'stay' => 0, 'roof' => 0, 'camp' => 0, 'glamp' => 0, 'tub' => 0 );
 	}
 	sort( $ids );
-	$key = 'ukfd_scc2_' . md5( implode( ',', $ids ) );
+	$key = 'ukfd_scc3_' . md5( implode( ',', $ids ) );
 	$n   = get_transient( $key );
 	if ( is_array( $n ) ) {
 		return $n;
@@ -1202,8 +1210,8 @@ function ukfd_stay_chip_counts( $c ) {
 	global $wpdb;
 	$t   = ukfd_table();
 	$a   = "REPLACE(LOWER(accommodation_types), ' ', '')";
-	$row = $wpdb->get_row( "SELECT SUM(accommodation_types IS NOT NULL AND accommodation_types <> '') AS stay, SUM(" . ukfd_stay_group_sql( '', 'roof' ) . ") AS roof, SUM(" . ukfd_stay_group_sql( '', 'camp' ) . ") AS camp, SUM(LOWER(IFNULL(hot_tub, '')) = 'yes') AS tub FROM {$t} WHERE post_id IN (" . implode( ',', $ids ) . ')', ARRAY_A ); // phpcs:ignore -- ints only
-	$n   = array( 'stay' => (int) ( $row['stay'] ?? 0 ), 'roof' => (int) ( $row['roof'] ?? 0 ), 'camp' => (int) ( $row['camp'] ?? 0 ), 'tub' => (int) ( $row['tub'] ?? 0 ) );
+	$row = $wpdb->get_row( "SELECT SUM(accommodation_types IS NOT NULL AND accommodation_types <> '') AS stay, SUM(" . ukfd_stay_group_sql( '', 'roof' ) . ") AS roof, SUM(" . ukfd_stay_group_sql( '', 'camp' ) . ") AS camp, SUM(" . ukfd_stay_group_sql( '', 'glamp' ) . ") AS glamp, SUM(LOWER(IFNULL(hot_tub, '')) = 'yes') AS tub FROM {$t} WHERE post_id IN (" . implode( ',', $ids ) . ')', ARRAY_A ); // phpcs:ignore -- ints only
+	$n   = array( 'stay' => (int) ( $row['stay'] ?? 0 ), 'roof' => (int) ( $row['roof'] ?? 0 ), 'camp' => (int) ( $row['camp'] ?? 0 ), 'glamp' => (int) ( $row['glamp'] ?? 0 ), 'tub' => (int) ( $row['tub'] ?? 0 ) );
 	set_transient( $key, $n, 10 * MINUTE_IN_SECONDS );
 	return $n;
 }

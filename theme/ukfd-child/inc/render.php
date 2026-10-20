@@ -221,6 +221,7 @@ function ukfd_render_home_hero() {
 			<?php $uf_stay = ukfd_home_stay_links(); // 1.5.78 (Damon 12 Oct 2026): lodges, cabins and accommodation up front ?>
 			<a class="uf-chst" href="<?php echo esc_url( $uf_stay['roof'][0] ); ?>"><?php echo ukfd_icon( 'cabin' ); ?>Lodges, cabins &amp; B&amp;B</a>
 			<a class="uf-chst" href="<?php echo esc_url( $uf_stay['camp'][0] ); ?>"><?php echo ukfd_icon( 'bed' ); ?>Camping &amp; caravans</a><?php // 1.6.16 STAY-SPLIT ?>
+			<?php if ( (int) $uf_stay['glamp'][1] > 0 ) : // 1.6.17 GLAMP ?><a class="uf-chst" href="<?php echo esc_url( $uf_stay['glamp'][0] ); ?>"><?php echo ukfd_icon( 'pod' ); ?>Glamping &amp; pods</a><?php endif; ?>
 			<a href="<?php echo esc_url( $L['nightf'] ); ?>"><?php echo ukfd_icon( 'night' ); ?>Night fishing</a>
 			<a href="<?php echo esc_url( $L['day'] ); ?>"><?php echo ukfd_icon( 'ticket' ); ?>Day ticket</a>
 			<?php // 1.5.73 (Damon 11 Oct 2026): Trout shortcut removed at launch (carp-led); add back here. ?>
@@ -238,13 +239,17 @@ function ukfd_render_home_hero() {
  * listing (lodges type filter / ?stay=yes) with the homepage count when a guide is not published.
  */
 /** 1.6.16 STAY-SPLIT: published venues in a stay group (roof / camp), cached a day. */
-function ukfd_stay_group_count( $g ) {
-	$k = 'ukfd_sgc_' . $g;
+function ukfd_stay_group_count( $g, $carp = false ) {
+	$k = 'ukfd_sgc2_' . $g . ( $carp ? '_carp' : '' );
 	$n = get_transient( $k );
 	if ( false === $n ) {
 		global $wpdb;
 		$t = ukfd_table();
-		$n = (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$t} JOIN {$wpdb->posts} p ON p.ID = {$t}.post_id WHERE p.post_type = 'gd_place' AND p.post_status = 'publish' AND " . ukfd_stay_group_sql( $t, $g ) ); // phpcs:ignore -- code-only SQL
+		if ( $carp ) { // 1.6.17: exactly the listing's own rule for ?<group>=yes&species=carp
+			$n = (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$t} d JOIN {$wpdb->posts} p ON p.ID = d.post_id WHERE p.post_type = 'gd_place' AND p.post_status = 'publish'" . ukfd_filter_sql( array( 'species' => 'carp', $g => 'yes' ), 'd' ) ); // phpcs:ignore -- code-only SQL
+		} else {
+			$n = (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$t} JOIN {$wpdb->posts} p ON p.ID = {$t}.post_id WHERE p.post_type = 'gd_place' AND p.post_status = 'publish' AND " . ukfd_stay_group_sql( $t, $g ) ); // phpcs:ignore -- code-only SQL
+		}
 		set_transient( $k, $n, DAY_IN_SECONDS );
 	}
 	return (int) $n;
@@ -256,9 +261,12 @@ function ukfd_home_stay_links() {
 	$out = array(
 		'roof' => array( ukfd_places_url( array( 'acc' => 'lodges' ) ), null ),
 		'stay' => array( $L['stay'], (int) $d['stay'] ),
-		'camp' => array( ukfd_places_url( array( 'camp' => 'yes' ) ), ukfd_stay_group_count( 'camp' ) ), // 1.6.16 STAY-SPLIT
+		'camp' => array( ukfd_places_url( array( 'camp' => 'yes', 'species' => 'carp' ) ), ukfd_stay_group_count( 'camp', true ) ), // 1.6.16 STAY-SPLIT, 1.6.17 carp count
+		'glamp' => array( ukfd_places_url( array( 'glamp' => 'yes', 'species' => 'carp' ) ), ukfd_stay_group_count( 'glamp', true ) ), // 1.6.17 GLAMP
 	);
-	foreach ( array( 'roof' => 'carp-fishing-lodges-cabins-cottages', 'stay' => 'carp-fishing-with-accommodation' ) as $k => $slug ) {
+	// 1.6.17 (review S3): every stay tile counts CARP venues and says so ("75 carp venues"), the same number as the
+	// guide it links and as the chip on that page (the guides are carp guides; /places/?roof=yes counts all species).
+	foreach ( array( 'roof' => 'carp-fishing-lodges-cabins-cottages', 'stay' => 'carp-fishing-with-accommodation', 'camp' => 'carp-fishing-with-camping' ) as $k => $slug ) {
 		if ( isset( $G[ $slug ] ) ) {
 			$out[ $k ] = array( ukfd_guides_url( $slug ), count( $G[ $slug ]['ids'] ) );
 		}
@@ -275,8 +283,9 @@ function ukfd_stay_tiles() {
 	$L  = ukfd_links();
 	$st = ukfd_home_stay_links();
 	$t  = array(
-		array( 'roof', 'cabin', 'Lodges, cabins & B&B', 'Lodge, cabin, cottage, B&B or static to rent', $st['roof'][1], $st['roof'][0] ), // 1.6.16 STAY-SPLIT
-		array( 'camp', 'bed', 'Camping & caravans', 'Pitch a tent or bring a tourer', $st['camp'][1], $st['camp'][0] ),
+		array( 'roof', 'cabin', 'Lodges, cabins & B&B', 'Lodge, cabin, cottage, B&B or static to rent', $st['roof'][1], $st['roof'][0], 'carp venues' ), // 1.6.16 STAY-SPLIT
+		array( 'camp', 'bed', 'Camping & caravans', 'Pitch a tent or bring a tourer', $st['camp'][1], $st['camp'][0], 'carp venues' ),
+		array( 'glamp', 'pod', 'Glamping & pods', 'Pods, shepherd’s huts, yurts or bell tents', $st['glamp'][1], $st['glamp'][0], 'carp venues' ), // 1.6.17 GLAMP
 		array( 'night', 'night', 'Night fishing / bivvy', 'Overnight fishing allowed', (int) $d['night'], $L['nightf'] ),
 	);
 	if ( function_exists( 'ukfd_hot_tub_count' ) && ukfd_hot_tub_count() >= 10 ) {
@@ -310,7 +319,7 @@ function ukfd_render_stay_tiles( $hid = 'ec-stay-h', $title = 'Where to fish' ) 
 	$h = '';
 	foreach ( ukfd_stay_tiles() as $x ) {
 		$h .= sprintf( '<a class="ec-stay ec-stay-%1$s" href="%2$s"><span class="ec-si" aria-hidden="true">%3$s</span><span class="ec-st">%4$s</span><span class="ec-sd">%5$s</span>%6$s</a>',
-			esc_attr( $x[0] ), esc_url( $x[5] ), ukfd_icon( $x[1] ), esc_html( $x[2] ), esc_html( $x[3] ), null === $x[4] ? '' : '<span class="ec-sn">' . esc_html( number_format_i18n( $x[4] ) ) . ' venues</span>' );
+			esc_attr( $x[0] ), esc_url( $x[5] ), ukfd_icon( $x[1] ), esc_html( $x[2] ), esc_html( $x[3] ), null === $x[4] ? '' : '<span class="ec-sn">' . esc_html( number_format_i18n( $x[4] ) . ' ' . ( $x[6] ?? 'venues' ) ) . '</span>' );
 	}
 	return '<section class="ec-stays" aria-labelledby="' . esc_attr( $hid ) . '"><div class="uf-wrap"><h2 id="' . esc_attr( $hid ) . '" class="ec-stays-h">' . esc_html( $title ) . '</h2><div class="ec-stay-row">' . $h . '</div></div></section>';
 }

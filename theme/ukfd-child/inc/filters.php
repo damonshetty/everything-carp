@@ -165,6 +165,9 @@ function ukfd_active_filters() {
 	if ( isset( $_GET['roof'] ) && 'yes' === $_GET['roof'] ) { // 1.5.79: lodges, cabins or cottages on site (same rule as the guide)
 		$f['roof'] = 'yes';
 	}
+	if ( isset( $_GET['glamp'] ) && 'yes' === $_GET['glamp'] ) { // 1.6.17 GLAMP: pods, shepherd's huts, yurts, bell tents
+		$f['glamp'] = 'yes';
+	}
 	if ( isset( $_GET['camp'] ) && 'yes' === $_GET['camp'] ) { // 1.6.16 STAY-SPLIT: tents, touring caravans, campervans
 		$f['camp'] = 'yes';
 	}
@@ -288,6 +291,9 @@ function ukfd_filter_sql( $f, $t ) {
 	}
 	if ( isset( $f['roof'] ) ) { // 1.5.79: lodges OR cottages, the Lodges & cabins guide rule (ukfd_guide_roof_sql)
 		$where .= ' AND ' . ukfd_stay_group_sql( $t, 'roof' ); // 1.6.16: Lodges, cabins & B&B
+	}
+	if ( isset( $f['glamp'] ) ) { // 1.6.17
+		$where .= ' AND ' . ukfd_stay_group_sql( $t, 'glamp' );
 	}
 	if ( isset( $f['camp'] ) ) {
 		$where .= ' AND ' . ukfd_stay_group_sql( $t, 'camp' ); // 1.6.16: Camping & caravans

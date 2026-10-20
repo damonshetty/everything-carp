@@ -134,6 +134,9 @@ function ukfd_ws_venues( $q, $max = 6 ) {
 		global $wpdb;
 		$ids   = array_map( 'intval', (array) $wpdb->get_col( "SELECT p.ID FROM $J WHERE 1=1 $nt $where ORDER BY $order LIMIT " . (int) $lim ) );
 		$total = (int) $wpdb->get_var( "SELECT COUNT(*) FROM $J WHERE 1=1 $nt $where" );
+		// 1.6.17 (review S8): trout fisheries are left out here, so the area card ("28 venues in Lincolnshire county",
+		// every venue) and this count (25) differ; remember that, so the heading can say "carp & coarse".
+		$GLOBALS['ukfd_ws_trout_left'] = '' !== $nt ? (int) $wpdb->get_var( "SELECT COUNT(*) FROM $J WHERE 1=1 AND d.venue_type = 'trout_fishery' $where" ) : 0;
 		return array( $ids, $total );
 	};
 
@@ -341,8 +344,8 @@ function ukfd_render_site_search() {
 		?>
 		<?php if ( $v['ids'] ) : ?>
 		<section class="uf-ws-sec" aria-labelledby="uf-ws-v">
-			<div class="uf-ws-sh"><h2 id="uf-ws-v">Venues <span class="uf-ws-n"><?php echo esc_html( ukfd_venues( $nv ) ); ?></span></h2>
-				<a class="uf-ws-all" href="<?php echo esc_url( $v['map'] ); ?>"><?php echo ukfd_icon( 'pin' ); // phpcs:ignore ?><?php echo $nv > count( $v['ids'] ) ? 'See all ' . esc_html( ukfd_num( $nv ) ) . ' on the map' : 'See all on the map'; ?></a></div>
+			<div class="uf-ws-sh"><h2 id="uf-ws-v">Venues <span class="uf-ws-n"><?php echo esc_html( ! empty( $GLOBALS['ukfd_ws_trout_left'] ) ? number_format_i18n( $nv ) . ' carp & coarse ' . ( 1 === $nv ? 'venue' : 'venues' ) : ukfd_venues( $nv ) ); // 1.6.17 ?></span></h2>
+				<a class="uf-ws-all" href="<?php echo esc_url( $v['map'] ); ?>"><?php echo ukfd_icon( 'pin' ); // phpcs:ignore ?><?php echo $nv > count( $v['ids'] ) && empty( $GLOBALS['ukfd_ws_trout_left'] ) ? 'See all ' . esc_html( ukfd_num( $nv ) ) . ' on the map' : 'See all on the map'; ?></a></div>
 			<?php if ( ! empty( $v['near'] ) ) : ?>
 				<p class="uf-ws-near"><?php echo ukfd_icon( 'pin' ); // phpcs:ignore ?><a href="<?php echo esc_url( $v['near']['url'] ); ?>">Fishing <?php echo $v['near']['dist'] ? 'near ' : 'in '; ?><?php echo esc_html( $v['near']['label'] ); ?></a><?php echo $v['near']['dist'] ? ' <span>within ' . (int) $v['near']['dist'] . ' miles, nearest first</span>' : ''; ?></p>
 			<?php endif; ?>
