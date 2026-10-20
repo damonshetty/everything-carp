@@ -749,7 +749,7 @@ function ukfd_match_types_text( $v ) {
 
 /** accommodation_types (comma list: lodges, camping, caravans, hook-ups, cottages, rooms, holiday-park) as display labels. */
 function ukfd_stay_types( $v ) {
-	$map = array( 'lodges' => 'Lodges & cabins', 'camping' => 'Camping & glamping', 'caravans' => 'Caravans & motorhomes', 'hook-ups' => 'Electric hook-ups', 'cottages' => 'Cottages & holiday lets', 'rooms' => 'B&B & rooms', 'holiday-park' => 'Holiday park' );
+	$map = array( 'lodges' => 'Lodges & cabins', 'camping' => 'Camping & glamping', 'caravans' => 'Caravans & motorhomes', 'hook-ups' => 'Electric hook-ups', 'cottages' => 'Cottages & holiday lets', 'rooms' => 'B&B & rooms', 'holiday-park' => 'Holiday park', 'statics' => 'Static caravans to rent' );
 	$out = array();
 	foreach ( array_map( 'trim', explode( ',', strtolower( (string) $v ) ) ) as $t ) {
 		if ( isset( $map[ $t ] ) ) {

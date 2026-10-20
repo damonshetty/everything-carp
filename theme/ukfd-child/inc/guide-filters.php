@@ -84,7 +84,8 @@ function ukfd_gf_chips( $slug, $g, $all, $f ) {
 		array( 'tub', ukfd_acc_map()['hottub'][0] ?? 'Hot tub', $tub, array( 'acc' => array( 'hottub' ) ), array( 'acc' => $tub ? array_values( array_diff( $acc, array( 'hottub' ) ) ) : array_merge( $acc, array( 'hottub' ) ) ) ),
 	);
 	if ( isset( $g['f']['stay'] ) ) { // Accommodation guide: Lodges & cabins as a chip too
-		$it[] = array( 'cabin', 'Lodges & cabins', isset( $f['roof'] ), array( 'roof' => 'yes' ), array( 'roof' => isset( $f['roof'] ) ? null : 'yes' ) );
+		$it[] = array( 'cabin', ukfd_stay_group_label( 'roof' ), isset( $f['roof'] ), array( 'roof' => 'yes' ), array( 'roof' => isset( $f['roof'] ) ? null : 'yes' ) );
+		$it[] = array( 'bed', ukfd_stay_group_label( 'camp' ), isset( $f['camp'] ), array( 'camp' => 'yes' ), array( 'camp' => isset( $f['camp'] ) ? null : 'yes' ) ); // 1.6.16
 	}
 	$h = '';
 	foreach ( $it as $x ) {
@@ -184,7 +185,7 @@ function ukfd_gf_form( $slug, $g, $all, $f ) {
 		. $tog( 'book', ukfd_fs_toggle_label( 'book' ) )
 		. $tog( 'spec', ukfd_fs_toggle_label( 'spec' ) )
 		. $tog( 'match', ukfd_fs_toggle_label( 'match' ) )
-		. ( isset( $g['f']['stay'] ) ? $tog( 'roof', 'Lodges & cabins' ) : '' )
+		. ( isset( $g['f']['stay'] ) ? $tog( 'roof', ukfd_stay_group_label( 'roof' ) ) . $tog( 'camp', ukfd_stay_group_label( 'camp' ) ) : '' )
 		. '</div>'
 		. ( '' !== $accs ? '<details class="uf-dd uf-facd' . ( $nacc ? ' on' : '' ) . '"><summary>' . esc_html( ukfd_fs_heading( 'acc' ) ) . ( $nacc ? ' (' . $nacc . ')' : '' ) . '</summary><div class="uf-facl"><p class="uf-note">Only venues where the venue says so. Hot tub: at least one unit, so check when you book.</p>' . $accs . '<button type="submit" class="uf-apply-s">Apply</button></div></details>' : '' )
 		. ( '' !== $facs ? '<details class="uf-dd uf-facd' . ( $nfac ? ' on' : '' ) . '"><summary>' . esc_html( ukfd_fs_heading( 'fac' ) ) . ( $nfac ? ' (' . $nfac . ')' : '' ) . '</summary><div class="uf-facl"><p class="uf-note">Only venues where the facility is recorded.</p>' . $facs . '<button type="submit" class="uf-apply-s">Apply</button></div></details>' : '' )

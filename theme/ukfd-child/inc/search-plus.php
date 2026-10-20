@@ -1148,10 +1148,11 @@ function ukfd_quick_chips( $c = null ) {
 	// because it counts within $c['ids']); a chip with 0 is hidden unless it is already on (so it can be removed).
 	$n   = ukfd_stay_chip_counts( $c );
 	$stay_items = array();
-	if ( ! ukfd_fs_toggle_hidden( 'stay' ) || isset( $f['stay'] ) ) {
-		$stay_items[] = array( 'stay', 'bed', 'Accommodation', isset( $f['stay'] ), $c ? ukfd_listing_url( array( 'stay' => isset( $f['stay'] ) ? null : 'yes' ) ) : ukfd_places_url( array( 'stay' => 'yes' ) ) );
+	if ( isset( $f['stay'] ) ) { // 1.6.16 STAY-SPLIT: "any" only shown to switch an old ?stay=yes link off
+		$stay_items[] = array( 'stay', 'bed', 'Any place to stay', isset( $f['stay'] ), $c ? ukfd_listing_url( array( 'stay' => isset( $f['stay'] ) ? null : 'yes' ) ) : ukfd_places_url( array( 'stay' => 'yes' ) ) );
 	}
-	$stay_items[] = array( 'roof', 'cabin', 'Lodges & cabins', isset( $f['roof'] ), $c ? ukfd_listing_url( array( 'roof' => isset( $f['roof'] ) ? null : 'yes' ) ) : ukfd_places_url( array( 'roof' => 'yes' ) ) );
+	$stay_items[] = array( 'roof', 'cabin', ukfd_stay_group_label( 'roof' ), isset( $f['roof'] ), $c ? ukfd_listing_url( array( 'roof' => isset( $f['roof'] ) ? null : 'yes' ) ) : ukfd_places_url( array( 'roof' => 'yes' ) ) );
+	$stay_items[] = array( 'camp', 'bed', ukfd_stay_group_label( 'camp' ), isset( $f['camp'] ), $c ? ukfd_listing_url( array( 'camp' => isset( $f['camp'] ) ? null : 'yes' ) ) : ukfd_places_url( array( 'camp' => 'yes' ) ) );
 	if ( isset( ukfd_fs_visible( 'acc', ukfd_acc_map(), $acc )['hottub'] ) ) {
 		$on   = in_array( 'hottub', $acc, true );
 		$na   = $on ? array_diff( $acc, array( 'hottub' ) ) : array_merge( $acc, array( 'hottub' ) );
@@ -1190,10 +1191,10 @@ function ukfd_stay_chip_counts( $c ) {
 	}
 	$ids = array_map( 'intval', (array) $c['ids'] );
 	if ( ! $ids ) {
-		return array( 'stay' => 0, 'roof' => 0, 'tub' => 0 );
+		return array( 'stay' => 0, 'roof' => 0, 'camp' => 0, 'tub' => 0 );
 	}
 	sort( $ids );
-	$key = 'ukfd_scc_' . md5( implode( ',', $ids ) );
+	$key = 'ukfd_scc2_' . md5( implode( ',', $ids ) );
 	$n   = get_transient( $key );
 	if ( is_array( $n ) ) {
 		return $n;
@@ -1201,8 +1202,8 @@ function ukfd_stay_chip_counts( $c ) {
 	global $wpdb;
 	$t   = ukfd_table();
 	$a   = "REPLACE(LOWER(accommodation_types), ' ', '')";
-	$row = $wpdb->get_row( "SELECT SUM(accommodation_types IS NOT NULL AND accommodation_types <> '') AS stay, SUM(FIND_IN_SET('lodges', {$a}) > 0 OR FIND_IN_SET('cottages', {$a}) > 0) AS roof, SUM(LOWER(IFNULL(hot_tub, '')) = 'yes') AS tub FROM {$t} WHERE post_id IN (" . implode( ',', $ids ) . ')', ARRAY_A ); // phpcs:ignore -- ints only
-	$n   = array( 'stay' => (int) ( $row['stay'] ?? 0 ), 'roof' => (int) ( $row['roof'] ?? 0 ), 'tub' => (int) ( $row['tub'] ?? 0 ) );
+	$row = $wpdb->get_row( "SELECT SUM(accommodation_types IS NOT NULL AND accommodation_types <> '') AS stay, SUM(" . ukfd_stay_group_sql( '', 'roof' ) . ") AS roof, SUM(" . ukfd_stay_group_sql( '', 'camp' ) . ") AS camp, SUM(LOWER(IFNULL(hot_tub, '')) = 'yes') AS tub FROM {$t} WHERE post_id IN (" . implode( ',', $ids ) . ')', ARRAY_A ); // phpcs:ignore -- ints only
+	$n   = array( 'stay' => (int) ( $row['stay'] ?? 0 ), 'roof' => (int) ( $row['roof'] ?? 0 ), 'camp' => (int) ( $row['camp'] ?? 0 ), 'tub' => (int) ( $row['tub'] ?? 0 ) );
 	set_transient( $key, $n, 10 * MINUTE_IN_SECONDS );
 	return $n;
 }
