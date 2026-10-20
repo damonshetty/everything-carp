@@ -56,6 +56,7 @@ require_once UKFD_DIR . '/inc/consent-mode.php'; // 1.6.13 CONSENT-GTAG (Site Ki
 require_once UKFD_DIR . '/inc/river-toggle.php'; // 1.6.17 RIVER-TOGGLE (Settings > Everything Carp: Show river venues, default on)
 require_once UKFD_DIR . '/inc/admin-fields.php'; // 1.5.94 ADMIN-FIELDS (price pattern slashes, street not required in wp-admin)
 require_once UKFD_DIR . '/inc/legal-date.php'; // 1.5.96 LEGAL-DATE (automatic Last updated on legal pages)
+require_once UKFD_DIR . '/inc/thin-1618.php'; // 1.6.18 THIN-PAGES (town / town combo pages under 2 venues: noindex,follow + out of sitemaps)
 require_once UKFD_DIR . '/inc/seo-1618.php'; // 1.6.18 SEO audit fixes (guides canonical, one description/robots/graph, og:image, short titles)
 require_once UKFD_DIR . '/inc/seo-caps.php'; // 1.6.3 SEO-CAPS (title 60 / description 150 caps, missing self-canonicals)
 

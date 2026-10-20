@@ -58,6 +58,23 @@ function ukfd_section_count( $key ) {
 	$t = get_term_by( 'slug', $s[2], 'category' );
 	return $t ? (int) $t->count : 0;
 }
+/**
+ * 1.6.18 TOPIC-PAGES: words Dan has written on the section page itself (shortcodes and tags removed). A page with its
+ * own article (Rigs & Methods has a hair-rig guide) is real content: no "Coming soon" and indexable even with no posts.
+ */
+function ukfd_section_own_words( $key ) {
+	static $memo = array();
+	if ( isset( $memo[ $key ] ) ) {
+		return $memo[ $key ];
+	}
+	$s = ukfd_sections()[ $key ] ?? null;
+	$p = $s ? get_page_by_path( $s[1] ) : null;
+	$t = ( $p && 'publish' === $p->post_status ) ? wp_strip_all_tags( strip_shortcodes( excerpt_remove_blocks( (string) $p->post_content ) ) ) : '';
+	return $memo[ $key ] = str_word_count( html_entity_decode( $t, ENT_QUOTES, 'UTF-8' ) );
+}
+function ukfd_section_has_content( $key ) {
+	return ukfd_section_own_words( $key ) >= (int) apply_filters( 'ukfd_section_min_words', 250 );
+}
 /** Section key for the current page, or ''. */
 function ukfd_current_section() {
 	if ( ! is_page() ) {
@@ -127,7 +144,7 @@ function ukfd_render_home_landing() {
 			continue;
 		}
 		$n    = ukfd_section_count( $k );
-		$tag  = ( null !== $n && 0 === $n && ! ( 'specimen' === $k && function_exists( 'ukfd_specimen_has_list' ) && ukfd_specimen_has_list() ) ) ? '<span class="ec-soon">Coming soon</span>' : ''; // 1.6.10: Specimen Lakes has its 30lb+ list
+		$tag  = ( null !== $n && 0 === $n && ! ukfd_section_has_content( $k ) && ! ( 'specimen' === $k && function_exists( 'ukfd_specimen_has_list' ) && ukfd_specimen_has_list() ) ) ? '<span class="ec-soon">Coming soon</span>' : ''; // 1.6.10: Specimen Lakes has its 30lb+ list
 		$boxes .= sprintf(
 			'<a class="ec-box ec-box-%1$s" href="%2$s"><span class="ec-bi" aria-hidden="true">%3$s</span><span class="ec-bt">%4$s</span><span class="ec-bd">%5$s</span>%6$s%7$s</a>',
 			esc_attr( $k ), esc_url( ukfd_section_url( $k ) ), ukfd_icon( $s[4] ), esc_html( ukfd_home_opt( 'bt_' . $k, $s[0] ) ), esc_html( ukfd_home_opt( 'bd_' . $k, $s[3] ) ), // 1.5.91 Settings > Homepage
@@ -142,7 +159,10 @@ function ukfd_render_home_landing() {
 		<img class="ec-hero-bg" src="<?php echo esc_url( $im . 'home-hero-1280.webp' ); ?>" srcset="<?php echo esc_url( $im . 'home-hero-960.webp' ); ?> 960w, <?php echo esc_url( $im . 'home-hero-1280.webp' ); ?> 1280w, <?php echo esc_url( $im . 'home-hero-1920.webp' ); ?> 1920w" sizes="100vw" width="1920" height="1275" alt="<?php echo esc_attr( ukfd_home_text( 'hero_alt' ) ); // 1.6.7 DAN-ALT ?>" fetchpriority="high" decoding="async">
 	</picture>
 	<div class="ec-hero-in">
-		<h1 id="ec-h1"><span class="ec-h1a"><?php echo esc_html( ukfd_home_text( 'h1a' ) ); ?></span> <span class="ec-h1b"><?php echo esc_html( ukfd_home_text( 'h1b' ) ); ?></span></h1>
+		<?php /* 1.6.18 SEO-H1 (Damon 21 Oct 2026): the brand line stays as big as before but sits outside the H1, so the H1 is
+		   the search phrase ("Carp fishing lakes & venues in the UK"), not "Everything Carp Covering all aspects…". */ ?>
+		<p class="ec-h1a ec-brand"><?php echo esc_html( ukfd_home_text( 'h1a' ) ); ?></p>
+		<h1 id="ec-h1"><span class="ec-h1b"><?php echo esc_html( ukfd_home_text( 'h1b' ) ); ?></span></h1>
 		<?php $tot = ukfd_home_data()['total']; // 1.5.90 (REVIEW-1589 MUST-3/4): lead with the venue finder and lodges ?>
 		<p class="ec-lead"><?php echo esc_html( ukfd_home_text( 'lead' ) ); ?></p>
 		<div class="ec-ctas">
@@ -177,6 +197,9 @@ add_shortcode( 'ec_section_posts', function ( $atts ) {
 		'ignore_sticky_posts' => true,
 	) ) : null;
 	if ( ! $q || ! $q->have_posts() ) {
+		if ( ukfd_current_section() && ukfd_section_has_content( ukfd_current_section() ) ) {
+			return ''; // 1.6.18 TOPIC-PAGES: the page has its own article, so no "Coming soon" box under it
+		}
 		return '<div class="ec-empty"><span class="ec-soon">Coming soon</span><p>Nothing posted here yet. The first articles will appear on this page as soon as they are published.</p></div>';
 	}
 	$h = '';
@@ -196,7 +219,7 @@ add_shortcode( 'ec_section_posts', function ( $atts ) {
 /** Empty sections and empty categories stay out of Google until they have content (site-wide noindex is separate). */
 add_filter( 'wp_robots', function ( $r ) {
 	$k = ukfd_current_section();
-	$empty = ( $k && 0 === ukfd_section_count( $k ) && ! ( 'specimen' === $k && function_exists( 'ukfd_specimen_has_list' ) && ukfd_specimen_has_list() ) ) || ( is_category() && 0 === (int) get_queried_object()->count ); // 1.6.10: Specimen Lakes page has its list
+	$empty = ( $k && 0 === ukfd_section_count( $k ) && ! ukfd_section_has_content( $k ) && ! ( 'specimen' === $k && function_exists( 'ukfd_specimen_has_list' ) && ukfd_specimen_has_list() ) ) || ( is_category() && 0 === (int) get_queried_object()->count ); // 1.6.10: Specimen Lakes page has its list
 	if ( $empty ) {
 		$r['noindex'] = true;
 		unset( $r['max-image-preview'] );
