@@ -469,6 +469,11 @@ function ukfd_venue_description( $r = null ) {
 	return $s;
 }
 
+/** 1.6.15: accommodation text that says the venue has none ("No accommodation on site"). Never counts as a place to stay. */
+function ukfd_acc_none( $t ) {
+	return (bool) preg_match( '/^\s*(no|none)\b(?!.*\b(?:but|except|apart)\b)/i', (string) $t );
+}
+
 /**
  * 1.6.15 SEO draft: the meta description, made to fit 150 characters without a mid-sentence cut where possible.
  * Same facts as ukfd_venue_description() (other callers keep the full text); in order, until it fits:
@@ -930,7 +935,9 @@ function ukfd_onsite_rows( $r ) {
 		$add( 'dog', $dc ? 'cond' : $dg, $dt, $dn, '', 'dogs' );
 	}
 	// Stay, learn, watch
-	if ( '' !== $v( 'accommodation' ) ) {
+	if ( '' !== $v( 'accommodation' ) && ukfd_acc_none( $v( 'accommodation' ) ) ) {
+		$add( 'bed', 'no', 'No accommodation on site', '', '', 'stay' ); // 1.6.15: the venue says it has none (e.g. Bake Fishing Lakes)
+	} elseif ( '' !== $v( 'accommodation' ) ) {
 		$tags = '';
 		if ( ! ukfd_os_is_nearby( $v( 'accommodation' ) ) && ( $st = ukfd_stay_types( $v( 'accommodation_types' ) ) ) ) {
 			$tags = '<span class="uf-ostags">' . implode( '<span class="uf-sr">, </span>', array_map( function ( $t ) { return '<span>' . esc_html( $t ) . '</span>'; }, $st ) ) . '</span>';
