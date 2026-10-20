@@ -16,7 +16,7 @@ Prepared 21 Oct 2026 about 00:55 BST, rebuilt 00:52 BST with the venue-title cha
 - htaccess-block-1618.txt: config/htaccess-browser-cache-1615.txt between "# BEGIN/END EC browser cache 1.6.18".
 
 ## Upload (WordPress root /public)
-1. `ec-theme-1618.php`  2. `ukfd-child-1.6.18.zip` (sha256 f81f81c3b08026ee765f6579a1b8abf91de8c5f97a44d6262ccc35638dae46a8). Do NOT upload token.txt, *.json, *.txt, src/, localtest/.
+1. `ec-theme-1618.php`  2. `ukfd-child-1.6.18.zip` (sha256 d5fc9b40a1561cba2f53aced7a6462b2c24ecc5148ff66e430bb20fc4cf9034e). Do NOT upload token.txt, *.json, *.txt, src/, localtest/.
 
 ## Steps (replace TOKEN), base https://everythingcarp.co.uk/ec-theme-1618.php?t=TOKEN&step=
 1. check: expect 1.6.17 OK, zip sha256 OK, topic pages + .htaccess state, sitemap counts (BEFORE numbers).

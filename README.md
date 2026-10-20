@@ -75,3 +75,14 @@ The full rules are in [`docs/skills/fishing-venue-fact-check/SKILL.md`](docs/ski
 
 - The scripts were written for the original build machine and use paths such as `/workspace/...` and `/var/www/html`. Check the paths at the top of a script before running it.
 - `scripts/qa/` uses Node.js, `puppeteer-core` and a local Chrome for screenshots (`npm install puppeteer-core`; the scripts expect `/usr/bin/google-chrome`).
+
+## Thin pages hidden from Google (1.6.18)
+`docs/thin-pages-noindexed-1618.csv` records every town-level page the 1.6.18 thin rule set to noindex,follow on 21 Oct 2026
+(3,304 rows: 809 town, 1,153 category + town, 1,342 tag + town), with each page's town, county, venue count and venue names.
+The pages still work for visitors; they are only out of Google and the sitemaps. Trout-fishery combos are not listed (the separate trout rule already hides them).
+
+- **Coming back is automatic.** The rule is checked live: once a town (or category/tag + town) has 2 or more published
+  venues, its page is indexable and back in the sitemap within the hour (counts are cached 1 hour, cleared when a venue is saved).
+- **To recheck:** run `python3 scripts/thin-pages/thin_pages.py out.csv` against a fresh copy of the database and compare with the
+  CSV, or open a URL from the CSV and look for `noindex` in its robots meta tag.
+- **To switch the whole rule off:** `add_filter( 'ukfd_thin_on', '__return_false' );` (e.g. in a mu-plugin). The minimum is `UKFD_THIN_MIN` (2), see `theme/ukfd-child/inc/thin-1618.php`.
