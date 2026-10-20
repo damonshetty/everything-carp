@@ -409,8 +409,18 @@ function ukfd_listing_title() {
 	if ( $c['paged'] > 1 ) {
 		$t .= ' (page ' . $c['paged'] . ')';
 	}
-	return $t . ' | ' . ukfd_site_name();
+	$t .= ' | ' . ukfd_site_name();
+	return function_exists( 'ukfd_s18_short_title' ) ? ukfd_s18_short_title( $t ) : $t; // 1.6.18 S3
 }
+/* 1.6.18 M2: noindex listings through wp_robots (Yoast prints it once). */
+add_filter( 'wp_robots', function ( $r ) {
+	if ( defined( 'WPSEO_VERSION' ) && function_exists( 'ukfd_is_listing' ) && ukfd_is_listing() && ! ukfd_listing_indexable( ukfd_listing_ctx() ) ) {
+		unset( $r['index'] );
+		$r['noindex'] = true;
+		$r['follow']  = true;
+	}
+	return $r;
+}, 100 );
 function ukfd_listing_meta_description() {
 	$c  = ukfd_listing_ctx();
 	$st = $c['st'];
@@ -430,6 +440,9 @@ function ukfd_listing_meta_description() {
 }
 /** Indexable = at most one simple filter, no sort / facilities / radius / search. */
 function ukfd_listing_indexable( $c ) {
+	if ( function_exists( 'ukfd_thin_on' ) && ukfd_thin_on() && ukfd_thin_is_town_list( $c ) && (int) $c['total'] < UKFD_THIN_MIN ) {
+		return false; // 1.6.18 THIN-PAGES
+	}
 	if ( $c['search'] || ! empty( $_GET['sort_by'] ) || ! empty( $c['f']['fac'] ) || ! empty( $c['f']['match'] ) || ! empty( $c['f']['stay'] ) || ! empty( $c['f']['roof'] ) || ! empty( $c['f']['camp'] ) || ! empty( $c['f']['glamp'] ) || ! empty( $c['f']['le10'] ) || ! empty( $c['f']['spec'] ) || ! empty( $c['f']['lx'] ) || ! empty( $c['f']['book'] ) || ! empty( $c['f']['acc'] ) || ! empty( $c['f']['type'] ) || isset( $_GET['dist'] ) || ! $c['total'] ) {
 		return false;
 	}
@@ -519,12 +532,14 @@ add_action( 'wp', function () {
 	add_filter( 'pre_get_document_title', 'ukfd_listing_title', 2000 );
 	add_action( 'wp_head', function () {
 		$c = ukfd_listing_ctx();
-		printf( '<meta name="description" content="%s">' . "\n", esc_attr( ukfd_listing_meta_description() ) );
+		if ( apply_filters( 'ukfd_listing_print_desc', true ) ) { // 1.6.18 M2: Dan's Yoast term description wins on the plain archive
+			printf( '<meta name="description" content="%s">' . "\n", esc_attr( ukfd_listing_meta_description() ) );
+		}
 		if ( ukfd_listing_indexable( $c ) ) {
 			// 1.5.55: /places/england/ is its own list again (Wales, Scotland and Northern Ireland have venues too).
 			$cu = ukfd_listing_url( array( 'sort_by' => null ), $c['paged'] );
 			printf( '<link rel="canonical" href="%s">' . "\n", esc_url( $cu ) );
-		} else {
+		} elseif ( ! defined( 'WPSEO_VERSION' ) ) { // 1.6.18 M2: with Yoast the wp_robots filter below prints the one robots tag
 			echo '<meta name="robots" content="noindex, follow">' . "\n";
 		}
 		if ( $c['paged'] > 1 ) {

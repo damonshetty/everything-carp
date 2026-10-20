@@ -1490,6 +1490,8 @@ body.uf-hascbar .uf-foot{padding-bottom:90px}
 .ec-hero-in{position:relative;z-index:2;max-width:620px;margin:0 6vw 0 auto;padding:48px 28px;text-align:left;font-family:"Nunito",Arial,sans-serif}
 .ec-hero h1{margin:0 0 14px;font-family:"Baloo 2","Nunito",sans-serif;font-weight:800;line-height:1.05;text-shadow:0 2px 12px rgba(0,0,0,.55)}
 .ec-h1a{display:block;font-size:64px;color:var(--ec-bronze)}
+.ec-hero .ec-brand{margin:0;font-family:"Baloo 2","Nunito",sans-serif;font-weight:800;line-height:1.05;text-shadow:0 2px 12px rgba(0,0,0,.55)} /* 1.6.18: brand line outside the H1 */
+.ec-hero .ec-brand+h1 .ec-h1b{margin-top:6px}
 .ec-h1b{display:block;font-size:34px;color:#fff;margin-top:6px}
 .ec-lead{margin:0 0 24px;font-size:21px;line-height:1.45;color:#fff;text-shadow:0 1px 8px rgba(0,0,0,.6)}
 .ec-cta{display:inline-flex;align-items:center;gap:8px;background:var(--ec-bronze);color:#000!important;text-decoration:none!important;font-weight:900;font-size:18px;padding:12px 22px;border-radius:4px;border:2px solid #000}

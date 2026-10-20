@@ -10,7 +10,7 @@
  */
 defined( 'ABSPATH' ) || exit;
 
-define( 'UKFD_VER', '1.6.17' );
+define( 'UKFD_VER', '1.6.18' );
 define( 'UKFD_DIR', get_stylesheet_directory() );
 define( 'UKFD_URI', get_stylesheet_directory_uri() );
 
@@ -56,6 +56,8 @@ require_once UKFD_DIR . '/inc/consent-mode.php'; // 1.6.13 CONSENT-GTAG (Site Ki
 require_once UKFD_DIR . '/inc/river-toggle.php'; // 1.6.17 RIVER-TOGGLE (Settings > Everything Carp: Show river venues, default on)
 require_once UKFD_DIR . '/inc/admin-fields.php'; // 1.5.94 ADMIN-FIELDS (price pattern slashes, street not required in wp-admin)
 require_once UKFD_DIR . '/inc/legal-date.php'; // 1.5.96 LEGAL-DATE (automatic Last updated on legal pages)
+require_once UKFD_DIR . '/inc/thin-1618.php'; // 1.6.18 THIN-PAGES (town / town combo pages under 2 venues: noindex,follow + out of sitemaps)
+require_once UKFD_DIR . '/inc/seo-1618.php'; // 1.6.18 SEO audit fixes (guides canonical, one description/robots/graph, og:image, short titles)
 require_once UKFD_DIR . '/inc/seo-caps.php'; // 1.6.3 SEO-CAPS (title 60 / description 150 caps, missing self-canonicals)
 
 /** Icon helper: inline SVG from inc/icons.php */
@@ -226,6 +228,13 @@ add_action( 'wp_default_scripts', function ( $scripts ) {
 		$scripts->registered['jquery']->deps = array_diff( $scripts->registered['jquery']->deps, array( 'jquery-migrate' ) );
 	}
 } );
+
+/* 1.6.18 SEO: the review form title is not a section heading ("Leave a review Cancel reply" was an h3). */
+add_filter( 'comment_form_defaults', function ( $d ) {
+	$d['title_reply_before'] = '<p id="reply-title" class="comment-reply-title h5">';
+	$d['title_reply_after']  = '</p>';
+	return $d;
+}, 99 );
 
 /** Sentence case for GeoDirectory's review headings/buttons (plugin strings, changed on output only). */
 add_filter( 'gettext', function ( $t, $text, $domain ) {

@@ -28,7 +28,7 @@ function ukfd_home_opt( $k, $default = '' ) {
 function ukfd_home_text_defaults() {
 	return array(
 		'h1a'  => 'Everything Carp',
-		'h1b'  => 'Covering all aspects of carp fishing',
+		'h1b'  => 'Carp fishing lakes & venues in the UK', // 1.6.18 SEO-H1 (was 'Covering all aspects of carp fishing')
 		'lead' => 'Find carp fishing venues across the UK, from day-ticket lakes to venues with lodges and cabins. Every fact comes from the venue\'s own website or official source.',
 		'cta1' => 'Find a venue',
 		'cta2' => 'Lodges & cabins', // 1.6.7: no longer shown (Dan removed the hero lodges button); kept so old saved text is harmless
@@ -40,7 +40,13 @@ function ukfd_home_text_defaults() {
 	);
 }
 function ukfd_home_text( $k ) {
-	return ukfd_home_opt( $k, ukfd_home_text_defaults()[ $k ] ?? '' );
+	$v = ukfd_home_opt( $k, ukfd_home_text_defaults()[ $k ] ?? '' );
+	// 1.6.18 SEO-H1: a saved copy of the OLD default heading counts as blank, so the new default shows without touching
+	// the database. Any other wording Dan saves in Settings > Homepage still wins.
+	if ( 'h1b' === $k && 0 === strcasecmp( trim( $v ), 'Covering all aspects of carp fishing' ) ) {
+		$v = ukfd_home_text_defaults()['h1b'];
+	}
+	return $v;
 }
 
 /**

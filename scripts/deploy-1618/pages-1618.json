@@ -1,0 +1,8 @@
+[
+  {"slug": "rigs-methods", "title": "Rigs & Methods", "verdict": "index", "why": "own hair-rig guide on the page (about 900 words)"},
+  {"slug": "specimen-hunters", "title": "Specimen Lakes", "verdict": "keep", "why": "already indexable (30lb+ venue list)"},
+  {"slug": "latest-news", "title": "Latest News", "verdict": "noindex", "why": "Coming soon, no posts"},
+  {"slug": "catch-reports", "title": "Catch Reports", "verdict": "noindex", "why": "Coming soon, no posts"},
+  {"slug": "product-bait-reviews", "title": "Product & Bait Reviews", "verdict": "noindex", "why": "Coming soon, no posts"},
+  {"slug": "carp-fishing-for-beginners", "title": "Carp Fishing For Beginners", "verdict": "noindex", "why": "Coming soon, no posts"}
+]
