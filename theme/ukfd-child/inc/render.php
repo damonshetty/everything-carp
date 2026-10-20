@@ -169,7 +169,7 @@ function ukfd_render_footer() {
 	<div class="uf-wrap uf-fin">
 		<a class="uf-brand uf-fb" href="<?php echo esc_url( home_url( '/' ) ); ?>"><img class="ec-logo" src="<?php echo ukfd_img( 'ec-logo-h94.webp' ); ?>" srcset="<?php echo ukfd_img( 'ec-logo-h47.webp' ); ?> 240w, <?php echo ukfd_img( 'ec-logo-h94.webp' ); ?> 481w" sizes="(max-width: 640px) 163px, 235px" width="240" height="47" alt="<?php echo esc_attr( ukfd_home_text( 'logo_alt' ) ); // 1.6.7 DAN-ALT ?>" loading="lazy"></a>
 		<div class="uf-fcols">
-			<nav class="uf-fcol" aria-labelledby="uf-fh1"><p class="uf-fh" id="uf-fh1">Find fishing</p><a href="<?php echo esc_url( ukfd_venues_url() ); ?>">Find a venue</a><a href="<?php echo esc_url( $lodge ); ?>">Lodges &amp; cabins</a><a href="<?php echo esc_url( home_url( '/guides/' ) ); ?>">Guides</a><?php echo ukfd_footer_link( 'Rod licence', 'rod-licence' ); ?></nav>
+			<nav class="uf-fcol" aria-labelledby="uf-fh1"><p class="uf-fh" id="uf-fh1">Find fishing</p><a href="<?php echo esc_url( ukfd_venues_url() ); ?>">Find a venue</a><a href="<?php echo esc_url( $lodge ); ?>">Lodges, cabins &amp; B&amp;B</a><a href="<?php echo esc_url( ukfd_places_url( array( 'camp' => 'yes' ) ) ); ?>">Camping &amp; caravans</a><a href="<?php echo esc_url( home_url( '/guides/' ) ); ?>">Guides</a><?php echo ukfd_footer_link( 'Rod licence', 'rod-licence' ); ?></nav>
 			<nav class="uf-fcol" aria-labelledby="uf-fh2"><p class="uf-fh" id="uf-fh2">Browse by nation</p><?php foreach ( $nat as $slug => $name ) { printf( '<a href="%s">%s</a>', esc_url( home_url( '/location/' . $slug . '/' ) ), esc_html( $name ) ); } ?></nav>
 			<nav class="uf-fcol" aria-labelledby="uf-fh3"><p class="uf-fh" id="uf-fh3">Help &amp; info</p><?php echo ukfd_footer_extra( 'About', 'about' ); ?><a href="<?php echo esc_url( $L['add'] ); ?>">Add a venue</a><a href="<?php echo esc_url( home_url( '/report-a-change/' ) ); ?>">Report a change</a><?php echo ukfd_footer_link( 'Contact', 'contact' ); ?></nav>
 			<nav class="uf-fcol" aria-labelledby="uf-fh4"><p class="uf-fh" id="uf-fh4">Legal</p><?php echo $terms . ukfd_footer_extra( 'Privacy', 'privacy-policy' ) . ukfd_footer_link( 'Disclaimer', 'disclaimer' ); ?><a href="<?php echo esc_url( ukfd_page_url_if_live( 'privacy-policy' ) ?: '#ukfd-cc' ); ?>" data-ukfd-cc-open aria-controls="ukfd-cc" hidden>Cookie settings</a></nav><?php /* 1.5.33: shown and wired by the consent banner (mu-plugins/ukfd-iawp-privacy.php); 1.6.13 CONSENT-V2: reopens the one banner (visitor stats + Google Analytics) to change or withdraw consent */ ?>
@@ -219,8 +219,8 @@ function ukfd_render_home_hero() {
 		<div class="uf-chips">
 			<button type="button" class="uf-nm" data-uf-near><?php echo ukfd_icon( 'pin' ); ?>Near me</button>
 			<?php $uf_stay = ukfd_home_stay_links(); // 1.5.78 (Damon 12 Oct 2026): lodges, cabins and accommodation up front ?>
-			<a class="uf-chst" href="<?php echo esc_url( $uf_stay['roof'][0] ); ?>"><?php echo ukfd_icon( 'cabin' ); ?>Lodges &amp; cabins</a>
-			<a class="uf-chst" href="<?php echo esc_url( $uf_stay['stay'][0] ); ?>"><?php echo ukfd_icon( 'bed' ); ?>Any accommodation</a>
+			<a class="uf-chst" href="<?php echo esc_url( $uf_stay['roof'][0] ); ?>"><?php echo ukfd_icon( 'cabin' ); ?>Lodges, cabins &amp; B&amp;B</a>
+			<a class="uf-chst" href="<?php echo esc_url( $uf_stay['camp'][0] ); ?>"><?php echo ukfd_icon( 'bed' ); ?>Camping &amp; caravans</a><?php // 1.6.16 STAY-SPLIT ?>
 			<a href="<?php echo esc_url( $L['nightf'] ); ?>"><?php echo ukfd_icon( 'night' ); ?>Night fishing</a>
 			<a href="<?php echo esc_url( $L['day'] ); ?>"><?php echo ukfd_icon( 'ticket' ); ?>Day ticket</a>
 			<?php // 1.5.73 (Damon 11 Oct 2026): Trout shortcut removed at launch (carp-led); add back here. ?>
@@ -237,6 +237,18 @@ function ukfd_render_home_hero() {
  * Returns array( 'roof' => array( url, count ), 'stay' => array( url, count ) ). Falls back to the Places to stay
  * listing (lodges type filter / ?stay=yes) with the homepage count when a guide is not published.
  */
+/** 1.6.16 STAY-SPLIT: published venues in a stay group (roof / camp), cached a day. */
+function ukfd_stay_group_count( $g ) {
+	$k = 'ukfd_sgc_' . $g;
+	$n = get_transient( $k );
+	if ( false === $n ) {
+		global $wpdb;
+		$t = ukfd_table();
+		$n = (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$t} JOIN {$wpdb->posts} p ON p.ID = {$t}.post_id WHERE p.post_type = 'gd_place' AND p.post_status = 'publish' AND " . ukfd_stay_group_sql( $t, $g ) ); // phpcs:ignore -- code-only SQL
+		set_transient( $k, $n, DAY_IN_SECONDS );
+	}
+	return (int) $n;
+}
 function ukfd_home_stay_links() {
 	$d   = ukfd_home_data();
 	$L   = ukfd_links();
@@ -244,6 +256,7 @@ function ukfd_home_stay_links() {
 	$out = array(
 		'roof' => array( ukfd_places_url( array( 'acc' => 'lodges' ) ), null ),
 		'stay' => array( $L['stay'], (int) $d['stay'] ),
+		'camp' => array( ukfd_places_url( array( 'camp' => 'yes' ) ), ukfd_stay_group_count( 'camp' ) ), // 1.6.16 STAY-SPLIT
 	);
 	foreach ( array( 'roof' => 'carp-fishing-lodges-cabins-cottages', 'stay' => 'carp-fishing-with-accommodation' ) as $k => $slug ) {
 		if ( isset( $G[ $slug ] ) ) {
@@ -262,8 +275,8 @@ function ukfd_stay_tiles() {
 	$L  = ukfd_links();
 	$st = ukfd_home_stay_links();
 	$t  = array(
-		array( 'roof', 'cabin', 'Lodges & cabins', 'Lodge, cabin or cottage on site', $st['roof'][1], $st['roof'][0] ),
-		array( 'stay', 'bed', 'Any accommodation', 'Lodges, caravans, camping or rooms', $st['stay'][1], $st['stay'][0] ),
+		array( 'roof', 'cabin', 'Lodges, cabins & B&B', 'Lodge, cabin, cottage, B&B or static to rent', $st['roof'][1], $st['roof'][0] ), // 1.6.16 STAY-SPLIT
+		array( 'camp', 'bed', 'Camping & caravans', 'Pitch a tent or bring a tourer', $st['camp'][1], $st['camp'][0] ),
 		array( 'night', 'night', 'Night fishing / bivvy', 'Overnight fishing allowed', (int) $d['night'], $L['nightf'] ),
 	);
 	if ( function_exists( 'ukfd_hot_tub_count' ) && ukfd_hot_tub_count() >= 10 ) {

@@ -167,8 +167,29 @@ function ukfd_guide_noclose_sql( $t ) {
 
 /** SQL for the "roof" feature (1.5.75): accommodation_types includes lodges OR cottages (same stored words as ?acc=). */
 function ukfd_guide_roof_sql( $t ) {
-	$n = "REPLACE(LOWER({$t}.accommodation_types), ' ', '')";
-	return " AND ( FIND_IN_SET('lodges', {$n}) OR FIND_IN_SET('cottages', {$n}) )";
+	return ' AND ' . ukfd_stay_group_sql( $t, 'roof' );
+}
+
+/* 1.6.16 STAY-SPLIT (Damon 20 Oct 2026, mockup): two clear stay groups instead of "Accommodation" + "Lodges & cabins".
+   roof = "Lodges, cabins & B&B": a room or bed you book (lodges, cottages/holiday lets, B&B rooms, holiday park,
+   shepherd's hut, static caravans to rent). camp = "Camping & caravans": the venue's own site says you can pitch a
+   tent or bring a touring caravan / campervan (campsite, touring pitches, hook-ups). Bivvying on the bank is Night fishing. */
+function ukfd_stay_groups() {
+	return array(
+		'roof' => array( 'lodges', 'cottages', 'rooms', 'holiday-park', 'shepherdshut', 'statics' ),
+		'camp' => array( 'camping', 'caravans', 'hook-ups' ),
+	);
+}
+function ukfd_stay_group_sql( $t, $g ) {
+	$n = $t ? "REPLACE(LOWER({$t}.accommodation_types), ' ', '')" : "REPLACE(LOWER(accommodation_types), ' ', '')";
+	$o = array();
+	foreach ( ukfd_stay_groups()[ $g ] as $w ) {
+		$o[] = "FIND_IN_SET('{$w}', {$n}) > 0";
+	}
+	return '( ' . implode( ' OR ', $o ) . ' )';
+}
+function ukfd_stay_group_label( $g ) {
+	return 'roof' === $g ? 'Lodges, cabins & B&B' : 'Camping & caravans';
 }
 
 /** Night ticket price shown on the card (same order as ukfd_price_rows: 24h, night, 48h), or null. */

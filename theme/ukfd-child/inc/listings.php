@@ -258,7 +258,10 @@ function ukfd_facility_words( $f ) {
 		$w['stay'] = 'places to stay';
 	}
 	if ( isset( $f['roof'] ) ) { // 1.5.79
-		$w['roof'] = 'lodges or cabins';
+		$w['roof'] = 'lodges, cabins or B&B';
+	}
+	if ( isset( $f['camp'] ) ) { // 1.6.16
+		$w['camp'] = 'camping or touring caravans';
 	}
 	$short = array( 'parking' => 'parking', 'toilets' => 'toilets', 'cafe' => 'café', 'tackle_shop' => 'tackle shop', 'disabled_access' => 'disabled access', 'showers' => 'showers', 'dogs' => 'dogs allowed', 'bait_on_site' => 'bait on site', 'tackle_hire' => 'tackle hire' );
 	foreach ( $f['acc'] ?? array() as $k ) { // 1.5.50
@@ -310,7 +313,10 @@ function ukfd_active_chips( $c ) {
 		$x( ukfd_fs_toggle_label( 'stay' ), array( 'stay' => null ) );
 	}
 	if ( isset( $f['roof'] ) ) { // 1.5.79
-		$x( 'Lodges & cabins', array( 'roof' => null ) );
+		$x( ukfd_stay_group_label( 'roof' ), array( 'roof' => null ) );
+	}
+	if ( isset( $f['camp'] ) ) { // 1.6.16
+		$x( ukfd_stay_group_label( 'camp' ), array( 'camp' => null ) );
 	}
 	foreach ( $f['acc'] ?? array() as $k ) { // 1.5.50
 		$x( ukfd_acc_map()[ $k ][0], array( 'acc' => implode( ',', array_diff( $f['acc'], array( $k ) ) ) ?: null ) );
@@ -418,7 +424,7 @@ function ukfd_listing_meta_description() {
 }
 /** Indexable = at most one simple filter, no sort / facilities / radius / search. */
 function ukfd_listing_indexable( $c ) {
-	if ( $c['search'] || ! empty( $_GET['sort_by'] ) || ! empty( $c['f']['fac'] ) || ! empty( $c['f']['match'] ) || ! empty( $c['f']['stay'] ) || ! empty( $c['f']['roof'] ) || ! empty( $c['f']['le10'] ) || ! empty( $c['f']['spec'] ) || ! empty( $c['f']['lx'] ) || ! empty( $c['f']['book'] ) || ! empty( $c['f']['acc'] ) || ! empty( $c['f']['type'] ) || isset( $_GET['dist'] ) || ! $c['total'] ) {
+	if ( $c['search'] || ! empty( $_GET['sort_by'] ) || ! empty( $c['f']['fac'] ) || ! empty( $c['f']['match'] ) || ! empty( $c['f']['stay'] ) || ! empty( $c['f']['roof'] ) || ! empty( $c['f']['camp'] ) || ! empty( $c['f']['le10'] ) || ! empty( $c['f']['spec'] ) || ! empty( $c['f']['lx'] ) || ! empty( $c['f']['book'] ) || ! empty( $c['f']['acc'] ) || ! empty( $c['f']['type'] ) || isset( $_GET['dist'] ) || ! $c['total'] ) {
 		return false;
 	}
 	$n = count( array_intersect( array_keys( $c['f'] ), array( 'species', 'ticket', 'night', 'water', 'town', 'county', 'nation' ) ) );
@@ -573,7 +579,7 @@ function ukfd_haversine( $la1, $lo1, $la2, $lo2 ) {
 }
 /** 1.5.73: labels for the stored accommodation_types words (venue's own source), in stored order. */
 function ukfd_stay_type_labels( $r ) {
-	$map = array( 'lodges' => 'Lodges', 'cottages' => 'Cottages', 'caravans' => 'Caravans', 'camping' => 'Camping', 'hook-ups' => 'Electric hook-ups', 'rooms' => 'Rooms', 'holiday-park' => 'Holiday park', 'shepherds hut' => 'Shepherd’s hut' );
+	$map = array( 'lodges' => 'Lodges', 'cottages' => 'Cottages', 'caravans' => 'Caravans', 'camping' => 'Camping', 'hook-ups' => 'Electric hook-ups', 'rooms' => 'Rooms', 'holiday-park' => 'Holiday park', 'shepherds hut' => 'Shepherd’s hut', 'statics' => 'Static caravans to rent' );
 	$out = array();
 	foreach ( array_filter( array_map( 'trim', explode( ',', strtolower( (string) ( $r['accommodation_types'] ?? '' ) ) ) ) ) as $w ) {
 		if ( isset( $map[ $w ] ) ) {
@@ -608,7 +614,7 @@ function ukfd_result_card( $r, $num, $c ) {
 		foreach ( ukfd_stay_type_labels( $r ) as $l ) {
 			$fch[] = array( 'bed', $l );
 		}
-	} elseif ( isset( $ff['stay'] ) || isset( $ff['roof'] ) ) {
+	} elseif ( isset( $ff['stay'] ) || isset( $ff['roof'] ) || isset( $ff['camp'] ) ) {
 		$fch[] = array( 'bed', 'Places to stay' );
 	}
 	$ficon = array( 'parking' => 'parking', 'toilets' => 'wc', 'cafe' => 'cafe', 'tackle_shop' => 'shop', 'disabled_access' => 'access', 'showers' => 'shower', 'dogs' => 'dog', 'bait_on_site' => 'shop', 'tackle_hire' => 'shop' );
@@ -671,7 +677,7 @@ function ukfd_result_card( $r, $num, $c ) {
 function ukfd_points_query( $c ) {
 	$f = $c['f'];
 	$a = array();
-	foreach ( array( 'species', 'ticket', 'water', 'night', 'match', 'stay', 'roof', 'le10', 'spec', 'lx', 'book', 'town', 'county', 'nation' ) as $k ) {
+	foreach ( array( 'species', 'ticket', 'water', 'night', 'match', 'stay', 'roof', 'camp', 'le10', 'spec', 'lx', 'book', 'town', 'county', 'nation' ) as $k ) {
 		if ( isset( $f[ $k ] ) ) {
 			$a[ $k ] = $f[ $k ];
 		}
@@ -813,7 +819,7 @@ function ukfd_render_listings() {
 	}
 	// On the night-fishing tag page night fishing is applied by the page itself: show it as the active filter.
 	$night_term = $c['term'] && 'night-fishing' === $c['term']->slug;
-	$nf    = count( array_intersect( array_keys( $f ), array( 'species', 'ticket', 'water', 'night', 'match', 'stay', 'roof', 'le10', 'spec', 'lx', 'book' ) ) ) + count( $f['fac'] ?? array() ) + count( $f['acc'] ?? array() ) + count( $f['type'] ?? array() ) + ( $night_term && ! isset( $f['night'] ) ? 1 : 0 );
+	$nf    = count( array_intersect( array_keys( $f ), array( 'species', 'ticket', 'water', 'night', 'match', 'stay', 'roof', 'camp', 'le10', 'spec', 'lx', 'book' ) ) ) + count( $f['fac'] ?? array() ) + count( $f['acc'] ?? array() ) + count( $f['type'] ?? array() ) + ( $night_term && ! isset( $f['night'] ) ? 1 : 0 );
 	$types = '';
 	// 1.5.72: labels, order and hidden options come from the Filters settings page (inc/filter-settings.php).
 	foreach ( ukfd_fs_visible( 'type', ukfd_type_options(), $f['type'] ?? array() ) as $k => $t ) {
@@ -850,7 +856,7 @@ function ukfd_render_listings() {
 		}
 		$radius = ukfd_select( 'dist', 'Distance', $ro, $dcur, null );
 	}
-	$clear_url = ukfd_listing_url( array( 'species' => null, 'ticket' => null, 'water' => null, 'night' => null, 'match' => null, 'stay' => null, 'roof' => null, 'fac' => null, 'acc' => null, 'type' => null, 'le10' => null, 'spec' => null, 'lx' => null, 'book' => null ) );
+	$clear_url = ukfd_listing_url( array( 'species' => null, 'ticket' => null, 'water' => null, 'night' => null, 'match' => null, 'stay' => null, 'roof' => null, 'camp' => null, 'fac' => null, 'acc' => null, 'type' => null, 'le10' => null, 'spec' => null, 'lx' => null, 'book' => null ) );
 	if ( $night_term ) { // clearing removes night fishing too, so leave the tag page for /places/ (keyword/location kept)
 		$clear_url = ukfd_places_url() . ( false !== strpos( $clear_url, '?' ) ? substr( $clear_url, strpos( $clear_url, '?' ) ) : '' );
 	}
@@ -866,8 +872,9 @@ function ukfd_render_listings() {
 		// On the night-fishing tag page an unticked box sends night=any (hidden field first; a ticked box overrides it); filters.php redirects that to /places/.
 		. ( ! ukfd_fs_toggle_hidden( 'night' ) || $night_term || isset( $f['night'] ) ? ukfd_toggle( 'night', ukfd_fs_toggle_label( 'night' ), $night_term || isset( $f['night'] ), $night_term ) : '' )
 		. ukfd_fs_toggle( 'match', isset( $f['match'] ) )
-		. ukfd_fs_toggle( 'stay', isset( $f['stay'] ) )
-		. ukfd_toggle( 'roof', 'Lodges & cabins', isset( $f['roof'] ) ) // 1.5.79
+		. ( isset( $f['stay'] ) ? ukfd_fs_toggle( 'stay', true ) : '' ) // 1.6.16 STAY-SPLIT: the two groups below replace "any"; old ?stay=yes links can still be switched off
+		. ukfd_toggle( 'roof', ukfd_stay_group_label( 'roof' ), isset( $f['roof'] ) ) // 1.5.79, 1.6.16
+		. ukfd_toggle( 'camp', ukfd_stay_group_label( 'camp' ), isset( $f['camp'] ) ) // 1.6.16
 		. ukfd_fs_toggle( 'le10', isset( $f['le10'] ) ) // 1.5.48
 		. ukfd_fs_toggle( 'spec', isset( $f['spec'] ) ) // 1.5.50
 		. ukfd_fs_toggle( 'book', isset( $f['book'] ) )
@@ -912,14 +919,14 @@ function ukfd_render_listings() {
 	);
 
 	// Filters kept when "Near me" switches to a distance search.
-	$keepa = array_filter( array( 'species' => $f['species'] ?? '', 'ticket' => $f['ticket'] ?? '', 'water' => $f['water'] ?? '', 'night' => $f['night'] ?? '', 'match' => $f['match'] ?? '', 'stay' => $f['stay'] ?? '', 'roof' => $f['roof'] ?? '', 'le10' => $f['le10'] ?? '', 'spec' => $f['spec'] ?? '', 'lx' => $f['lx'] ?? '', 'book' => $f['book'] ?? '', 'type' => implode( ',', $f['type'] ?? array() ), 'acc' => implode( ',', $f['acc'] ?? array() ), 'fac' => $f['fac'] ?? '' ) );
+	$keepa = array_filter( array( 'species' => $f['species'] ?? '', 'ticket' => $f['ticket'] ?? '', 'water' => $f['water'] ?? '', 'night' => $f['night'] ?? '', 'match' => $f['match'] ?? '', 'stay' => $f['stay'] ?? '', 'roof' => $f['roof'] ?? '', 'camp' => $f['camp'] ?? '', 'le10' => $f['le10'] ?? '', 'spec' => $f['spec'] ?? '', 'lx' => $f['lx'] ?? '', 'book' => $f['book'] ?? '', 'type' => implode( ',', $f['type'] ?? array() ), 'acc' => implode( ',', $f['acc'] ?? array() ), 'fac' => $f['fac'] ?? '' ) );
 	$keep  = $keepa ? http_build_query( $keepa ) : '';
 
 	// Slim night-fishing banner: the night-fishing tag page, or night fishing as the only content filter
 	// (location and venue-type wording are kept; species, ticket, facilities, town, county or a keyword turn it off).
 	$is_night_term = $c['term'] && 'night-fishing' === $c['term']->slug;
 	$nban = ( $is_night_term || isset( $f['night'] ) ) && '' === $c['kw']
-		&& ! array_intersect( array_keys( $f ), array( 'species', 'ticket', 'fac', 'acc', 'roof', 'stay', 'town', 'county', 'nation', 'le10', 'spec', 'lx', 'book' ) )
+		&& ! array_intersect( array_keys( $f ), array( 'species', 'ticket', 'fac', 'acc', 'roof', 'camp', 'stay', 'town', 'county', 'nation', 'le10', 'spec', 'lx', 'book' ) )
 		&& ( ! $c['term'] || $is_night_term || 'gd_placecategory' === $c['term']->taxonomy );
 	$im   = get_stylesheet_directory_uri() . '/assets/img/';
 

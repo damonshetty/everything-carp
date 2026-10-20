@@ -1,0 +1,35 @@
+venue_id,name,old_types,new_types,old_text,new_text,reason
+51,New Farm Fisheries,,"caravans, hook-ups",,"touring caravans and motorhomes, electric hook-ups",camp
+125,Coole Acres Fishery,,caravans,,touring caravans and motorhomes,camp
+182,Orchard Lakes,,"camping, caravans, hook-ups",onsite camping and caravanning,onsite camping and caravanning,camp
+301,Alderwood Ponds Coarse Fishery,,"camping, caravans",camping,camping,camp
+332,Tricklebrook Fishery,,camping,,camping,camp
+385,Blasford Hill Fishery,,caravans,,touring caravans and motorhomes,camp
+446,The Wharf Caravan Park & Fisheries (Holt Fleet),,"camping, caravans, hook-ups",static caravans and camping,static caravans and camping,camp
+485,Friezeland Pools (Bosworth Water Park),,caravans,,touring caravans and motorhomes,camp
+486,Eye Kettleby Lakes,,"camping, caravans, hook-ups",lakeside lodges,lakeside lodges,camp
+502,Sapphire Lakes,,"camping, caravans",lodges and touring caravan pitches,lodges and touring caravan pitches,camp
+538,Manor Farm Lakes,,"camping, caravans, hook-ups",touring caravan site with electric hook-ups,touring caravan site with electric hook-ups,camp
+610,Bain Valley Fisheries,,caravans,,touring caravans and motorhomes,camp
+613,Oasis Lakes and Holidays,,"camping, caravans, hook-ups",touring park and static holiday homes,touring park and static holiday homes,camp
+615,Billingford Lakes,,"camping, caravans",camping,camping,camp
+620,Alton Water,,"camping, caravans, hook-ups",,"camping, touring caravans and motorhomes, electric hook-ups",camp
+627,Callow Top Holiday Park,,"camping, caravans, hook-ups","camping, touring and holiday cottages","camping, touring and holiday cottages",camp
+632,Raker Lakes,,"caravans, hook-ups",touring caravan site,touring caravan site,camp
+646,Boyd Valley Lake,,"camping, caravans",glamping and camping,glamping and camping,camp
+664,Henstridge Golf & Leisure Fishing Lake,,"camping, caravans",,"camping, touring caravans and motorhomes",camp
+692,Furzebray Carp Lakes,cottages,"cottages, camping, caravans, hook-ups",self-catering holiday accommodation,self-catering holiday accommodation,camp
+711,Oaktree Fishery,cottages,"cottages, camping, caravans",holiday cottages,holiday cottages,camp
+712,Higher Shorston Lakes,,"caravans, hook-ups",lodges and caravan pitches,lodges and caravan pitches,camp
+719,Snowland Holiday Park Fishing Lakes,,caravans,holiday caravans and touring park,holiday caravans and touring park,camp
+728,Pensagillas Park Fishing Lake,,"camping, caravans, hook-ups",,"camping, touring caravans and motorhomes, electric hook-ups",camp
+742,Spring Heath Log Cabins & Fishery,lodges,"lodges, camping, caravans",log cabins,log cabins,camp
+753,Froggatts Pools,lodges,"lodges, camping, caravans, hook-ups",self-catering lakeside lodges,self-catering lakeside lodges,camp
+1352,Tynrhos Camping and Fishing (New Bethlehem Coarse Fishery),,"camping, caravans, hook-ups",camping,camping,camp
+1387,Greenwood Loch Holiday Park & Activity Centre,,"camping, caravans","holiday homes, touring and camping","holiday homes, touring and camping",camp
+1405,Llandyfan Camping & Fishing,,"camping, caravans, hook-ups",,"camping, touring caravans and motorhomes, electric hook-ups",camp
+584,Alvingham Fishing Lakes,"camping,caravans,hook-ups","camping, caravans, hook-ups, statics","static caravans, camping, electric hook-ups","static caravans, camping, electric hook-ups",statics
+590,Lakeside Fishery (Baumber),"lodges,camping,caravans,hook-ups","lodges, camping, caravans, hook-ups, statics","lakeside cabin, static caravan, caravan and camping ground (electric hook-up)","lakeside cabin, static caravan, caravan and camping ground (electric hook-up)",statics
+716,Penvose Farm Fishing Lakes,"camping,caravans","camping, caravans, statics","holiday caravans and barns, camping and touring","holiday caravans and barns, camping and touring",statics
+717,Trebellan Park Coarse Fishing Lakes,"lodges,camping,caravans,hook-ups","lodges, camping, caravans, hook-ups, statics","self-catering caravans and lodge, camping, hook-ups","self-catering caravans and lodge, camping, hook-ups",statics
+588,Lindholme Lakes Country Park,"lodges,caravans","lodges, caravans, statics",touring caravan site; lodges and caravans to rent,touring caravan site; lodges and caravans to rent,statics
