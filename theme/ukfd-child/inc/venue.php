@@ -471,7 +471,8 @@ function ukfd_venue_description( $r = null ) {
 
 /** 1.6.15: accommodation text that says the venue has none ("No accommodation on site"). Never counts as a place to stay. */
 function ukfd_acc_none( $t ) {
-	return (bool) preg_match( '/^\s*(no|none)\b(?!.*\b(?:but|except|apart)\b)/i', (string) $t );
+	// "No accommodation ...", "No caravans or lodges on site, but ...", "None". A later "but" about night fishing / bivvies is fine.
+	return (bool) preg_match( '/^\s*(?:none\b|no\s+(?:accommodation|caravans?|lodges?|cabins?|camping|places to stay)\b)/i', (string) $t );
 }
 
 /**
@@ -936,7 +937,8 @@ function ukfd_onsite_rows( $r ) {
 	}
 	// Stay, learn, watch
 	if ( '' !== $v( 'accommodation' ) && ukfd_acc_none( $v( 'accommodation' ) ) ) {
-		$add( 'bed', 'no', 'No accommodation on site', '', '', 'stay' ); // 1.6.15: the venue says it has none (e.g. Bake Fishing Lakes)
+		$at = rtrim( trim( $v( 'accommodation' ) ), '. ' );
+		$add( 'bed', 'no', 'No accommodation on site', 0 === strcasecmp( $at, 'No accommodation on site' ) ? '' : ukfd_ucfirst( trim( $v( 'accommodation' ) ) ), '', 'stay' ); // 1.6.15: the venue says it has none (e.g. Bake Fishing Lakes)
 	} elseif ( '' !== $v( 'accommodation' ) ) {
 		$tags = '';
 		if ( ! ukfd_os_is_nearby( $v( 'accommodation' ) ) && ( $st = ukfd_stay_types( $v( 'accommodation_types' ) ) ) ) {
