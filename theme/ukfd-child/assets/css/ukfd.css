@@ -1716,3 +1716,13 @@ body.uf-hascbar .uf-foot{padding-bottom:90px}
 /* 1.6.15 area links under Nearby venues */
 .uf-arealinks{margin:14px 0 0;font-size:.95rem}.uf-arealinks a{font-weight:700}
 .uf-locfacts{margin:.5rem 0 0;font-size:.95rem}
+
+/* 1.6.17 STAY-FIX (review S6, S9): bivvy hint under the quick chips; on phones the chips are one row that scrolls sideways */
+.uf-stayhint{margin:6px 0 2px;font-size:14px;color:#4a4a4a}
+.uf-stayhint a{font-weight:600}
+@media (max-width:600px){
+.uf-qchips{flex-wrap:nowrap;overflow-x:auto;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding-bottom:4px;margin-right:-16px;padding-right:16px;scroll-snap-type:x proximity}
+.uf-qchips::-webkit-scrollbar{display:none}
+.uf-qchip{flex:0 0 auto;white-space:nowrap;scroll-snap-align:start}
+.uf-stayhint{font-size:13px}
+}

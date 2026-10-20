@@ -86,6 +86,7 @@ function ukfd_gf_chips( $slug, $g, $all, $f ) {
 	if ( isset( $g['f']['stay'] ) ) { // Accommodation guide: Lodges & cabins as a chip too
 		$it[] = array( 'cabin', ukfd_stay_group_label( 'roof' ), isset( $f['roof'] ), array( 'roof' => 'yes' ), array( 'roof' => isset( $f['roof'] ) ? null : 'yes' ) );
 		$it[] = array( 'bed', ukfd_stay_group_label( 'camp' ), isset( $f['camp'] ), array( 'camp' => 'yes' ), array( 'camp' => isset( $f['camp'] ) ? null : 'yes' ) ); // 1.6.16
+		$it[] = array( 'pod', ukfd_stay_group_label( 'glamp' ), isset( $f['glamp'] ), array( 'glamp' => 'yes' ), array( 'glamp' => isset( $f['glamp'] ) ? null : 'yes' ) ); // 1.6.17
 	}
 	$h = '';
 	foreach ( $it as $x ) {
@@ -166,7 +167,7 @@ function ukfd_gf_form( $slug, $g, $all, $f ) {
 	}
 	$nfac = count( $f['fac'] ?? array() );
 	$nacc = count( $f['acc'] ?? array() );
-	$nf   = count( array_intersect( array_keys( $f ), array( 'nation', 'county', 'ticket', 'water', 'night', 'match', 'stay', 'roof', 'le10', 'spec', 'book' ) ) ) + $nfac + $nacc;
+	$nf   = count( array_intersect( array_keys( $f ), array( 'nation', 'county', 'ticket', 'water', 'night', 'match', 'stay', 'roof', 'camp', 'glamp', 'le10', 'spec', 'book' ) ) ) + $nfac + $nacc;
 	$tog  = function ( $k, $label ) use ( $f, $cur ) {
 		$on = isset( $f[ $k ] );
 		$n  = $on ? count( $cur ) : ukfd_gf_count( $cur, $f, array( $k => 'yes' ) );
@@ -185,7 +186,7 @@ function ukfd_gf_form( $slug, $g, $all, $f ) {
 		. $tog( 'book', ukfd_fs_toggle_label( 'book' ) )
 		. $tog( 'spec', ukfd_fs_toggle_label( 'spec' ) )
 		. $tog( 'match', ukfd_fs_toggle_label( 'match' ) )
-		. ( isset( $g['f']['stay'] ) ? $tog( 'roof', ukfd_stay_group_label( 'roof' ) ) . $tog( 'camp', ukfd_stay_group_label( 'camp' ) ) : '' )
+		. ( isset( $g['f']['stay'] ) ? $tog( 'roof', ukfd_stay_group_label( 'roof' ) ) . $tog( 'camp', ukfd_stay_group_label( 'camp' ) ) . $tog( 'glamp', ukfd_stay_group_label( 'glamp' ) ) : '' )
 		. '</div>'
 		. ( '' !== $accs ? '<details class="uf-dd uf-facd' . ( $nacc ? ' on' : '' ) . '"><summary>' . esc_html( ukfd_fs_heading( 'acc' ) ) . ( $nacc ? ' (' . $nacc . ')' : '' ) . '</summary><div class="uf-facl"><p class="uf-note">Only venues where the venue says so. Hot tub: at least one unit, so check when you book.</p>' . $accs . '<button type="submit" class="uf-apply-s">Apply</button></div></details>' : '' )
 		. ( '' !== $facs ? '<details class="uf-dd uf-facd' . ( $nfac ? ' on' : '' ) . '"><summary>' . esc_html( ukfd_fs_heading( 'fac' ) ) . ( $nfac ? ' (' . $nfac . ')' : '' ) . '</summary><div class="uf-facl"><p class="uf-note">Only venues where the facility is recorded.</p>' . $facs . '<button type="submit" class="uf-apply-s">Apply</button></div></details>' : '' )

@@ -130,18 +130,12 @@ function ukfd_guide_defs() {
 	);
 	$d['carp-fishing-with-camping'] = array(
 		'group' => 'feature',
-		'title' => 'Carp fishing with camping on site',
-		'f'     => array( 'species' => 'carp', 'acc' => array( 'camping' ) ),
-		'what'  => 'carp venues that say they have camping on site',
+		'title' => 'Carp fishing with camping or touring pitches', // 1.6.17: same rule and count as the Camping & caravans chip
+		'f'     => array( 'species' => 'carp', 'camp' => 'yes' ),
+		'what'  => 'carp venues that say you can pitch a tent or bring a touring caravan on site',
 		'sort'  => 'day',
 	);
-	$d['carp-fishing-with-lodges'] = array(
-		'group' => 'feature',
-		'title' => 'Carp fishing with lodges on site',
-		'f'     => array( 'species' => 'carp', 'acc' => array( 'lodges' ) ),
-		'what'  => 'carp venues that say they have lodges on site',
-		'sort'  => 'day',
-	);
+	// 1.6.17: carp-fishing-with-lodges (lodges word only, 46) removed; it 301s to carp-fishing-lodges-cabins-cottages (one count everywhere).
 	// 1.5.75 (Damon 11 Oct 2026, "we need cabins and lodges during winter"): a roof over your head on site, not tents
 	// or caravans. Stored accommodation_types has lodges (the venue's own source says lodges, log cabins, cabins, pods or
 	// huts) OR cottages (holiday cottages / lets). Winter opening of the lodges is NOT a stored field yet (close_season is
@@ -176,8 +170,10 @@ function ukfd_guide_roof_sql( $t ) {
    tent or bring a touring caravan / campervan (campsite, touring pitches, hook-ups). Bivvying on the bank is Night fishing. */
 function ukfd_stay_groups() {
 	return array(
-		'roof' => array( 'lodges', 'cottages', 'rooms', 'holiday-park', 'shepherdshut', 'statics' ),
+		'roof' => array( 'lodges', 'cottages', 'rooms', 'holiday-park', 'shepherdshut', 'statics', 'pods', 'yurts' ), // 1.6.17: pods / yurts have a roof too
 		'camp' => array( 'camping', 'caravans', 'hook-ups' ),
+		'glamp' => array( 'pods', 'shepherdshut', 'yurts', 'bell-tents', 'glamping' ), // 1.6.17 GLAMP (Damon 21 Oct 2026): ready-made beds you book
+
 	);
 }
 function ukfd_stay_group_sql( $t, $g ) {
@@ -189,7 +185,8 @@ function ukfd_stay_group_sql( $t, $g ) {
 	return '( ' . implode( ' OR ', $o ) . ' )';
 }
 function ukfd_stay_group_label( $g ) {
-	return 'roof' === $g ? 'Lodges, cabins & B&B' : 'Camping & caravans';
+	$l = array( 'roof' => 'Lodges, cabins & B&B', 'camp' => 'Camping & caravans', 'glamp' => 'Glamping & pods' ); // 1.6.17
+	return $l[ $g ] ?? $l['camp'];
 }
 
 /** Night ticket price shown on the card (same order as ukfd_price_rows: 24h, night, 48h), or null. */
@@ -437,12 +434,12 @@ function ukfd_guide_intro( $g ) {
 			$cnt = array_intersect_key( $cnt, array_flip( array( 'Lodges', 'Cottages' ) ) );
 			$parts = array();
 			foreach ( $cnt as $l => $k ) {
-				$parts[] = ( 'Lodges' === $l ? 'lodges, cabins or pods' : 'holiday cottages or lets' ) . ' ' . number_format_i18n( $k );
+				$parts[] = ( in_array( $l, array( 'Lodges' ), true ) ? 'lodges or cabins' : 'holiday cottages or lets' ) . ' ' . number_format_i18n( $k );
 			}
 			// 1.6.3 (REVIEW-162 S7): each figure labelled, so 61 (all) vs 43 (lodges, cabins or pods) is clear.
 			$parts = array();
 			foreach ( $cnt as $l => $k ) {
-				$parts[] = number_format_i18n( $k ) . ' with ' . ( 'Lodges' === $l ? 'lodges, cabins or pods' : 'holiday cottages or lets' );
+				$parts[] = number_format_i18n( $k ) . ' with ' . ( in_array( $l, array( 'Lodges' ), true ) ? 'lodges or cabins' : 'holiday cottages or lets' );
 			}
 			return sprintf( 'We list %s carp %s where the venue says you can stay in a lodge, cabin or cottage on site: %s (some venues have both). We have not yet checked which venues let their lodges in winter, so ask the venue before booking a winter trip.', number_format_i18n( $n ), 1 === $n ? 'venue' : 'venues', implode( ', ', $parts ) );
 		}
@@ -503,6 +500,10 @@ add_filter( 'ukfd_lean_js', function ( $lean ) {
 add_action( 'template_redirect', function () {
 	if ( '' === (string) get_query_var( 'ukfd_guide' ) ) {
 		return;
+	}
+	if ( 'carp-fishing-with-lodges' === get_query_var( 'ukfd_guide' ) ) { // 1.6.17
+		wp_safe_redirect( ukfd_guides_url( 'carp-fishing-lodges-cabins-cottages' ), 301 );
+		exit;
 	}
 	$cur = ukfd_guide_current();
 	if ( '' === $cur ) {

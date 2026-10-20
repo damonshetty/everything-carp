@@ -747,16 +747,30 @@ function ukfd_match_types_text( $v ) {
 	return $out ? ukfd_ucfirst( implode( ', ', $out ) ) : '';
 }
 
-/** accommodation_types (comma list: lodges, camping, caravans, hook-ups, cottages, rooms, holiday-park) as display labels. */
+/** accommodation_types (comma list) as display labels.
+ * 1.6.17 (review S4): the same three group names as the search chips, each with the venue's own types in brackets,
+ * e.g. "Camping & caravans (touring caravans, electric hook-ups)". "Glamping" only appears when the venue's own site
+ * offers pods, shepherd's huts, yurts, bell tents or glamping (never added just because there is a campsite). */
 function ukfd_stay_types( $v ) {
-	$map = array( 'lodges' => 'Lodges & cabins', 'camping' => 'Camping & glamping', 'caravans' => 'Caravans & motorhomes', 'hook-ups' => 'Electric hook-ups', 'cottages' => 'Cottages & holiday lets', 'rooms' => 'B&B & rooms', 'holiday-park' => 'Holiday park', 'statics' => 'Static caravans to rent' );
-	$out = array();
-	foreach ( array_map( 'trim', explode( ',', strtolower( (string) $v ) ) ) as $t ) {
-		if ( isset( $map[ $t ] ) ) {
-			$out[] = $map[ $t ];
+	$sub = array(
+		'roof'  => array( 'lodges' => 'lodges & cabins', 'cottages' => 'cottages & holiday lets', 'rooms' => 'B&B rooms', 'holiday-park' => 'holiday park', 'statics' => 'static caravans to rent' ),
+		'glamp' => array( 'pods' => 'pods', 'shepherds hut' => 'shepherd’s huts', 'yurts' => 'yurts', 'bell-tents' => 'bell tents', 'glamping' => 'glamping' ),
+		'camp'  => array( 'camping' => 'camping', 'caravans' => 'touring caravans & motorhomes', 'hook-ups' => 'electric hook-ups' ),
+	);
+	$have = array_map( 'trim', explode( ',', strtolower( (string) $v ) ) );
+	$out  = array();
+	foreach ( $sub as $g => $m ) {
+		$x = array();
+		foreach ( $m as $w => $l ) {
+			if ( in_array( $w, $have, true ) ) {
+				$x[] = $l;
+			}
+		}
+		if ( $x ) {
+			$out[ $g ] = ukfd_stay_group_label( $g ) . ' (' . implode( ', ', $x ) . ')';
 		}
 	}
-	return array_values( array_unique( $out ) );
+	return $out;
 }
 
 /** On site notes: remove invisible characters (zero-width spaces, BOM, soft hyphens) and non-breaking spaces. */
@@ -1150,9 +1164,9 @@ function ukfd_render_venue() {
 
 	// 1.5.90 (REVIEW-1589 MUST-5): accommodation on site (accommodation_types from the venue's own source).
 	$stayt = ( ! ukfd_os_is_nearby( (string) ( $r['accommodation'] ?? '' ) ) ) ? ukfd_stay_types( $r['accommodation_types'] ?? '' ) : array();
-	$lodge = (bool) array_intersect( $stayt, array( 'Lodges & cabins', 'Cottages & holiday lets' ) );
+	$lodge = isset( $stayt['roof'] ); // 1.6.17: keyed by stay group
 	if ( $stayt && ! $cfull ) {
-		$chips .= '<span class="uf-chip s">' . ukfd_icon( 'bed' ) . esc_html( 'Accommodation: ' . implode( ', ', $stayt ) ) . '</span>';
+		$chips .= '<span class="uf-chip s">' . ukfd_icon( 'bed' ) . esc_html( implode( ' · ', $stayt ) ) . '</span>';
 	}
 
 	/* contact / actions */
