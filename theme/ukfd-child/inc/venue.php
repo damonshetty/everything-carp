@@ -1072,9 +1072,38 @@ function ukfd_onsite_html( $r ) {
 	$foot = '' !== trim( (string) ( $r['onsite_checked'] ?? '' ) )
 		? 'Facilities checked ' . esc_html( ukfd_date( $r['onsite_checked'] ) ) . ' from ' . esc_html( ukfd_os_source_phrase( $r ) ) . '<span aria-hidden="true"> · </span> ' . $rep
 		: $rep;
-	return '<section class="uf-box uf-onsite" aria-labelledby="uf-os-h"><h2 id="uf-os-h">' . ukfd_icon( 'site' ) . 'On site</h2>' .
+	return '<section class="uf-box uf-onsite" aria-labelledby="uf-os-h"><h2 id="uf-os-h">' . ukfd_icon( 'site' ) . ukfd_h( $r, 'onsite' ) . '</h2>' .
 		( '' !== $li ? '<ul class="uf-osl" id="uf-osl">' . $li . '</ul>' . $fold : '' ) . $nearh . $meta .
 		'<p class="uf-meta uf-oschk">' . $foot . '</p></section>';
+}
+
+/**
+ * 1.6.18 SEO-H2: short venue name for section headings ("River Kennet (Reading & District AA)" -> "River Kennet",
+ * "The Pluck Lake – South Wales Fishing Society" -> "The Pluck Lake"). Facts only: the name already on the page.
+ */
+function ukfd_heading_name( $r ) {
+	$n = trim( html_entity_decode( (string) ( $r['title'] ?? '' ), ENT_QUOTES ) );
+	$s = trim( preg_replace( '/\s*\([^()]*\)\s*$/u', '', $n ) );
+	$s = trim( preg_replace( '/\s+[–—-]\s+.*$/u', '', $s ) );
+	return mb_strlen( $s ) >= 4 ? $s : $n;
+}
+/** "carp" in a heading only when the venue's own species list names carp. */
+function ukfd_heading_carp( $r ) {
+	return false !== stripos( (string) ( $r['species'] ?? '' ) . ' ' . (string) ( $r['species_tags'] ?? '' ), 'carp' );
+}
+function ukfd_h( $r, $what ) {
+	$n = esc_html( ukfd_heading_name( $r ) );
+	$c = ukfd_heading_carp( $r );
+	switch ( $what ) {
+		case 'about':   return 'About ' . $n;
+		case 'onsite':  return 'Facilities at ' . $n;
+		case 'night':   return 'Night fishing at ' . $n;
+		case 'rules':   return $n . ' rules';
+		case 'tickets': return $n . ( $c ? ' carp fishing prices' : ' fishing prices' );
+		case 'members': return $n . ' membership and tickets';
+		case 'loc':     return 'How to find ' . $n;
+	}
+	return $n;
 }
 
 function ukfd_render_venue() {
@@ -1266,7 +1295,7 @@ function ukfd_render_venue() {
 		$about = '';
 	}
 	if ( $about || $lakes || $vsum ) {
-		$abouth = '<section class="uf-box" aria-labelledby="uf-about-h"><h2 id="uf-about-h">' . ukfd_icon( $running ? 'river' : 'lake' ) . 'About this venue</h2>' .
+		$abouth = '<section class="uf-box" aria-labelledby="uf-about-h"><h2 id="uf-about-h">' . ukfd_icon( $running ? 'river' : 'lake' ) . ukfd_h( $r, 'about' ) . '</h2>' .
 			$vsum . ( $about ? wpautop( esc_html( $about ) ) : '' ) .
 			( $lakes ? '<h3 class="uf-sub3">' . ( $running ? 'Stretches' : 'Lakes' ) . '</h3><ul class="uf-lakes">' . implode( '', array_map( function ( $l ) { return '<li>' . esc_html( $l ) . '</li>'; }, $lakes ) ) . '</ul>' : '' );
 		if ( $running && ( ukfd_has( $r['river_name'] ) || ukfd_has( $r['stretch_description'] ) ) ) {
@@ -1289,7 +1318,7 @@ function ukfd_render_venue() {
 	$nfh = '';
 	if ( 'unclear' === strtolower( $nf ) ) {
 		/* Official sources conflict: no Allowed row, just the visible note. */
-		$nfh = ukfd_has( $r['night_fishing_notes'] ) ? '<section class="uf-box" aria-labelledby="uf-nf-h"><h2 id="uf-nf-h">' . ukfd_icon( 'night' ) . 'Night fishing</h2><dl class="uf-rules"><dt>Notes</dt><dd>' . esc_html( ukfd_note_text( $r['night_fishing_notes'] ) ) . '</dd></dl></section>' : '';
+		$nfh = ukfd_has( $r['night_fishing_notes'] ) ? '<section class="uf-box" aria-labelledby="uf-nf-h"><h2 id="uf-nf-h">' . ukfd_icon( 'night' ) . ukfd_h( $r, 'night' ) . '</h2><dl class="uf-rules"><dt>Notes</dt><dd>' . esc_html( ukfd_note_text( $r['night_fishing_notes'] ) ) . '</dd></dl></section>' : '';
 	} elseif ( '' !== $nf ) {
 		$rows = array( array( 'Allowed', 'yes' === strtolower( $nf ) ? 'Yes' : ( 'no' === strtolower( $nf ) ? 'No' : ucfirst( $nf ) ) ) );
 		foreach ( ( ukfd_night_ok( $r ) ? array( 'night_session' => 'Night session', 'night_24h' => '24 hours', 'night_48h' => '48 hours' ) : array() ) as $k => $lab ) { // 1.5.98
@@ -1303,7 +1332,7 @@ function ukfd_render_venue() {
 		if ( ukfd_has( $r['max_stay'] ) ) {
 			$rows[] = array( 'Maximum stay', ukfd_clean_research( $r['max_stay'] ) );
 		}
-		$nfh = '<section class="uf-box" aria-labelledby="uf-nf-h"><h2 id="uf-nf-h">' . ukfd_icon( 'night' ) . 'Night fishing</h2><dl class="uf-rules">' .
+		$nfh = '<section class="uf-box" aria-labelledby="uf-nf-h"><h2 id="uf-nf-h">' . ukfd_icon( 'night' ) . ukfd_h( $r, 'night' ) . '</h2><dl class="uf-rules">' .
 			implode( '', array_map( function ( $x ) { return '<dt>' . esc_html( $x[0] ) . '</dt><dd>' . esc_html( $x[1] ) . '</dd>'; }, $rows ) ) . '</dl></section>';
 	} else {
 		$gaps[] = 'night fishing policy';
@@ -1343,7 +1372,7 @@ function ukfd_render_venue() {
 			$rules .= '<dt>Fish care</dt><dd>' . $bl( $care ) . '</dd>';
 		}
 	}
-	$rulesh = $rules ? '<section class="uf-box" aria-labelledby="uf-rules-h"><h2 id="uf-rules-h">' . ukfd_icon( 'rules' ) . 'Rules</h2><dl class="uf-rules">' . $rules . '</dl><p class="uf-meta">Check the rules with the venue before you fish.</p></section>' : '';
+	$rulesh = $rules ? '<section class="uf-box" aria-labelledby="uf-rules-h"><h2 id="uf-rules-h">' . ukfd_icon( 'rules' ) . ukfd_h( $r, 'rules' ) . '</h2><dl class="uf-rules">' . $rules . '</dl><p class="uf-meta">Check the rules with the venue before you fish.</p></section>' : '';
 
 	/* tickets & membership notes */
 	$tn = array();
@@ -1393,7 +1422,7 @@ function ukfd_render_venue() {
 	// 1.5.30 (ROD-LICENCE-LINE), 1.5.46 (ROD-LICENCE-COUNTRY): one plain line under the Membership and tickets box,
 	// worded for the venue's country by ukfd_rod_licence_line() (empty for Scotland).
 	$licl  = ukfd_rod_licence_line( $r );
-	$tickh = ( $tn || $links || $alsoh ) ? '<section class="uf-box" aria-labelledby="uf-tk-h"><h2 id="uf-tk-h">' . ukfd_icon( 'ticket' ) . ( ( $members || $alsoh ) ? 'Membership and tickets' : 'Tickets' ) . '</h2>' . ( $tn ? '<dl class="uf-rules">' . implode( '', $tn ) . '</dl>' : '' ) . $alsoh . ( $links ? '<div class="uf-vacts2">' . $links . '</div>' : '' ) . '</section>' : '';
+	$tickh = ( $tn || $links || $alsoh ) ? '<section class="uf-box" aria-labelledby="uf-tk-h"><h2 id="uf-tk-h">' . ukfd_icon( 'ticket' ) . ukfd_h( $r, ( $members || $alsoh ) ? 'members' : 'tickets' ) . '</h2>' . ( $tn ? '<dl class="uf-rules">' . implode( '', $tn ) . '</dl>' : '' ) . $alsoh . ( $links ? '<div class="uf-vacts2">' . $links . '</div>' : '' ) . '</section>' : '';
 	$tickh .= $licl;
 
 	if ( ! ukfd_has( $r['email'] ) ) {
@@ -1562,10 +1591,10 @@ function ukfd_render_venue() {
 	$lnotes  = ukfd_clean_research( $r['location_notes'] ?? '' );
 	$findh   = '' !== $lnotes ? '<h3 class="uf-sub3">Finding the venue</h3><p class="uf-find">' . esc_html( $lnotes ) . '</p>' : '';
 	if ( ! $has_geo && $findh ) {
-		$loch = '<section class="uf-box" aria-labelledby="uf-loc-h"><h2 id="uf-loc-h">' . ukfd_icon( 'pin' ) . 'Location</h2>' . $findh . '</section>';
+		$loch = '<section class="uf-box" aria-labelledby="uf-loc-h"><h2 id="uf-loc-h">' . ukfd_icon( 'pin' ) . ukfd_h( $r, 'loc' ) . '</h2>' . $findh . '</section>';
 	}
 	if ( $has_geo ) {
-		$loch = '<section class="uf-box" aria-labelledby="uf-loc-h"><h2 id="uf-loc-h">' . ukfd_icon( 'pin' ) . 'Location</h2>' .
+		$loch = '<section class="uf-box" aria-labelledby="uf-loc-h"><h2 id="uf-loc-h">' . ukfd_icon( 'pin' ) . ukfd_h( $r, 'loc' ) . '</h2>' .
 			'<div class="uf-vmap" data-uf-vmap role="region" aria-label="Map of ' . esc_attr( $name ) . ' and nearby venues"><p class="uf-map-ph">Map loads here.</p></div>' .
 			'<div class="uf-mleg"><span><i class="m1"></i>' . esc_html( $name ) . '</span>' . ( $mnear ? '<span><i class="m2"></i>Nearby venues (numbered as below)</span>' : '' ) . '</div>' .
 			'<p class="uf-meta">' . esc_html( $pinnote ) . '</p>' . $findh . $pinlink . ( $dir ? '<a class="uf-btn" href="' . esc_url( $dir ) . '" rel="noopener" target="_blank">' . ukfd_icon( 'pin' ) . 'Directions<span class="uf-sr"> (Google Maps, opens in a new tab)</span></a>' : '' ) .
