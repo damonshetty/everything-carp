@@ -1,0 +1,80 @@
+[
+ {
+  "post_id": 524,
+  "title": "Rib Valley Fishing Lakes",
+  "field": "night_fishing",
+  "mode": "fill",
+  "new": "yes"
+ },
+ {
+  "post_id": 524,
+  "title": "Rib Valley Fishing Lakes",
+  "field": "night_fishing_filter",
+  "mode": "set",
+  "old": [
+   "No",
+   ""
+  ],
+  "new": "Yes"
+ },
+ {
+  "post_id": 524,
+  "title": "Rib Valley Fishing Lakes",
+  "field": "night_session",
+  "mode": "fill",
+  "num": 1,
+  "new": "34"
+ },
+ {
+  "post_id": 524,
+  "title": "Rib Valley Fishing Lakes",
+  "field": "night_fishing_notes",
+  "mode": "fill",
+  "new": "Coarse prices rise from 1 January 2027 (official website)."
+ },
+ {
+  "post_id": 524,
+  "title": "Rib Valley Fishing Lakes",
+  "field": "concessions_notes",
+  "mode": "fill",
+  "new": "Concession (junior up to and including 16, senior 65 and over): 1 rod £12, 2 rods £16, 3 rods £18; night £29 (official website)."
+ },
+ {
+  "post_id": 524,
+  "title": "Rib Valley Fishing Lakes",
+  "field": "day_1rod",
+  "mode": "fill",
+  "num": 1,
+  "new": "14"
+ },
+ {
+  "post_id": 524,
+  "title": "Rib Valley Fishing Lakes",
+  "field": "day_2rod",
+  "mode": "fill",
+  "num": 1,
+  "new": "17"
+ },
+ {
+  "post_id": 524,
+  "title": "Rib Valley Fishing Lakes",
+  "field": "day_3rod",
+  "mode": "fill",
+  "num": 1,
+  "new": "19"
+ },
+ {
+  "post_id": 524,
+  "title": "Rib Valley Fishing Lakes",
+  "field": "price_notes",
+  "mode": "cut",
+  "re": "/;\\s*coarse day prices for Rib and Westmill lakes are not published on the pages read(?=\\s*[.;]|\\s*$)|\\s*\\bCoarse day prices for Rib and Westmill lakes are not published on the pages read\\.?/u"
+ },
+ {
+  "post_id": 729,
+  "title": "Bake Fishing Lakes",
+  "field": "price_notes",
+  "mode": "cut",
+  "re": "/\\s*Day-ticket prices not readable on the official price page\\s*[-–—]\\s*confirm with the fishery\\.?/u"
+ }
+]
