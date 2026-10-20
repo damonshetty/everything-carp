@@ -65,11 +65,15 @@ function ukfd_type_map_code() {
 	);
 }
 function ukfd_type_options() {
-	return array_map( function ( $x ) { return $x[0]; }, ukfd_type_map() );
+	$o = array_map( function ( $x ) { return $x[0]; }, ukfd_type_map() );
+	if ( function_exists( 'ukfd_rivers_hidden_front' ) && ukfd_rivers_hidden_front() ) { unset( $o['river'] ); } // 1.6.17 RIVER-TOGGLE
+	return $o;
 }
 /** Water type filter (water_type field): URL key => label. "mixed" (8 venues: lakes plus river) is not offered. River (1.5.19): 38 venues, same set as ?type=river. */
 function ukfd_water_options() {
-	return ukfd_fs_apply( 'water', ukfd_water_options_code() );
+	$o = ukfd_fs_apply( 'water', ukfd_water_options_code() );
+	if ( function_exists( 'ukfd_rivers_hidden_front' ) && ukfd_rivers_hidden_front() ) { unset( $o['river'] ); } // 1.6.17 RIVER-TOGGLE
+	return $o;
 }
 function ukfd_water_options_code() {
 	return array( 'lake' => 'Lake', 'reservoir' => 'Reservoir', 'pond' => 'Pond', 'canal' => 'Canal', 'river' => 'River' );
