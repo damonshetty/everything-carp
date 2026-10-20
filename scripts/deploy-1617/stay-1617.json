@@ -1,0 +1,164 @@
+[
+    {
+        "post_id": 541,
+        "title": "Fields End Water",
+        "old_types": "camping, hook-ups",
+        "types": [
+            "camping",
+            "hook-ups",
+            "caravans",
+            "lodges",
+            "pods"
+        ],
+        "text": "",
+        "source": "https://www.fieldsendwater.co.uk/"
+    },
+    {
+        "post_id": 601,
+        "title": "Reepham Fishery",
+        "old_types": "hook-ups",
+        "types": [
+            "hook-ups",
+            "caravans",
+            "lodges",
+            "statics"
+        ],
+        "text": "",
+        "source": "https://reephamfishery.co.uk/"
+    },
+    {
+        "post_id": 716,
+        "title": "Penvose Farm Fishing Lakes",
+        "old_types": "camping, caravans, statics",
+        "types": [
+            "camping",
+            "caravans",
+            "statics",
+            "cottages"
+        ],
+        "text": "",
+        "source": "https://www.penvosefarm.co.uk/"
+    },
+    {
+        "post_id": 663,
+        "title": "The Sedges Fishery",
+        "old_types": "camping, hook-ups",
+        "types": [
+            "camping",
+            "hook-ups",
+            "caravans",
+            "statics"
+        ],
+        "text": "",
+        "source": "https://thesedgesfishery.co.uk/prices/"
+    },
+    {
+        "post_id": 301,
+        "title": "Alderwood Ponds Coarse Fishery",
+        "old_types": "camping, caravans",
+        "types": [
+            "camping",
+            "caravans",
+            "hook-ups"
+        ],
+        "text": "",
+        "source": "https://alderwoodponds.wordpress.com/camping-prices/"
+    },
+    {
+        "post_id": 949,
+        "title": "Limbrick Fishery",
+        "old_types": "hook-ups",
+        "types": [
+            "hook-ups",
+            "caravans",
+            "shepherds hut",
+            "pods"
+        ],
+        "text": "",
+        "source": "https://www.limbrick-fishery.co.uk/"
+    },
+    {
+        "post_id": 822,
+        "title": "Meon Springs Fly Fishery",
+        "old_types": "camping",
+        "types": [
+            "camping",
+            "shepherds hut",
+            "yurts"
+        ],
+        "text": "",
+        "source": "https://www.meonsprings.com/"
+    },
+    {
+        "post_id": 905,
+        "title": "Purple Badger Fishing Lakes (formerly Spring Grange Fisheries)",
+        "old_types": "camping",
+        "types": [
+            "camping",
+            "shepherds hut",
+            "bell-tents"
+        ],
+        "text": "",
+        "source": "https://www.purplebadger.co.uk/"
+    },
+    {
+        "post_id": 955,
+        "title": "Carney Pools",
+        "old_types": "camping, caravans, hook-ups",
+        "types": [
+            "camping",
+            "caravans",
+            "hook-ups",
+            "pods",
+            "bell-tents"
+        ],
+        "text": "",
+        "source": "https://carneypools.co.uk/"
+    },
+    {
+        "post_id": 625,
+        "title": "Beehive Woodland Lakes",
+        "old_types": "camping, caravans, hook-ups",
+        "types": [
+            "camping",
+            "caravans",
+            "hook-ups",
+            "pods"
+        ],
+        "text": "",
+        "source": "https://beehivefarm-woodlandlakes.co.uk/"
+    },
+    {
+        "post_id": 617,
+        "title": "Narborough Fisheries",
+        "old_types": null,
+        "types": [
+            "caravans"
+        ],
+        "text": "",
+        "source": "https://www.narfish.co.uk/"
+    },
+    {
+        "post_id": 702,
+        "title": "Newcourt Barton Coarse Fishing Ponds",
+        "old_types": null,
+        "types": [
+            "rooms"
+        ],
+        "text": "",
+        "source": "https://www.newcourtbarton-devon.co.uk/coarse-fishing"
+    },
+    {
+        "post_id": 582,
+        "title": "Stretton Lakes",
+        "old_types": null,
+        "types": [
+            "lodges",
+            "cottages",
+            "caravans",
+            "hook-ups"
+        ],
+        "text": "luxury lodges, a holiday cottage and an adults-only touring park with electric hook-ups",
+        "source": "https://www.strettonlakes.co.uk/touring-site/"
+    }
+]
