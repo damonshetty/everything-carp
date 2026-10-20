@@ -290,18 +290,59 @@ function ukfd_closure_chip( $r ) {
 	return $ci ? '<span class="uf-chip x">' . ukfd_icon( 'close' ) . esc_html( $ci['chip'] ) . '</span>' : '';
 }
 
-function ukfd_venue_nearby( $r, $n = 4 ) {
+/**
+ * Nearby venues (1.6.15 SEO internal links): the $n closest by pin, trout fisheries and hidden trout venues left out,
+ * commercial fisheries first (Damon's commercial-first rule), then the rest, each group by distance.
+ * Candidates are the 15 closest so a far-away commercial never jumps a much closer water.
+ */
+function ukfd_venue_nearby( $r, $n = 6 ) {
 	global $wpdb;
 	if ( ! is_numeric( $r['latitude'] ) ) {
 		return array();
 	}
-	$la  = (float) $r['latitude'];
-	$lo  = (float) $r['longitude'];
-	$sql = $wpdb->prepare(
-		'SELECT d.*, p.post_content, ( 3958.8 * 2 * ASIN( SQRT( POWER( SIN( RADIANS( d.latitude - %f ) / 2 ), 2 ) + COS( RADIANS( %f ) ) * COS( RADIANS( d.latitude ) ) * POWER( SIN( RADIANS( d.longitude - %f ) / 2 ), 2 ) ) ) ) AS mi FROM ' . ukfd_join() . ' WHERE d.post_id <> %d AND d.latitude <> \'\' ORDER BY mi ASC LIMIT %d',
-		$la, $la, $lo, (int) $r['post_id'], $n
+	$la   = (float) $r['latitude'];
+	$lo   = (float) $r['longitude'];
+	$skip = function_exists( 'ukfd_ix_trout_ids' ) ? array_map( 'intval', ukfd_ix_trout_ids() ) : array();
+	$skip[] = (int) $r['post_id'];
+	$sql  = $wpdb->prepare(
+		'SELECT d.*, p.post_content, ( 3958.8 * 2 * ASIN( SQRT( POWER( SIN( RADIANS( d.latitude - %f ) / 2 ), 2 ) + COS( RADIANS( %f ) ) * COS( RADIANS( d.latitude ) ) * POWER( SIN( RADIANS( d.longitude - %f ) / 2 ), 2 ) ) ) ) AS mi FROM ' . ukfd_join() . " WHERE d.post_id NOT IN (" . implode( ',', $skip ) . ") AND d.latitude <> '' AND d.venue_type <> 'trout_fishery' ORDER BY mi ASC LIMIT %d",
+		$la, $la, $lo, max( 15, $n )
 	);
-	return $wpdb->get_results( $sql, ARRAY_A );
+	$rows = (array) $wpdb->get_results( $sql, ARRAY_A );
+	if ( function_exists( 'ukfd_is_commercial_first' ) ) {
+		$i = 0;
+		foreach ( $rows as &$x ) {
+			$x['_o'] = $i++;
+		}
+		unset( $x );
+		usort( $rows, function ( $a, $b ) {
+			$ca = ukfd_is_commercial_first( $a['post_id'] ) ? 0 : 1;
+			$cb = ukfd_is_commercial_first( $b['post_id'] ) ? 0 : 1;
+			return $ca === $cb ? $a['_o'] <=> $b['_o'] : $ca <=> $cb;
+		} );
+	}
+	return array_slice( $rows, 0, $n );
+}
+
+/** 1.6.15: "More carp fishing in {town} / {county}" links under Nearby venues (only pages that exist). */
+function ukfd_venue_area_links( $r ) {
+	$out    = array();
+	$county = trim( (string) ( $r['county'] ?? '' ) );
+	$parts  = array_values( array_filter( array_map( 'trim', explode( ',', (string) ( $r['city'] ?? '' ) ) ), 'strlen' ) );
+	$town   = $parts ? end( $parts ) : '';
+	if ( '' !== $town && function_exists( 'ukfd_town_url' ) ) {
+		$u = ukfd_town_url( $town, $county );
+		if ( $u && false !== strpos( $u, '/location/' ) ) {
+			$out[] = '<a href="' . esc_url( $u ) . '">Fishing near ' . esc_html( $town ) . '</a>';
+		}
+	}
+	if ( '' !== $county ) {
+		$u = ukfd_county_url( $county, $r['country'] ?? '' );
+		if ( $u && false !== strpos( $u, '/location/' ) ) {
+			$out[] = '<a href="' . esc_url( $u ) . '">All venues in ' . esc_html( $county ) . '</a>';
+		}
+	}
+	return $out ? '<p class="uf-arealinks"><b>More fishing:</b> ' . implode( ' · ', $out ) . '</p>' : '';
 }
 
 function ukfd_directions_url( $r ) {
@@ -367,7 +408,7 @@ function ukfd_venue_title_for( $r ) {
 	} elseif ( 'members_only' === $r['booking_type'] ) {
 		$fact = 'Members only';
 	} else {
-		$fact = 'Prices, rules and map';
+		$fact = false !== stripos( (string) ( $r['species'] ?? '' ), 'carp' ) ? 'Carp fishing info & map' : 'Fishing info & map'; // 1.6.15 SEO draft (was "Prices, rules and map"); "carp" only when carp is listed
 	}
 	$len = function ( $s ) { return mb_strlen( $s ); };
 	foreach ( array( $head . ' | ' . $fact . ' | ' . ukfd_site_name(), $head . ' | ' . $fact, $name . ' | ' . $fact ) as $t ) {
@@ -381,8 +422,8 @@ function ukfd_venue_title_for( $r ) {
 	return $len( $head ) <= 60 ? $head : $name;
 }
 
-function ukfd_venue_description() {
-	$r = ukfd_venue_row();
+function ukfd_venue_description( $r = null ) {
+	$r = $r ? $r : ukfd_venue_row(); // 1.6.15: optional row (SEO audit script)
 	if ( ! $r ) {
 		return '';
 	}
@@ -426,6 +467,33 @@ function ukfd_venue_description() {
 		$s = preg_replace( '/[,;]?\s+\S*$/u', '', $s ) . '…';
 	}
 	return $s;
+}
+
+/**
+ * 1.6.15 SEO draft: the meta description, made to fit 150 characters without a mid-sentence cut where possible.
+ * Same facts as ukfd_venue_description() (other callers keep the full text); in order, until it fits:
+ * drop the repeated "Members only" sentence, then the species list, then the lake count.
+ * Price, night fishing and county are kept; seo-caps.php still cuts anything left over 150 at a word.
+ */
+function ukfd_venue_meta_description( $r = null ) {
+	$s = ukfd_venue_description( $r );
+	$s = preg_replace( '/(members only\.) Members only(?=[.,])/u', '$1 Adult membership', $s );
+	$s = str_replace( 'Adult membership, adult membership', 'Adult membership', $s );
+	$s = preg_replace( '/\. Adult membership\./u', '.', $s );
+	if ( false !== strpos( $s, ', night £' ) ) {
+		$s = str_replace( ' Night fishing allowed.', '', $s ); // the night price already says so
+	}
+	$steps = array(
+		'/ Species: [^.]*\.?$/u',
+		'/ \d+ lakes?\./u',
+	);
+	foreach ( $steps as $re ) {
+		if ( mb_strlen( $s ) <= 150 ) {
+			break;
+		}
+		$s = preg_replace( $re, '', $s );
+	}
+	return trim( $s );
 }
 
 function ukfd_venue_crumbs( $r ) {
@@ -608,11 +676,23 @@ add_action( 'wp', function () {
 	remove_action( 'wp_head', 'blockstrap_default_meta_description' );
 	remove_action( 'wp_head', array( 'GeoDir_SEO', 'output_description' ) );
 	remove_action( 'wp_head', array( 'GeoDir_Post_Data', 'schema' ), 10 );
-	add_filter( 'pre_get_document_title', 'ukfd_venue_title', 2000 );
+	// 1.6.15: a title / description typed in Yoast for this venue (by Dan) wins; ours is only the template default.
+	$vid      = (int) get_queried_object_id();
+	$own_t    = '' !== trim( (string) get_post_meta( $vid, '_yoast_wpseo_title', true ) );
+	$own_d    = '' !== trim( (string) get_post_meta( $vid, '_yoast_wpseo_metadesc', true ) );
+	if ( ! $own_t ) {
+		add_filter( 'pre_get_document_title', 'ukfd_venue_title', 2000 );
+		add_filter( 'wpseo_title', 'ukfd_venue_title', 20 );
+	}
 	add_filter( 'body_class', function ( $cl ) { $cl[] = 'uf-venue-body'; return $cl; } );
-	add_action( 'wp_head', function () {
+	if ( ! $own_d ) {
+		add_filter( 'wpseo_metadesc', '__return_false', 20 ); // avoid a second description tag from Yoast
+	}
+	add_action( 'wp_head', function () use ( $own_d ) {
 		$r = ukfd_venue_row();
-		printf( '<meta name="description" content="%s">' . "\n", esc_attr( ukfd_venue_description() ) );
+		if ( ! $own_d ) {
+			printf( '<meta name="description" content="%s">' . "\n", esc_attr( ukfd_venue_meta_description() ) );
+		}
 		foreach ( ukfd_venue_jsonld( $r ) as $ld ) {
 			echo '<script type="application/ld+json">' . wp_json_encode( $ld, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG ) . "</script>\n";
 		}
@@ -1415,7 +1495,7 @@ function ukfd_render_venue() {
 		( $cacts ? '<div class="uf-cacts">' . $cacts . '</div>' : '' ) . ( $web ? '<p class="uf-url">' . esc_html( ukfd_domain( $web ) ) . '</p>' : '' ) . '</section>';
 
 	/* nearby + map data */
-	$near  = ukfd_venue_nearby( $r, 4 );
+	$near  = ukfd_venue_nearby( $r, 6 );
 	$nbh   = '';
 	$mnear = array();
 	foreach ( $near as $i => $n ) {
@@ -1521,7 +1601,7 @@ function ukfd_render_venue() {
 				<aside class="uf-vside" aria-label="Key facts and contact"><?php echo $kfh . $cth . ( function_exists( 'ukfd_weather_box' ) ? ukfd_weather_box( $r ) : '' ); // phpcs:ignore ?></aside>
 			</div>
 			<?php if ( $nbh ) : ?>
-			<section class="uf-sec uf-nearby" aria-labelledby="uf-nb-h"><h2 id="uf-nb-h">Nearby venues (by distance)</h2><p class="uf-sub">Closest venues by straight-line distance, any owner.<?php if ( $alsoh ) { echo ' Other waters run by this club are listed under “' . ( ukfd_club_membership_confirmed( $r['club_or_owner'] ?? '' ) ? 'Also on this membership' : 'Also run by this club' ) . '”.'; } ?></p><ol class="uf-nbs"><?php echo $nbh; // phpcs:ignore ?></ol></section>
+			<section class="uf-sec uf-nearby" aria-labelledby="uf-nb-h"><h2 id="uf-nb-h">Nearby venues (by distance)</h2><p class="uf-sub">Closest venues by straight-line distance, commercial fisheries first.<?php if ( $alsoh ) { echo ' Other waters run by this club are listed under “' . ( ukfd_club_membership_confirmed( $r['club_or_owner'] ?? '' ) ? 'Also on this membership' : 'Also run by this club' ) . '”.'; } ?></p><ol class="uf-nbs"><?php echo $nbh; // phpcs:ignore ?></ol><?php echo ukfd_venue_area_links( $r ); // phpcs:ignore ?></section>
 			<?php endif; ?>
 		</div>
 		<?php echo $mbar; // phpcs:ignore ?>

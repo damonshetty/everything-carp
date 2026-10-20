@@ -1,0 +1,25 @@
+# 1.6.15 DRAFT (not deployed) - browser caching for static files on IONOS (Apache).
+# Lighthouse (live, 20 Oct 2026) reports cache lifetime 0 for the theme's CSS/JS/fonts/images (~370-590 KB re-downloaded
+# on every page view). Theme CSS/JS URLs carry ?ver=<file time>, so a long lifetime is safe: a new deploy changes the URL.
+# Paste ABOVE the "# BEGIN WordPress" block in /public/.htaccess (keep a copy of the old file first). Needs Damon's OK.
+<IfModule mod_expires.c>
+  ExpiresActive On
+  ExpiresByType text/css                 "access plus 1 year"
+  ExpiresByType application/javascript   "access plus 1 year"
+  ExpiresByType text/javascript          "access plus 1 year"
+  ExpiresByType font/woff2               "access plus 1 year"
+  ExpiresByType image/webp               "access plus 30 days"
+  ExpiresByType image/png                "access plus 30 days"
+  ExpiresByType image/jpeg               "access plus 30 days"
+  ExpiresByType image/svg+xml            "access plus 30 days"
+  ExpiresByType image/x-icon             "access plus 30 days"
+</IfModule>
+<IfModule mod_headers.c>
+  <FilesMatch "\.(css|js|woff2)$">
+    Header set Cache-Control "public, max-age=31536000"
+  </FilesMatch>
+  <FilesMatch "\.(webp|png|jpe?g|svg|ico)$">
+    Header set Cache-Control "public, max-age=2592000"
+  </FilesMatch>
+</IfModule>
+# HTML pages are not touched (no page caching), so prices/edits still show at once.
