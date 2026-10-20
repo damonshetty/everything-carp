@@ -391,35 +391,27 @@ function ukfd_venue_title_for( $r ) {
 	$parts = array_values( array_filter( array_map( 'trim', explode( ',', (string) $r['city'] ) ), 'strlen' ) );
 	$town  = $parts ? end( $parts ) : '';
 	$head  = $name . ( '' !== $town && false === stripos( $name, $town ) ? ', ' . $town : '' );
-	$status = false;
-	$ci     = ukfd_closure_info( $r );
-	$ms     = ukfd_membership_status( $r );
-	$md     = ukfd_min_day( $r );
-	if ( $ci ) {
-		$fact   = ( 'full' === $ci['scope'] && false === stripos( $ci['chip'], 'closed' ) ) ? 'Closed: ' . ukfd_closure_lc( $ci['chip'] ) : $ci['chip'];
-		$status = true;
-	} elseif ( $ms ) {
-		$fact   = $ms['label'];
-		$status = true;
-	} elseif ( null !== ukfd_daera_permit( $r ) ) {
-		$fact = '3-day permit ' . ukfd_gbp( ukfd_daera_permit( $r ) ); // 1.5.55
-	} elseif ( null !== $md ) {
-		$fact = 'Day ticket ' . ukfd_gbp( $md );
-	} elseif ( 'members_only' === $r['booking_type'] ) {
-		$fact = 'Members only';
-	} else {
-		$fact = false !== stripos( (string) ( $r['species'] ?? '' ), 'carp' ) ? 'Carp fishing info & map' : 'Fishing info & map'; // 1.6.15 SEO draft (was "Prices, rules and map"); "carp" only when carp is listed
+	// 1.6.18 VENUE-TITLE (Damon 21 Oct 2026): "Name, Town: carp fishing & prices" ("carp" only when carp is listed;
+	// town dropped when already in the name). Over 60 characters: "Name, Town", then "Name: carp fishing".
+	// A closure / membership status label still leads ("Name, Town | Closed: …"), as before. Dan's Yoast title wins.
+	$ci = ukfd_closure_info( $r );
+	$ms = ukfd_membership_status( $r );
+	if ( $ci || $ms ) {
+		$fact = $ci ? ( ( 'full' === $ci['scope'] && false === stripos( $ci['chip'], 'closed' ) ) ? 'Closed: ' . ukfd_closure_lc( $ci['chip'] ) : $ci['chip'] ) : $ms['label'];
+		foreach ( array( $head . ' | ' . $fact, $name . ' | ' . $fact ) as $t ) {
+			if ( mb_strlen( $t ) <= 60 ) {
+				return $t;
+			}
+		}
+		return $name . ' | ' . $fact; // status is kept even past 60 characters
 	}
-	$len = function ( $s ) { return mb_strlen( $s ); };
-	foreach ( array( $head . ' | ' . $fact . ' | ' . ukfd_site_name(), $head . ' | ' . $fact, $name . ' | ' . $fact ) as $t ) {
-		if ( $len( $t ) <= 60 ) {
+	$carp = false !== stripos( (string) ( $r['species'] ?? '' ), 'carp' );
+	foreach ( array( $head . ': ' . ( $carp ? 'carp fishing & prices' : 'fishing & prices' ), $head, $name . ': ' . ( $carp ? 'carp fishing' : 'fishing' ) ) as $t ) {
+		if ( mb_strlen( $t ) <= 60 ) {
 			return $t;
 		}
 	}
-	if ( $status ) {
-		return $name . ' | ' . $fact; // status is kept even past 60 characters
-	}
-	return $len( $head ) <= 60 ? $head : $name;
+	return $name;
 }
 
 function ukfd_venue_description( $r = null ) {
