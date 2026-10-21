@@ -117,7 +117,9 @@ function ukfd_settings_page() {
 	echo '<div class="wrap"><h1>Everything Carp</h1><form method="post" action="options.php">';
 	settings_fields( 'ukfd_settings' );
 	echo '<table class="form-table" role="presentation"><tr><th scope="row">River venues</th><td><label><input type="checkbox" name="' . esc_attr( UKFD_RIVERS_OPTION ) . '" value="1"' . checked( ukfd_rivers_on(), true, false ) . '> Show river venues</label>';
-	echo '<p class="description">' . esc_html( sprintf( 'Untick to hide the %d venues in the River Fishing category from search, filters, counts, guides, nearby lists and the sitemap. Their pages send visitors to /places/. Nothing is deleted: tick it again to bring them back.', $n ) ) . '</p></td></tr></table>';
+	echo '<p class="description">' . esc_html( sprintf( 'Untick to hide the %d venues in the River Fishing category from search, filters, counts, guides, nearby lists and the sitemap. Their pages send visitors to /places/. Nothing is deleted: tick it again to bring them back.', $n ) ) . '</p></td></tr>';
+	do_action( 'ukfd_settings_rows' ); // 1.6.22: extra rows (IndexNow)
+	echo '</table>';
 	submit_button();
 	echo '</form></div>';
 }
