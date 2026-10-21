@@ -131,4 +131,8 @@ function ukfd_rivers_flush() {
 	}
 	$wpdb->query( "DELETE FROM {$wpdb->options} WHERE option_name LIKE '\\_transient\\_ukfd\\_%' OR option_name LIKE '\\_transient\\_timeout\\_ukfd\\_%'" );
 	wp_cache_flush();
+	// 1.6.19 PAGE-CACHE (draft): WP Super Cache keeps whole pages, so empty it too or anonymous visitors see old counts for up to an hour.
+	if ( function_exists( 'wp_cache_clear_cache' ) ) {
+		wp_cache_clear_cache();
+	}
 }
