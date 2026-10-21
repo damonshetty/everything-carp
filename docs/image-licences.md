@@ -4,4 +4,4 @@
 |---|---|---|---|---|
 | assets/img/home-hero-{960,1280,1920}.webp, home-hero-m-{480,800}.webp (proposed, local mock only) | https://www.pexels.com/photo/serene-morning-fishing-by-misty-lake-30991734/ | Vilius Liulys | Pexels License – free, no attribution required (https://www.pexels.com/license/). Cropped/resized. | 2026-10-15 |
 
-Previous hero: "Carp Lake with angler", The Angling Trust, Wikimedia Commons, CC BY-SA 4.0 (credit required) – being replaced.
+Superseded: the homepage hero since 1.6.20 is Pexels 14195462 (Michael Waddle), see docs/image-credits.md. The older CC BY-SA hero is no longer used.

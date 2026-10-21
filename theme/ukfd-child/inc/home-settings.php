@@ -39,6 +39,15 @@ function ukfd_home_text_defaults() {
 		'search_title' => 'Results for “{search}”: {count} venues',
 	);
 }
+/**
+ * 1.6.20 HERO-B: alt text of the homepage photo. Dan's Settings > Homepage > "Homepage photo" wins, except when it is
+ * blank or still the old generic 'Carp fishing' (live today): then the photo is described. The saved setting is not changed.
+ */
+function ukfd_hero_alt() {
+	$v = trim( (string) ukfd_home_text( 'hero_alt' ) );
+	return ( '' === $v || 'Carp fishing' === $v ) ? 'Carp rods on bite alarms beside a misty lake in autumn' : $v;
+}
+
 function ukfd_home_text( $k ) {
 	$v = ukfd_home_opt( $k, ukfd_home_text_defaults()[ $k ] ?? '' );
 	// 1.6.18 SEO-H1: a saved copy of the OLD default heading counts as blank, so the new default shows without touching

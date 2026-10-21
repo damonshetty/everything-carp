@@ -1482,7 +1482,7 @@ body.uf-hascbar .uf-foot{padding-bottom:90px}
 @media (max-width:1220px){ .ec-tabs{display:none} }
 @media (min-width:1221px) and (max-width:1320px){ .uf-hdr .ec-tabs .ec-tab{font-size:14px;padding:8px 10px} }
 
-/* Homepage hero (real photo, CC BY-SA 4.0 credit inside) */
+/* Homepage hero (real photo, Pexels licence: no credit needed; source in docs/image-credits.md) */
 .ec-hero{position:relative;overflow:hidden;min-height:min(78vh,720px);display:flex;align-items:center;background:#2b2412;color:#fff}
 .ec-hero picture{display:contents}
 .ec-hero-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:30% 50%;z-index:0}
@@ -1497,8 +1497,6 @@ body.uf-hascbar .uf-foot{padding-bottom:90px}
 .ec-cta{display:inline-flex;align-items:center;gap:8px;background:var(--ec-bronze);color:#000!important;text-decoration:none!important;font-weight:900;font-size:18px;padding:12px 22px;border-radius:4px;border:2px solid #000}
 .ec-cta svg{width:20px;height:20px}
 .ec-cta:hover{background:#f3c46a}
-.ec-credit{position:absolute;right:10px;bottom:6px;z-index:2;margin:0;font:12px/1.3 "Nunito",Arial,sans-serif;color:rgba(255,255,255,.85);text-shadow:0 1px 3px #000}
-.ec-credit a{color:inherit;text-decoration:underline}
 /* Section boxes */
 .ec-sections{background:var(--ec-black);padding:34px 0 46px}
 .ec-boxes{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
@@ -1519,7 +1517,6 @@ body.uf-hascbar .uf-foot{padding-bottom:90px}
  .ec-h1a{font-size:44px}.ec-h1b{font-size:24px}.ec-lead{font-size:17px}
  .ec-boxes{grid-template-columns:1fr;gap:10px}
  .ec-box{min-height:0}
- .ec-credit{font-size:10px;left:10px}
 }
 /* Section pages + contact form */
 .ec-empty{background:#faf6ea;border:1px dashed #c9a75d;border-radius:6px;padding:18px 20px}
@@ -1575,7 +1572,6 @@ body.uf-hascbar .uf-foot{padding-bottom:90px}
 /* 1.6.7 (Dan): one hero button, full width of the text above it */
 .ec-hero .ec-ctas .ec-cta{flex:1 1 100%;justify-content:center;box-sizing:border-box}
 .ec-cn{margin-left:4px;padding:2px 8px;border-radius:999px;background:rgba(0,0,0,.14);font-size:14px;font-weight:900}
-.ec-credit{background:rgba(0,0,0,.72);color:#fff;padding:4px 9px;border-radius:4px;font-size:12.5px;text-shadow:none}
 /* Footer: black, gold links */
 .uf-foot{background:#0b0b0b;color:#e6e1d6;border-top:3px solid #E9B049}
 .uf-foot nav a,.uf-foot a{color:#E9B049}

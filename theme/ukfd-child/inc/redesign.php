@@ -155,8 +155,8 @@ function ukfd_render_home_landing() {
 	?>
 <section class="ec-hero" aria-labelledby="ec-h1">
 	<picture>
-		<source media="(max-width: 760px)" srcset="<?php echo esc_url( $im . 'home-hero-m-480.webp' ); ?> 480w, <?php echo esc_url( $im . 'home-hero-m-800.webp' ); ?> 800w" sizes="100vw" width="800" height="1000">
-		<img class="ec-hero-bg" src="<?php echo esc_url( $im . 'home-hero-1280.webp' ); ?>" srcset="<?php echo esc_url( $im . 'home-hero-960.webp' ); ?> 960w, <?php echo esc_url( $im . 'home-hero-1280.webp' ); ?> 1280w, <?php echo esc_url( $im . 'home-hero-1920.webp' ); ?> 1920w" sizes="100vw" width="1920" height="1275" alt="<?php echo esc_attr( ukfd_home_text( 'hero_alt' ) ); // 1.6.7 DAN-ALT ?>" fetchpriority="high" decoding="async">
+		<source media="(max-width: 760px)" srcset="<?php echo esc_url( $im . 'home-hero-m-480.webp?v=' . UKFD_VER ); ?> 480w, <?php echo esc_url( $im . 'home-hero-m-800.webp?v=' . UKFD_VER ); ?> 800w" sizes="100vw" width="800" height="1000">
+		<img class="ec-hero-bg" src="<?php echo esc_url( $im . 'home-hero-1280.webp?v=' . UKFD_VER ); ?>" srcset="<?php echo esc_url( $im . 'home-hero-960.webp?v=' . UKFD_VER ); ?> 960w, <?php echo esc_url( $im . 'home-hero-1280.webp?v=' . UKFD_VER ); ?> 1280w, <?php echo esc_url( $im . 'home-hero-1920.webp?v=' . UKFD_VER ); ?> 1920w" sizes="100vw" width="1920" height="1275" alt="<?php echo esc_attr( ukfd_hero_alt() ); // 1.6.7 DAN-ALT, 1.6.20 fallback ?>" fetchpriority="high" decoding="async">
 	</picture>
 	<div class="ec-hero-in">
 		<?php /* 1.6.18 SEO-H1 (Damon 21 Oct 2026): the brand line stays as big as before but sits outside the H1, so the H1 is
@@ -170,7 +170,6 @@ function ukfd_render_home_landing() {
 			<?php /* 1.6.7 (Dan): Lodges & cabins hero button removed; Find a venue runs the full width of the text. Lodges stay in the tiles below. */ ?>
 		</div>
 	</div>
-	<?php /* CC BY-SA 4.0 requires credit + licence link. */ ?>
 </section>
 <?php echo ukfd_render_stay_tiles(); // phpcs:ignore -- 1.5.90 Where to stay row ?>
 <section class="uf ec-sections" aria-labelledby="ec-sec-h">

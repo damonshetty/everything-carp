@@ -10,7 +10,7 @@
  */
 defined( 'ABSPATH' ) || exit;
 
-define( 'UKFD_VER', '1.6.19' );
+define( 'UKFD_VER', '1.6.20' );
 define( 'UKFD_DIR', get_stylesheet_directory() );
 define( 'UKFD_URI', get_stylesheet_directory_uri() );
 
@@ -97,8 +97,8 @@ add_action( 'wp_head', function () {
 	}
 	$u = UKFD_URI . '/assets/img/';
 	if ( is_front_page() ) { // 1.5.88: new photo hero
-		printf( '<link rel="preload" as="image" media="(max-width: 760px)" imagesrcset="%1$shome-hero-m-480.webp 480w, %1$shome-hero-m-800.webp 800w" imagesizes="100vw" fetchpriority="high">' . "\n", esc_url( $u ) );
-		printf( '<link rel="preload" as="image" media="(min-width: 761px)" imagesrcset="%1$shome-hero-960.webp 960w, %1$shome-hero-1280.webp 1280w, %1$shome-hero-1920.webp 1920w" imagesizes="100vw" fetchpriority="high">' . "\n", esc_url( $u ) );
+		printf( '<link rel="preload" as="image" media="(max-width: 760px)" imagesrcset="%1$shome-hero-m-480.webp?v=%2$s 480w, %1$shome-hero-m-800.webp?v=%2$s 800w" imagesizes="100vw" fetchpriority="high">' . "\n", esc_url( $u ), esc_attr( rawurlencode( UKFD_VER ) ) ); // 1.6.20: ?v= so caches pick up a new photo at once
+		printf( '<link rel="preload" as="image" media="(min-width: 761px)" imagesrcset="%1$shome-hero-960.webp?v=%2$s 960w, %1$shome-hero-1280.webp?v=%2$s 1280w, %1$shome-hero-1920.webp?v=%2$s 1920w" imagesizes="100vw" fetchpriority="high">' . "\n", esc_url( $u ), esc_attr( rawurlencode( UKFD_VER ) ) );
 	} elseif ( ukfd_is_venues_page() ) { // the old homepage hero, now on /venues/
 		printf( '<link rel="preload" as="image" media="(max-width: 760px)" imagesrcset="%1$shero-m-480.webp 480w, %1$shero-m-800.webp 800w" imagesizes="100vw" fetchpriority="high">' . "\n", esc_url( $u ) );
 		printf( '<link rel="preload" as="image" media="(min-width: 761px)" imagesrcset="%1$shero-day-960.webp 960w, %1$shero-day-1280.webp 1280w" imagesizes="max(108vw, 1382px)" fetchpriority="high">' . "\n", esc_url( $u ) );
