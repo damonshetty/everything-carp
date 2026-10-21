@@ -499,7 +499,11 @@ function ukfd_listing_breadcrumbs( $c ) {
 			$items[] = array( $lm['region'], function_exists( 'ukfd_county_url' ) ? ukfd_county_url( $lm['region'], $lm['country'] ?? '' ) : '' );
 		}
 		if ( ! empty( $lm['city'] ) ) {
-			$items[] = array( $lm['city'], function_exists( 'ukfd_town_url' ) ? ukfd_town_url( $lm['city'], $lm['region'] ) : '' );
+			// 1.6.21 B1: link the town only when its page is indexable; a thin town level is left out.
+			$tu = function_exists( 'ukfd_crumb_town_url' ) ? ukfd_crumb_town_url( $lm['country'] ?? '', $lm['region'] ?? '', $lm['city'] ) : '';
+			if ( $tu ) {
+				$items[] = array( $lm['city'], $tu );
+			}
 		}
 	}
 	foreach ( $c['labels']['crumb'] as $cr ) {

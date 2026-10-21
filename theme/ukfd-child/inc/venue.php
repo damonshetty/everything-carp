@@ -200,7 +200,7 @@ function ukfd_venue_prices( $r ) {
 function ukfd_venue_closures( $r ) {
 	$out = array();
 	foreach ( array( 'post_content', 'price_notes', 'open_hours' ) as $k ) {
-		$t = wp_strip_all_tags( (string) $r[ $k ] );
+		$t = wp_strip_all_tags( (string) ( $r[ $k ] ?? '' ) ); // 1.6.21: rows without post_content no longer log a warning
 		foreach ( preg_split( '/(?<=[.;])\s+/u', $t ) as $s ) {
 			if ( preg_match( '/\b(?:closed\s+(?:for|until)\s+(?:20\d\d|further notice|day tickets)|(?:fishing|fishery|lake|lakes) (?:is |are )?suspended until further notice|temporarily closed|permanently closed|no longer (?:open|operat)|^(?:all\s+)?(?:fishing|the fishery|fishery|the venue|venue|the site|site)\s+(?:is\s+|are\s+)?currently\s+closed\b(?!\s+(?:to|on|for)\b)|\b(?!(?:the|a|one|each|every|this|that|any)\s)\w[\w\'’]*\s+(?:lake|pool|pond)\s+(?:is\s+)?currently\s+closed\b(?!\s+(?:to|on)\b))/i', $s ) // 1.5.14; 1.5.15: named lake "currently closed" (e.g. "Tench Lake is currently closed"): "Fishing currently closed" (whole venue, sentence start only)
 				&& ! preg_match( '/membership|waiting list|season ticket|also has/i', $s ) ) {
@@ -496,12 +496,16 @@ function ukfd_venue_meta_description( $r = null ) {
 
 function ukfd_venue_crumbs( $r ) {
 	$c = array( array( 'Home', home_url( '/' ) ), array( 'Venues', home_url( '/places/' ) ) ); // 1.5.67: all venues (the archive link carried this venue's town, so "Venues" opened a one-town list)
-	if ( ukfd_has( $r['country'] ?? '' ) && 'England' !== $r['country'] ) {
-		$c[] = array( $r['country'], ukfd_country_url( $r['country'] ) ); // 1.5.55: Venues > nation > county outside England
-	}
+	$nat = ukfd_has( $r['country'] ?? '' ) ? $r['country'] : 'England';
+	$c[] = array( $nat, ukfd_country_url( $nat ) ); // 1.5.55 nation outside England; 1.6.21 every nation (as on county and town pages)
 	if ( ukfd_has( $r['county'] ) ) {
 		$u = ukfd_county_url( $r['county'], $r['country'] ?? '' );
 		$c[] = array( $r['county'], $u ? $u : '' );
+		// 1.6.21 B1: the town, only when its page exists and is indexable (never a noindexed thin town page).
+		$tu = function_exists( 'ukfd_crumb_town_url' ) && ukfd_has( $r['city'] ?? '' ) ? ukfd_crumb_town_url( $nat, $r['county'], $r['city'] ) : '';
+		if ( $tu ) {
+			$c[] = array( $r['city'], $tu );
+		}
 	}
 	$c[] = array( html_entity_decode( $r['title'], ENT_QUOTES ), get_permalink( $r['post_id'] ) );
 	return $c;

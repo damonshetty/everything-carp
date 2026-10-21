@@ -10,7 +10,7 @@
  */
 defined( 'ABSPATH' ) || exit;
 
-define( 'UKFD_VER', '1.6.20' );
+define( 'UKFD_VER', '1.6.21' );
 define( 'UKFD_DIR', get_stylesheet_directory() );
 define( 'UKFD_URI', get_stylesheet_directory_uri() );
 
@@ -58,6 +58,7 @@ require_once UKFD_DIR . '/inc/admin-fields.php'; // 1.5.94 ADMIN-FIELDS (price p
 require_once UKFD_DIR . '/inc/legal-date.php'; // 1.5.96 LEGAL-DATE (automatic Last updated on legal pages)
 require_once UKFD_DIR . '/inc/thin-1618.php'; // 1.6.18 THIN-PAGES (town / town combo pages under 2 venues: noindex,follow + out of sitemaps)
 require_once UKFD_DIR . '/inc/seo-1618.php'; // 1.6.18 SEO audit fixes (guides canonical, one description/robots/graph, og:image, short titles)
+require_once UKFD_DIR . '/inc/seo-1621.php'; // 1.6.21 breadcrumbs (town level only when indexable, one BreadcrumbList) + automatic venue photo alt
 require_once UKFD_DIR . '/inc/seo-caps.php'; // 1.6.3 SEO-CAPS (title 60 / description 150 caps, missing self-canonicals)
 
 /** Icon helper: inline SVG from inc/icons.php */
