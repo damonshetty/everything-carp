@@ -460,7 +460,8 @@ function ukfd_listing_indexable( $c ) {
 		return false;
 	}
 	$n = count( array_intersect( array_keys( $c['f'] ), array( 'species', 'ticket', 'night', 'water', 'town', 'county', 'nation' ) ) );
-	return $n <= 1 && ( ! isset( $c['f']['ticket'] ) || 'day' === $c['f']['ticket'] );
+	$ok = $n <= 1 && ( ! isset( $c['f']['ticket'] ) || 'day' === $c['f']['ticket'] );
+	return (bool) apply_filters( 'ukfd_listing_indexable', $ok, $c ); // 1.6.31 INDEX: category/tag combo rule (inc/index-1631.php)
 }
 function ukfd_listing_base_url() {
 	$c = ukfd_listing_ctx();
@@ -554,7 +555,7 @@ add_action( 'wp', function () {
 		}
 		if ( ukfd_listing_indexable( $c ) ) {
 			// 1.5.55: /places/england/ is its own list again (Wales, Scotland and Northern Ireland have venues too).
-			$cu = ukfd_listing_url( array( 'sort_by' => null ), $c['paged'] );
+			$cu = apply_filters( 'ukfd_listing_canonical', ukfd_listing_url( array( 'sort_by' => null ), $c['paged'] ), $c ); // 1.6.31: /places/ area twins -> /location/
 			printf( '<link rel="canonical" href="%s">' . "\n", esc_url( $cu ) );
 		} elseif ( ! defined( 'WPSEO_VERSION' ) ) { // 1.6.18 M2: with Yoast the wp_robots filter below prints the one robots tag
 			echo '<meta name="robots" content="noindex, follow">' . "\n";

@@ -328,10 +328,27 @@ function ukfd_venue_nearby( $r, $n = 6 ) {
 function ukfd_venue_area_links( $r ) {
 	$out    = array();
 	$county = trim( (string) ( $r['county'] ?? '' ) );
+	if ( '' === $county ) {
+		$county = trim( (string) ( $r['region'] ?? '' ) ); // 1.6.31: county field blank, the location's region is the county page
+	}
 	$parts  = array_values( array_filter( array_map( 'trim', explode( ',', (string) ( $r['city'] ?? '' ) ) ), 'strlen' ) );
 	$town   = $parts ? end( $parts ) : '';
 	if ( '' !== $town && function_exists( 'ukfd_town_url' ) ) {
-		$u = ukfd_town_url( $town, $county );
+		// 1.6.31: the town page is GeoDirectory's location (city + region); "Village, Town" is one town page.
+		$full = trim( (string) ( $r['city'] ?? '' ) );
+		$reg  = trim( (string) ( $r['region'] ?? '' ) );
+		$u    = '';
+		foreach ( array_unique( array( $town . '|' . $county, $town . '|' . $reg, $full . '|' . $reg, $full . '|' . $county ) ) as $try ) {
+			list( $tt, $tc ) = explode( '|', $try, 2 );
+			if ( '' === $tt || '' === $tc ) {
+				continue;
+			}
+			$u = ukfd_town_url( $tt, $tc );
+			if ( $u && false !== strpos( $u, '/location/' ) ) {
+				$town = $tt;
+				break;
+			}
+		}
 		if ( $u && false !== strpos( $u, '/location/' ) ) {
 			$out[] = '<a href="' . esc_url( $u ) . '">Fishing near ' . esc_html( $town ) . '</a>';
 		}
@@ -1692,6 +1709,8 @@ function ukfd_render_venue() {
 			</div>
 			<?php if ( $nbh ) : ?>
 			<section class="uf-sec uf-nearby" aria-labelledby="uf-nb-h"><h2 id="uf-nb-h">Nearby venues (by distance)</h2><p class="uf-sub">Closest venues by straight-line distance, commercial fisheries first.<?php if ( $alsoh ) { echo ' Other waters run by this club are listed under “' . ( ukfd_club_membership_confirmed( $r['club_or_owner'] ?? '' ) ? 'Also on this membership' : 'Also run by this club' ) . '”.'; } ?></p><ol class="uf-nbs"><?php echo $nbh; // phpcs:ignore ?></ol><?php echo ukfd_venue_area_links( $r ); // phpcs:ignore ?></section>
+			<?php elseif ( '' !== ( $arl = ukfd_venue_area_links( $r ) ) ) : // 1.6.31 INDEX: town + county links on every venue page, also with no nearby list ?>
+			<section class="uf-sec uf-nearby uf-arealinks-only" aria-label="More fishing in this area"><?php echo $arl; // phpcs:ignore ?></section>
 			<?php endif; ?>
 		</div>
 		<?php echo $mbar; // phpcs:ignore ?>

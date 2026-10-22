@@ -193,8 +193,12 @@ add_filter( 'wp_robots', function ( $robots ) {
  * (inc/listings.php), so Yoast's second copy is dropped there.
  */
 function ukfd_ix_canonical( $url ) {
-	$twin = ukfd_ix_location_twin();
-	return $twin ? $twin : $url;
+	// 1.6.31 INDEX: a /location/ area page is its own canonical; a /places/ area twin points at the /location/ page.
+	if ( null !== ukfd_ix_location_twin() && function_exists( 'ukfd_ix31_location_self' ) && '' !== ukfd_ix31_location_self() ) {
+		return ukfd_ix31_location_self();
+	}
+	$t = function_exists( 'ukfd_ix31_places_twin_loc' ) ? ukfd_ix31_places_twin_loc() : '';
+	return '' !== $t ? $t : $url;
 }
 add_filter( 'wpseo_opengraph_url', 'ukfd_ix_canonical', 99 );
 add_filter( 'get_canonical_url', 'ukfd_ix_canonical', 99 );
@@ -229,8 +233,9 @@ add_filter( 'wpseo_sitemap_entry', function ( $url ) {
 	return $url;
 }, 99 );
 add_filter( 'wpseo_sitemap_index', function ( $xml ) {
-	// Drop /location/ duplicates (gd_location_*), list page 1 by its real address.
-	$xml = preg_replace( '#\s*<sitemap>\s*<loc>[^<]*/gd_location_[^<]*</loc>.*?</sitemap>#s', '', $xml );
+	// 1.6.31 INDEX: keep the /location/ area sitemaps (gd_location_*); drop the /places/ area twins (gd_place_location_*),
+	// every tag combo (gd_place_tags_location_*) and category + town combos (gd_placecategory_location_full*). List page 1 by its real address.
+	$xml = preg_replace( '#\s*<sitemap>\s*<loc>[^<]*/(?:gd_place_location_|gd_place_tags_location_|gd_placecategory_location_full)[^<]*</loc>.*?</sitemap>#s', '', $xml );
 	return preg_replace( '#(-sitemap)1\.xml</loc>#', '$1.xml</loc>', $xml );
 }, 99 );
 
