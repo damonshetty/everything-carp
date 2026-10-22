@@ -342,10 +342,15 @@ function ukfd_venues( $n ) {
 	return number_format_i18n( $n ) . ( 1 === (int) $n ? ' venue' : ' venues' );
 }
 
+/** 1.6.30: "1 fishing venue" / "2 fishing venues". */
+function ukfd_fishing_venues( $n ) {
+	return number_format_i18n( $n ) . ( 1 === (int) $n ? ' fishing venue' : ' fishing venues' );
+}
+
 function ukfd_listing_intro( $c ) {
 	$L  = $c['labels'];
 	$st = $c['st'];
-	$n  = $c['total'];
+	$n  = (int) $c['total']; // 1.6.30: int so 1 === $n singular works
 	if ( ! $n ) {
 		return '' !== $c['kw'] ? sprintf( 'No venues match “%s”. Try a town, postcode or venue name, or remove a filter.', esc_html( $c['kw'] ) ) : 'No venues match these filters. Remove a filter to see more.';
 	}

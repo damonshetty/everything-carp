@@ -347,7 +347,7 @@ function ukfd_render_home_types() {
 	}
 	$h = '';
 	foreach ( $types as $t ) {
-		$n  = null === $t[4] ? 'See venues' : number_format_i18n( $t[4] ) . ' venues'; // null = fallback link without a count
+		$n  = null === $t[4] ? 'See venues' : ukfd_venues( $t[4] ); // 1.6.30 singular // null = fallback link without a count
 		$h .= sprintf( '<a class="uf-type %s" href="%s">%s<span class="nm">%s</span><small>%s</small><b class="n">%s</b></a>', $t[0], esc_url( $t[5] ), ukfd_icon( $t[1] ), esc_html( $t[2] ), esc_html( $t[3] ), esc_html( $n ) );
 	}
 	return ukfd_render_stay_tiles( 'uf-stay-h' ) . '<section class="uf uf-wrap uf-sec"><h2>Browse by type</h2><p class="uf-sub">Venue counts from our listings</p><div class="uf-types">' . $h . '</div></section>';

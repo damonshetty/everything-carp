@@ -331,8 +331,8 @@ add_action( 'wp', function () {
 		$n     = count( $c['g'][ $gi ]['m'] );
 		$name  = ukfd_club_hub_display_name( $gi );
 		$desc  = ukfd_club_membership_confirmed( $slug )
-			? sprintf( '%s fishing waters listed for %s. One club membership covers all of them.', number_format_i18n( $n ), $name )
-			: sprintf( '%s fishing waters listed for %s. One membership covers these waters where the club says so.', number_format_i18n( $n ), $name );
+			? sprintf( '%s fishing %s listed for %s. One club membership covers %s.', number_format_i18n( $n ), 1 === $n ? 'water' : 'waters', $name, 1 === $n ? 'it' : 'all of them' )
+			: sprintf( '%s fishing %s listed for %s. One membership covers %s where the club says so.', number_format_i18n( $n ), 1 === $n ? 'water' : 'waters', $name, 1 === $n ? 'it' : 'these waters' );
 		printf( '<meta name="description" content="%s">' . "\n", esc_attr( $desc ) );
 		printf( '<link rel="canonical" href="%s">' . "\n", esc_url( home_url( user_trailingslashit( 'club/' . $slug ) ) ) );
 		$items = array();

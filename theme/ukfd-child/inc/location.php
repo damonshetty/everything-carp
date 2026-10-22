@@ -244,8 +244,8 @@ function ukfd_location_meta_description( $loc, $total ) {
 	if ( 'country' === $loc['type'] ) {
 		$nc = count( ukfd_location_counties( $loc ) );
 		return sprintf(
-			'%s fishing venues across %s, UK, in %s %s. Day tickets, night fishing and club waters listed with prices where published.',
-			number_format_i18n( $total ),
+			'%s across %s, UK, in %s %s. Day tickets, night fishing and club waters listed with prices where published.',
+			ukfd_fishing_venues( $total ), // 1.6.30
 			$loc['country'],
 			number_format_i18n( $nc ),
 			ukfd_area_word( $loc['country'], true, $nc )
@@ -253,16 +253,16 @@ function ukfd_location_meta_description( $loc, $total ) {
 	}
 	if ( 'city' === $loc['type'] ) {
 		return sprintf(
-			'%s fishing venues in %s, %s, %s. Day tickets, night fishing and club waters listed with prices where published.',
-			number_format_i18n( $total ),
+			'%s in %s, %s, %s. Day tickets, night fishing and club waters listed with prices where published.',
+			ukfd_fishing_venues( $total ), // 1.6.30
 			$loc['city'],
 			$loc['region'],
 			$loc['country']
 		);
 	}
 	return sprintf(
-		'%s fishing venues in %s, %s. Day tickets, night fishing and club waters listed with prices where published.',
-		number_format_i18n( $total ),
+		'%s in %s, %s. Day tickets, night fishing and club waters listed with prices where published.',
+		ukfd_fishing_venues( $total ), // 1.6.30
 		$loc['region'],
 		$loc['country']
 	);
@@ -470,7 +470,7 @@ function ukfd_render_location() {
 		}
 		$intro = sprintf(
 			'We list <b>%s</b> in %s, %s%s%s.%s',
-			esc_html( number_format_i18n( $total ) . ( 1 === $total ? ' fishing venue' : ' fishing venues' ) ),
+			esc_html( number_format_i18n( $total ) . ( 1 === (int) $total ? ' fishing venue' : ' fishing venues' ) ),
 			esc_html( $loc['city'] ),
 			esc_html( $loc['region'] ),
 			$cn_,
@@ -518,9 +518,9 @@ function ukfd_render_location() {
 
 	// Always offer View all N (parity even when the hub already lists every venue) + filters.
 	$view_all = sprintf(
-		'<p class="uf-loc-all"><a class="uf-btn green" href="%s">View all %s venues</a> <a class="uf-loc-filt" href="%s">Browse with filters</a></p>',
+		'<p class="uf-loc-all"><a class="uf-btn green" href="%s">%s</a> <a class="uf-loc-filt" href="%s">Browse with filters</a></p>',
 		esc_url( $loc['places_url'] ),
-		esc_html( number_format_i18n( $total ) ),
+		esc_html( 1 === (int) $total ? 'View the 1 venue' : 'View all ' . ukfd_venues( $total ) ), // 1.6.30
 		esc_url( $loc['places_url'] )
 	);
 
@@ -676,7 +676,7 @@ function ukfd_render_location_country( $loc ) {
 			<h2 id="uf-loc-h2"><?php echo esc_html( sprintf( '%s in %s (%s)', ucfirst( $aw ), $loc['country'], number_format_i18n( count( $counties ) ) ) ); ?></h2>
 			<ul class="uf-cty-list" aria-labelledby="uf-loc-h2"><?php echo $list; // phpcs:ignore ?></ul>
 			<?php // 1.5.55: /places/{country}/ (England is no longer every venue). ?>
-			<p class="uf-loc-all"><a class="uf-btn green" href="<?php echo esc_url( $loc['places_url'] ); ?>">View all <?php echo esc_html( number_format_i18n( $total ) ); ?> venues, with filters</a></p>
+			<p class="uf-loc-all"><a class="uf-btn green" href="<?php echo esc_url( $loc['places_url'] ); ?>"><?php echo esc_html( 1 === (int) $total ? 'View the 1 venue' : 'View all ' . ukfd_venues( $total ) ); // 1.6.30 ?>, with filters</a></p>
 		</div>
 
 		<?php echo $cat_html; // phpcs:ignore ?>

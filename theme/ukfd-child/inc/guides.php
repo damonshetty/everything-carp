@@ -411,9 +411,9 @@ function ukfd_guide_intro( $g ) {
 		case 'city':
 			return $g['pool'] > $n
 				? sprintf( 'These are the %d day ticket carp venues nearest to %s city centre, out of %d we list within %d miles.', $n, $g['area'], $g['pool'], (int) $g['geo'][2] )
-				: sprintf( 'We list %d day ticket carp venues %s.', $n, $a );
+				: sprintf( 'We list %d day ticket carp %s %s.', $n, 1 === $n ? 'venue' : 'venues', $a );
 		case 'city-fac':
-			return sprintf( 'We list %d carp waters with toilets and parking %s.', $n, $a );
+			return sprintf( 'We list %d carp %s with toilets and parking %s.', $n, 1 === $n ? 'water' : 'waters', $a );
 	}
 	if ( isset( $g['f']['stay'] ) || 'roof' === ( $g['extra'] ?? '' ) ) { // 1.5.73: accommodation guides, with a count per type
 		global $wpdb;
