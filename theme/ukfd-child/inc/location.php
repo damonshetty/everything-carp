@@ -866,16 +866,28 @@ add_action( 'template_redirect', function () {
 				'down' => 'county-down', 'co-down' => 'county-down', 'fermanagh' => 'county-fermanagh', 'co-fermanagh' => 'county-fermanagh',
 				'tyrone' => 'county-tyrone', 'co-tyrone' => 'county-tyrone', 'londonderry' => 'county-londonderry', 'co-londonderry' => 'county-londonderry',
 				'derry' => 'county-londonderry', 'co-derry' => 'county-londonderry', 'county-derry' => 'county-londonderry',
+				// 1.6.28: the area's name is "County Derry / Londonderry", so its guessable slugs go to the real one.
+				'county-derry-londonderry' => 'county-londonderry', 'derry-londonderry' => 'county-londonderry', 'co-derry-londonderry' => 'county-londonderry',
+				'county-londonderry-derry' => 'county-londonderry', 'county-derry-and-londonderry' => 'county-londonderry', 'derry-and-londonderry' => 'county-londonderry',
 			),
 		);
 		$alias = $aliases[ $country ] ?? array();
 		if ( isset( $alias[ $region ] ) ) {
 			$tail = ( count( $parts ) >= 4 && '' !== $parts[3] && 'page' !== $parts[3] ) ? '/' . sanitize_title( $parts[3] ) : '';
 			$tgt  = 'location/' . $country . '/' . $alias[ $region ];
-			if ( $tail && ! $wpdb->get_var( $wpdb->prepare( 'SELECT location_id FROM ' . GEODIR_LOCATIONS_TABLE . ' WHERE country_slug = %s AND region_slug = %s AND city_slug = %s LIMIT 1', $country, $alias[ $region ], ltrim( $tail, '/' ) ) ) ) {
-				$tail = '';
+			if ( $tail ) {
+				$fix  = ukfd_loc_city_slug( $country, $alias[ $region ], ltrim( $tail, '/' ) ); // 1.6.28
+				$tail = '' !== $fix ? '/' . $fix : '';
 			}
 			wp_safe_redirect( home_url( user_trailingslashit( $tgt . $tail ) ), 301, 'UKFD' );
+			exit;
+		}
+		// 1.6.28: GeoDirectory gives a second area of the same name a numbered slug (Newport, Wales = newport-1), so
+		// /location/wales/newport/... is not 404: one numbered match in that country -> 301 there (town kept if found).
+		$num = $wpdb->get_col( $wpdb->prepare( 'SELECT DISTINCT region_slug FROM ' . GEODIR_LOCATIONS_TABLE . ' WHERE country_slug = %s AND region_slug REGEXP %s', $country, '^' . preg_quote( $region ) . '-[0-9]+$' ) );
+		if ( 1 === count( $num ) ) {
+			$tail = ( count( $parts ) >= 4 && '' !== $parts[3] && 'page' !== $parts[3] ) ? ukfd_loc_city_slug( $country, $num[0], sanitize_title( $parts[3] ) ) : '';
+			wp_safe_redirect( home_url( user_trailingslashit( 'location/' . $country . '/' . $num[0] . ( '' !== $tail ? '/' . $tail : '' ) ) ), 301, 'UKFD' );
 			exit;
 		}
 		global $wp_query;
@@ -889,7 +901,8 @@ add_action( 'template_redirect', function () {
 		$city = sanitize_title( $parts[3] );
 		$has_city = (bool) $wpdb->get_var( $wpdb->prepare( 'SELECT location_id FROM ' . GEODIR_LOCATIONS_TABLE . ' WHERE country_slug = %s AND region_slug = %s AND city_slug = %s LIMIT 1', $country, $region, $city ) );
 		if ( ! $has_city ) {
-			wp_safe_redirect( home_url( user_trailingslashit( 'location/' . $country . '/' . $region ) ), 301, 'UKFD' );
+			$fix = ukfd_loc_city_slug( $country, $region, $city ); // 1.6.28: cardiff -> cardiff-1, derry -> derry-londonderry
+			wp_safe_redirect( home_url( user_trailingslashit( 'location/' . $country . '/' . $region . ( '' !== $fix ? '/' . $fix : '' ) ) ), 301, 'UKFD' );
 			exit;
 		}
 	}
@@ -949,4 +962,28 @@ function ukfd_location_facts_line( $loc, $ids ) {
 	$last = array_pop( $bits );
 	$txt  = ( $n < $all ? 'Not counting trout-only fisheries, of the ' : 'Of the ' ) . number_format_i18n( $n ) . ' venues here, ' . ( $bits ? implode( ', ', $bits ) . ' and ' : '' ) . $last . '.';
 	return '</p><p class="uf-locfacts">' . esc_html( $txt ) . ' Figures come from each venue\'s own published information.';
+}
+
+/**
+ * 1.6.28 TOWN-URLS: the real town slug for a guessed one inside a county: exact; else GeoDirectory's numbered copy
+ * (cardiff -> cardiff-1, bethesda -> bethesda-1 in Gwynedd); else one town whose slug contains the word
+ * (derry or londonderry -> derry-londonderry). '' when none (the caller sends the visitor to the county page).
+ */
+function ukfd_loc_city_slug( $country, $region, $city ) {
+	global $wpdb;
+	$city = sanitize_title( $city );
+	if ( '' === $city ) {
+		return '';
+	}
+	$t = GEODIR_LOCATIONS_TABLE;
+	if ( $wpdb->get_var( $wpdb->prepare( "SELECT location_id FROM $t WHERE country_slug = %s AND region_slug = %s AND city_slug = %s LIMIT 1", $country, $region, $city ) ) ) {
+		return $city;
+	}
+	foreach ( array( '^' . preg_quote( $city ) . '-[0-9]+$', '(^|-)' . preg_quote( $city ) . '(-|$)' ) as $re ) {
+		$m = $wpdb->get_col( $wpdb->prepare( "SELECT DISTINCT city_slug FROM $t WHERE country_slug = %s AND region_slug = %s AND city_slug REGEXP %s", $country, $region, $re ) );
+		if ( 1 === count( $m ) ) {
+			return (string) $m[0];
+		}
+	}
+	return '';
 }

@@ -28,9 +28,19 @@ function ukfd_sidx_sig() {
 	// 1.5.47: the club index (club hubs, inc/club-search.php) rides in the same file, so its checksum is part of the version.
 	$ch  = function_exists( 'ukfd_club_search_index' ) ? ukfd_club_search_index()['h'] : '';
 	$gz  = UKFD_DIR . '/inc/data/uk-places-nations.php'; // 1.5.55: the places gazetteer rides in the index too
-	$sig = substr( md5( ( $row['n'] ?? 0 ) . ':' . ( $row['x'] ?? 0 ) . ':7:' . $ch . ':' . ( is_file( $gz ) ? filemtime( $gz ) : 0 ) . ':' . get_option( 'ukfd_vl_gen', 0 ) . ':' . get_option( 'ukfd_nb_gen', 0 ) . ':' . get_option( 'ukfd_nb_cgen', 0 ) ), 0, 10 ); // 1.5.48: ':4:' = index with lakes, areas and search synonyms; 1.5.55 ':6:' = 1.5.59 NI short county aliases (Down, Antrim); 1.6.26 ':7:' = town nearby counts (+ cache generations: filter / river settings)
+	$sig = substr( md5( ( $row['n'] ?? 0 ) . ':' . ( $row['x'] ?? 0 ) . ':8:' . ( ukfd_sidx_trout_hidden() ? 't' : '' ) . ':' . $ch . ':' . ( is_file( $gz ) ? filemtime( $gz ) : 0 ) . ':' . get_option( 'ukfd_vl_gen', 0 ) . ':' . get_option( 'ukfd_nb_gen', 0 ) . ':' . get_option( 'ukfd_nb_cgen', 0 ) ), 0, 10 ); // 1.5.48: ':4:' = index with lakes, areas and search synonyms; 1.5.55 ':6:' = 1.5.59 NI short county aliases (Down, Antrim); 1.6.26 ':7:' = town nearby counts (+ cache generations: filter / river settings)
 	set_transient( 'ukfd_sidx_sig', $sig, MINUTE_IN_SECONDS );
 	return $sig;
+}
+
+/**
+ * 1.6.28 TROUT-SIDX: while "Trout fishery" is hidden in Settings > Filters (default), trout fisheries (venue_type
+ * trout_fishery, the same rule as the site search, Near sections and venue-page nearby list) are left out of the
+ * as-you-type search index (venue and lake rows), so "Rutland" no longer suggests Rutland Water Trout Fishery.
+ * Typing trout / fly / game still offers the "Trout fisheries" row, and the full search still finds them by name.
+ */
+function ukfd_sidx_trout_hidden() {
+	return function_exists( 'ukfd_fs_hidden' ) && ukfd_fs_hidden( 'type', 'trout' );
 }
 
 function ukfd_sidx_flush() {
@@ -104,6 +114,9 @@ function ukfd_search_index() {
 	global $wpdb;
 	$J     = ukfd_join();
 	$rows  = $wpdb->get_results( "SELECT p.ID, p.post_title, p.post_name, d.city, d.county, d.zip, d.venue_type, d.lake_names FROM $J ORDER BY p.post_title ASC, p.ID ASC", ARRAY_A );
+	if ( ukfd_sidx_trout_hidden() ) { // 1.6.28 TROUT-SIDX
+		$rows = array_values( array_filter( $rows, function ( $x ) { return 'trout_fishery' !== $x['venue_type']; } ) );
+	}
 	$types = array( 'commercial_fishery' => 'Commercial fishery', 'club_water' => 'Club water', 'council_water' => 'Council water', 'canal_crt' => 'Canal & River Trust', 'river_stretch' => 'River stretch', 'trout_fishery' => 'Trout fishery', 'public_water' => 'Public angling water' );
 	$c     = array();
 	$t     = array();
