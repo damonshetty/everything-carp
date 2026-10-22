@@ -25,8 +25,17 @@ add_action( 'edit_form_after_title', function ( $post ) {
 	}
 	list( $t, $src ) = ukfd_et_live_title( $post->ID );
 	$len = mb_strlen( $t );
+	$r   = function_exists( 'ukfd_venue_row' ) ? ukfd_venue_row( $post->ID ) : null;
+	$soc = '';
+	if ( $r && function_exists( 'ukfd_venue_titles_for' ) ) {
+		$soc = trim( (string) get_post_meta( $post->ID, '_yoast_wpseo_opengraph-title', true ) );
+		$soc = '' !== $soc ? $soc : ( 'yoast' === $src ? $t : ukfd_venue_titles_for( $r )['social'] );
+	}
 	echo '<div class="notice notice-info inline" id="ukfd-live-title" style="margin:12px 0 4px;padding:8px 12px">';
-	echo '<p style="margin:0 0 4px"><strong>Page title Google sees:</strong> <span style="font-size:15px">' . esc_html( $t ) . '</span> <span style="color:#646970">(' . (int) $len . ' characters)</span></p>';
+	echo '<p style="margin:0 0 4px"><strong>Page title Google sees:</strong> <span style="font-size:15px">' . esc_html( $t ) . '</span> <span style="color:#646970">(' . (int) $len . ' of 60 characters)</span></p>';
+	if ( '' !== $soc ) {
+		echo '<p style="margin:0 0 4px"><strong>Title when shared (Facebook, WhatsApp, X):</strong> ' . esc_html( html_entity_decode( $soc, ENT_QUOTES, 'UTF-8' ) ) . '</p>';
+	}
 	echo '<p style="margin:0;color:#646970">' . esc_html( 'yoast' === $src
 		? 'This is the SEO title typed in the Yoast box below, so the page uses it. Clear that box to go back to the automatic title.'
 		: 'Set automatically by the theme from the venue name, town and status, and updated when those change. The Yoast box below shows Yoast\'s default template instead; that is expected. Type an SEO title there only if you want to replace this one.' );

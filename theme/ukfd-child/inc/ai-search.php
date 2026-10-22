@@ -301,7 +301,7 @@ add_action( 'wp_head', function () {
 		$u = ukfd_venues_url();
 	} elseif ( function_exists( 'ukfd_is_venue' ) && ukfd_is_venue() && ukfd_venue_row() ) {
 		$r = ukfd_venue_row();
-		$t = ukfd_venue_title_for( $r );
+		$t = ukfd_venue_titles_for( $r )['social']; // 1.6.23
 		$d = ukfd_venue_description();
 		$u = get_permalink( $r['post_id'] );
 		$type = 'article';

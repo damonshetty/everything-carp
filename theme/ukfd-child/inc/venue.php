@@ -387,31 +387,68 @@ function ukfd_venue_title() {
  * while a plain day-ticket / members fact gives way to the name and town.
  */
 function ukfd_venue_title_for( $r ) {
-	$name = html_entity_decode( $r['title'], ENT_QUOTES );
+	return ukfd_venue_titles_for( $r )['title'];
+}
+
+/**
+ * 1.6.23 TITLES (Damon 22 Oct 2026). [ 'title' => Google <title>, 'social' => og:title / twitter:title ].
+ * <title>, first that fits 60 characters: "{Venue}, {Town}: Carp Fishing | Everything Carp", "{Venue}, {Town} | Everything Carp",
+ * "{Venue}, {Town}", "{Venue}". Social: "{Venue}, {Town}: carp fishing & prices | Everything Carp" (no cap).
+ * Town is left out when the venue name already contains it. "Carp" only when carp is listed (else "Fishing").
+ * A closure / membership status still leads, as before: "{Venue}, {Town} | {Status} | Everything Carp", dropping the
+ * site name, then the town; the status is never dropped. Dan's typed Yoast title wins (see the 'wp' hook below).
+ */
+function ukfd_venue_titles_for( $r ) {
+	$name  = trim( html_entity_decode( $r['title'], ENT_QUOTES ) );
 	$parts = array_values( array_filter( array_map( 'trim', explode( ',', (string) $r['city'] ) ), 'strlen' ) );
 	$town  = $parts ? end( $parts ) : '';
 	$head  = $name . ( '' !== $town && false === stripos( $name, $town ) ? ', ' . $town : '' );
-	// 1.6.18 VENUE-TITLE (Damon 21 Oct 2026): "Name, Town: carp fishing & prices" ("carp" only when carp is listed;
-	// town dropped when already in the name). Over 60 characters: "Name, Town", then "Name: carp fishing".
-	// A closure / membership status label still leads ("Name, Town | Closed: …"), as before. Dan's Yoast title wins.
-	$ci = ukfd_closure_info( $r );
-	$ms = ukfd_membership_status( $r );
-	if ( $ci || $ms ) {
-		$fact = $ci ? ( ( 'full' === $ci['scope'] && false === stripos( $ci['chip'], 'closed' ) ) ? 'Closed: ' . ukfd_closure_lc( $ci['chip'] ) : $ci['chip'] ) : $ms['label'];
-		foreach ( array( $head . ' | ' . $fact, $name . ' | ' . $fact ) as $t ) {
+	$brand = ' | ' . ukfd_site_name();
+	$fit   = function ( $tries ) {
+		foreach ( $tries as $t ) {
 			if ( mb_strlen( $t ) <= 60 ) {
 				return $t;
 			}
 		}
-		return $name . ' | ' . $fact; // status is kept even past 60 characters
+		// Venue name alone over 60: drop trailing "(…)" groups (club / owner), then cut at a word, so the shared
+		// cap in seo-caps.php never splits the name at a ":" or " - " inside it.
+		$n = end( $tries );
+		while ( mb_strlen( $n ) > 60 && preg_match( '/^(.+?)\s*\([^()]*\)$/u', $n, $m ) ) {
+			$n = $m[1];
+		}
+		return mb_strlen( $n ) <= 60 ? $n : ukfd_cap_words( $n, 60 );
+	};
+	$ci = ukfd_closure_info( $r );
+	$ms = ukfd_membership_status( $r );
+	if ( $ci || $ms ) {
+		$fact = $ci ? ( ( 'full' === $ci['scope'] && false === stripos( $ci['chip'], 'closed' ) ) ? 'Closed: ' . ukfd_closure_lc( $ci['chip'] ) : $ci['chip'] ) : $ms['label'];
+		return array(
+			'title'  => $fit( array( $head . ' | ' . $fact . $brand, $head . ' | ' . $fact, $name . ' | ' . $fact, ukfd_cap_words( $name, max( 20, 60 - mb_strlen( ' | ' . $fact ) ) ) . ' | ' . $fact ) ), // status never dropped
+			'social' => $head . ' | ' . $fact . $brand,
+		);
 	}
 	$carp = false !== stripos( (string) ( $r['species'] ?? '' ), 'carp' );
-	foreach ( array( $head . ': ' . ( $carp ? 'carp fishing & prices' : 'fishing & prices' ), $head, $name . ': ' . ( $carp ? 'carp fishing' : 'fishing' ) ) as $t ) {
-		if ( mb_strlen( $t ) <= 60 ) {
-			return $t;
-		}
+	return array(
+		'title'  => $fit( array( $head . ': ' . ( $carp ? 'Carp Fishing' : 'Fishing' ) . $brand, $head . $brand, $head, $name ) ),
+		'social' => $head . ': ' . ( $carp ? 'carp fishing & prices' : 'fishing & prices' ) . $brand,
+	);
+}
+
+/** 1.6.23: og:title / twitter:title for the current venue. Yoast fields typed by Dan win (Yoast's own value is kept). */
+function ukfd_venue_social_filter( $t, $key ) {
+	$r = ukfd_venue_row();
+	if ( ! $r ) {
+		return $t;
 	}
-	return $name;
+	$vid = (int) $r['post_id'];
+	$own = trim( (string) get_post_meta( $vid, $key, true ) );
+	if ( '' !== $own ) { // seo-caps.php (99) may have swapped Yoast's value for the <title>; put Dan's back
+		return function_exists( 'wpseo_replace_vars' ) ? wpseo_replace_vars( $own, get_post( $vid ) ) : $own;
+	}
+	if ( '' !== trim( (string) get_post_meta( $vid, '_yoast_wpseo_title', true ) ) ) {
+		return $t;
+	}
+	return ukfd_venue_titles_for( $r )['social'];
 }
 
 function ukfd_venue_description( $r = null ) {
@@ -686,6 +723,9 @@ add_action( 'wp', function () {
 		add_filter( 'pre_get_document_title', 'ukfd_venue_title', 2000 );
 		add_filter( 'wpseo_title', 'ukfd_venue_title', 20 );
 	}
+	// 1.6.23: social titles after seo-caps (99), which would copy the <title>.
+	add_filter( 'wpseo_opengraph_title', function ( $t ) { return ukfd_venue_social_filter( $t, '_yoast_wpseo_opengraph-title' ); }, 120 );
+	add_filter( 'wpseo_twitter_title', function ( $t ) { return ukfd_venue_social_filter( $t, '_yoast_wpseo_twitter-title' ); }, 120 );
 	add_filter( 'body_class', function ( $cl ) { $cl[] = 'uf-venue-body'; return $cl; } );
 	if ( ! $own_d ) {
 		add_filter( 'wpseo_metadesc', '__return_false', 20 ); // avoid a second description tag from Yoast
