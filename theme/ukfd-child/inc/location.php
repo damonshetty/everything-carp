@@ -459,20 +459,30 @@ function ukfd_render_location() {
 	}
 
 	$h1 = 'Fishing in ' . $loc['label'];
-	if ( 'city' === $loc['type'] && $total <= 5 ) {
+	$nbm = ( 'city' === $loc['type'] && function_exists( 'ukfd_nb_count' ) ) ? ukfd_nb_count( $loc, $ids ) : null; // 1.6.27 TOWN-INTRO
+	$cn_ = 'England' !== $loc['country'] ? ', ' . esc_html( $loc['country'] ) : '';
+	if ( 'city' === $loc['type'] ) {
+		// "We list 2 fishing venues in Warrington, Cheshire, and 48 more within 10 miles." (the "more" links to the Near section)
+		$more_ = '';
+		if ( $nbm ) {
+			$href_ = ( $pg > 1 ? remove_query_arg( 'pg', ukfd_location_canonical( $loc ) ) : '' ) . '#uf-nb-h';
+			$more_ = sprintf( ', and <a href="%s"><b>%s more within %d miles</b></a>', esc_url( $href_ ), esc_html( number_format_i18n( $nbm ) ), UKFD_NB_MILES );
+		}
 		$intro = sprintf(
-			'We list <b>%s</b> near %s, %s%s.',
-			esc_html( ukfd_venues( $total ) ),
+			'We list <b>%s</b> in %s, %s%s%s.%s',
+			esc_html( number_format_i18n( $total ) . ( 1 === $total ? ' fishing venue' : ' fishing venues' ) ),
 			esc_html( $loc['city'] ),
 			esc_html( $loc['region'] ),
-			'England' !== $loc['country'] ? ', ' . esc_html( $loc['country'] ) : ''
+			$cn_,
+			$more_,
+			$total > 5 ? ' Day ticket prices, night fishing and contact details where each venue publishes them.' : ''
 		);
 	} else {
 		$intro = sprintf(
 			'We list <b>%s</b> in %s%s. Day ticket prices, night fishing and contact details where each venue publishes them.',
 			esc_html( ukfd_venues( $total ) ),
 			esc_html( $loc['label'] ),
-			'England' !== $loc['country'] ? ', ' . esc_html( $loc['country'] ) : ''
+			$cn_
 		);
 	}
 	$intro .= ukfd_location_licence_note( $loc ); // 1.5.55: licence / permit line for Wales, Scotland and Northern Ireland
@@ -558,7 +568,7 @@ function ukfd_render_location() {
 		<nav class="uf-crumb" aria-label="Breadcrumb"><?php echo implode( ' <span aria-hidden="true">›</span> ', $bc ); // phpcs:ignore ?></nav>
 		<div class="uf-ttl"><span class="uf-ttl-ic" aria-hidden="true"><?php echo ukfd_icon( 'pin' ); ?></span><h1><?php echo esc_html( $h1 ); ?></h1></div>
 		<p class="uf-intro"><?php echo $intro; // phpcs:ignore ?></p>
-		<p class="uf-count" id="uf-loc-count"><b><?php echo esc_html( ukfd_venues( $total ) ); ?></b> in <?php echo esc_html( $loc['label'] ); ?></p>
+		<p class="uf-count" id="uf-loc-count"><b><?php echo esc_html( ukfd_venues( $total ) ); ?></b> in <?php echo esc_html( $loc['label'] ); ?><?php echo $nbm ? esc_html( ', plus ' . number_format_i18n( $nbm ) . ' more within ' . UKFD_NB_MILES . ' miles' ) : ''; // 1.6.27 ?></p>
 
 		<p class="uf-skipmap"><a href="#uf-loc-list">Skip map · venues list</a></p>
 		<aside class="uf-loc-mapwrap" aria-label="<?php echo esc_attr( $map_caption ); ?>">

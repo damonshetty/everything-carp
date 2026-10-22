@@ -358,6 +358,14 @@ function ukfd_listing_intro( $c ) {
 			$ph = str_replace( array( 'fishing venues', 'day ticket venues', 'waters', 'fisheries' ), array( 'fishing venue', 'day ticket venue', 'water', 'fishery' ), $ph );
 		}
 		$first = sprintf( 'We list %s %s.', number_format_i18n( $n ), esc_html( $ph ) );
+		// 1.6.27 TOWN-INTRO: the /places/ town list (no filters) says the venues within 10 miles too, same count as /location/.
+		$lmt = ( function_exists( 'ukfd_nb_count' ) && ! $c['term'] && ! $c['loc'] && ! array_diff( array_keys( (array) $c['f'] ), array( 'sort' ) ) && function_exists( 'ukfd_lm_place_from_global' ) ) ? ukfd_lm_place_from_global() : null;
+		if ( $lmt && 'city' === $lmt['type'] && ( $nbm = ukfd_nb_count( $lmt ) ) ) {
+			$first = rtrim( $first, '.' ) . sprintf( ', and <a href="%s">%s more within %d miles</a>.', esc_url( ukfd_nb_search_url( $lmt, ukfd_nb_data( $lmt, ukfd_location_venue_ids( $lmt ) )['c'] ) ), esc_html( number_format_i18n( $nbm ) ), UKFD_NB_MILES );
+		}
+	}
+	if ( function_exists( 'ukfd_nb_search_line' ) && '' !== ( $nbl = ukfd_nb_search_line( $c ) ) ) { // 1.6.27: town / postcode searches
+		$first .= ' ' . $nbl;
 	}
 	$out = array( $first );
 	if ( function_exists( 'ukfd_lx_intro' ) && '' !== ( $lxi = ukfd_lx_intro( $c ) ) ) { // 1.6.11 LAKE-EXCLUSIVE

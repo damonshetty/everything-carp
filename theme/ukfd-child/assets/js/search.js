@@ -210,7 +210,7 @@
 					href = su + ( su.indexOf( '?' ) >= 0 ? '&' : '?' ) + 'geodir_search=1&stype=gd_place&s=&snear=' + encodeURIComponent( ( a[ 8 ] || a[ 0 ] ) + ( a[ 1 ] ? ', ' + a[ 1 ] : '' ) ) + '&sgeo_lat=' + a[ 6 ] + '&sgeo_lon=' + a[ 7 ] + '&dist=' + ( a[ 3 ] || 25 );
 					kind = 'Search within ' + ( a[ 3 ] || 25 ) + ' miles';
 				} else {
-					kind = ( a[ 4 ] === 2 ? 'Country page' : ( a[ 4 ] === 1 ? 'Town page' : ( a[ 5 ] === 'Scotland' ? 'Council area page' : 'County page' ) ) ) + ' · ' + ( a[ 4 ] === 1 && a[ 10 ] ? a[ 3 ] + ' in town, ' + a[ 10 ] + ' within ' + ( idx.nbm || 10 ) + ' miles' : plural( a[ 3 ], 'venue', 'venues' ) ); /* 1.6.26: "2 in town, 48 within 10 miles" (town page lists both) */
+					kind = ( a[ 4 ] === 2 ? 'Country page' : ( a[ 4 ] === 1 ? 'Town page' : ( a[ 5 ] === 'Scotland' ? 'Council area page' : 'County page' ) ) ) + ' · ' + ( a[ 4 ] === 1 && a[ 10 ] ? a[ 3 ] + ' in town, plus ' + a[ 10 ] + ' more within ' + ( idx.nbm || 10 ) + ' miles' : plural( a[ 3 ], 'venue', 'venues' ) ); /* 1.6.26: "2 in town, 48 within 10 miles" (town page lists both) */
 				}
 				addRow( 'is-area', href, '<span class="nm">' + mark( nm, q ) + '</span><span class="mt">' + esc( kind + ( where.length ? ' · ' + where.join( ', ' ) : '' ) ) + '<span class="ty area">Area</span></span>' );
 			} );

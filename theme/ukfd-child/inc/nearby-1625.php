@@ -283,3 +283,101 @@ function ukfd_nb_ld( $loc, $ids ) {
 		'itemListElement' => $items,
 	), JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG ) . "</script>\n";
 }
+
+/*
+ * 1.6.27 TOWN-INTRO (Damon 22 Oct 2026): the town counts people read say the nearby venues too, everywhere a town or
+ * postcode is shown with a count: "2 venues in Warrington, plus 48 more within 10 miles". The "more" number is the same
+ * ukfd_nb_data() total as the "Near {Town}" section and the 1.6.26 search suggestions. Counties and countries unchanged.
+ * Meta / OG descriptions are NOT changed (Dan's Yoast entries and our generated ones stay as they were).
+ */
+
+/** Other venues within UKFD_NB_MILES of the town (not in it), or null when the nearby lists are off / no centre. */
+function ukfd_nb_count( $loc, $ids = null ) {
+	if ( ! ukfd_nb_on() || ! $loc || '' === (string) ( $loc['city'] ?? '' ) ) {
+		return null;
+	}
+	if ( null === $ids ) {
+		$ids = ukfd_location_venue_ids( array_merge( $loc, array( 'type' => 'city' ) ) );
+	}
+	$d = ukfd_nb_data( $loc, $ids );
+	return $d['c'] ? (int) $d['total'] : null;
+}
+
+/** "2 venues in Warrington, plus 48 more within 10 miles" (no ", plus" part when none nearby). Plain text. */
+function ukfd_nb_in_plus( $n, $town, $m ) {
+	$s = ukfd_venues( $n ) . ' in ' . $town;
+	return $m ? $s . ', plus ' . number_format_i18n( $m ) . ' more within ' . UKFD_NB_MILES . ' miles' : $s;
+}
+
+/** Town row (country, region, city + slugs) for a typed name, nearest to the point when several share it. */
+function ukfd_nb_town_by_name( $name, $lat = null, $lon = null ) {
+	global $wpdb;
+	$name = trim( (string) $name );
+	if ( '' === $name || mb_strlen( $name ) > 60 ) {
+		return null;
+	}
+	$rows = (array) $wpdb->get_results( $wpdb->prepare( "SELECT country, region, city, country_slug, region_slug, city_slug, latitude, longitude FROM {$wpdb->prefix}geodir_post_locations WHERE city = %s", $name ), ARRAY_A );
+	$best = null;
+	$bd   = INF;
+	foreach ( $rows as $r ) {
+		$d = ( null !== $lat && null !== $lon ) ? ukfd_haversine( $lat, $lon, (float) $r['latitude'], (float) $r['longitude'] ) : 0;
+		if ( $d < $bd ) {
+			$best = $r;
+			$bd   = $d;
+		}
+	}
+	if ( ! $best || ( null !== $lat && $bd > 15 ) ) {
+		return null;
+	}
+	return $best + array( 'label' => $best['city'], 'type' => 'city' );
+}
+
+/**
+ * Town for a postcode search: the town whose centre (same centre as its town page, cached look-ups only) is nearest the
+ * point, within 4 miles. Towns whose venues' average is more than 8 miles off are not tried.
+ */
+function ukfd_nb_town_near_point( $lat, $lon ) {
+	global $wpdb;
+	$best = null;
+	$bd   = 4;
+	foreach ( (array) $wpdb->get_results( 'SELECT d.country, d.region, d.city, AVG(d.latitude) a, AVG(d.longitude) o FROM ' . ukfd_join() . " WHERE d.latitude <> '' AND d.longitude <> '' AND d.city <> '' GROUP BY d.country, d.region, d.city", ARRAY_A ) as $r ) {
+		if ( ukfd_haversine( $lat, $lon, (float) $r['a'], (float) $r['o'] ) > 8 ) {
+			continue;
+		}
+		$c = ukfd_nb_centre( $r, array(), false, array( (float) $r['a'], (float) $r['o'] ) );
+		$d = $c ? ukfd_haversine( $lat, $lon, $c[0], $c[1] ) : INF;
+		if ( $d < $bd ) {
+			$best = $r;
+			$bd   = $d;
+		}
+	}
+	if ( ! $best ) {
+		return null;
+	}
+	$t = ukfd_nb_town_by_name( $best['city'], $lat, $lon );
+	return ( $t && $t['region'] === $best['region'] ) ? $t : null;
+}
+
+/** Search results: "Warrington town page: 2 venues in Warrington, plus 48 more within 10 miles." ('' when no town page). */
+function ukfd_nb_search_line( $c ) {
+	if ( ! ukfd_nb_on() || ! empty( $c['term'] ) || array_diff( array_keys( (array) $c['f'] ), array( 'sort' ) ) ) {
+		return ''; // only plain place searches: with filters the counts would not match the page
+	}
+	$t = null;
+	if ( '' !== $c['kw'] && ! $c['loc'] && function_exists( 'ukfd_nt_ids' ) && '' !== (string) ( ukfd_nt_ids( $c['kw'] )['town'] ?? '' ) ) {
+		$t = ukfd_nb_town_by_name( ukfd_nt_ids( $c['kw'] )['town'] );
+	} elseif ( $c['loc'] && '' === $c['kw'] && null !== $c['lat'] ) {
+		$pc = function_exists( 'ukfd_pc_parse' ) && ukfd_pc_parse( $c['near'] );
+		$t  = $pc ? ukfd_nb_town_near_point( $c['lat'], $c['lon'] ) : ukfd_nb_town_by_name( preg_replace( '/,.*$/', '', $c['near'] ), $c['lat'], $c['lon'] );
+	}
+	if ( ! $t ) {
+		return '';
+	}
+	$ids = ukfd_location_venue_ids( $t );
+	if ( ! $ids ) {
+		return '';
+	}
+	$m   = ukfd_nb_count( $t, $ids );
+	$url = home_url( user_trailingslashit( 'places/' . $t['country_slug'] . '/' . $t['region_slug'] . '/' . $t['city_slug'] ) );
+	return sprintf( '<a href="%s">%s town page</a>: %s.', esc_url( $url ), esc_html( $t['city'] ), esc_html( ukfd_nb_in_plus( count( $ids ), $t['city'], $m ) ) );
+}
