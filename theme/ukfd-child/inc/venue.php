@@ -1331,13 +1331,15 @@ function ukfd_render_venue() {
 		$about = '';
 	}
 	if ( $about || $lakes || $vsum ) {
-		$abouth = '<section class="uf-box" aria-labelledby="uf-about-h"><h2 id="uf-about-h">' . ukfd_icon( $running ? 'river' : 'lake' ) . ukfd_h( $r, 'about' ) . '</h2>' .
+		// 1.6.24 MOBILE-ABOUT: body wrapped in .uf-abody so phones can clamp it to ~3 lines behind a "Read more" button
+		// (venue.js adds the button only when the text overflows; the full text is always in the HTML; desktop unchanged).
+		$abouth = '<section class="uf-box uf-about" aria-labelledby="uf-about-h"><h2 id="uf-about-h">' . ukfd_icon( $running ? 'river' : 'lake' ) . ukfd_h( $r, 'about' ) . '</h2><div class="uf-abody" id="uf-abody">' .
 			$vsum . ( $about ? wpautop( esc_html( $about ) ) : '' ) .
 			( $lakes ? '<h3 class="uf-sub3">' . ( $running ? 'Stretches' : 'Lakes' ) . '</h3><ul class="uf-lakes">' . implode( '', array_map( function ( $l ) { return '<li>' . esc_html( $l ) . '</li>'; }, $lakes ) ) . '</ul>' : '' );
 		if ( $running && ( ukfd_has( $r['river_name'] ) || ukfd_has( $r['stretch_description'] ) ) ) {
 			$abouth .= '<dl class="uf-rules">' . ( ukfd_has( $r['river_name'] ) ? '<dt>River</dt><dd>' . esc_html( $r['river_name'] ) . '</dd>' : '' ) . ( ukfd_has( $r['stretch_description'] ) ? '<dt>Stretch details</dt><dd>' . esc_html( ukfd_note_text( $r['stretch_description'] ) ) . '</dd>' : '' ) . '</dl>';
 		}
-		$abouth .= '</section>';
+		$abouth .= '</div><button type="button" class="uf-amore" aria-expanded="false" aria-controls="uf-abody" hidden>Read more<span class="uf-sr"> about ' . esc_html( $name ) . '</span></button></section>';
 	}
 
 	/* facilities */

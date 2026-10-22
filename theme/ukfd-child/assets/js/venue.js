@@ -91,3 +91,28 @@
 		( mq.addEventListener ? mq.addEventListener( 'change', check ) : mq.addListener( check ) );
 	} );
 } )();
+
+/* 1.6.24 MOBILE-ABOUT: on phones (<= 760px) About is clamped to ~3 lines with a "Read more" button, only when the text is longer
+   than that. Full text stays in the HTML (and shows in full without JS and on wider screens). */
+( function () {
+	var sec = document.querySelector( '.uf-about' ), body = sec && sec.querySelector( '.uf-abody' ), btn = sec && sec.querySelector( '.uf-amore' );
+	if ( ! body || ! btn ) { return; }
+	var mq = window.matchMedia( '(max-width: 760px)' ), lab = btn.innerHTML, open = false;
+	function apply() {
+		sec.classList.remove( 'uf-aclamp' );
+		if ( ! mq.matches || open ) { btn.hidden = ! ( mq.matches && open ); return; }
+		sec.classList.add( 'uf-aclamp' );
+		var over = body.scrollHeight > body.clientHeight + 4;
+		if ( ! over ) { sec.classList.remove( 'uf-aclamp' ); }
+		btn.hidden = ! over;
+	}
+	btn.addEventListener( 'click', function () {
+		open = ! open;
+		btn.setAttribute( 'aria-expanded', open ? 'true' : 'false' );
+		btn.innerHTML = open ? lab.replace( 'Read more', 'Show less' ) : lab;
+		apply();
+		if ( ! open ) { sec.scrollIntoView( { block: 'nearest' } ); }
+	} );
+	( mq.addEventListener ? mq.addEventListener( 'change', apply ) : mq.addListener( apply ) );
+	apply();
+} )();
