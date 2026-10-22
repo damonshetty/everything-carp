@@ -251,7 +251,7 @@
 			L.circleMarker( D.center, { radius: 5, color: '#23301f', fillColor: '#23301f', fillOpacity: 1, interactive: false } ).addTo( map );
 		} else if ( pts.length ) {
 			fitPts = function () {
-				map.fitBounds( L.latLngBounds( pts ), { paddingTopLeft: [ 58, 52 ], paddingBottomRight: [ 30, 16 ], maxZoom: 13, animate: false } ); /* 1.6.26: left 58px keeps pins clear of the +/- zoom buttons (phones) */
+				map.fitBounds( L.latLngBounds( pts ), { paddingTopLeft: [ 72, 52 ], paddingBottomRight: [ 30, 16 ], maxZoom: 13, animate: false } ); /* 1.6.26: left 72px (zoom buttons end at 58px + half a 26px pin) keeps pins clear of the +/- zoom buttons (phones) */
 				if ( ! D.hub || pts.length < 2 ) { return; }
 				/* 1.5.42 hubs: nudge zoom in (up to +1) while very close pins overlap and every pin still fits */
 				var sz = map.getSize(), z0 = map.getZoom(), best = z0;
@@ -259,7 +259,7 @@
 					var px = pts.map( function ( q ) { return map.project( q, z ); } ), c = map.project( map.getCenter(), z ), min = 1e9, fits = true;
 					px.forEach( function ( a, i ) {
 						var x = a.x - c.x + sz.x / 2, y = a.y - c.y + sz.y / 2;
-						if ( x < 46 || x > sz.x - 18 || y < 46 || y > sz.y - 6 ) { fits = false; }
+						if ( x < 72 || x > sz.x - 18 || y < 46 || y > sz.y - 6 ) { fits = false; }
 						for ( var j = i + 1; j < px.length; j++ ) { min = Math.min( min, a.distanceTo( px[ j ] ) ); }
 					} );
 					return { min: min, fits: fits };
