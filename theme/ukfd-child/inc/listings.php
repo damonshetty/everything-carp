@@ -503,7 +503,7 @@ function ukfd_listing_url( $changes = array(), $page = 1 ) {
 	return $args ? $base . '?' . http_build_query( $args, '', '&', PHP_QUERY_RFC3986 ) : $base;
 }
 function ukfd_listing_breadcrumbs( $c ) {
-	$items = array( array( 'Home', home_url( '/' ) ), array( 'Venues', ukfd_places_url() ) );
+	$items = array( array( 'Home', home_url( '/' ) ), array( 'Venues', home_url( '/places/' ) ) /* 1.6.31 LINKS: plain /places/ (GD adds the current area to the archive link) */ );
 	$lm = function_exists( 'ukfd_lm_place_from_global' ) ? ukfd_lm_place_from_global() : null;
 	if ( $lm ) {
 		if ( ! empty( $lm['country'] ) && function_exists( 'ukfd_country_url' ) ) { // 1.5.55: Venues > country > county > town

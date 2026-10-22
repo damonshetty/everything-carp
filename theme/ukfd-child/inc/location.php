@@ -191,6 +191,17 @@ function ukfd_location_category_counts( $loc, $ids ) {
 			'url'   => home_url( user_trailingslashit( $path ) ),
 		);
 	}
+	// 1.6.31 LINKS: no links to noindexed combos (category + town always; category + county / nation under UKFD_COMBO_MIN).
+	if ( function_exists( 'ukfd_ix31_on' ) && ukfd_ix31_on() && function_exists( 'ukfd_ix31_combo_counts' ) ) {
+		if ( 'city' === $loc['type'] && '' !== $loc['city_slug'] ) {
+			return array();
+		}
+		$cc  = ukfd_ix31_combo_counts();
+		$out = array_values( array_filter( $out, function ( $o ) use ( $loc, $cc ) {
+			$k = strtolower( $o['term']->term_id . '|' . $loc['country'] . ( 'country' === $loc['type'] ? '' : '|' . $loc['region'] ) );
+			return ( $cc[ $k ] ?? 0 ) >= UKFD_COMBO_MIN;
+		} ) );
+	}
 	usort( $out, function ( $a, $b ) {
 		return $b['count'] <=> $a['count'];
 	} );
@@ -223,6 +234,20 @@ function ukfd_location_counties( $loc ) {
 }
 
 /** Canonical URL of a location hub. */
+/** 1.6.31 LINKS: filtered /places/ shortcuts for a /location/ page (filters only work on /places/). */
+function ukfd_location_filter_links( $loc, $btn = false ) {
+	$f = array(
+		array( 'Night fishing', array( 'night' => 'yes' ) ),
+		array( 'Day tickets', array( 'ticket' => 'day' ) ),
+		array( 'Camping', array( 'camp' => 'yes' ) ),
+	);
+	$out = array();
+	foreach ( $f as $i => $x ) {
+		$out[] = sprintf( '<a class="%s" href="%s">%s</a>', ( $btn && 0 === $i ) ? 'uf-btn green' : 'uf-loc-filt', esc_url( add_query_arg( $x[1], $loc['places_url'] ) ), esc_html( $x[0] ) );
+	}
+	return '<span class="uf-loc-fl">Filter: ' . implode( ' · ', $out ) . '</span>';
+}
+
 function ukfd_location_canonical( $loc ) {
 	// 1.6.31 INDEX: the /location/ page is canonical to itself (its /places/ twin points here; inc/index-1631.php).
 	if ( 'country' === $loc['type'] ) {
@@ -513,12 +538,13 @@ function ukfd_render_location() {
 		$pag = '<nav class="uf-pag" aria-label="Pages"><p>Showing ' . $from . '–' . $to . ' of ' . number_format_i18n( $total ) . '</p></nav>';
 	}
 
-	// Always offer View all N (parity even when the hub already lists every venue) + filters.
+	// 1.6.31 LINKS: "View all" stays on this /location/ page (start of the list); filter shortcuts go to the /places/ twin
+	// with a filter set (filters only work there). No unfiltered /places/ area link from /location/ pages.
 	$view_all = sprintf(
-		'<p class="uf-loc-all"><a class="uf-btn green" href="%s">%s</a> <a class="uf-loc-filt" href="%s">Browse with filters</a></p>',
-		esc_url( $loc['places_url'] ),
+		'<p class="uf-loc-all"><a class="uf-btn green" href="%s">%s</a> %s</p>',
+		esc_url( $base_url . '#uf-loc-list' ),
 		esc_html( 1 === (int) $total ? 'View the 1 venue' : 'View all ' . ukfd_venues( $total ) ), // 1.6.30
-		esc_url( $loc['places_url'] )
+		ukfd_location_filter_links( $loc )
 	);
 
 	$cat_html = '';
@@ -673,7 +699,7 @@ function ukfd_render_location_country( $loc ) {
 			<h2 id="uf-loc-h2"><?php echo esc_html( sprintf( '%s in %s (%s)', ucfirst( $aw ), $loc['country'], number_format_i18n( count( $counties ) ) ) ); ?></h2>
 			<ul class="uf-cty-list" aria-labelledby="uf-loc-h2"><?php echo $list; // phpcs:ignore ?></ul>
 			<?php // 1.5.55: /places/{country}/ (England is no longer every venue). ?>
-			<p class="uf-loc-all"><a class="uf-btn green" href="<?php echo esc_url( $loc['places_url'] ); ?>"><?php echo esc_html( 1 === (int) $total ? 'View the 1 venue' : 'View all ' . ukfd_venues( $total ) ); // 1.6.30 ?>, with filters</a></p>
+			<p class="uf-loc-all"><?php echo ukfd_location_filter_links( $loc, true ); // 1.6.31 LINKS: filtered /places/ links only (the county list above is the full list) // phpcs:ignore ?></p>
 		</div>
 
 		<?php echo $cat_html; // phpcs:ignore ?>

@@ -378,6 +378,6 @@ function ukfd_nb_search_line( $c ) {
 		return '';
 	}
 	$m   = ukfd_nb_count( $t, $ids );
-	$url = home_url( user_trailingslashit( 'places/' . $t['country_slug'] . '/' . $t['region_slug'] . '/' . $t['city_slug'] ) );
+	$url = home_url( user_trailingslashit( 'location/' . $t['country_slug'] . '/' . $t['region_slug'] . '/' . $t['city_slug'] ) );
 	return sprintf( '<a href="%s">%s town page</a>: %s.', esc_url( $url ), esc_html( $t['city'] ), esc_html( ukfd_nb_in_plus( count( $ids ), $t['city'], $m ) ) );
 }
