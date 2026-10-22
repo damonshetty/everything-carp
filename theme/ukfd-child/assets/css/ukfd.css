@@ -1732,3 +1732,6 @@ body.uf-hascbar .uf-foot{padding-bottom:90px}
 .uf-qchip{flex:0 0 auto;white-space:nowrap;scroll-snap-align:start}
 .uf-stayhint{font-size:13px}
 }
+
+/* 1.6.25 NEARBY */
+.uf-nb{margin:28px 0 8px}.uf-nb>h2{margin:8px 0 4px}.uf-nb-cnt,.uf-nb-none{color:#4a5a52;margin:0 0 .75rem}.uf-nb-list .uf-num{background:#e6ece8;color:#25463a}.uf-nb-none a{color:#2e7d4f;text-decoration:underline}.uf-nb-more{margin:1rem 0 0}

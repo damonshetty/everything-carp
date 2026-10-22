@@ -392,6 +392,7 @@ add_action( 'wp', function () {
 				'itemListElement' => $items,
 			), JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG ) . "</script>\n";
 		}
+		echo function_exists( 'ukfd_nb_ld' ) ? ukfd_nb_ld( $loc, $ids ) : ''; // 1.6.25 NEARBY // phpcs:ignore
 	}, 3 );
 
 	add_action( 'wp_enqueue_scripts', function () {
@@ -573,6 +574,7 @@ function ukfd_render_location() {
 			<?php echo $pag; // phpcs:ignore ?>
 			<?php echo $view_all; // phpcs:ignore ?>
 		</div>
+		<?php echo function_exists( 'ukfd_nb_html' ) ? ukfd_nb_html( $loc, $ids ) : ''; // 1.6.25 NEARBY: "Near {Town}" (page 1) // phpcs:ignore ?>
 
 		<?php echo $cat_html; // phpcs:ignore ?>
 		<?php echo function_exists( 'ukfd_location_faq_html' ) ? ukfd_location_faq_html( $loc, $ids ) : ''; // 1.5.67 AI-SEARCH: factual FAQ (same array as the FAQPage JSON-LD) // phpcs:ignore ?>
