@@ -122,7 +122,8 @@ function ukfd_venue_summary( $r ) {
 	$lead = $name . ( $kind ? ' is a ' . $kind . ( $where ? ' in ' . $where : '' ) : ( $where ? ', ' . $where : '' ) ) . '.';
 	$lc   = ukfd_checked_label( $r['post_id'] );
 	$src  = ukfd_venue_source( $r );
-	$chk  = $lc ? ( $src ? 'Details checked on the ' . $src . ' in ' . $lc . '.' : 'Details last checked in ' . $lc . '.' ) : '';
+	$prep = preg_match( '/^\d/', (string) $lc ) ? ' on ' : ' in '; // 1.6.25: "on 30 September 2026", "in Sept 2026"
+	$chk  = $lc ? ( $src ? 'Details checked on the ' . $src . $prep . $lc . '.' : 'Details last checked' . $prep . $lc . '.' ) : '';
 	return trim( $lead . ' ' . implode( ' ', $facts ) . ( $chk ? ' ' . $chk : '' ) );
 }
 
