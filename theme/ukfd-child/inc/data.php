@@ -48,6 +48,7 @@ function ukfd_flush_cache() {
 	delete_transient( 'ukfd_lx_n_v1' ); // 1.6.11 LAKE-EXCLUSIVE
 	delete_transient( 'ukfd_hot_tub_n_v1' ); // 1.5.77 HOT-TUB
 	update_option( 'ukfd_vl_gen', time(), false ); // 1.5.81 [venue_list] caches
+	do_action( 'ukfd_cache_flushed' ); // 1.6.31: page cache too (inc/index-1631.php)
 }
 
 function ukfd_term_id( $slug, $tax = 'gd_placecategory' ) {

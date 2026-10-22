@@ -11,6 +11,9 @@
  *     combos) and category + town combos are always noindex.
  *  4. Homepage: "Carp fishing by county" block (every county with a visible venue, by nation, linking to /location/).
  *  6. Empty topic pages (noindex while they have no posts, inc/redesign.php) are left out of the page sitemap.
+ * 7. WP Super Cache now caches /location/ town/county/nation pages (deploy narrows the rejected URI to /location/near/ and
+ *    the bare /location/ base). Their counts, intros and Near {Town} lists depend on other venues, so every venue change
+ *    or settings change that runs ukfd_flush_cache() also empties the whole page cache (once per request, at shutdown).
  * Filter ukfd_ix31_on (bool, default true) turns 2 and the homepage block off.
  */
 defined( 'ABSPATH' ) || exit;
@@ -233,3 +236,17 @@ add_filter( 'render_block', function ( $html, $block ) {
 	$done = true;
 	return $html . ukfd_ix31_home_counties_html();
 }, 20, 2 );
+
+/* 7. Page cache: whole WP Super Cache emptied after any venue / settings change (ukfd_flush_cache), once per request. */
+add_action( 'ukfd_cache_flushed', function () {
+	static $queued = false;
+	if ( $queued ) {
+		return;
+	}
+	$queued = true;
+	add_action( 'shutdown', function () {
+		if ( function_exists( 'wp_cache_clear_cache' ) ) {
+			wp_cache_clear_cache();
+		}
+	}, 5 );
+} );
