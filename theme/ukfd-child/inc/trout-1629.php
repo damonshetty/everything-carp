@@ -35,7 +35,29 @@ function ukfd_trout_carp_sql( $a ) {
 }
 /** SQL: row (alias $a) is a trout-only fishery. */
 function ukfd_trout_only_sql( $a ) {
-	return "( {$a}.venue_type = 'trout_fishery' AND NOT " . ukfd_trout_carp_sql( $a ) . ' )';
+	// 1.6.32 TROUT-LEAKS: also venues in the "Trout fishery" category whose species do not list carp (51 club /
+	// commercial waters, e.g. Llyn Cwm Corsiog, Boomers Reservoir). They were noindex since 1.6.6 but still listed.
+	$tt = ukfd_trout_term_tt();
+	$in = $tt ? " OR {$a}.post_id IN (SELECT object_id FROM " . $GLOBALS['wpdb']->term_relationships . " WHERE term_taxonomy_id = {$tt})" : '';
+	return "( ( {$a}.venue_type = 'trout_fishery'{$in} ) AND NOT " . ukfd_trout_carp_sql( $a ) . ' )';
+}
+/** term_taxonomy_id of the "trout-fishery" venue category (0 when missing). */
+function ukfd_trout_term_tt() {
+	static $tt = null;
+	if ( null === $tt ) {
+		global $wpdb;
+		$tt = (int) $wpdb->get_var( "SELECT tt.term_taxonomy_id FROM {$wpdb->term_taxonomy} tt JOIN {$wpdb->terms} t ON t.term_id = tt.term_id WHERE tt.taxonomy = 'gd_placecategory' AND t.slug = 'trout-fishery' LIMIT 1" );
+	}
+	return $tt;
+}
+/** term_id of the "trout-fishery" venue category (0 when missing). */
+function ukfd_trout_term_id() {
+	static $id = null;
+	if ( null === $id ) {
+		global $wpdb;
+		$id = (int) $wpdb->get_var( "SELECT t.term_id FROM {$wpdb->terms} t JOIN {$wpdb->term_taxonomy} tt ON tt.term_id = t.term_id AND tt.taxonomy = 'gd_placecategory' WHERE t.slug = 'trout-fishery' LIMIT 1" );
+	}
+	return $id;
 }
 /** IDs of every trout-only fishery (any status). */
 function ukfd_trout_only_ids() {
@@ -200,4 +222,37 @@ add_filter( 'wpseo_sitemap_entry', function ( $url, $type = '', $row = null ) {
 		return false;
 	}
 	return $url;
+}, 99, 3 );
+
+/**
+ * 1.6.32 TROUT-LEAKS: while hiding is on, the "Trout fishery" category is not offered anywhere on the public site:
+ * category lists / tiles / chips (get_terms, get_the_terms, wp_get_object_terms on the front end). Its archive pages
+ * stay noindex,follow and out of the sitemaps (inc/indexing.php), and are no longer linked. Untick to bring it back.
+ */
+function ukfd_trout_drop_term( $terms ) {
+	if ( ! is_array( $terms ) || ! ukfd_trout_hidden_front() || ! ukfd_trout_term_id() || ( function_exists( 'geodir_is_page' ) && did_action( 'wp' ) && geodir_is_page( 'add-listing' ) ) ) {
+		return $terms;
+	}
+	$tid = ukfd_trout_term_id();
+	$out = array();
+	foreach ( $terms as $k => $t ) {
+		$id = is_object( $t ) ? (int) ( $t->term_id ?? 0 ) : ( is_numeric( $t ) ? (int) $t : 0 );
+		if ( $id === $tid && ( ! is_object( $t ) || 'gd_placecategory' === ( $t->taxonomy ?? 'gd_placecategory' ) ) ) {
+			continue;
+		}
+		$out[ $k ] = $t;
+	}
+	return array_is_list( $terms ) ? array_values( $out ) : $out;
+}
+add_filter( 'get_terms', function ( $terms, $tax = array(), $args = array() ) {
+	if ( ! in_array( 'gd_placecategory', (array) $tax, true ) || ! empty( $args['slug'] ) || ! empty( $args['name'] ) || ! empty( $args['term_taxonomy_id'] ) ) {
+		return $terms; // get_term_by() lookups (archive routing, rules) are left alone
+	}
+	return ukfd_trout_drop_term( $terms );
+}, 99, 3 );
+add_filter( 'get_the_terms', function ( $terms, $post_id = 0, $tax = '' ) {
+	return 'gd_placecategory' === $tax ? ukfd_trout_drop_term( $terms ) : $terms;
+}, 99, 3 );
+add_filter( 'wp_get_object_terms', function ( $terms, $ids = array(), $tax = array() ) {
+	return in_array( 'gd_placecategory', (array) $tax, true ) ? ukfd_trout_drop_term( $terms ) : $terms;
 }, 99, 3 );

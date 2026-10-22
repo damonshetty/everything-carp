@@ -439,16 +439,57 @@ function ukfd_venue_titles_for( $r ) {
 	$ms = ukfd_membership_status( $r );
 	if ( $ci || $ms ) {
 		$fact = $ci ? ( ( 'full' === $ci['scope'] && false === stripos( $ci['chip'], 'closed' ) ) ? 'Closed: ' . ukfd_closure_lc( $ci['chip'] ) : $ci['chip'] ) : $ms['label'];
+		// 1.6.32 TITLES: before the name is cut ("Trows Lane Lodges (Rochdale… | Membership currently closed"), try a
+		// shorter status ("Membership closed", "Closed"), then the short venue name; the status is still never dropped.
+		$sf    = ukfd_title_short_fact( $fact, $ci );
+		$sn    = ukfd_title_short_name( $name );
+		$tries = array( $head . ' | ' . $fact . $brand, $head . ' | ' . $fact, $name . ' | ' . $fact );
+		foreach ( array_unique( array( $sf, $ci ? ( 'full' === $ci['scope'] ? 'Closed' : 'Partly closed' ) : $sf ) ) as $f2 ) {
+			$tries[] = $name . ' | ' . $f2 . $brand;
+			$tries[] = $name . ' | ' . $f2;
+			$tries[] = $sn . ' | ' . $f2;
+		}
+		$tries[] = ukfd_cap_words( $sn, max( 20, 60 - mb_strlen( ' | ' . $sf ) ) ) . ' | ' . $sf;
 		return array(
-			'title'  => $fit( array( $head . ' | ' . $fact . $brand, $head . ' | ' . $fact, $name . ' | ' . $fact, ukfd_cap_words( $name, max( 20, 60 - mb_strlen( ' | ' . $fact ) ) ) . ' | ' . $fact ) ), // status never dropped
+			'title'  => $fit( $tries ), // status never dropped
 			'social' => $head . ' | ' . $fact . $brand,
 		);
 	}
 	$carp = false !== stripos( (string) ( $r['species'] ?? '' ), 'carp' );
+	$sn   = ukfd_title_short_name( $name );
 	return array(
-		'title'  => $fit( array( $head . ': ' . ( $carp ? 'Carp Fishing' : 'Fishing' ) . $brand, $head . $brand, $head, $name ) ),
+		'title'  => $fit( array( $head . ': ' . ( $carp ? 'Carp Fishing' : 'Fishing' ) . $brand, $head . $brand, $head, $name, $sn . $brand, $sn ) ),
 		'social' => $head . ': ' . ( $carp ? 'carp fishing & prices' : 'fishing & prices' ) . $brand,
 	);
+}
+
+/** 1.6.32: "Membership currently closed" -> "Membership closed"; long closure chips -> "Closed" / "Partly closed". */
+function ukfd_title_short_fact( $fact, $ci = null ) {
+	$f = trim( preg_replace( '/\s+/u', ' ', preg_replace( '/\b(?:currently|temporarily|at present)\s+/iu', '', (string) $fact ) ) );
+	if ( $ci && mb_strlen( $f ) > 22 ) {
+		$f = 'full' === ( $ci['scope'] ?? '' ) ? 'Closed' : 'Partly closed';
+	}
+	return '' !== $f ? mb_strtoupper( mb_substr( $f, 0, 1 ) ) . mb_substr( $f, 1 ) : (string) $fact;
+}
+/**
+ * 1.6.32: a shorter venue name for titles, keeping the first water: "(club)" groups dropped, club words shortened
+ * (Angling Association -> AA, Angling Club -> AC, Angling Society -> AS), and after " - " only the first water
+ * ("Wansbeck & Cramlington AC - QEII Lake, Brenkley, …" -> "Wansbeck & Cramlington AC - QEII Lake").
+ */
+function ukfd_title_short_name( $name ) {
+	$n = (string) $name;
+	if ( mb_strlen( $n ) <= 40 ) {
+		return $n;
+	}
+	$n = str_ireplace( array( 'Angling Association', 'Angling Club', 'Angling Society', 'District Angling Society' ), array( 'AA', 'AC', 'AS', 'DAS' ), $n );
+	if ( preg_match( '/^(.+?)\s[-–]\s(.+)$/u', $n, $m ) ) {
+		$first = trim( preg_split( '/\s*(?:,|\/|&| and )\s*/u', $m[2] )[0] );
+		$n     = $m[1] . ' - ' . $first;
+	}
+	while ( mb_strlen( $n ) > 40 && preg_match( '/^(.+?)\s*\([^()]*\)$/u', $n, $m ) ) {
+		$n = $m[1];
+	}
+	return trim( $n );
 }
 
 /** 1.6.23: og:title / twitter:title for the current venue. Yoast fields typed by Dan win (Yoast's own value is kept). */

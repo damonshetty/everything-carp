@@ -114,6 +114,7 @@ function ukfd_guide_defs() {
 	$d['carp-waters-open-all-year'] = array(
 		'group'  => 'feature',
 		'title'  => 'Carp waters open all year (no close season)',
+		'stitles' => array( 'Carp waters open all year' ),
 		'f'      => array( 'species' => 'carp' ),
 		'extra'  => 'noclose',
 		'what'   => 'carp waters whose own close-season wording says they have no close season or are open all year',
@@ -130,7 +131,8 @@ function ukfd_guide_defs() {
 	);
 	$d['carp-fishing-with-camping'] = array(
 		'group' => 'feature',
-		'title' => 'Carp fishing with camping or touring pitches', // 1.6.17: same rule and count as the Camping & caravans chip
+		'title' => 'Carp fishing with camping or touring pitches',
+		'stitles' => array( 'Carp lakes with camping or touring pitches' ), // 1.6.17: same rule and count as the Camping & caravans chip
 		'f'     => array( 'species' => 'carp', 'camp' => 'yes' ),
 		'what'  => 'carp venues that say you can pitch a tent or bring a touring caravan on site',
 		'sort'  => 'day',
@@ -537,7 +539,38 @@ function ukfd_guide_title( $cur ) {
 	if ( 'index' === $cur ) {
 		return 'Carp fishing guides by county, city and feature | ' . $site;
 	}
-	return ukfd_guides()[ $cur ]['title'] . ' | ' . $site;
+	return ukfd_guide_fit_title( ukfd_guides()[ $cur ], ' | ' . $site );
+}
+
+/**
+ * 1.6.32 TITLES: the full guide title when "{title} | Everything Carp" fits 60 characters, else the first shorter
+ * form that does, so the town / county is never cut off ("Closest day ticket carp fishing to…" was on 6 guides).
+ * The H1, breadcrumbs and lists keep the full title. Guides are theme pages (no Yoast title to respect).
+ */
+function ukfd_guide_short_titles( $g ) {
+	$a = (string) ( $g['area'] ?? '' );
+	switch ( $g['group'] ?? '' ) {
+		case 'city':
+			return array( 'Day ticket carp near ' . $a, 'Carp day tickets near ' . $a );
+		case 'city-fac':
+			return array( 'Carp lakes with toilets & parking near ' . $a, 'Toilets & parking: carp near ' . $a, 'Carp lakes with toilets near ' . $a );
+		case 'county-le10':
+			return array( '£10-or-less day tickets in ' . $a, '£10 day tickets in ' . $a );
+		case 'county-day':
+			return array( 'Day ticket carp in ' . $a );
+		case 'county-night':
+			return array( 'Carp night fishing, ' . $a );
+	}
+	return array_merge( (array) ( $g['stitles'] ?? array() ), array( preg_replace( '/\s*(?::|\(| – ).*$/u', '', (string) $g['title'] ) ) );
+}
+function ukfd_guide_fit_title( $g, $suffix ) {
+	$max = defined( 'UKFD_TITLE_MAX' ) ? UKFD_TITLE_MAX : 60;
+	foreach ( array_merge( array( (string) $g['title'] ), ukfd_guide_short_titles( $g ) ) as $t ) {
+		if ( '' !== trim( $t ) && mb_strlen( $t . $suffix ) <= $max ) {
+			return $t . $suffix;
+		}
+	}
+	return (string) $g['title'] . $suffix; // seo-caps.php still caps it
 }
 
 function ukfd_guides_index_description() {

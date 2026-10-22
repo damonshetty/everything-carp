@@ -61,7 +61,7 @@ function ukfd_thin_counts() {
 	if ( null !== $m ) {
 		return $m;
 	}
-	$m = get_transient( 'ukfd_thin_counts' );
+	$m = get_transient( 'ukfd_thin_counts_v2' );
 	if ( is_array( $m ) ) {
 		return $m;
 	}
@@ -74,11 +74,11 @@ function ukfd_thin_counts() {
 	foreach ( (array) $wpdb->get_results( "SELECT tt.term_id, d.country, d.region, d.city, COUNT(DISTINCT d.post_id) AS n FROM {$t} d JOIN {$wpdb->posts} p ON p.ID = d.post_id JOIN {$wpdb->term_relationships} tr ON tr.object_id = d.post_id JOIN {$wpdb->term_taxonomy} tt ON tt.term_taxonomy_id = tr.term_taxonomy_id AND tt.taxonomy IN ('gd_placecategory','gd_place_tags') WHERE d.post_status = 'publish' AND p.post_status = 'publish' GROUP BY tt.term_id, d.country, d.region, d.city" ) as $x ) {
 		$m['term'][ strtolower( $x->term_id . '|' . $x->country . '|' . $x->region . '|' . $x->city ) ] = (int) $x->n;
 	}
-	set_transient( 'ukfd_thin_counts', $m, HOUR_IN_SECONDS );
+	set_transient( 'ukfd_thin_counts_v2', $m, HOUR_IN_SECONDS );
 	return $m;
 }
 add_action( 'save_post_gd_place', function () {
-	delete_transient( 'ukfd_thin_counts' );
+	delete_transient( 'ukfd_thin_counts_v2' );
 } );
 
 /** Is this Location Manager sitemap row a thin town URL? (Rows above town level are never thin.) */

@@ -375,7 +375,7 @@ function ukfd_club_hub_title( $name ) {
 		$short . ' | ' . $site,
 	);
 	foreach ( $cands as $t ) {
-		if ( mb_strlen( html_entity_decode( $t, ENT_QUOTES ) ) <= 70 ) {
+		if ( mb_strlen( html_entity_decode( $t, ENT_QUOTES ) ) <= 60 ) { // 1.6.32: 60 (was 70, then cut by the 60 cap: 'Ramsbottom Angling Association | Club… |')
 			return $t;
 		}
 	}
