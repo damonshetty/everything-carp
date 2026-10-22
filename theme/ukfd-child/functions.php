@@ -10,7 +10,7 @@
  */
 defined( 'ABSPATH' ) || exit;
 
-define( 'UKFD_VER', '1.6.28' );
+define( 'UKFD_VER', '1.6.29' );
 define( 'UKFD_DIR', get_stylesheet_directory() );
 define( 'UKFD_URI', get_stylesheet_directory_uri() );
 
@@ -53,6 +53,7 @@ require_once UKFD_DIR . '/inc/specimen.php'; // 1.6.10 SPECIMEN-30 (homepage blo
 require_once UKFD_DIR . '/inc/lake-exclusive.php'; // 1.6.11 LAKE-EXCLUSIVE (tag, ?lx=yes filter + chip, venue line, thin tag+location noindex)
 require_once UKFD_DIR . '/inc/winter.php'; // 1.6.12 WINTER (Winter box on the venue page from winter_* fields)
 require_once UKFD_DIR . '/inc/consent-mode.php'; // 1.6.13 CONSENT-GTAG (Site Kit gtag waits for the analytics banner's Accept; Consent Mode v2 defaults denied)
+require_once UKFD_DIR . '/inc/trout-1629.php'; // 1.6.29 TROUT-ONLY (Settings > Everything Carp: Hide trout-only fisheries, default on)
 require_once UKFD_DIR . '/inc/river-toggle.php'; // 1.6.17 RIVER-TOGGLE (Settings > Everything Carp: Show river venues, default on)
 require_once UKFD_DIR . '/inc/admin-fields.php'; // 1.5.94 ADMIN-FIELDS (price pattern slashes, street not required in wp-admin)
 require_once UKFD_DIR . '/inc/legal-date.php'; // 1.5.96 LEGAL-DATE (automatic Last updated on legal pages)

@@ -121,7 +121,7 @@ function ukfd_ws_venues( $q, $max = 6 ) {
 	$J     = ukfd_join();
 	$n     = ukfd_fz_norm( $q );
 	$trout = (bool) preg_match( '/\b(trout|fly|game)\b/', $n );
-	$nt    = $trout ? '' : " AND d.venue_type <> 'trout_fishery'";
+	$nt    = $trout ? '' : ' AND NOT ' . ukfd_trout_only_sql( 'd' ); // 1.6.29: carp + trout venues stay
 	$out   = array( 'ids' => array(), 'total' => 0, 'map' => ukfd_ws_finder_url( array( 's' => $q ) ), 'near' => null, 'fix' => '' );
 	if ( '' === $n ) {
 		return $memo[ $q ] = $out;
@@ -136,7 +136,7 @@ function ukfd_ws_venues( $q, $max = 6 ) {
 		$total = (int) $wpdb->get_var( "SELECT COUNT(*) FROM $J WHERE 1=1 $nt $where" );
 		// 1.6.17 (review S8): trout fisheries are left out here, so the area card ("28 venues in Lincolnshire county",
 		// every venue) and this count (25) differ; remember that, so the heading can say "carp & coarse".
-		$GLOBALS['ukfd_ws_trout_left'] = '' !== $nt ? (int) $wpdb->get_var( "SELECT COUNT(*) FROM $J WHERE 1=1 AND d.venue_type = 'trout_fishery' $where" ) : 0;
+		$GLOBALS['ukfd_ws_trout_left'] = '' !== $nt ? (int) $wpdb->get_var( "SELECT COUNT(*) FROM $J WHERE 1=1 AND " . ukfd_trout_only_sql( 'd' ) . " $where" ) : 0;
 		return array( $ids, $total );
 	};
 
@@ -252,7 +252,7 @@ function ukfd_ws_name_scores( $q, $n, $trout ) {
 	global $wpdb;
 	$T  = ukfd_table();
 	$J  = ukfd_join();
-	$nt = $trout ? '' : " AND d.venue_type <> 'trout_fishery'";
+	$nt = $trout ? '' : ' AND NOT ' . ukfd_trout_only_sql( 'd' );
 	// Names: whole words in a venue name first, then lake names / close spellings / synonyms, then fuzzy matches.
 	$idx   = ukfd_search_index();
 	$score = array();
@@ -289,12 +289,12 @@ function ukfd_ws_name_scores( $q, $n, $trout ) {
 	}
 	if ( $score && ! $trout ) {
 		$ids  = implode( ',', array_map( 'intval', array_keys( $score ) ) );
-		$keep = array_flip( array_map( 'intval', (array) $wpdb->get_col( "SELECT post_id FROM $T WHERE post_id IN ($ids) AND venue_type <> 'trout_fishery'" ) ) );
+		$keep = array_flip( array_map( 'intval', (array) $wpdb->get_col( "SELECT post_id FROM $T WHERE post_id IN ($ids) AND NOT " . ukfd_trout_only_sql( $T ) ) ) );
 		$score = array_intersect_key( $score, $keep );
 	}
 	if ( $score && ! $trout ) {
 		$ids   = implode( ',', array_map( 'intval', array_keys( $score ) ) );
-		$keep  = array_flip( array_map( 'intval', (array) $wpdb->get_col( "SELECT post_id FROM $T WHERE post_id IN ($ids) AND venue_type <> 'trout_fishery'" ) ) );
+		$keep  = array_flip( array_map( 'intval', (array) $wpdb->get_col( "SELECT post_id FROM $T WHERE post_id IN ($ids) AND NOT " . ukfd_trout_only_sql( $T ) ) ) );
 		$score = array_intersect_key( $score, $keep );
 	}
 	$GLOBALS['ukfd_ws_raw'][ $q ] = array_intersect_key( $GLOBALS['ukfd_ws_raw'][ $q ] ?? array(), $score ); // same trout rule

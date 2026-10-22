@@ -120,7 +120,7 @@ function ukfd_nb_candidates() {
 		return $m;
 	}
 	global $wpdb;
-	$trout = function_exists( 'ukfd_fs_hidden' ) && ukfd_fs_hidden( 'type', 'trout' ) ? " AND d.venue_type <> 'trout_fishery'" : '';
+	$trout = function_exists( 'ukfd_fs_hidden' ) && ukfd_fs_hidden( 'type', 'trout' ) ? ' AND NOT ' . ukfd_trout_only_sql( 'd' ) : ''; // 1.6.29
 	$m     = array();
 	foreach ( (array) $wpdb->get_results( 'SELECT d.post_id, d.latitude, d.longitude, d.country, d.region, d.city FROM ' . ukfd_join() . " LEFT JOIN {$wpdb->postmeta} ni ON ni.post_id = d.post_id AND ni.meta_key = '_yoast_wpseo_meta-robots-noindex'
 		 WHERE d.post_status = 'publish' AND p.post_password = '' AND ( ni.meta_value IS NULL OR ni.meta_value <> '1' ){$trout}

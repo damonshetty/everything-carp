@@ -55,7 +55,7 @@ function ukfd_river_not_in( $col ) {
 }
 
 // Theme SQL: every venue query joins the detail table to wp_posts as "p" (ukfd_join() and the hand-written ones).
-add_filter( 'query', function ( $q ) {
+function ukfd_rivers_query_filter( $q ) {
 	if ( ! ukfd_rivers_hidden_front() || false === strpos( $q, 'geodir_gd_place_detail' ) || 0 !== stripos( ltrim( $q ), 'SELECT' ) ) {
 		return $q;
 	}
@@ -65,15 +65,17 @@ add_filter( 'query', function ( $q ) {
 		return $q;
 	}
 	return preg_replace( '/(JOIN\s+`?' . preg_quote( $wpdb->posts, '/' ) . '`?\s+(?:AS\s+)?p\s+ON\s+p\.ID\s*=\s*[\w`]+\.`?post_id`?)/i', '$1' . $x, $q );
-} );
+}
+add_filter( 'query', 'ukfd_rivers_query_filter' ); // 1.6.29: named so it can be re-added after GeoDirectory's remove_all_filters
 // WP_Query (GeoDirectory /places/ lists, search, archives, nearby lists): not the main query of a single page.
-add_filter( 'posts_where', function ( $w, $q ) {
+function ukfd_rivers_posts_where( $w, $q ) {
 	if ( ! ukfd_rivers_hidden_front() || ( $q->is_main_query() && $q->is_singular() ) ) {
 		return $w;
 	}
 	global $wpdb;
 	return $w . ukfd_river_not_in( "{$wpdb->posts}.ID" );
-}, 99, 2 );
+}
+add_filter( 'posts_where', 'ukfd_rivers_posts_where', 99, 2 );
 // GeoDirectory builds its own WHERE for the /places/ and search main query.
 add_filter( 'geodir_main_query_posts_where', function ( $where, $query = null, $post_type = '' ) {
 	global $wpdb;

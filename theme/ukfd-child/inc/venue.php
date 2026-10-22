@@ -305,7 +305,7 @@ function ukfd_venue_nearby( $r, $n = 6 ) {
 	$skip = function_exists( 'ukfd_ix_trout_ids' ) ? array_map( 'intval', ukfd_ix_trout_ids() ) : array();
 	$skip[] = (int) $r['post_id'];
 	$sql  = $wpdb->prepare(
-		'SELECT d.*, p.post_content, ( 3958.8 * 2 * ASIN( SQRT( POWER( SIN( RADIANS( d.latitude - %f ) / 2 ), 2 ) + COS( RADIANS( %f ) ) * COS( RADIANS( d.latitude ) ) * POWER( SIN( RADIANS( d.longitude - %f ) / 2 ), 2 ) ) ) ) AS mi FROM ' . ukfd_join() . " WHERE d.post_id NOT IN (" . implode( ',', $skip ) . ") AND d.latitude <> '' AND d.venue_type <> 'trout_fishery' ORDER BY mi ASC LIMIT %d",
+		'SELECT d.*, p.post_content, ( 3958.8 * 2 * ASIN( SQRT( POWER( SIN( RADIANS( d.latitude - %f ) / 2 ), 2 ) + COS( RADIANS( %f ) ) * COS( RADIANS( d.latitude ) ) * POWER( SIN( RADIANS( d.longitude - %f ) / 2 ), 2 ) ) ) ) AS mi FROM ' . ukfd_join() . " WHERE d.post_id NOT IN (" . implode( ',', $skip ) . ") AND d.latitude <> '' AND NOT " . ukfd_trout_only_sql( 'd' ) . " ORDER BY mi ASC LIMIT %d",
 		$la, $la, $lo, max( 15, $n )
 	);
 	$rows = (array) $wpdb->get_results( $sql, ARRAY_A );
