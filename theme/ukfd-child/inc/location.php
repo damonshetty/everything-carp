@@ -544,6 +544,12 @@ function ukfd_render_location() {
 		'radius' => null,
 		'q'      => http_build_query( $pq, '', '&', PHP_QUERY_RFC3986 ),
 	);
+	if ( 'city' === $loc['type'] && function_exists( 'ukfd_nb_map_points' ) ) { // 1.6.26: "Near {Town}" venues on the map (lighter pins)
+		$nbp = ukfd_nb_map_points( $loc, $ids );
+		if ( $nbp ) {
+			$mapdata['near'] = $nbp;
+		}
+	}
 
 	ob_start();
 	?>
@@ -558,7 +564,7 @@ function ukfd_render_location() {
 		<aside class="uf-loc-mapwrap" aria-label="<?php echo esc_attr( $map_caption ); ?>">
 			<p class="uf-loc-mapcap"><?php echo esc_html( $map_caption ); ?></p>
 			<button type="button" class="uf-keyb" aria-expanded="false" aria-controls="uf-key">Key</button>
-			<div class="uf-key" id="uf-key" hidden><span><i class="k1"></i>Results on this page (numbered)</span><span><i class="k2"></i>Other results (all pages)</span><span><i class="k1 kk"></i>Numbered results close together – select to spread out</span><span><i class="k3"></i>Group of other results – select to zoom in</span></div>
+			<div class="uf-key" id="uf-key" hidden><span><i class="k1"></i>Results on this page (numbered)</span><span><i class="k2"></i>Other results (all pages)</span><span><i class="k1 kk"></i>Numbered results close together – select to spread out</span><span><i class="k3"></i>Group of other results – select to zoom in</span><?php if ( ! empty( $mapdata['near'] ) ) : ?><span><i class="k1 knb"></i><?php echo esc_html( 'Near ' . $loc['city'] . ' (listed below)' ); ?></span><?php endif; ?></div>
 			<div class="uf-lmap uf-loc-map" data-uf-lmap>
 				<p class="uf-map-ph"><?php echo esc_html( $map_caption ); ?> loads here.</p>
 			</div>

@@ -370,7 +370,7 @@ function ukfd_sp_js_index( $idx ) {
 			$a[] = $row;
 		} elseif ( 1 === $e[4] && isset( $krow[ $e[5] . '|' . $e[1] ] ) ) {
 			$map[ $i ] = count( $a );
-			$a[]       = array( $e[0], $krow[ $e[5] . '|' . $e[1] ], $sl( $e[0], $parts[2] ?? '' ), $e[3] );
+			$a[]       = array( $e[0], $krow[ $e[5] . '|' . $e[1] ], $sl( $e[0], $parts[2] ?? '' ), $e[3], (int) ( $idx['an'][ $i ] ?? 0 ) ); // 1.6.26: [4] = other venues within 10 miles
 		} elseif ( 3 === $e[4] ) {
 			$map[ $i ] = count( $a );
 			$a[]       = array( $e[0], -3, $e[1], $e[3], round( $e[6], 3 ), round( $e[7], 3 ), $crow[ $e[5] ] ?? -1 );
@@ -382,6 +382,8 @@ function ukfd_sp_js_index( $idx ) {
 		}
 	}
 	$idx['a']  = $a;
+	unset( $idx['an'] );
+	$idx['nbm'] = defined( 'UKFD_NB_MILES' ) ? UKFD_NB_MILES : 10;
 	$idx['ab'] = $base;
 	$idx['su'] = wp_make_link_relative( ukfd_search_url() );
 	// Search synonyms for the suggestions: [[queries], label, type page path, venues].

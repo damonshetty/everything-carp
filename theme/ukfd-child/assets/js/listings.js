@@ -237,6 +237,14 @@
 				others.addLayer( L.marker( [ p[ 0 ], p[ 1 ] ], { icon: dot, title: p[ 2 ], alt: p[ 2 ] } ).bindPopup( '<a href="' + esc( p[ 3 ] ) + '">' + esc( p[ 2 ] ) + '</a>' + ( p[ 4 ] ? '<br>' + esc( p[ 4 ] ) : '' ) ) );
 			}
 		} );
+		var nearLayer = null;
+		if ( D.near && D.near.length ) { /* 1.6.26: "Near {Town}" venues, lighter numbered pins under the town's own pins */
+			nearLayer = L.layerGroup();
+			D.near.forEach( function ( p ) {
+				pts.push( [ p[ 0 ], p[ 1 ] ] );
+				nearLayer.addLayer( L.marker( [ p[ 0 ], p[ 1 ] ], { icon: L.divIcon( { html: '<div class="uf-pin uf-pin-nb"><span>' + p[ 6 ] + '</span></div>', className: '', iconSize: [ 26, 34 ], iconAnchor: [ 13, 34 ] } ), title: p[ 6 ] + '. ' + p[ 2 ] + ' (nearby)', alt: p[ 6 ] + '. ' + p[ 2 ], zIndexOffset: 100 } ).bindPopup( '<a href="' + esc( p[ 3 ] ) + '">' + esc( p[ 2 ] ) + '</a>' + ( p[ 4 ] ? '<br>' + esc( p[ 4 ] ) : '' ) ) );
+			} );
+		}
 		if ( D.center ) {
 			map.fitBounds( L.latLng( D.center ).toBounds( D.radius * 1609.34 * 2 ), { padding: [ 10, 10 ] } );
 			L.circle( D.center, { radius: D.radius * 1609.34, color: '#2f7a4a', weight: 2, dashArray: '7 6', fillColor: '#2f7a4a', fillOpacity: 0.05, interactive: false } ).addTo( map );
@@ -266,6 +274,7 @@
 		} else {
 			map.setView( [ 54.2, -2.5 ], 5.5 );
 		}
+		if ( nearLayer ) { map.addLayer( nearLayer ); }
 		map.addLayer( others ); map.addLayer( numGroup ); // after the view is set (markercluster needs a zoom)
 		var n = ( D.ids || [] ).length;
 		box.setAttribute( 'aria-label', 'Map of ' + n + ( n === 1 ? ' venue' : ' venues' ) + '. Numbered pins match the numbered results.' );

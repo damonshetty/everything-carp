@@ -1735,3 +1735,11 @@ body.uf-hascbar .uf-foot{padding-bottom:90px}
 
 /* 1.6.25 NEARBY */
 .uf-nb{margin:28px 0 8px}.uf-nb>h2{margin:8px 0 4px}.uf-nb-cnt,.uf-nb-none{color:#4a5a52;margin:0 0 .75rem}.uf-nb-list .uf-num{background:#e6ece8;color:#25463a}.uf-nb-none a{color:#2e7d4f;text-decoration:underline}.uf-nb-more{margin:1rem 0 0}
+
+/* 1.6.26: "Near {Town}" map pins (lighter, smaller, under the town's own pins) */
+.uf-pin.uf-pin-nb{width:26px;height:34px;filter:drop-shadow(0 1px 0 rgba(58,42,18,.3))}
+.uf-pin.uf-pin-nb::before{width:24px;height:24px;background:#fff;border:2.5px solid #2f7a4a}
+.uf-pin.uf-pin-nb span{width:26px;padding-top:6px;font-size:11px;color:#2f7a4a}
+.uf-key .knb{background:#fff;border-color:#2f7a4a}
+/* 1.6.26: phones: the distance badge goes under the venue name instead of squeezing it */
+@media (max-width:760px){.uf-top{flex-wrap:wrap;gap:4px 10px}.uf-top h2{flex:1 1 100%;min-width:0}.uf-dist{margin-top:0}}

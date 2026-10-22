@@ -28,7 +28,7 @@ function ukfd_sidx_sig() {
 	// 1.5.47: the club index (club hubs, inc/club-search.php) rides in the same file, so its checksum is part of the version.
 	$ch  = function_exists( 'ukfd_club_search_index' ) ? ukfd_club_search_index()['h'] : '';
 	$gz  = UKFD_DIR . '/inc/data/uk-places-nations.php'; // 1.5.55: the places gazetteer rides in the index too
-	$sig = substr( md5( ( $row['n'] ?? 0 ) . ':' . ( $row['x'] ?? 0 ) . ':6:' . $ch . ':' . ( is_file( $gz ) ? filemtime( $gz ) : 0 ) ), 0, 10 ); // 1.5.48: ':4:' = index with lakes, areas and search synonyms; 1.5.55 ':6:' = 1.5.59 NI short county aliases (Down, Antrim)
+	$sig = substr( md5( ( $row['n'] ?? 0 ) . ':' . ( $row['x'] ?? 0 ) . ':7:' . $ch . ':' . ( is_file( $gz ) ? filemtime( $gz ) : 0 ) . ':' . get_option( 'ukfd_vl_gen', 0 ) . ':' . get_option( 'ukfd_nb_gen', 0 ) . ':' . get_option( 'ukfd_nb_cgen', 0 ) ), 0, 10 ); // 1.5.48: ':4:' = index with lakes, areas and search synonyms; 1.5.55 ':6:' = 1.5.59 NI short county aliases (Down, Antrim); 1.6.26 ':7:' = town nearby counts (+ cache generations: filter / river settings)
 	set_transient( 'ukfd_sidx_sig', $sig, MINUTE_IN_SECONDS );
 	return $sig;
 }
@@ -133,6 +133,15 @@ function ukfd_search_index() {
 		$idx['l']  = ukfd_sp_lake_rows( $rows );
 		$idx['lg'] = ukfd_sp_lake_generic();
 		$idx['a']  = ukfd_sp_area_rows();
+		if ( function_exists( 'ukfd_nb_town_counts' ) && ukfd_nb_on() ) { // 1.6.26: "48 within 10 miles" on town suggestions
+			$nb = ukfd_nb_town_counts();
+			$idx['an'] = array();
+			foreach ( $idx['a'] as $i => $e ) {
+				if ( 1 === (int) $e[4] && ! isset( $e[8] ) ) {
+					$idx['an'][ $i ] = (int) ( $nb[ strtolower( $e[5] . '|' . $e[1] . '|' . $e[0] ) ] ?? 0 );
+				}
+			}
+		}
 	}
 	if ( function_exists( 'ukfd_club_search_index' ) ) { // 1.5.47: club hubs for the suggestions ("Club" rows)
 		$k = ukfd_club_search_index();
