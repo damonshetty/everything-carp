@@ -342,6 +342,18 @@
 	 *    on narrow viewports too — start when the box intersects the viewport.
 	 */
 	function startWhenVisible() {
+		// 1.6.36 SPEED (review-seo-1635): on phones the location / guide map sits near the top, so it always "intersected"
+		// at load and pulled Leaflet (~150 KB) and ~10 tiles (~400 KB) into the first view. Wait for the visitor's first
+		// scroll, touch, tap or key press, then load it once the box is near the screen.
+		if ( ! window.ufMapGesture ) {
+			var evs = [ 'scroll', 'touchstart', 'pointerdown', 'keydown', 'wheel' ], go = function () {
+				evs.forEach( function ( e ) { window.removeEventListener( e, go, true ); } );
+				window.ufMapGesture = 1;
+				startWhenVisible();
+			};
+			evs.forEach( function ( e ) { window.addEventListener( e, go, { capture: true, passive: true } ); } );
+			return;
+		}
 		if ( ! ( 'IntersectionObserver' in window ) ) {
 			( window.requestIdleCallback || function ( f ) { setTimeout( f, 200 ); } )( function () { start(); ready( function () { map && map.invalidateSize(); } ); } );
 			return;

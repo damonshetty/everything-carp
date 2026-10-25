@@ -15,6 +15,9 @@
  */
 defined( 'ABSPATH' ) || exit;
 
+const UKFD_GUIDE_PER_COUNTY = 3; // 1.6.36
+const UKFD_GUIDE_LD_MAX     = 50; // 1.6.36
+
 if ( ! defined( 'UKFD_GUIDE_MIN' ) ) {
 	define( 'UKFD_GUIDE_MIN', 5 );
 }
@@ -667,7 +670,11 @@ add_action( 'wp', function () {
 		} else {
 			$g        = ukfd_guides()[ $cur ];
 			$crumbs[] = array( '@type' => 'ListItem', 'position' => 3, 'name' => $g['title'] );
-			foreach ( $g['ids'] as $i => $id ) {
+			$lids = $g['ids'];
+			if ( ! empty( $g['bycounty'] ) ) { // 1.6.36: guide order (commercial first), top UKFD_GUIDE_LD_MAX
+				$lids = array_slice( $lids, 0, UKFD_GUIDE_LD_MAX );
+			}
+			foreach ( $lids as $i => $id ) {
 				$items[] = array( '@type' => 'ListItem', 'position' => $i + 1, 'url' => get_permalink( $id ), 'name' => html_entity_decode( get_the_title( $id ), ENT_QUOTES ) );
 			}
 			$name = $g['title'];
@@ -721,6 +728,42 @@ function ukfd_render_guide( $slug ) {
 		$ck  = function ( $id ) use ( $rows ) { $c = trim( (string) ( $rows[ $id ]['county'] ?? '' ) ); return '' === $c ? "\xff" : $c; };
 		usort( $ids, function ( $a, $b ) use ( $ck, $pos ) { return strnatcasecmp( $ck( $a ), $ck( $b ) ) ?: $pos[ $a ] <=> $pos[ $b ]; } );
 	}
+	// 1.6.36 SEO (review-seo-1635): the UK-wide by-county guides were 300-520 cards (2 MB). Without visitor filters,
+	// show the first UKFD_GUIDE_PER_COUNTY venues of each county in the guide order (commercial fisheries first), then
+	// a "See all N" link to the same filters for that county and a link to the county page.
+	$capped = $bycounty && ! $gf;
+	$ccount = array();
+	if ( $capped ) {
+		foreach ( $ids as $id ) {
+			$k = trim( (string) ( $rows[ $id ]['county'] ?? '' ) );
+			$ccount[ $k ] = ( $ccount[ $k ] ?? 0 ) + 1;
+		}
+		$seen = array();
+		$ids  = array_values( array_filter( $ids, function ( $id ) use ( $rows, &$seen ) {
+			$k = trim( (string) ( $rows[ $id ]['county'] ?? '' ) );
+			$seen[ $k ] = ( $seen[ $k ] ?? 0 ) + 1;
+			return $seen[ $k ] <= UKFD_GUIDE_PER_COUNTY;
+		} ) );
+	}
+	$surl0 = ukfd_guide_search_url( $g );
+	$cmore = function ( $co ) use ( $capped, $ccount, $surl0, $rows, $ids ) {
+		if ( ! $capped || 'County not recorded' === $co ) {
+			return '';
+		}
+		$n   = $ccount[ $co ] ?? 0;
+		$cty = '';
+		foreach ( $ids as $i ) {
+			if ( trim( (string) ( $rows[ $i ]['county'] ?? '' ) ) === $co ) {
+				$cty = (string) ( $rows[ $i ]['country'] ?? '' );
+				break;
+			}
+		}
+		$out = '<p class="uf-gcmore">';
+		if ( $n > UKFD_GUIDE_PER_COUNTY && $surl0 ) {
+			$out .= '<a href="' . esc_url( add_query_arg( 'county', rawurlencode( $co ), $surl0 ) ) . '">See all ' . esc_html( number_format_i18n( $n ) . ' in ' . $co ) . '</a> · ';
+		}
+		return $out . '<a href="' . esc_url( ukfd_county_url( $co, $cty ) ) . '">' . esc_html( 'All fishing venues in ' . $co ) . '</a></p>';
+	};
 	$cards = '';
 	$pnum  = array();
 	$n     = 0;
@@ -733,7 +776,7 @@ function ukfd_render_guide( $slug ) {
 			$co = '' === $co ? 'County not recorded' : $co;
 			if ( $co !== $cur ) {
 				$aid    = 'uf-gc-' . sanitize_title( $co );
-				$cards .= ( null === $cur ? '' : '</ol>' ) . '<h3 class="uf-gch" id="' . esc_attr( $aid ) . '">' . esc_html( $co ) . '</h3><ol class="uf-list" start="' . ( $n + 1 ) . '">';
+				$cards .= ( null === $cur ? '' : '</ol>' . $cmore( $cur ) ) . '<h3 class="uf-gch" id="' . esc_attr( $aid ) . '">' . esc_html( $co ) . '</h3><ol class="uf-list" start="' . ( $n + 1 ) . '">';
 				$cnav[ $aid ] = array( $co, 0 );
 				$cur    = $co;
 			}
@@ -770,7 +813,7 @@ function ukfd_render_guide( $slug ) {
 		<p class="uf-intro"><?php echo esc_html( ukfd_guide_intro( $g ) ); ?> <?php echo esc_html( ukfd_guide_order_text( $g ) ); ?></p>
 		<?php if ( $surl ) : // 1.6.35 LINKS (Damon): clear filter button on every guide with a matching /places/ search ?><p class="uf-l35btn"><a class="uf-btn-gold" href="<?php echo esc_url( $surl ); ?>"><?php echo ukfd_icon( 'search' ); // phpcs:ignore ?>Filter these venues</a></p><?php endif; ?>
 		<?php if ( ! empty( $g['tips'] ) ) : ?><section class="uf-gtips" aria-labelledby="uf-gtips-h"><h2 id="uf-gtips-h">Tips</h2><ul><?php foreach ( $g['tips'] as $tip ) { echo '<li>' . esc_html( $tip ) . '</li>'; } ?></ul></section><?php endif; ?>
-		<?php if ( $cnav ) : ?><nav class="uf-gcnav" aria-label="Jump to a county"><h2>Counties</h2><ul><?php foreach ( $cnav as $aid => $c ) { echo '<li><a href="#' . esc_attr( $aid ) . '">' . esc_html( $c[0] ) . '</a> <span>' . (int) $c[1] . '</span></li>'; } ?></ul></nav><?php endif; ?>
+		<?php if ( $cnav ) : ?><nav class="uf-gcnav" aria-label="Jump to a county"><h2>Counties</h2><ul><?php foreach ( $cnav as $aid => $c ) { echo '<li><a href="#' . esc_attr( $aid ) . '">' . esc_html( $c[0] ) . '</a> <span>' . (int) ( $capped ? ( $ccount[ 'County not recorded' === $c[0] ? '' : $c[0] ] ?? $c[1] ) : $c[1] ) . '</span></li>'; } ?></ul></nav><?php endif; ?>
 		<details class="uf-ghow">
 			<summary>How this list is made</summary>
 			<p>Built automatically from the facts on our venue pages, which come from each venue’s own official source. A venue is listed when all of these are true:</p>
@@ -796,7 +839,7 @@ function ukfd_render_guide( $slug ) {
 		<?php echo ukfd_gf_chips( $slug, $g, $all, $gf ); // escaped inside ?>
 		<?php echo ukfd_gf_form( $slug, $g, $all, $gf ); // escaped inside ?>
 		<?php endif; ?>
-		<p class="uf-count" id="uf-guide-count"><b><?php echo esc_html( ukfd_venues( count( $ids ) ) ); ?></b><?php echo $gf ? esc_html( ' of ' . number_format_i18n( count( $all ) ) . ' match your filters' ) : ''; ?></p>
+		<p class="uf-count" id="uf-guide-count"><b><?php echo esc_html( ukfd_venues( $capped ? count( $all ) : count( $ids ) ) ); ?></b><?php echo $capped ? esc_html( sprintf( ' · up to %d shown per county', UKFD_GUIDE_PER_COUNTY ) ) : ''; ?><?php echo $gf ? esc_html( ' of ' . number_format_i18n( count( $all ) ) . ' match your filters' ) : ''; ?></p>
 		<?php if ( $gf && ! $ids ) : ?><p class="uf-msg" role="status">No venues in this guide match those filters. <a href="<?php echo esc_url( ukfd_guides_url( $slug ) ); ?>">Clear filters</a></p><?php endif; ?>
 		<p class="uf-skipmap"><a href="#uf-guide-list">Skip map · venue list</a></p>
 		<aside class="uf-loc-mapwrap" aria-label="Map of the venues in this guide">
@@ -807,7 +850,7 @@ function ukfd_render_guide( $slug ) {
 		</aside>
 		<div id="uf-guide-list" class="uf-loc-list" tabindex="-1">
 			<h2>Venues (<?php echo esc_html( number_format_i18n( count( $ids ) ) ); ?>)</h2>
-			<?php if ( $bycounty ) : ?><?php echo $cards . ( $cards ? '</ol>' : '' ); // phpcs:ignore ?><?php else : ?>
+			<?php if ( $bycounty ) : ?><?php echo $cards . ( $cards ? '</ol>' . $cmore( $cur ) : '' ); // phpcs:ignore ?><?php else : ?>
 			<ol class="uf-list" aria-labelledby="uf-guide-count"><?php echo $cards; // phpcs:ignore ?></ol>
 			<?php endif; ?>
 		</div>

@@ -31,7 +31,7 @@ function ukfd_s18_term_own_desc() {
 		return '';
 	}
 	$c = ukfd_listing_ctx();
-	if ( empty( $c['term'] ) || array_intersect( array_keys( (array) $c['f'] ), array( 'town', 'county', 'nation', 'country' ) ) || ! empty( $c['loc'] ) || '' !== (string) $c['kw'] ) {
+	if ( empty( $c['term'] ) || array_intersect( array_keys( (array) $c['f'] ), array( 'town', 'county', 'nation', 'country' ) ) || ! empty( $c['loc'] ) || '' !== (string) $c['kw'] || '' !== (string) get_query_var( 'country' ) || '' !== (string) get_query_var( 'region' ) || '' !== (string) get_query_var( 'city' ) ) { // 1.6.36: category x location pages get their own description (place + count), not the category's
 		return '';
 	}
 	$m = get_option( 'wpseo_taxonomy_meta' );

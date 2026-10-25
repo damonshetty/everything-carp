@@ -171,7 +171,10 @@ add_action( 'template_redirect', function () {
 	}
 	$who = is_singular( 'gd_place' ) ? ukfd_1633_who( get_queried_object_id() ) : 'venue';
 	ob_start( function ( $html ) use ( $who ) {
-		return ukfd_1633_mask( $html, $who );
+		$html = ukfd_1633_mask( $html, $who );
+		// 1.6.36 (review-seo-1635): a masked contact is not a telephone / email, so drop it from JSON-LD.
+		$ph = '"(?:telephone|email)":"[Cc]ontact the (?:club|venue) through its website"';
+		return preg_replace( array( '/,' . $ph . '(?=\s*\})/', '/' . $ph . ',?/' ), '', $html );
 	} );
 }, 1 );
 

@@ -678,9 +678,16 @@ function ukfd_venue_jsonld( $r ) {
 	if ( is_numeric( $r['latitude'] ) && is_numeric( $r['longitude'] ) ) {
 		$ld['geo'] = array( '@type' => 'GeoCoordinates', 'latitude' => (float) $r['latitude'], 'longitude' => (float) $r['longitude'] );
 	}
-	if ( ukfd_has( $r['phone'] ) ) {
+	// 1.6.36 (review-seo-1635): only a real number ("Contact the venue through its website" is not a telephone).
+	if ( ukfd_has( $r['phone'] ) && preg_match( '#^[+()0-9][0-9 ()+\-./]{8,}$#', trim( $r['phone'] ) ) && strlen( preg_replace( '/\D/', '', $r['phone'] ) ) >= 10 ) {
 		$ld['telephone'] = trim( $r['phone'] );
 	}
+	// 1.6.36: image = the venue's own photo when it has one, else the site's default social image.
+	$img = get_the_post_thumbnail_url( (int) $r['post_id'], 'large' );
+	if ( ! $img && ! empty( $r['featured_image'] ) && ! preg_match( '#^https?://#', (string) $r['featured_image'] ) ) {
+		$img = wp_upload_dir()['baseurl'] . '/' . ltrim( (string) $r['featured_image'], '/' );
+	}
+	$ld['image'] = $img ? $img : UKFD_URI . '/assets/img/social-share-1200x630.jpg';
 	if ( ukfd_has( $r['email'] ) && is_email( trim( $r['email'] ) ) ) {
 		$ld['email'] = trim( $r['email'] );
 	}

@@ -18,6 +18,24 @@ function ukfd_cap_yoast_field( $key ) {
 	return $pid ? trim( (string) get_post_meta( $pid, $key, true ) ) : '';
 }
 
+/** 1.6.36 (review-seo-1635): descriptions are cut at a sentence end if one is late enough, else at a word, with no "…". */
+function ukfd_cap_desc( $s, $max = UKFD_DESC_MAX ) {
+	$s = trim( preg_replace( '/\s+/u', ' ', (string) $s ) );
+	if ( mb_strlen( $s ) <= $max ) {
+		return $s;
+	}
+	$cut = mb_substr( $s, 0, $max );
+	if ( preg_match( '/^(.*[.!?])\s/u', $cut . ' ', $m ) && mb_strlen( $m[1] ) >= $max * 0.55 ) {
+		return $m[1];
+	}
+	$sp = mb_strrpos( $cut, ' ' );
+	if ( false !== $sp && $sp > $max * 0.6 ) {
+		$cut = mb_substr( $cut, 0, $sp );
+	}
+	$cut = rtrim( $cut, " ,;:–-—(&" );
+	return preg_replace( '/\s+(?:and|or|the|a|an|of|in|to|for|with|on|at|from|by|our|your|all)$/iu', '', $cut );
+}
+
 function ukfd_cap_words( $s, $max ) {
 	$s = trim( preg_replace( '/\s+/u', ' ', (string) $s ) );
 	if ( mb_strlen( $s ) <= $max ) {
@@ -122,8 +140,18 @@ function ukfd_cap_head( $h ) {
 	if ( '' === ukfd_cap_yoast_field( '_yoast_wpseo_metadesc' ) ) {
 		$h = preg_replace_callback( '/(<meta\s+(?:name="description"|property="og:description"|name="twitter:description")\s+content=")([^"]*)(")/i', function ( $m ) {
 			$d = html_entity_decode( $m[2], ENT_QUOTES, 'UTF-8' );
-			return mb_strlen( $d ) <= UKFD_DESC_MAX ? $m[0] : $m[1] . esc_attr( ukfd_cap_words( $d, UKFD_DESC_MAX ) ) . $m[3];
+			return mb_strlen( $d ) <= UKFD_DESC_MAX ? $m[0] : $m[1] . esc_attr( ukfd_cap_desc( $d ) ) . $m[3];
 		}, $h );
+	}
+	// 1.6.36: pages with no description at all (rod licence) get a short factual one; a Yoast-typed one always wins.
+	if ( ! preg_match( '/<meta\s+name=["\']description["\']/i', $h ) && is_page() ) {
+		$fd = apply_filters( 'ukfd_page_fallback_desc', array(
+			'rod-licence' => 'Which rod licence or permit you need to fish in England, Wales, Scotland and Northern Ireland, with prices and links to the official government pages.',
+		) );
+		$slug = (string) get_post_field( 'post_name', get_queried_object_id() );
+		if ( isset( $fd[ $slug ] ) ) {
+			$h .= sprintf( '<meta name="description" content="%s">' . "\n", esc_attr( $fd[ $slug ] ) );
+		}
 	}
 	// 1.6.3b: one og:title / twitter:title only (inc/ai-search.php also printed an uncapped one after Yoast's).
 	foreach ( array( 'property="og:title"', 'name="twitter:title"' ) as $k ) {

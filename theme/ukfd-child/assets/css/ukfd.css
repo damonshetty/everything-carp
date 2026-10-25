@@ -1749,3 +1749,7 @@ body.uf-hascbar .uf-foot{padding-bottom:90px}
 .uf-gtips{margin:14px 0;padding:12px 16px;border:1px solid #e3e0d6;border-radius:10px;background:#fbfaf6}.uf-gtips h2{margin:0 0 6px;font-size:1.1rem}.uf-gtips ul{margin:0;padding-left:20px}.uf-gtips li{margin:4px 0}
 .uf-gcnav{margin:12px 0}.uf-gcnav h2{font-size:1.05rem;margin:0 0 6px}.uf-gcnav ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px}.uf-gcnav a{display:inline-block;padding:4px 10px;border:1px solid #cfc9b8;border-radius:16px;text-decoration:none}.uf-gcnav span{color:#666;font-size:.85em}
 .uf-gch{margin:18px 0 8px;font-size:1.1rem;scroll-margin-top:80px}
+
+/* 1.6.36 by-county guides: See all / county links under each county. */
+.uf-gcmore { margin: .25rem 0 1.25rem; font-weight: 700; line-height: 1.6; }
+.uf-gcmore a { display: inline-block; padding: .35rem 0; min-height: 24px; }

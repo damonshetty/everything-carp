@@ -349,7 +349,7 @@ function ukfd_llms_txt() {
 	$lines = array(
 		'# ' . $site,
 		'',
-		sprintf( '> %s is a UK directory of %s fishing venues: lakes, rivers, canals, club waters and trout fisheries in England, Wales, Scotland and Northern Ireland. Listings show facts taken from each venue\'s own official source (the fishery, club, council, Canal & River Trust or DAERA website), with the date the details were last checked. Facts a venue does not publish are left blank, not guessed.', $site, number_format_i18n( $d['total'] ) ),
+		sprintf( '> %s is a UK carp fishing directory of %s venues in England, Wales, Scotland and Northern Ireland: day ticket lakes, club and syndicate waters, rivers and canals. Listings show facts taken from each venue\'s own official source (the fishery, club, council, Canal & River Trust or DAERA website), with the date the details were last checked. Facts a venue does not publish are left blank, not guessed.', $site, number_format_i18n( $d['total'] ) ),
 		'',
 		'Each venue page shows, where the venue publishes them: day ticket and night prices, night fishing rules, species, number of lakes, facilities, opening times, contact details, the official website and a map. Prices and rules change, so link to the venue page and advise anglers to check the venue\'s own website before they travel.',
 		'',
@@ -364,6 +364,17 @@ function ukfd_llms_txt() {
 	if ( function_exists( 'ukfd_guides' ) && ukfd_guides() ) { // 1.5.68 GUIDES
 		$lines[] = '- [Carp fishing guides](' . ukfd_guides_url() . '): ' . count( ukfd_guides() ) . ' factual lists by county, city and feature (day tickets, night fishing, £10 day tickets, nearest venues to big cities, carp venues with accommodation on site, lodges, cabins or cottages), built only from the facts on our venue pages, with prices and check dates';
 	}
+	foreach ( array( // 1.6.36 LLMS: feature guides
+		'carp-night-fishing'                 => 'Carp night fishing: UK venues whose official source allows night fishing, by county',
+		'day-ticket-carp-waters'             => 'Day ticket carp waters: UK venues that sell day tickets, by county',
+		'club-carp-waters'                   => 'Club and syndicate carp waters: members-only club and syndicate waters, by county',
+		'carp-fishing-lodges-cabins-cottages' => 'Carp fishing with lodges, cabins or cottages on site',
+		'carp-fishing-with-camping'          => 'Carp fishing with camping on site',
+	) as $gs => $gl ) {
+		if ( function_exists( 'ukfd_guides' ) && ( isset( ukfd_guides()[ $gs ] ) ) ) {
+			$lines[] = '- [' . preg_replace( '/:.*$/', '', $gl ) . '](' . ukfd_guides_url( $gs ) . ')' . ( false !== strpos( $gl, ':' ) ? ':' . preg_replace( '/^[^:]*:/', '', $gl ) : '' );
+		}
+	}
 	$cat = get_term_by( 'slug', 'day-ticket-carp', 'gd_placecategory' );
 	if ( $cat && ! is_wp_error( get_term_link( $cat ) ) ) {
 		$lines[] = '- [Day ticket carp fishing](' . get_term_link( $cat ) . '): carp venues that sell day tickets';
@@ -374,6 +385,9 @@ function ukfd_llms_txt() {
 	}
 	$pages = array(
 		'rod-licence'     => 'Rod licence: which licence or permit you need in each UK nation',
+		'carp-fishing-for-beginners' => 'Carp fishing for beginners',
+		'rigs-methods'    => 'Rigs and methods',
+		'specimen-hunters' => 'Specimen hunters',
 		'about'           => 'About ' . $site,
 		'contact'         => 'Contact',
 		'report-a-change' => 'Report a change: tell us when a listing is out of date',
@@ -396,7 +410,7 @@ function ukfd_llms_txt() {
 	$lines[] = '';
 	$lines[] = '- Search engines and AI search or answer tools that link back to our pages are welcome (see robots.txt).';
 	$lines[] = '- AI training crawlers are blocked in robots.txt. Please do not use this content to train AI models.';
-	$lines[] = '- XML sitemap: ' . home_url( '/wp-sitemap.xml' );
+	$lines[] = '- XML sitemap: ' . home_url( defined( 'WPSEO_VERSION' ) ? '/sitemap_index.xml' : '/wp-sitemap.xml' ); // 1.6.36: Yoast sitemap, no redirect
 	return implode( "\n", $lines ) . "\n";
 }
 

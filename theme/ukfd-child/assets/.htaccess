@@ -1,0 +1,7 @@
+# 1.6.36 SPEED: theme CSS, JS, fonts, icons and images are versioned (?ver=) or never change, so browsers may keep them
+# for a year without re-checking. Only applies inside this theme's assets folder; does nothing if mod_headers is off.
+<IfModule mod_headers.c>
+	<FilesMatch "\.(css|js|woff2?|svg|png|jpe?g|webp|gif|ico)$">
+		Header set Cache-Control "public, max-age=31536000, immutable"
+	</FilesMatch>
+</IfModule>
