@@ -10,7 +10,7 @@
  */
 defined( 'ABSPATH' ) || exit;
 
-define( 'UKFD_VER', '1.6.33' );
+define( 'UKFD_VER', '1.6.34' );
 define( 'UKFD_DIR', get_stylesheet_directory() );
 define( 'UKFD_URI', get_stylesheet_directory_uri() );
 
@@ -66,6 +66,7 @@ require_once UKFD_DIR . '/inc/seo-1621.php'; // 1.6.21 breadcrumbs (town level o
 require_once UKFD_DIR . '/inc/freshness.php'; // 1.6.22 FRESHNESS + INDEXNOW (lastmod only on real venue changes; IndexNow off by default)
 require_once UKFD_DIR . '/inc/editor-title.php'; // 1.6.22 EDITOR-TITLE (venue editor shows the title the page really sends)
 require_once UKFD_DIR . '/inc/seo-caps.php'; // 1.6.3 SEO-CAPS (title 60 / description 150 caps, missing self-canonicals)
+require_once UKFD_DIR . '/inc/bounce-1634.php'; // 1.6.34 BOUNCE (next-step + similar venues, empty search state)
 require_once UKFD_DIR . '/inc/privacy-1633.php'; // 1.6.33 PRIVACY (geodir/v2 + users REST locked for the public, no author enumeration, personal mobiles/emails replaced on public pages + REST)
 
 /** Icon helper: inline SVG from inc/icons.php */

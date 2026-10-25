@@ -1719,7 +1719,8 @@ function ukfd_render_venue() {
 		if ( $lodb && $webb && $lodgeu === $web ) {
 			$webb = ''; // same link twice: keep the lodge one
 		}
-		$mbar = '<nav class="uf-mbar" aria-label="Quick actions">' . ( $ci ? $webb . $dayb . $dirb . $callb : $dayb . $callb . $lodb . $dirb . $webb ) . '</nav>';
+		$nbb  = $near ? '<a href="#uf-nb-h">' . ukfd_icon( 'pin' ) . 'Nearby</a>' : ''; // 1.6.34 BOUNCE: in-page jump to Nearby venues
+		$mbar = '<nav class="uf-mbar" aria-label="Quick actions">' . ( $ci ? $webb . $dayb . $dirb . $callb : $dayb . $callb . $lodb . $dirb . $webb ) . $nbb . '</nav>';
 	}
 
 	$addrline = trim( implode( ', ', array_filter( array_map( 'trim', array_map( 'strval', array( $r['street'] ?? '', $r['city'] ?? '', $r['county'] ?? '', ( 'England' !== ( $r['country'] ?? 'England' ) ) ? $r['country'] : '' ) ) ) ) ) . ' ' . trim( (string) ( $r['zip'] ?? '' ) ) ); // 1.5.55: nation outside England
@@ -1744,7 +1745,7 @@ function ukfd_render_venue() {
 						<?php echo ukfd_venue_tools( $r ); // 1.5.51 Save / Compare / Share / Report a change // phpcs:ignore ?>
 					</header>
 					<div class="uf-banner" role="img" aria-label="Illustration of a fishing lake"><span class="uf-illus">Illustration – no photos of this venue yet</span></div>
-					<?php echo $abouth . $fach . $winh . $nfh . $rulesh . $tickh . $gaph . $loch . $rev; // phpcs:ignore ?>
+					<?php echo $abouth . ( function_exists( 'ukfd_b34_next' ) ? ukfd_b34_next( $r, $near ) : '' ) . $fach . $winh . $nfh . $rulesh . $tickh . $gaph . $loch . ( function_exists( 'ukfd_b34_next' ) ? '' : $rev ); // phpcs:ignore -- 1.6.34 BOUNCE: next-step box; reviews move below Nearby ?>
 				</div>
 				<aside class="uf-vside" aria-label="Key facts and contact"><?php echo $kfh . $cth . ( function_exists( 'ukfd_weather_box' ) ? ukfd_weather_box( $r ) : '' ); // phpcs:ignore ?></aside>
 			</div>
@@ -1753,6 +1754,7 @@ function ukfd_render_venue() {
 			<?php elseif ( '' !== ( $arl = ukfd_venue_area_links( $r ) ) ) : // 1.6.31 INDEX: town + county links on every venue page, also with no nearby list ?>
 			<section class="uf-sec uf-nearby uf-arealinks-only" aria-label="More fishing in this area"><?php echo $arl; // phpcs:ignore ?></section>
 			<?php endif; ?>
+			<?php if ( function_exists( 'ukfd_b34_similar' ) ) { echo ukfd_b34_similar( $r, $near ) . ( $rev ? '<div class="uf-b34rev">' . $rev . '</div>' : '' ); } // phpcs:ignore -- 1.6.34 BOUNCE ?>
 		</div>
 		<?php echo $mbar; // phpcs:ignore ?>
 	</div>
