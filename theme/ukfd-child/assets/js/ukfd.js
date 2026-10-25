@@ -167,7 +167,7 @@
 		svClose();
 		var back = encodeURIComponent( location.href.split( '#' )[ 0 ] ), j = SV.in.indexOf( '?' ) > -1 ? '&' : '?';
 		pop = D.createElement( 'div' ); pop.className = 'uf-svpop'; pop.setAttribute( 'role', 'dialog' ); pop.setAttribute( 'aria-labelledby', 'uf-svpop-h' );
-		pop.innerHTML = '<button type="button" class="uf-svpop-x" aria-label="Close">×</button><p class="uf-svpop-h" id="uf-svpop-h">Create a free account to save lakes and get updates</p>'
+		pop.innerHTML = '<button type="button" class="uf-svpop-x" aria-label="Close">×</button><p class="uf-svpop-h" id="uf-svpop-h">Create a free account to save lakes</p>'
 			+ '<p class="uf-svpop-t">Your saved lakes stay on your account, on your phone and computer.</p>'
 			+ '<p class="uf-svpop-b"><a class="uf-btn green" href="' + esc( SV.reg + ( SV.reg.indexOf( '?' ) > -1 ? '&' : '?' ) + 'redirect_to=' + back ) + '">Create free account</a><a class="uf-btn" href="' + esc( SV.in + j + 'redirect_to=' + back ) + '">Sign in</a></p>'
 			+ '<button type="button" class="uf-svpop-l" data-uf-save="' + id + '" data-uf-local data-name="' + esc( nm ) + '">Or save on this device only</button>';
@@ -194,7 +194,7 @@
 			if ( b.getAttribute( 'aria-pressed' ) !== String( on ) ) { b.setAttribute( 'aria-pressed', String( on ) ); }
 		} );
 		D.querySelectorAll( '[data-uf-savedn]' ).forEach( function ( n ) { n.textContent = s.length > 99 ? '99+' : String( s.length ); n.hidden = ! s.length; } );
-		D.querySelectorAll( '[data-uf-savedlink] .uf-sr' ).forEach( function ( n ) { n.textContent = 'My saved venues' + ( s.length ? ' (' + s.length + ' saved)' : '' ); } );
+		D.querySelectorAll( '[data-uf-savedlink] .uf-sr' ).forEach( function ( n ) { n.textContent = 'My saved lakes' + ( s.length ? ' (' + s.length + ' saved)' : '' ); } );
 		bar( c );
 	}
 	D.addEventListener( 'click', function ( e ) {
@@ -237,7 +237,7 @@
 	var sv = D.querySelector( '[data-uf-saved]' );
 	function savedEmpty() {
 		if ( ! sv || sv.querySelector( 'li' ) ) { return; }
-		sv.querySelector( '.uf-savedmsg' ).innerHTML = ok !== false ? 'You haven’t saved any venues yet. Tap <b>Save</b> (the heart) on a venue page or in search results and it will appear here.' : 'Your browser is blocking site storage (private browsing can do this), so venues can’t be saved here.';
+		sv.querySelector( '.uf-savedmsg' ).innerHTML = ok !== false ? 'You haven’t saved any lakes yet. Tap <b>Save</b> (the heart) on a venue page or in search results and it will appear here.' : 'Your browser is blocking site storage (private browsing can do this), so lakes can’t be saved here.';
 	}
 	function renderSaved() {
 		if ( ! sv ) { return; }
@@ -259,7 +259,7 @@
 				sv.querySelector( '.uf-savedl' ).innerHTML = h;
 				msg.textContent = keep.length ? keep.length + ' saved lake' + ( keep.length === 1 ? '' : 's' ) + ', newest first.' : '';
 				sync(); savedEmpty();
-			} ).catch( function () { msg.textContent = 'Your saved venues could not load. Please refresh the page.'; } );
+			} ).catch( function () { msg.textContent = 'Your saved lakes could not load. Please refresh the page.'; } );
 		}
 	}
 	/* 1.6.37: signed in (WordPress's own body class; such pages are never cached) - load the account list, add any device-only saves to it */

@@ -77,7 +77,7 @@ function ukfd_render_header() {
 <div class="uf-hdr <?php echo $over ? 'is-over' : 'is-bar'; ?>">
 	<div class="uf-wrap uf-hdr-in">
 		<a class="uf-brand" href="<?php echo esc_url( home_url( '/' ) ); ?>"><img class="ec-logo" src="<?php echo ukfd_img( 'ec-logo-h94.webp' ); ?>" srcset="<?php echo ukfd_img( 'ec-logo-h47.webp' ); ?> 240w, <?php echo ukfd_img( 'ec-logo-h94.webp' ); ?> 481w" sizes="(max-width: 640px) 163px, 235px" width="240" height="47" alt="<?php echo esc_attr( ukfd_home_text( 'logo_alt' ) ); // 1.6.7 DAN-ALT ?>"></a>
-		<a class="uf-svd<?php echo is_page( 'saved' ) ? ' is-on' : ''; ?>" href="<?php echo esc_url( home_url( '/saved/' ) ); ?>" data-uf-savedlink<?php echo is_page( 'saved' ) ? ' aria-current="page"' : ''; ?>><?php echo ukfd_tool_icon( 'heart' ); // phpcs:ignore ?><span class="uf-sr">My saved venues</span><span class="uf-svdn" data-uf-savedn hidden></span></a>
+		<a class="uf-svd<?php echo is_page( 'saved' ) ? ' is-on' : ''; ?>" href="<?php echo esc_url( home_url( '/saved/' ) ); ?>" data-uf-savedlink<?php echo is_page( 'saved' ) ? ' aria-current="page"' : ''; ?>><?php echo ukfd_tool_icon( 'heart' ); // phpcs:ignore ?><span class="uf-sr">My saved lakes</span><span class="uf-svdn" data-uf-savedn hidden></span></a>
 		<div class="uf-acts"><?php echo $acct . $add; // phpcs:ignore ?></div>
 		<button class="uf-burger" type="button" aria-expanded="false" aria-controls="uf-mnav" aria-label="Open menu"><span class="b"><?php echo ukfd_icon( 'burger' ); ?></span><span class="x"><?php echo ukfd_icon( 'close' ); ?></span></button>
 	</div>
