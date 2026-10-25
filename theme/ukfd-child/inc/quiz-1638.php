@@ -100,10 +100,14 @@ function ukfd_quiz_crumbs( $last ) {
 	$h .= $last ? '<a href="' . esc_url( ukfd_quiz_url() ) . '">Quizzes</a> › <span aria-current="page">' . esc_html( $last ) . '</span>' : '<span aria-current="page">Quizzes</span>';
 	return $h . '</nav>';
 }
+// 1.6.38 CHILD SAFETY: no general law requires adult accompaniment; guidance from the Angling Trust (parents' guide) + fishery rules.
+function ukfd_quiz_safe() {
+	return '<p class="uf-qz-safe" role="note"><b>Under 16?</b> Always fish with a responsible adult and check each venue’s own age rules before you go. <a href="https://anglingtrust.net/2025/06/12/how-to-start-fishing-a-river-fishing-beginners-guide-for-parents-and-kids-get-fishing-on-june-16th/" rel="noopener" target="_blank">Angling Trust advice for parents</a></p>';
+}
 function ukfd_quiz_join( $h, $p, $here ) {
 	if ( ! function_exists( 'ukfd_acct_url' ) ) { return ''; }
 	$b = rawurlencode( $here );
-	return '<div class="uf-qz-join"><p class="uf-qz-joinh">' . esc_html( $h ) . '</p><p>' . esc_html( $p ) . '</p><p class="uf-qz-btns"><a class="uf-btn green" data-qz-signup href="' . esc_url( ukfd_acct_url( 'register', array( 'redirect_to' => $b ) ) ) . '">Create free account</a><a class="uf-btn" data-qz-signup href="' . esc_url( ukfd_acct_url( 'signin', array( 'redirect_to' => $b ) ) ) . '">Sign in</a></p></div>';
+	return '<div class="uf-qz-join"><p class="uf-qz-joinh">' . esc_html( $h ) . '</p><p>' . esc_html( $p ) . '</p><p class="uf-qz-btns"><a class="uf-btn green" data-qz-signup href="' . esc_url( ukfd_acct_url( 'register', array( 'redirect_to' => $b ) ) ) . '">Create free account</a><a class="uf-btn" data-qz-signup href="' . esc_url( ukfd_acct_url( 'signin', array( 'redirect_to' => $b ) ) ) . '">Sign in</a></p><p class="uf-qz-age">Accounts are for ages 13 and over. <a href="https://ico.org.uk/for-organisations/uk-gdpr-guidance-and-resources/childrens-information/children-and-the-uk-gdpr/what-are-the-rules-about-an-iss-and-consent/" rel="noopener" target="_blank">Why? (ICO)</a> The free quizzes need no account.</p></div>';
 }
 function ukfd_quiz_render_hub() {
 	$in = is_user_logged_in(); $best = $in ? ukfd_quiz_best( get_current_user_id() ) : array();
@@ -114,7 +118,7 @@ function ukfd_quiz_render_hub() {
 		$bs   = isset( $best[ $slug ] ) ? '<span class="uf-qz-best">Your best: ' . (int) $best[ $slug ] . '/' . count( $z['qs'] ) . '</span>' : '';
 		$h   .= '<li class="uf-qz-card is-' . esc_attr( $slug ) . ( $lock ? ' is-locked' : '' ) . '"><a href="' . esc_url( ukfd_quiz_url( $slug ) ) . '"><span class="uf-qz-lvl">' . esc_html( $z['short'] ) . ( ! empty( $z['bonus'] ) ? ( $lock ? ' · members' : ' · unlocked' ) : '' ) . '</span><span class="uf-qz-t">' . esc_html( $z['title'] ) . '</span><span class="uf-qz-b">' . esc_html( $z['blurb'] ) . '</span><span class="uf-qz-n">' . count( $z['qs'] ) . ' questions' . ( $lock ? ' · free account needed' : '' ) . '</span>' . $bs . '</a></li>';
 	}
-	$h .= '</ul>';
+	$h .= '</ul>' . ukfd_quiz_safe();
 	if ( ! $in ) { $h .= ukfd_quiz_join( 'Create a free account to unlock more quizzes and save your best scores', 'Members get the bonus quiz, and their best score on every quiz is kept on their account.', ukfd_quiz_url() ); }
 	$h .= '<p class="uf-qz-note">Questions checked against GOV.UK, the Environment Agency, the Angling Trust and the Canal &amp; River Trust on 25 October 2026. Rules change: always check the current byelaws and the venue’s own rules.</p>';
 	return $h . '</div></div>';
@@ -123,7 +127,7 @@ function ukfd_quiz_render( $slug ) {
 	$z  = ukfd_quizzes()[ $slug ]; $in = is_user_logged_in();
 	$h  = '<div class="uf uf-quiz"><div class="uf-wrap uf-qz-wrap">' . ukfd_quiz_crumbs( $z['short'] ) . '<h1>' . esc_html( $z['title'] ) . '</h1><p class="uf-lead">' . esc_html( $z['blurb'] ) . '</p>';
 	if ( ! empty( $z['bonus'] ) && ! $in ) { // no questions in the page for signed-out visitors
-		return $h . ukfd_quiz_join( 'Create a free account to unlock more quizzes and save your best scores', 'The bonus quiz is for members. It’s free: create an account or sign in and you’ll come straight back here.', ukfd_quiz_url( $slug ) ) . '<p><a href="' . esc_url( ukfd_quiz_url() ) . '">See the free quizzes</a></p></div></div>';
+		return $h . ukfd_quiz_join( 'Create a free account to unlock more quizzes and save your best scores', 'The bonus quiz is for members. It’s free: create an account or sign in and you’ll come straight back here.', ukfd_quiz_url( $slug ) ) . ukfd_quiz_safe() . '<p><a href="' . esc_url( ukfd_quiz_url() ) . '">See the free quizzes</a></p></div></div>';
 	}
 	$data = array( 'id' => $slug, 'title' => $z['title'], 'in' => $in, 'best' => $in ? (int) ( ukfd_quiz_best( get_current_user_id() )[ $slug ] ?? -1 ) : -1, 'qs' => array() );
 	foreach ( $z['qs'] as $x ) {
@@ -131,7 +135,7 @@ function ukfd_quiz_render( $slug ) {
 	}
 	$join = $in ? '' : ukfd_quiz_join( 'Create a free account to unlock more quizzes and save your best scores', 'Members get the bonus quiz and keep their best score on every quiz.', ukfd_quiz_url( $slug ) );
 	$h .= '<div class="uf-qz" data-uf-quiz><noscript><p class="uf-note-box">The quiz needs JavaScript.</p></noscript></div>';
-	$h .= '<template id="uf-qz-join">' . $join . '</template>';
+	$h .= '<template id="uf-qz-join">' . $join . '</template><template id="uf-qz-safe">' . ukfd_quiz_safe() . '</template>';
 	$h .= '<script type="application/json" id="uf-qz-data">' . wp_json_encode( $data, JSON_HEX_TAG | JSON_HEX_AMP | JSON_UNESCAPED_UNICODE ) . '</script>';
 	$h .= '<p class="uf-qz-note">Sources checked 25 October 2026. Rules change: always check the current byelaws and the venue’s own rules.</p>';
 	return $h . '</div></div>';

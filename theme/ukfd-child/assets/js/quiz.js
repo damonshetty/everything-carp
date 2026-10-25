@@ -77,6 +77,7 @@
 		var nv = el( 'p', { class: 'uf-qz-nv' } ), va = el( 'a', { class: 'uf-btn green', href: C.venues || '/places/', 'data-qz-venue': '' }, 'Find a carp venue near you ›' ); nv.appendChild( va ); res.appendChild( nv );
 		va.addEventListener( 'click', function () { ga( 'quiz_next_venue_click', { quiz_level: Q.id } ); } );
 		var more = el( 'p', { class: 'uf-qz-more' } ), ma = el( 'a', { href: ( location.pathname.replace( /[^/]+\/?$/, '' ) ) }, 'All quizzes' ); more.appendChild( ma ); res.appendChild( more );
+		var ts = D.getElementById( 'uf-qz-safe' ); if ( ts && ts.content ) { res.appendChild( ts.content.cloneNode( true ) ); }
 		var tj = D.getElementById( 'uf-qz-join' ); if ( tj && tj.content && tj.content.childElementCount ) { res.appendChild( tj.content.cloneNode( true ) ); }
 		st.appendChild( res ); h.focus( { preventScroll: true } ); res.scrollIntoView( { block: 'start', behavior: 'smooth' } );
 		post( { ev: 'complete', score: score } ).then( function ( x ) {
