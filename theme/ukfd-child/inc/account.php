@@ -412,6 +412,9 @@ add_action( 'template_redirect', function () {
 			if ( mb_strlen( $pw ) < UKFD_PW_MIN ) {
 				ukfd_err( 'register', 'Choose a password of at least ' . UKFD_PW_MIN . ' characters.' );
 			}
+			if ( empty( $P['adult'] ) ) { // 1.6.38: accounts are for adults only
+				ukfd_err( 'register', 'Accounts are for adults only. Please tick to confirm you are 18 or over.' );
+			}
 			if ( empty( $P['terms'] ) ) {
 				ukfd_err( 'register', 'Please tick to confirm you have read the privacy notice.' );
 			}
@@ -624,6 +627,7 @@ function ukfd_render_register() {
 		. ukfd_field( 'password', 'Password', 'password', '', 'required minlength="' . UKFD_PW_MIN . '" autocomplete="new-password"', 'At least ' . UKFD_PW_MIN . ' characters.' )
 		// Honeypot: hidden from people and screen readers; bots tend to fill it in.
 		. '<div class="uf-hp" aria-hidden="true"><label for="uf-website">Leave this empty</label><input id="uf-website" type="text" name="website" value="" tabindex="-1" autocomplete="off"></div>'
+		. '<p class="uf-chk"><input id="uf-adult" type="checkbox" name="adult" value="1" required' . ( ! empty( $v['adult'] ) ? ' checked' : '' ) . '><label for="uf-adult">I confirm I am 18 or over.</label></p>' // 1.6.38 accounts are 18+ (no date of birth stored)
 		. '<p class="uf-chk"><input id="uf-terms" type="checkbox" name="terms" value="1" required><label for="uf-terms">I have read the ' . $ppl . '.</label></p>'
 		. ( ukfd_turnstile_on() ? '<div class="cf-turnstile" data-sitekey="' . esc_attr( UKFD_TURNSTILE_SITE ) . '" data-appearance="interaction-only"></div>' : '' )
 		. '<button type="submit" class="uf-btn green uf-abig">Create account</button>'

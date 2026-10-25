@@ -139,7 +139,7 @@ function ukfd_render_saved() {
 		$h = '<p class="uf-lead">Lakes you save with the heart button. Without an account they are kept only in this browser on this device.</p>';
 		if ( function_exists( 'ukfd_acct_url' ) ) {
 			$back = rawurlencode( home_url( '/saved/' ) );
-			$h   .= '<div class="uf-svcta"><p><b>Create a free account to save lakes</b> and see them on your phone and computer.</p><p class="uf-abtns"><a class="uf-btn green" href="' . esc_url( ukfd_acct_url( 'register', array( 'redirect_to' => $back ) ) ) . '">Create free account</a><a class="uf-btn" href="' . esc_url( ukfd_acct_url( 'signin', array( 'redirect_to' => $back ) ) ) . '">Sign in</a></p></div>';
+			$h   .= '<div class="uf-svcta"><p><b>Create a free account to save lakes</b> and see them on your phone and computer.</p><p class="uf-abtns"><a class="uf-btn green" href="' . esc_url( ukfd_acct_url( 'register', array( 'redirect_to' => $back ) ) ) . '">Create free account</a><a class="uf-btn" href="' . esc_url( ukfd_acct_url( 'signin', array( 'redirect_to' => $back ) ) ) . '">Sign in</a></p><p class="uf-svpop-age">Accounts are for adults (18+).</p></div>';
 		}
 	}
 	$h .= '<div class="uf-saved" data-uf-saved><p class="uf-savedmsg" role="status">Loading your saved lakes…</p><ul class="uf-savedl"></ul></div>';

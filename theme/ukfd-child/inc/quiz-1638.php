@@ -102,12 +102,12 @@ function ukfd_quiz_crumbs( $last ) {
 }
 // 1.6.38 CHILD SAFETY: no general law requires adult accompaniment; guidance from the Angling Trust (parents' guide) + fishery rules.
 function ukfd_quiz_safe() {
-	return '<p class="uf-qz-safe" role="note"><b>Under 16?</b> Always fish with a responsible adult and check each venue’s own age rules before you go. <a href="https://anglingtrust.net/2025/06/12/how-to-start-fishing-a-river-fishing-beginners-guide-for-parents-and-kids-get-fishing-on-june-16th/" rel="noopener" target="_blank">Angling Trust advice for parents</a></p>';
+	return '<p class="uf-qz-safe" role="note"><b>Under 18?</b> Always fish with a responsible adult you know, and check each venue’s own age rules before you go. <a href="https://anglingtrust.net/2025/06/12/how-to-start-fishing-a-river-fishing-beginners-guide-for-parents-and-kids-get-fishing-on-june-16th/" rel="noopener" target="_blank">Angling Trust advice for parents</a></p>';
 }
 function ukfd_quiz_join( $h, $p, $here ) {
 	if ( ! function_exists( 'ukfd_acct_url' ) ) { return ''; }
 	$b = rawurlencode( $here );
-	return '<div class="uf-qz-join"><p class="uf-qz-joinh">' . esc_html( $h ) . '</p><p>' . esc_html( $p ) . '</p><p class="uf-qz-btns"><a class="uf-btn green" data-qz-signup href="' . esc_url( ukfd_acct_url( 'register', array( 'redirect_to' => $b ) ) ) . '">Create free account</a><a class="uf-btn" data-qz-signup href="' . esc_url( ukfd_acct_url( 'signin', array( 'redirect_to' => $b ) ) ) . '">Sign in</a></p><p class="uf-qz-age">Accounts are for ages 13 and over. <a href="https://ico.org.uk/for-organisations/uk-gdpr-guidance-and-resources/childrens-information/children-and-the-uk-gdpr/what-are-the-rules-about-an-iss-and-consent/" rel="noopener" target="_blank">Why? (ICO)</a> The free quizzes need no account.</p></div>';
+	return '<div class="uf-qz-join"><p class="uf-qz-joinh">' . esc_html( $h ) . '</p><p>' . esc_html( $p ) . '</p><p class="uf-qz-btns"><a class="uf-btn green" data-qz-signup href="' . esc_url( ukfd_acct_url( 'register', array( 'redirect_to' => $b ) ) ) . '">Create free account</a><a class="uf-btn" data-qz-signup href="' . esc_url( ukfd_acct_url( 'signin', array( 'redirect_to' => $b ) ) ) . '">Sign in</a></p><p class="uf-qz-age">Accounts are for adults (18+). The free quizzes need no account.</p></div>';
 }
 function ukfd_quiz_render_hub() {
 	$in = is_user_logged_in(); $best = $in ? ukfd_quiz_best( get_current_user_id() ) : array();

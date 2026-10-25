@@ -170,6 +170,7 @@
 		pop.innerHTML = '<button type="button" class="uf-svpop-x" aria-label="Close">×</button><p class="uf-svpop-h" id="uf-svpop-h">Create a free account to save lakes</p>'
 			+ '<p class="uf-svpop-t">Your saved lakes stay on your account, on your phone and computer.</p>'
 			+ '<p class="uf-svpop-b"><a class="uf-btn green" href="' + esc( SV.reg + ( SV.reg.indexOf( '?' ) > -1 ? '&' : '?' ) + 'redirect_to=' + back ) + '">Create free account</a><a class="uf-btn" href="' + esc( SV.in + j + 'redirect_to=' + back ) + '">Sign in</a></p>'
+			+ '<p class="uf-svpop-age">Accounts are for adults (18+).</p>'
 			+ '<button type="button" class="uf-svpop-l" data-uf-save="' + id + '" data-uf-local data-name="' + esc( nm ) + '">Or save on this device only</button>';
 		D.body.appendChild( pop ); popB = b;
 		if ( window.innerWidth > 760 ) { /* computers: under the button; phones: a sheet at the bottom of the screen (CSS) */
