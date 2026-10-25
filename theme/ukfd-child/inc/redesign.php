@@ -169,6 +169,7 @@ function ukfd_render_home_landing() {
 			<a class="ec-cta" href="<?php echo esc_url( ukfd_venues_url() ); ?>"><?php echo ukfd_icon( 'search' ); ?><?php echo esc_html( ukfd_home_text( 'cta1' ) ); ?><span class="ec-cn"><?php echo esc_html( number_format_i18n( $tot ) ); ?></span></a>
 			<?php /* 1.6.7 (Dan): Lodges & cabins hero button removed; Find a venue runs the full width of the text. Lodges stay in the tiles below. */ ?>
 		</div>
+		<p class="uf-l35home"><a class="uf-btn-gold" href="<?php echo esc_url( ukfd_places_url() ); ?>"><?php echo ukfd_icon( 'search' ); // phpcs:ignore ?>Search all venues with filters</a></p><?php // 1.6.35 LINKS (Damon): the full /places/ list with every filter ?>
 	</div>
 </section>
 <?php echo ukfd_render_stay_tiles(); // phpcs:ignore -- 1.5.90 Where to stay row ?>

@@ -169,7 +169,7 @@ function ukfd_render_footer() {
 	<div class="uf-wrap uf-fin">
 		<a class="uf-brand uf-fb" href="<?php echo esc_url( home_url( '/' ) ); ?>"><img class="ec-logo" src="<?php echo ukfd_img( 'ec-logo-h94.webp' ); ?>" srcset="<?php echo ukfd_img( 'ec-logo-h47.webp' ); ?> 240w, <?php echo ukfd_img( 'ec-logo-h94.webp' ); ?> 481w" sizes="(max-width: 640px) 163px, 235px" width="240" height="47" alt="<?php echo esc_attr( ukfd_home_text( 'logo_alt' ) ); // 1.6.7 DAN-ALT ?>" loading="lazy"></a>
 		<div class="uf-fcols">
-			<nav class="uf-fcol" aria-labelledby="uf-fh1"><p class="uf-fh" id="uf-fh1">Find fishing</p><a href="<?php echo esc_url( ukfd_venues_url() ); ?>">Find a venue</a><a href="<?php echo esc_url( $lodge ); ?>">Lodges, cabins &amp; B&amp;B</a><a href="<?php echo esc_url( ukfd_places_url( array( 'camp' => 'yes' ) ) ); ?>">Camping &amp; caravans</a><a href="<?php echo esc_url( home_url( '/guides/' ) ); ?>">Guides</a><?php echo ukfd_footer_link( 'Rod licence', 'rod-licence' ); ?></nav>
+			<nav class="uf-fcol" aria-labelledby="uf-fh1"><p class="uf-fh" id="uf-fh1">Find fishing</p><a href="<?php echo esc_url( ukfd_venues_url() ); ?>">Find a venue</a><a href="<?php echo esc_url( $lodge ); ?>">Lodges, cabins &amp; B&amp;B</a><a href="<?php echo esc_url( ukfd_home_stay_links()['camp'][0] ); // 1.6.35 LINKS: the camping guide, like the stay card ?>">Camping &amp; caravans</a><a href="<?php echo esc_url( home_url( '/guides/' ) ); ?>">Guides</a><?php echo ukfd_footer_link( 'Rod licence', 'rod-licence' ); ?></nav>
 			<nav class="uf-fcol" aria-labelledby="uf-fh2"><p class="uf-fh" id="uf-fh2">Browse by nation</p><?php foreach ( $nat as $slug => $name ) { printf( '<a href="%s">%s</a>', esc_url( home_url( '/location/' . $slug . '/' ) ), esc_html( $name ) ); } ?></nav>
 			<nav class="uf-fcol" aria-labelledby="uf-fh3"><p class="uf-fh" id="uf-fh3">Help &amp; info</p><?php echo ukfd_footer_extra( 'About', 'about' ); ?><a href="<?php echo esc_url( $L['add'] ); ?>">Add a venue</a><a href="<?php echo esc_url( home_url( '/report-a-change/' ) ); ?>">Report a change</a><?php echo ukfd_footer_link( 'Contact', 'contact' ); ?></nav>
 			<nav class="uf-fcol" aria-labelledby="uf-fh4"><p class="uf-fh" id="uf-fh4">Legal</p><?php echo $terms . ukfd_footer_extra( 'Privacy', 'privacy-policy' ) . ukfd_footer_link( 'Disclaimer', 'disclaimer' ); ?><a href="<?php echo esc_url( ukfd_page_url_if_live( 'privacy-policy' ) ?: '#ukfd-cc' ); ?>" data-ukfd-cc-open aria-controls="ukfd-cc" hidden>Cookie settings</a></nav><?php /* 1.5.33: shown and wired by the consent banner (mu-plugins/ukfd-iawp-privacy.php); 1.6.13 CONSENT-V2: reopens the one banner (visitor stats + Google Analytics) to change or withdraw consent */ ?>
@@ -298,6 +298,15 @@ function ukfd_stay_tiles() {
 	$tk  = ukfd_ticket_tile_counts();
 	$t[] = array( 'dayt', 'ticket', 'Commercial / Day-Ticket Waters', 'Day tickets sold to the public', $tk['day'], ukfd_places_url( array( 'ticket' => 'day', 'species' => 'carp' ) ) );
 	$t[] = array( 'clubw', 'club', 'Club / Syndicate Waters', 'Members-only club and syndicate waters', $tk['members'], ukfd_places_url( array( 'ticket' => 'members', 'species' => 'carp' ) ) );
+	// 1.6.35 GUIDES (Damon): night, day-ticket and club tiles open the new UK guides when published (count = the guide's list).
+	$G35 = function_exists( 'ukfd_guides' ) ? ukfd_guides() : array();
+	foreach ( $t as $i => $x ) {
+		$gs = array( 'night' => 'carp-night-fishing', 'dayt' => 'day-ticket-carp-waters', 'clubw' => 'club-carp-waters' )[ $x[0] ] ?? '';
+		if ( '' !== $gs && isset( $G35[ $gs ] ) ) {
+			$t[ $i ][4] = count( $G35[ $gs ]['ids'] );
+			$t[ $i ][5] = ukfd_guides_url( $gs );
+		}
+	}
 	return array_values( array_filter( $t, function ( $x ) { return null === $x[4] || (int) $x[4] > 0; } ) );
 }
 /** Live counts for the ticket tiles: exactly the venue filter's SQL (ukfd_filter_sql), cached 12 hours. */

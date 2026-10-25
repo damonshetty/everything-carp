@@ -1743,3 +1743,9 @@ body.uf-hascbar .uf-foot{padding-bottom:90px}
 .uf-key .knb{background:#fff;border-color:#2f7a4a}
 /* 1.6.26: phones: the distance badge goes under the venue name instead of squeezing it */
 @media (max-width:760px){.uf-top{flex-wrap:wrap;gap:4px 10px}.uf-top h2{flex:1 1 100%;min-width:0}.uf-dist{margin-top:0}}
+
+/* 1.6.35 LINKS + GUIDES */
+.uf-l35btn,.uf-l35home{margin:12px 0}.uf-l35home{text-align:center}.uf-l35btn .uf-btn-gold,.uf-l35home .uf-btn-gold{display:inline-flex;align-items:center;gap:8px}.uf-l35btn svg,.uf-l35home svg{width:18px;height:18px}
+.uf-gtips{margin:14px 0;padding:12px 16px;border:1px solid #e3e0d6;border-radius:10px;background:#fbfaf6}.uf-gtips h2{margin:0 0 6px;font-size:1.1rem}.uf-gtips ul{margin:0;padding-left:20px}.uf-gtips li{margin:4px 0}
+.uf-gcnav{margin:12px 0}.uf-gcnav h2{font-size:1.05rem;margin:0 0 6px}.uf-gcnav ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px}.uf-gcnav a{display:inline-block;padding:4px 10px;border:1px solid #cfc9b8;border-radius:16px;text-decoration:none}.uf-gcnav span{color:#666;font-size:.85em}
+.uf-gch{margin:18px 0 8px;font-size:1.1rem;scroll-margin-top:80px}

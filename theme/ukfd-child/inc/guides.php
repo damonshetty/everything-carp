@@ -89,6 +89,58 @@ function ukfd_guide_defs() {
 			'sort'  => 'day',
 		);
 	}
+	// 1.6.35 GUIDES (Damon): three UK-wide guides, venues grouped by county. Intro and tips are general angling advice only.
+	$d['carp-night-fishing'] = array(
+		'group'    => 'feature',
+		'title'    => 'Carp night fishing in the UK by county',
+		'stitles'  => array( 'Carp night fishing' ),
+		'f'        => array( 'night' => 'yes', 'species' => 'carp' ),
+		'sort'     => 'night',
+		'bycounty' => 1,
+		'what'     => 'carp waters across the UK where the venue says night fishing is allowed, grouped by county',
+		'tips'     => array(
+			'Book ahead: many waters limit how many anglers can stay overnight, and some only allow nights at weekends or by arrangement.',
+			'Check the venue\'s own rules on arrival and leaving times, minimum session length, bivvies, bait boats and fires before you go.',
+			'Set up while it is still light so you know your swim, margins and any snags before dark.',
+			'Take a head torch with a red-light setting, warm layers and a waterproof, even in summer. Nights by the water get cold.',
+			'Use an unhooking mat, a large landing net and fish care kit. Keep carp in the water or on the mat, never on the bank.',
+			'Keep noise and lights down after dark. Other anglers may be sleeping and bright lights spook fish in the margins.',
+			'Tell someone where you are fishing and when you expect to be back, and keep your phone charged.',
+		),
+	);
+	$d['day-ticket-carp-waters'] = array(
+		'group'    => 'feature',
+		'title'    => 'Day ticket carp waters in the UK by county',
+		'stitles'  => array( 'Day ticket carp waters' ),
+		'f'        => array( 'ticket' => 'day', 'species' => 'carp' ),
+		'sort'     => 'day',
+		'bycounty' => 1,
+		'what'     => 'carp waters across the UK that sell day tickets to the public, grouped by county',
+		'tips'     => array(
+			'Check how tickets are sold: some waters take payment on the bank, others need you to book or pay online before you arrive.',
+			'You need a valid rod licence for England and Wales (from the Environment Agency or Natural Resources Wales) as well as the day ticket.',
+			'Read the venue\'s rules first: many set limits on rods, hook sizes, bait, nets and keepnets.',
+			'Arrive early on busy days. The best swims on popular day ticket waters often go first thing.',
+			'Bring an unhooking mat and a suitably sized landing net. Many fisheries insist on them.',
+			'Take all your litter home, and leave the swim tidier than you found it.',
+		),
+	);
+	$d['club-carp-waters'] = array(
+		'group'    => 'feature',
+		'title'    => 'Club and syndicate carp waters in the UK',
+		'stitles'  => array( 'Club and syndicate carp waters' ),
+		'f'        => array( 'ticket' => 'members', 'species' => 'carp' ),
+		'sort'     => 'az',
+		'bycounty' => 1,
+		'what'     => 'members-only club and syndicate carp waters across the UK, grouped by county',
+		'tips'     => array(
+			'Membership usually runs for a season. Check when each club opens applications, as some have waiting lists.',
+			'Syndicates often limit numbers and may ask for references, an interview or a work party commitment.',
+			'Ask what the membership covers: some clubs give access to several waters, others to one lake only.',
+			'You still need a valid rod licence for England and Wales on top of any club membership.',
+			'Learn the club rules before your first visit, including guest rules, night fishing, bait and fish care.',
+		),
+	);
 	foreach ( ukfd_guide_cities() as $cs => $c ) {
 		$d[ 'closest-day-ticket-carp-fishing-' . $cs ] = array(
 			'group' => 'city',
@@ -402,6 +454,9 @@ function ukfd_guide_order_text( $g ) {
 /** Intro sentence: counts and facts only. */
 function ukfd_guide_intro( $g ) {
 	$n = count( $g['ids'] );
+	if ( ! empty( $g['bycounty'] ) ) { // 1.6.35
+		return sprintf( 'We list %s %s.', number_format_i18n( $n ), $g['what'] ) . ' Always check the venue\'s own rules and prices before you go.';
+	}
 	$a = ukfd_guide_area_phrase( $g );
 	switch ( $g['group'] ) {
 		case 'county-day':
@@ -452,6 +507,9 @@ function ukfd_guide_intro( $g ) {
 
 /** The same search on /places/ (filters), so anglers can widen it; null when no single filter URL matches. */
 function ukfd_guide_search_url( $g ) {
+	if ( 'roof' === ( $g['extra'] ?? '' ) && empty( $g['counties'] ) ) { // 1.6.35 LINKS: ?roof=yes = the guide's lodges / cabins / cottages rule
+		return ukfd_places_url( array( 'species' => 'carp', 'roof' => 'yes' ) );
+	}
 	if ( ! empty( $g['counties'] ) || ! empty( $g['extra'] ) ) {
 		return null;
 	}
@@ -653,12 +711,33 @@ function ukfd_render_guide( $slug ) {
 	}
 	$geo = ! empty( $g['geo'] );
 	$ctx = array( 'f' => array_intersect_key( $g['f'], array_flip( array( 'fac', 'acc' ) ) ), 'stay_types' => isset( $g['f']['stay'] ) || 'roof' === ( $g['extra'] ?? '' ), 'loc' => $geo, 'lat' => $geo ? $g['geo'][0] : null, 'lon' => $geo ? $g['geo'][1] : null, 'dist' => $geo ? $g['geo'][2] : 0 );
+	// 1.6.35 GUIDES: by-county guides keep the guide order inside each county, counties A-Z (unknown county last).
+	$bycounty = ! empty( $g['bycounty'] );
+	$cnav     = array();
+	$cur      = null;
+	if ( $bycounty ) {
+		$ids = array_values( array_filter( $ids, function ( $id ) use ( $rows ) { return isset( $rows[ $id ] ); } ) );
+		$pos = array_flip( $ids );
+		$ck  = function ( $id ) use ( $rows ) { $c = trim( (string) ( $rows[ $id ]['county'] ?? '' ) ); return '' === $c ? "\xff" : $c; };
+		usort( $ids, function ( $a, $b ) use ( $ck, $pos ) { return strnatcasecmp( $ck( $a ), $ck( $b ) ) ?: $pos[ $a ] <=> $pos[ $b ]; } );
+	}
 	$cards = '';
 	$pnum  = array();
 	$n     = 0;
 	foreach ( $ids as $id ) {
 		if ( ! isset( $rows[ $id ] ) ) {
 			continue;
+		}
+		if ( $bycounty ) {
+			$co = trim( (string) ( $rows[ $id ]['county'] ?? '' ) );
+			$co = '' === $co ? 'County not recorded' : $co;
+			if ( $co !== $cur ) {
+				$aid    = 'uf-gc-' . sanitize_title( $co );
+				$cards .= ( null === $cur ? '' : '</ol>' ) . '<h3 class="uf-gch" id="' . esc_attr( $aid ) . '">' . esc_html( $co ) . '</h3><ol class="uf-list" start="' . ( $n + 1 ) . '">';
+				$cnav[ $aid ] = array( $co, 0 );
+				$cur    = $co;
+			}
+			$cnav[ $aid ][1]++;
 		}
 		$pnum[ $id ] = ++$n;
 		$cl   = ukfd_checked_label( $id );
@@ -689,6 +768,9 @@ function ukfd_render_guide( $slug ) {
 		<?php echo ukfd_guide_crumbs( $g['title'] ); // phpcs:ignore ?>
 		<div class="uf-ttl"><span class="uf-ttl-ic" aria-hidden="true"><?php echo ukfd_icon( $geo ? 'pin' : ( 'county-night' === $g['group'] ? 'night' : 'carp' ) ); // phpcs:ignore ?></span><h1><?php echo esc_html( $g['title'] ); ?></h1></div>
 		<p class="uf-intro"><?php echo esc_html( ukfd_guide_intro( $g ) ); ?> <?php echo esc_html( ukfd_guide_order_text( $g ) ); ?></p>
+		<?php if ( $surl ) : // 1.6.35 LINKS (Damon): clear filter button on every guide with a matching /places/ search ?><p class="uf-l35btn"><a class="uf-btn-gold" href="<?php echo esc_url( $surl ); ?>"><?php echo ukfd_icon( 'search' ); // phpcs:ignore ?>Filter these venues</a></p><?php endif; ?>
+		<?php if ( ! empty( $g['tips'] ) ) : ?><section class="uf-gtips" aria-labelledby="uf-gtips-h"><h2 id="uf-gtips-h">Tips</h2><ul><?php foreach ( $g['tips'] as $tip ) { echo '<li>' . esc_html( $tip ) . '</li>'; } ?></ul></section><?php endif; ?>
+		<?php if ( $cnav ) : ?><nav class="uf-gcnav" aria-label="Jump to a county"><h2>Counties</h2><ul><?php foreach ( $cnav as $aid => $c ) { echo '<li><a href="#' . esc_attr( $aid ) . '">' . esc_html( $c[0] ) . '</a> <span>' . (int) $c[1] . '</span></li>'; } ?></ul></nav><?php endif; ?>
 		<details class="uf-ghow">
 			<summary>How this list is made</summary>
 			<p>Built automatically from the facts on our venue pages, which come from each venue’s own official source. A venue is listed when all of these are true:</p>
@@ -725,7 +807,9 @@ function ukfd_render_guide( $slug ) {
 		</aside>
 		<div id="uf-guide-list" class="uf-loc-list" tabindex="-1">
 			<h2>Venues (<?php echo esc_html( number_format_i18n( count( $ids ) ) ); ?>)</h2>
+			<?php if ( $bycounty ) : ?><?php echo $cards . ( $cards ? '</ol>' : '' ); // phpcs:ignore ?><?php else : ?>
 			<ol class="uf-list" aria-labelledby="uf-guide-count"><?php echo $cards; // phpcs:ignore ?></ol>
+			<?php endif; ?>
 		</div>
 		<?php if ( $related ) : ?>
 		<nav class="uf-grel" aria-label="Related guides"><h2>Related guides</h2><ul><?php echo $related; // phpcs:ignore ?></ul><p><a href="<?php echo esc_url( ukfd_guides_url() ); ?>">All guides</a></p></nav>
