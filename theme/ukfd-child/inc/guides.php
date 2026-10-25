@@ -855,6 +855,7 @@ function ukfd_render_guide( $slug ) {
 			<?php endif; ?>
 		</div>
 		<?php if ( $related ) : ?>
+		<?php echo function_exists( 'ukfd_sv_nl_box' ) ? ukfd_sv_nl_box( 'guide', 'Get new guides and venues by email' ) : ''; // phpcs:ignore -- 1.6.37 ?>
 		<nav class="uf-grel" aria-label="Related guides"><h2>Related guides</h2><ul><?php echo $related; // phpcs:ignore ?></ul><p><a href="<?php echo esc_url( ukfd_guides_url() ); ?>">All guides</a></p></nav>
 		<?php endif; ?>
 	</div>

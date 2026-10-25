@@ -132,11 +132,20 @@ add_filter( 'body_class', function ( $cl ) {
 } );
 
 function ukfd_render_saved() {
-	$h  = '<p class="uf-lead">Venues you save with the heart button. They are kept only in this browser on this device: no account, nothing sent to us.</p>';
+	// 1.6.37 SAVE: signed in = kept on the account (GeoDirectory favourites); signed out = this device, with a free-account prompt (/saved/ is never cached)
+	if ( is_user_logged_in() ) {
+		$h = '<p class="uf-lead">Lakes you save with the heart button. They are kept on your account, so you see them on any phone or computer you sign in on.</p>';
+	} else {
+		$h = '<p class="uf-lead">Lakes you save with the heart button. Without an account they are kept only in this browser on this device.</p>';
+		if ( function_exists( 'ukfd_acct_url' ) ) {
+			$back = rawurlencode( home_url( '/saved/' ) );
+			$h   .= '<div class="uf-svcta"><p><b>Create a free account to save lakes and get updates</b> on your phone and computer.</p><p class="uf-abtns"><a class="uf-btn green" href="' . esc_url( ukfd_acct_url( 'register', array( 'redirect_to' => $back ) ) ) . '">Create free account</a><a class="uf-btn" href="' . esc_url( ukfd_acct_url( 'signin', array( 'redirect_to' => $back ) ) ) . '">Sign in</a></p></div>';
+		}
+	}
 	$h .= '<div class="uf-saved" data-uf-saved><p class="uf-savedmsg" role="status">Loading your saved venues…</p><ul class="uf-savedl"></ul></div>';
 	$h .= '<noscript><p class="uf-note-box">Saved venues need JavaScript, because the list is kept in your browser.</p></noscript>';
 	$h .= '<p class="uf-aalt"><a href="' . esc_url( ukfd_places_url() ) . '">Find venues</a></p>';
-	return ukfd_tool_shell( 'My saved venues', $h, 'heart', 'is-saved' );
+	return ukfd_tool_shell( 'My saved lakes', $h, 'heart', 'is-saved' );
 }
 function ukfd_tool_shell( $title, $inner, $icon, $cls ) {
 	return '<div class="uf uf-tool ' . esc_attr( $cls ) . '"><div class="uf-wrap"><div class="uf-ttl"><span class="uf-ttl-ic" aria-hidden="true">' . ukfd_tool_icon( $icon ) . '</span><h1>' . esc_html( $title ) . '</h1></div>' . $inner . '</div></div>';

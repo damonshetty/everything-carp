@@ -151,6 +151,37 @@
 		a.href = cmpUrl( c ); a.textContent = 'Compare (' + c.length + ')';
 		b.querySelector( '.uf-cbar-h' ).textContent = c.length < MAXC ? 'Tick up to ' + MAXC : 'Up to ' + MAXC + ' chosen';
 	}
+	/* 1.6.37 SAVE: account saves (GeoDirectory favourites) for signed-in visitors; pages stay cacheable */
+	var SV = window.UKFDSV || {}, AC = { in: false };
+	function svAjax( d ) {
+		var f = new FormData(); Object.keys( d ).forEach( function ( k ) { f.append( k, d[ k ] ); } );
+		return fetch( SV.ajax, { method: 'POST', body: f, credentials: 'same-origin' } ).then( function ( r ) { return r.json(); } );
+	}
+	function svPost( ids, on ) {
+		return svAjax( { action: 'ukfd_sv_set', n: AC.n, ids: ids.join( ',' ), on: on ? 1 : '' } ).then( function ( x ) { if ( x && x.ids ) { svUse( x.ids ); } } ).catch( function () { toast( 'That didn’t save to your account. Please try again.' ); } );
+	}
+	function svUse( ids ) { var l = get( KS ).filter( function ( x ) { return ids.indexOf( x ) > -1; } ); ids.forEach( function ( x ) { if ( l.indexOf( x ) < 0 ) { l.push( x ); } } ); put( KS, l ); sync(); }
+	var pop, popB;
+	function svClose() { if ( pop ) { pop.remove(); pop = null; } }
+	function svPrompt( b, id, nm ) {
+		svClose();
+		var back = encodeURIComponent( location.href.split( '#' )[ 0 ] ), j = SV.in.indexOf( '?' ) > -1 ? '&' : '?';
+		pop = D.createElement( 'div' ); pop.className = 'uf-svpop'; pop.setAttribute( 'role', 'dialog' ); pop.setAttribute( 'aria-labelledby', 'uf-svpop-h' );
+		pop.innerHTML = '<button type="button" class="uf-svpop-x" aria-label="Close">×</button><p class="uf-svpop-h" id="uf-svpop-h">Create a free account to save lakes and get updates</p>'
+			+ '<p class="uf-svpop-t">Your saved lakes stay on your account, on your phone and computer.</p>'
+			+ '<p class="uf-svpop-b"><a class="uf-btn green" href="' + esc( SV.reg + ( SV.reg.indexOf( '?' ) > -1 ? '&' : '?' ) + 'redirect_to=' + back ) + '">Create free account</a><a class="uf-btn" href="' + esc( SV.in + j + 'redirect_to=' + back ) + '">Sign in</a></p>'
+			+ '<button type="button" class="uf-svpop-l" data-uf-save="' + id + '" data-uf-local data-name="' + esc( nm ) + '">Or save on this device only</button>';
+		D.body.appendChild( pop ); popB = b;
+		if ( window.innerWidth > 760 ) { /* computers: under the button; phones: a sheet at the bottom of the screen (CSS) */
+			var r = b.getBoundingClientRect(), w = pop.offsetWidth;
+			pop.style.top = ( r.bottom + window.scrollY + 8 ) + 'px';
+			pop.style.left = Math.max( 16, Math.min( r.left + window.scrollX, D.documentElement.clientWidth - w - 16 ) ) + 'px';
+		}
+		pop.querySelector( '.uf-svpop-x' ).addEventListener( 'click', function () { svClose(); b.focus(); } );
+		pop.querySelector( 'a' ).focus( { preventScroll: true } );
+	}
+	D.addEventListener( 'keydown', function ( e ) { if ( e.key === 'Escape' && pop ) { svClose(); if ( popB ) { popB.focus(); } } } );
+	D.addEventListener( 'click', function ( e ) { if ( pop && ! pop.contains( e.target ) && ! ( e.target.closest && e.target.closest( '[data-uf-save]' ) ) ) { svClose(); } } );
 	function sync() {
 		var s = get( KS ), c = get( KC );
 		D.querySelectorAll( '[data-uf-save]' ).forEach( function ( b ) {
@@ -174,7 +205,11 @@
 		var id, a, i, nm = t.getAttribute( 'data-name' ) || 'Venue';
 		if ( t.hasAttribute( 'data-uf-save' ) ) {
 			id = +t.getAttribute( 'data-uf-save' ); a = get( KS ); i = a.indexOf( id );
-			if ( i > -1 ) { a.splice( i, 1 ); toast( 'Removed from your saved venues' ); } else { a.unshift( id ); toast( 'Saved. Find it under the heart at the top.' ); }
+			/* 1.6.37 SAVE: signed out, a new save opens the "free account" prompt (device-only save is still offered) */
+			if ( i < 0 && ! AC.in && SV.reg && ! t.hasAttribute( 'data-uf-local' ) ) { svPrompt( t, id, nm ); return; }
+			svClose();
+			if ( AC.in ) { svPost( [ id ], i < 0 ); }
+			if ( i > -1 ) { a.splice( i, 1 ); toast( 'Removed from your saved lakes' ); } else { a.unshift( id ); toast( AC.in ? 'Saved to your account. Find it under the heart at the top.' : 'Saved on this device. Find it under the heart at the top.' ); }
 			put( KS, a.slice( 0, 500 ) ); sync();
 			if ( D.querySelector( '[data-uf-saved]' ) && i > -1 ) { var li = t.closest( 'li' ); if ( li ) { var nx = li.nextElementSibling || li.previousElementSibling; li.remove(); var f = nx && nx.querySelector( '[data-uf-save]' ); ( f || D.querySelector( 'h1' ) ).focus && ( f || D.querySelector( 'h1' ) ).focus(); } savedEmpty(); }
 		} else if ( t.hasAttribute( 'data-uf-cmp' ) ) {
@@ -204,7 +239,8 @@
 		if ( ! sv || sv.querySelector( 'li' ) ) { return; }
 		sv.querySelector( '.uf-savedmsg' ).innerHTML = ok !== false ? 'You haven’t saved any venues yet. Tap <b>Save</b> (the heart) on a venue page or in search results and it will appear here.' : 'Your browser is blocking site storage (private browsing can do this), so venues can’t be saved here.';
 	}
-	if ( sv ) {
+	function renderSaved() {
+		if ( ! sv ) { return; }
 		var ids = get( KS ), msg = sv.querySelector( '.uf-savedmsg' );
 		if ( ! ids.length ) { savedEmpty(); }
 		else {
@@ -221,11 +257,20 @@
 				} );
 				if ( keep.length !== ids.length ) { put( KS, keep ); } /* venues no longer listed drop out */
 				sv.querySelector( '.uf-savedl' ).innerHTML = h;
-				msg.textContent = keep.length ? keep.length + ' saved venue' + ( keep.length === 1 ? '' : 's' ) + ', newest first.' : '';
+				msg.textContent = keep.length ? keep.length + ' saved lake' + ( keep.length === 1 ? '' : 's' ) + ', newest first.' : '';
 				sync(); savedEmpty();
 			} ).catch( function () { msg.textContent = 'Your saved venues could not load. Please refresh the page.'; } );
 		}
 	}
+	/* 1.6.37: signed in (WordPress's own body class; such pages are never cached) - load the account list, add any device-only saves to it */
+	if ( SV.ajax && D.body.classList.contains( 'logged-in' ) ) {
+		svAjax( { action: 'ukfd_sv_state' } ).then( function ( x ) {
+			if ( ! x || ! x.in ) { renderSaved(); return; }
+			AC = x; var add = get( KS ).filter( function ( v ) { return x.ids.indexOf( v ) < 0; } );
+			svUse( x.ids );
+			( add.length ? svPost( add, true ) : Promise.resolve() ).then( renderSaved );
+		} ).catch( renderSaved );
+	} else { renderSaved(); }
 	var hb = D.querySelector( '.uf-svd svg' ), heart = hb ? hb.outerHTML : '', cb = D.querySelector( '.uf-cmp svg' ), cmpi = cb ? cb.outerHTML : '';
 	if ( ! cmpi && sv ) { cmpi = '<svg aria-hidden="true" focusable="false" class="fi" viewBox="0 0 48 48" fill="none" stroke="#3a2a12" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"><rect class="cf" x="5" y="9" width="16" height="30" rx="4" fill="#fff"/><rect class="cf" x="27" y="9" width="16" height="30" rx="4" fill="#fff"/><path class="ck" d="M9 24 l4 4 l6 -8" stroke-width="3"/><path d="M31 18 H39 M31 24 H39 M31 30 H36"/></svg>'; }
 

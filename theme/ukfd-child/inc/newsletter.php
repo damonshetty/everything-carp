@@ -92,7 +92,7 @@ add_action( 'admin_notices', function () {
 /* ---------------- Front end ---------------- */
 /** 1.5.82: the public sign-up boxes show only when switched on (Settings > Newsletter, off by default) AND SMTP is ready. */
 function ukfd_nl_public() {
-	return (bool) get_option( 'ukfd_nl_enabled', false ) && ukfd_smtp_ready();
+	return (bool) apply_filters( 'ukfd_nl_public', (bool) get_option( 'ukfd_nl_enabled', false ) && ukfd_smtp_ready() ); // 1.6.37: filter for the local mockup only
 }
 function ukfd_nl_form( $where = 'home' ) {
 	$msgs = array(
@@ -160,7 +160,7 @@ add_action( 'admin_post_nopriv_ukfd_nl_subscribe', 'ukfd_nl_subscribe' );
 add_action( 'admin_post_ukfd_nl_subscribe', 'ukfd_nl_subscribe' );
 function ukfd_nl_subscribe() {
 	global $wpdb;
-	$where = 'footer' === ( $_POST['uf_nlw'] ?? '' ) ? 'footer' : 'home';
+	$where = in_array( ( $_POST['uf_nlw'] ?? '' ), array( 'footer', 'venue', 'guide' ), true ) ? $_POST['uf_nlw'] : 'home'; // 1.6.37: venue + guide boxes
 	// Honeypot or filled in faster than a person could: pretend it worked, store nothing.
 	$t = (int) ( $_POST['uf_nlt'] ?? 0 );
 	if ( '' !== trim( (string) ( $_POST['uf_website'] ?? '' ) ) || ( $t && time() - $t < 3 ) ) {

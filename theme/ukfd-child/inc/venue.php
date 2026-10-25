@@ -1761,6 +1761,7 @@ function ukfd_render_venue() {
 			<?php elseif ( '' !== ( $arl = ukfd_venue_area_links( $r ) ) ) : // 1.6.31 INDEX: town + county links on every venue page, also with no nearby list ?>
 			<section class="uf-sec uf-nearby uf-arealinks-only" aria-label="More fishing in this area"><?php echo $arl; // phpcs:ignore ?></section>
 			<?php endif; ?>
+			<?php echo function_exists( 'ukfd_sv_nl_box' ) ? ukfd_sv_nl_box( 'venue' ) : ''; // phpcs:ignore -- 1.6.37 newsletter under Nearby ?>
 			<?php if ( function_exists( 'ukfd_b34_similar' ) ) { echo ukfd_b34_similar( $r, $near ) . ( $rev ? '<div class="uf-b34rev">' . $rev . '</div>' : '' ); } // phpcs:ignore -- 1.6.34 BOUNCE ?>
 		</div>
 		<?php echo $mbar; // phpcs:ignore ?>
