@@ -24,11 +24,11 @@ function ukfd_sidx_sig() {
 	}
 	global $wpdb;
 	$J   = ukfd_join();
-	$row = $wpdb->get_row( "SELECT COUNT(*) AS n, BIT_XOR(CRC32(CONCAT_WS('|', p.ID, p.post_title, p.post_name, d.city, d.county, d.zip, d.venue_type, d.lake_names, d.region))) AS x FROM $J", ARRAY_A );
+	$row = $wpdb->get_row( "SELECT COUNT(*) AS n, BIT_XOR(CRC32(CONCAT_WS('|', p.ID, p.post_title, p.post_name, d.city, d.county, d.zip, d.venue_type, d.lake_names, d.region, d.river_name, d.water_type))) AS x FROM $J", ARRAY_A );
 	// 1.5.47: the club index (club hubs, inc/club-search.php) rides in the same file, so its checksum is part of the version.
 	$ch  = function_exists( 'ukfd_club_search_index' ) ? ukfd_club_search_index()['h'] : '';
 	$gz  = UKFD_DIR . '/inc/data/uk-places-nations.php'; // 1.5.55: the places gazetteer rides in the index too
-	$sig = substr( md5( ( $row['n'] ?? 0 ) . ':' . ( $row['x'] ?? 0 ) . ':9:' . ( ukfd_sidx_trout_hidden() ? 't' : '' ) . ':' . $ch . ':' . ( is_file( $gz ) ? filemtime( $gz ) : 0 ) . ':' . get_option( 'ukfd_vl_gen', 0 ) . ':' . get_option( 'ukfd_nb_gen', 0 ) . ':' . get_option( 'ukfd_nb_cgen', 0 ) ), 0, 10 ); // 1.5.48: ':4:' = index with lakes, areas and search synonyms; 1.5.55 ':6:' = 1.5.59 NI short county aliases (Down, Antrim); 1.6.26 ':7:' = town nearby counts (+ cache generations: filter / river settings)
+	$sig = substr( md5( ( $row['n'] ?? 0 ) . ':' . ( $row['x'] ?? 0 ) . ':10:' . ( ukfd_sidx_trout_hidden() ? 't' : '' ) . ':' . $ch . ':' . ( is_file( $gz ) ? filemtime( $gz ) : 0 ) . ':' . get_option( 'ukfd_vl_gen', 0 ) . ':' . get_option( 'ukfd_nb_gen', 0 ) . ':' . get_option( 'ukfd_nb_cgen', 0 ) ), 0, 10 ); // 1.5.48: ':4:' = index with lakes, areas and search synonyms; 1.5.55 ':6:' = 1.5.59 NI short county aliases (Down, Antrim); 1.6.26 ':7:' = town nearby counts (+ cache generations: filter / river settings)
 	set_transient( 'ukfd_sidx_sig', $sig, MINUTE_IN_SECONDS );
 	return $sig;
 }
@@ -113,14 +113,15 @@ function ukfd_search_index() {
 	}
 	global $wpdb;
 	$J     = ukfd_join();
-	$rows  = $wpdb->get_results( "SELECT p.ID, p.post_title, p.post_name, d.city, d.county, d.zip, d.venue_type, d.lake_names FROM $J ORDER BY p.post_title ASC, p.ID ASC", ARRAY_A );
+	$rows  = $wpdb->get_results( "SELECT p.ID, p.post_title, p.post_name, d.city, d.county, d.zip, d.venue_type, d.lake_names, d.river_name, d.water_type FROM $J ORDER BY p.post_title ASC, p.ID ASC", ARRAY_A );
 	if ( ukfd_sidx_trout_hidden() ) { // 1.6.28 TROUT-SIDX
 		$rows = array_values( array_filter( $rows, function ( $x ) { return ! in_array( (int) $x['ID'], ukfd_trout_only_ids(), true ); } ) );
 	}
-	$types = array( 'commercial_fishery' => 'Commercial fishery', 'club_water' => 'Club water', 'council_water' => 'Council water', 'canal_crt' => 'Canal & River Trust', 'river_stretch' => 'River stretch', 'trout_fishery' => 'Trout fishery', 'public_water' => 'Public angling water' );
+	$types = array( 'commercial_fishery' => 'Commercial fishery', 'club_water' => 'Club water', 'council_water' => 'Council water', 'canal_crt' => 'Canal & River Trust', 'river_stretch' => 'River', 'trout_fishery' => 'Trout fishery', 'public_water' => 'Public angling water' );
 	$c     = array();
 	$t     = array();
 	$r     = array();
+	$rv    = array(); // 1.6.40 RIVERS: river names (row[7] = index into idx.rv), so "Trent" finds the Trent stretches
 	foreach ( $rows as $row ) {
 		$county = trim( (string) $row['county'] );
 		$type   = $types[ $row['venue_type'] ] ?? '';
@@ -139,9 +140,16 @@ function ukfd_search_index() {
 			'' !== $type ? $t[ $type ] : -1,
 			rawurldecode( (string) $row['post_name'] ),
 		);
+		$rn = trim( html_entity_decode( preg_replace( '/\s*\([^)]*\)/', '', (string) ( $row['river_name'] ?? '' ) ), ENT_QUOTES, 'UTF-8' ) );
+		if ( '' !== $rn && ( 'river' === ( $row['water_type'] ?? '' ) || 'river_stretch' === $row['venue_type'] ) ) {
+			if ( ! isset( $rv[ $rn ] ) ) {
+				$rv[ $rn ] = count( $rv );
+			}
+			$r[ count( $r ) - 1 ][] = $rv[ $rn ];
+		}
 	}
 	$base = trailingslashit( wp_make_link_relative( get_post_type_archive_link( 'gd_place' ) ?: home_url( '/places/' ) ) );
-	$idx  = array( 'v' => $sig, 'b' => $base, 'c' => array_keys( $c ), 't' => array_keys( $t ), 'r' => $r );
+	$idx  = array( 'v' => $sig, 'b' => $base, 'c' => array_keys( $c ), 't' => array_keys( $t ), 'r' => $r, 'rv' => array_keys( $rv ) );
 	if ( function_exists( 'ukfd_sp_lake_rows' ) ) { // 1.5.48 SEARCH-UPGRADE: lakes (l, lg) and town/county pages (a), inc/search-plus.php
 		$idx['l']  = ukfd_sp_lake_rows( $rows );
 		$idx['lg'] = ukfd_sp_lake_generic();
@@ -552,7 +560,7 @@ function ukfd_kw_tier_orderby( $orderby, $q ) {
 	//         Close spellings of a venue name first, then lake names.
 	$xt    = function_exists( 'ukfd_kw_extra' ) ? ukfd_kw_extra( $kw ) : array( 'typo' => array(), 'lake' => array() );
 	$typo  = array_map( 'intval', array_merge( array_keys( $xt['typo'] ), array_keys( $xt['syn'] ?? array() ) ) ); // + synonym venues ("game" => trout fisheries)
-	$lake  = array_map( 'intval', array_keys( $xt['lake'] ) );
+	$lake  = array_map( 'intval', array_merge( array_keys( $xt['lake'] ), array_keys( $xt['river'] ?? array() ) ) ); // 1.6.40: + river name
 	$addr  = array_map( 'intval', array_keys( $xt['addr'] ?? array() ) ); // 1.6.0 NEARBY-TOWNS: town in the address
 	$ntwn  = array_map( 'intval', array_keys( $xt['near'] ?? array() ) ); // then town in nearby_towns
 	// 1.6.0 NEARBY-TOWNS: a town search lists the exact venue name, then venues in the town (address), then venues near

@@ -814,6 +814,29 @@ function ukfd_fac_item( $icon, $cls, $label, $extra = '' ) {
 	return '<li class="uf-f ' . $cls . '">' . ukfd_icon( $icon ) . '<span><b>' . esc_html( $label ) . '</b>' . ( '' !== $extra ? '<small>' . esc_html( $extra ) . '</small>' : '' ) . '</span></li>';
 }
 
+/**
+ * 1.6.40 RIVERS: close-season notice on river venue pages (water_type river or venue type River) in England and Wales.
+ * Not on canals (no statutory close season on most canals), not in Scotland / Northern Ireland (no statutory coarse
+ * close season), and not where the venue's own close_season text says there is none (e.g. the Lee Navigation below
+ * Aqueduct Lock, EA South East byelaws). Source: GOV.UK "Freshwater rod fishing rules".
+ */
+function ukfd_river_cs_box( $r, $running ) {
+	$is_river = 'river' === ( $r['water_type'] ?? '' ) || 'river_stretch' === ( $r['venue_type'] ?? '' );
+	if ( ! $running || ! $is_river || 'trout_fishery' === ( $r['venue_type'] ?? '' ) ) {
+		return '';
+	}
+	if ( preg_match( '/\bcanal\b/i', (string) ( $r['river_name'] ?? '' ) . ' ' . (string) ( $r['post_title'] ?? '' ) ) ) {
+		return '';
+	}
+	$country = (string) ( $r['country'] ?? '' );
+	if ( '' !== $country && ! in_array( $country, array( 'England', 'Wales', 'United Kingdom' ), true ) ) {
+		return '';
+	}
+	if ( preg_match( '/\b(there is )?no (statutory )?close(d)? season\b(?! fishing)/i', (string) ( $r['close_season'] ?? '' ) ) ) {
+		return '';
+	}
+	return '<aside class="uf-box uf-csbox" role="note" aria-label="River close season"><p>' . ukfd_icon( 'river' ) . '<span><strong>Close season:</strong> Rivers in England and Wales are closed to coarse fishing from 15 March to 15 June. <a href="https://www.gov.uk/freshwater-rod-fishing-rules/when-and-where-you-can-fish" rel="noopener">Check the GOV.UK rules</a>.</span></p></aside>';
+}
 /** Key facts item: icon inside the <dt> so the <dl> only holds div > dt + dd (valid structure). */
 function ukfd_kl_item( $icon, $label, $dd_html ) {
 	return '<div class="uf-it"><dt>' . ukfd_icon( $icon ) . esc_html( $label ) . '</dt><dd>' . $dd_html . '</dd></div>';
@@ -1406,6 +1429,8 @@ function ukfd_render_venue() {
 		}
 		$abouth .= '</div><button type="button" class="uf-amore" aria-expanded="false" aria-controls="uf-abody" hidden>Read more<span class="uf-sr"> about ' . esc_html( $name ) . '</span></button></section>';
 	}
+
+	$abouth = ukfd_river_cs_box( $r, $running ) . $abouth; // 1.6.40 RIVERS: close-season notice above About
 
 	/* facilities */
 	$gaps = array();

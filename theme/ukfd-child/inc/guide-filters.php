@@ -83,6 +83,10 @@ function ukfd_gf_chips( $slug, $g, $all, $f ) {
 		array( 'card', '£10 or less day ticket', isset( $f['le10'] ), array( 'le10' => 'yes' ), array( 'le10' => isset( $f['le10'] ) ? null : 'yes' ) ),
 		array( 'tub', ukfd_acc_map()['hottub'][0] ?? 'Hot tub', $tub, array( 'acc' => array( 'hottub' ) ), array( 'acc' => $tub ? array_values( array_diff( $acc, array( 'hottub' ) ) ) : array_merge( $acc, array( 'hottub' ) ) ) ),
 	);
+	if ( isset( ukfd_water_options()['river'] ) && ! isset( $g['f']['water'] ) ) { // 1.6.40 RIVERS (hidden at 0 below)
+		$rvon = 'river' === ( $f['water'] ?? '' );
+		$it[] = array( 'river', 'River', $rvon, array( 'water' => 'river' ), array( 'water' => $rvon ? null : 'river' ) );
+	}
 	if ( isset( $g['f']['stay'] ) ) { // Accommodation guide: Lodges & cabins as a chip too
 		$it[] = array( 'cabin', ukfd_stay_group_label( 'roof' ), isset( $f['roof'] ), array( 'roof' => 'yes' ), array( 'roof' => isset( $f['roof'] ) ? null : 'yes' ) );
 		$it[] = array( 'bed', ukfd_stay_group_label( 'camp' ), isset( $f['camp'] ), array( 'camp' => 'yes' ), array( 'camp' => isset( $f['camp'] ) ? null : 'yes' ) ); // 1.6.16

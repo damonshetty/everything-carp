@@ -242,8 +242,9 @@ add_action( 'wp_head', function () {
 .uf-b39next{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
 .uf-b39next a{display:inline-flex;align-items:center;gap:6px;padding:8px 12px;border:2px solid var(--uf-line,#23361f);border-radius:999px;background:#fff;font-weight:700;font-size:.9rem;text-decoration:none;color:inherit}
 .uf-b39next svg{width:16px;height:16px}
-.uf-b39cat{margin:10px 0 14px}.uf-b39chips{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 10px}.uf-b39chips span{font-weight:700;margin-right:4px;white-space:nowrap}.uf-b39chips .uf-chip{text-decoration:none}
+.uf-b39cat{margin:18px 0 14px}.uf-b39chips{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 22px}.uf-b39chips span{font-weight:700;margin-right:4px;white-space:nowrap}.uf-b39chips .uf-chip{text-decoration:none}
 .uf-b39ch{font-size:1.05rem;margin:6px 0 8px}
+section.uf-b39cat p.uf-b39chips{margin:0 0 22px}section.uf-b39cat h2.uf-b39ch{margin:0 0 10px}/* 1.6.40: more room between the county row and its heading (a generic p/h2 reset was winning) */
 @media (min-width:700px){.uf-b39cl{grid-template-columns:repeat(4,1fr)}}
 @media (max-width:699px){.uf-b39chips{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px}.uf-b39chips .uf-chip{white-space:nowrap}.uf-b39cl{grid-template-columns:1fr 1fr}}
 </style>
