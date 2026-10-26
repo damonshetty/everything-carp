@@ -1716,8 +1716,19 @@ function ukfd_render_venue() {
 		}
 	}
 	$loch    = '';
-	$lnotes  = ukfd_clean_research( $r['location_notes'] ?? '' );
-	$findh   = '' !== $lnotes ? '<h3 class="uf-sub3">Finding the venue</h3><p class="uf-find">' . esc_html( $lnotes ) . '</p>' : '';
+	// 1.6.41 ACCESS: location_notes (long directions) is no longer printed. Show the exact address + postcode, and an
+	// optional one-line access note in our own words (inc/access-lines.php) only where it matters.
+	$fa_parts = array_filter( array_map( 'trim', array_map( 'strval', array( $r['street'] ?? '', $r['city'] ?? '', $r['county'] ?? '', ( 'England' !== ( $r['country'] ?? 'England' ) ) ? $r['country'] : '' ) ) ) );
+	$fa_zip   = trim( (string) ( $r['zip'] ?? '' ) );
+	$fa_zip   = preg_match( '/^[A-Z]{1,2}\d[A-Z\d]?\s*\d[A-Z]{2}$/i', $fa_zip ) ? strtoupper( $fa_zip ) : '';
+	$fa_lab   = in_array( (int) $id, ukfd_satnav_postcode_ids(), true ) ? 'Nearest postcode (sat-nav)' : 'Postcode';
+	$fa_acc   = ukfd_access_lines()[ (int) $id ] ?? '';
+	$fa_acch  = '';
+	if ( '' !== $fa_acc && preg_match( '/^(Access|Sat-nav|what3words|Parking):\s*(.+)$/', $fa_acc, $fam ) ) {
+		$fa_acch = '<p class="uf-access"><strong>' . esc_html( $fam[1] ) . ':</strong> ' . esc_html( $fam[2] ) . '</p>';
+	}
+	$findh = ( $fa_parts || $fa_zip ) ? '<h3 class="uf-sub3">Address</h3><p class="uf-find uf-addr2">' . esc_html( implode( ', ', $fa_parts ) ) . ( $fa_zip ? ( $fa_parts ? '<br>' : '' ) . '<strong>' . esc_html( $fa_lab ) . ': ' . esc_html( $fa_zip ) . '</strong>' : '' ) . '</p>' : '';
+	$findh .= $fa_acch;
 	if ( ! $has_geo && $findh ) {
 		$loch = '<section class="uf-box" aria-labelledby="uf-loc-h"><h2 id="uf-loc-h">' . ukfd_icon( 'pin' ) . ukfd_h( $r, 'loc' ) . '</h2>' . $findh . '</section>';
 	}
