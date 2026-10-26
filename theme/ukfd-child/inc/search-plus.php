@@ -792,7 +792,11 @@ function ukfd_kw_extra( $kw ) {
 			$r['lake'][ (int) $idx['r'][ $ri ][0] ] = $names;
 		}
 		$r['river'] = ukfd_sp_river_match( $kw, $idx ); // 1.6.40 RIVERS
-		if ( ! $r['syn'] ) { // a synonym is not a misspelling ("game" is not "gate")
+		$rfix       = ukfd_sp_river_fix( $kw );
+		if ( $r['river'] && '' !== $rfix ) { // 1.6.42 (REVIEW-1641 SHOULD-7): a close spelling of a river is the river, not "Frant Lakes"
+			$r['typo'] = array_fill_keys( array_keys( $r['river'] ), 1 );
+			$r['fix']  = $rfix;
+		} elseif ( ! $r['syn'] ) { // a synonym is not a misspelling ("game" is not "gate")
 			list( $r['typo'], $r['fix'] ) = ukfd_sp_typo_match( $kw );
 		}
 	}
@@ -811,6 +815,7 @@ function ukfd_sp_river_match( $kw, $idx ) {
 	if ( ! $q ) {
 		return array();
 	}
+	$q   = array_map( function ( $w ) { return ukfd_sp_river_fuzzy( $w ) ?: $w; }, $q ); // 1.6.42: "Trant" -> trent, "Tems" -> thames
 	$hit = array();
 	foreach ( $idx['rv'] as $i => $name ) {
 		$t = array_flip( ukfd_fz_tokens( $name ) );
@@ -827,6 +832,103 @@ function ukfd_sp_river_match( $kw, $idx ) {
 		}
 	}
 	return $out;
+}
+/**
+ * 1.6.42 (REVIEW-1641 SHOULD-7): close spelling of a river name word ("trant" -> "trent", "tems" -> "thames",
+ * "seven" -> "severn") or '' . Compares consonant skeletons (th = t, doubled letters once) and allows one edit on
+ * words of 5+ letters. Only words that are not themselves a venue, town or county word are corrected.
+ */
+function ukfd_sp_river_words() {
+	static $w = null;
+	if ( null === $w ) {
+		$w    = array();
+		$idx  = ukfd_search_index();
+		$skip = array_flip( array( 'river', 'navigation', 'canal', 'brook', 'water', 'channel', 'flood', 'relief', 'great', 'little', 'and', 'the', 'drain', 'cut' ) );
+		foreach ( array_unique( (array) ( $idx['rv'] ?? array() ) ) as $name ) {
+			foreach ( ukfd_fz_tokens( $name ) as $t ) {
+				if ( strlen( $t ) >= 3 && ! isset( $skip[ $t ] ) ) {
+					$w[ $t ] = true;
+				}
+			}
+		}
+	}
+	return $w;
+}
+function ukfd_sp_skel( $t ) {
+	$t = str_replace( array( 'th', 'ph', 'ck' ), array( 't', 'f', 'k' ), strtolower( $t ) );
+	$t = preg_replace( '/[aeiouy]/', '', $t );
+	return preg_replace( '/(.)\\1+/', '$1', $t );
+}
+function ukfd_sp_river_fuzzy( $t ) {
+	static $memo = array();
+	$t = strtolower( (string) $t );
+	if ( isset( $memo[ $t ] ) ) {
+		return $memo[ $t ];
+	}
+	$R = ukfd_sp_river_words();
+	if ( strlen( $t ) < 4 || isset( $R[ $t ] ) || preg_match( '/[^a-z]/', $t ) ) {
+		return $memo[ $t ] = '';
+	}
+	$V = ukfd_sp_vocab();
+	if ( isset( $V[ $t ] ) || isset( ukfd_sp_area_names()[ $t ] ) ) { // a real venue / place word is not a typo
+		return $memo[ $t ] = '';
+	}
+	$best = '';
+	$bd   = 9;
+	foreach ( array_keys( $R ) as $w ) {
+		if ( $t[0] !== $w[0] ) {
+			continue;
+		}
+		$d = levenshtein( $t, $w );
+		if ( ukfd_sp_skel( $t ) === ukfd_sp_skel( $w ) && strlen( ukfd_sp_skel( $w ) ) >= 3 ) {
+			$d = min( $d, 1 );
+		} elseif ( strlen( $t ) < 5 || $d > 1 ) {
+			continue;
+		}
+		if ( $d < $bd ) {
+			$bd   = $d;
+			$best = $w;
+		}
+	}
+	return $memo[ $t ] = $best;
+}
+/** The query with its river words corrected ("trant" -> "River Trent"), or '' when nothing was corrected. */
+function ukfd_sp_river_fix( $kw ) {
+	$hit = false;
+	$out = array();
+	foreach ( ukfd_fz_tokens( $kw ) as $t ) {
+		$f = ukfd_sp_river_fuzzy( $t );
+		$hit = $hit || '' !== $f;
+		$out[] = '' !== $f ? $f : $t;
+	}
+	if ( ! $hit ) {
+		return '';
+	}
+	$fix = ucwords( implode( ' ', $out ) );
+	return 0 === stripos( $fix, 'river ' ) ? $fix : 'River ' . $fix;
+}
+/* 1.6.42 (REVIEW-1641 SHOULD-7): a search that names a river lists the venues on that river first ("River Trent" put
+   two Trent & Mersey Canal venues above the river). Relevance only: a chosen sort (name, price ...) is left alone.
+   Attached after GeoDirectory's pre_get_posts (it removes every posts_orderby filter); runs last, so within the river
+   venues the commercial-first order still applies. */
+add_action( 'geodir_after_pre_get_posts', function () {
+	if ( ! has_filter( 'posts_orderby', 'ukfd_sp_river_first' ) ) {
+		add_filter( 'posts_orderby', 'ukfd_sp_river_first', 999, 2 );
+	}
+} );
+function ukfd_sp_river_first( $orderby, $q ) {
+	if ( is_admin() || ! $q instanceof WP_Query || ! $q->is_main_query() || ! ( $q->get( 'geodir_search' ) || isset( $_GET['geodir_search'] ) ) ) {
+		return $orderby;
+	}
+	if ( ! in_array( $_REQUEST['sort_by'] ?? '', array( '', 'distance_asc' ), true ) ) {
+		return $orderby;
+	}
+	$ids = array_keys( ukfd_kw_extra( get_search_query( false ) )['river'] ?? array() );
+	if ( ! $ids ) {
+		return $orderby;
+	}
+	global $wpdb;
+	return "CASE WHEN {$wpdb->posts}.ID IN (" . implode( ',', array_map( 'intval', $ids ) ) . ') THEN 0 ELSE 1 END ASC' . ( '' !== trim( $orderby ) ? ', ' . $orderby : '' );
 }
 function ukfd_kw_extra_ids( $kw ) {
 	$x = ukfd_kw_extra( $kw );
@@ -1641,6 +1743,9 @@ function ukfd_sp_intent( $q ) {
 			}
 			// 1.5.57: close spelling of a country / county / town (or ambiguous Bangor-style hits).
 			// 1.5.59: also exact short NI county tokens ("Down", "Antrim") — strlen 4–7 singles.
+			if ( 1 === $l && ! isset( $A[ $p ] ) && ( isset( ukfd_sp_river_words()[ $p ] ) || '' !== ukfd_sp_river_fuzzy( $p ) ) ) { // 1.6.42: "Trant" is the Trent (not Frant), "Thames" is not Thame
+				break;
+			}
 			if ( ! $place && ( $l > 1 || strlen( $p ) >= 5 || isset( ukfd_sp_ni_short_counties()[ $p ] ) || ( 1 === $l && strlen( $p ) >= 4 && isset( $A[ $p ] ) ) ) ) {
 				$ra = ukfd_sp_area_resolve( $p );
 				// 1.5.71: never swap a real place we do not list for a close spelling of one we do ("Brimpton" is not

@@ -5,7 +5,7 @@
 :root .wp-site-blocks>*{margin-block-start:0;margin-block-end:0}
 
 :root{--uf-ink:#23301f;--uf-line:#3a2a12;--uf-green:#2f7a4a;--uf-dark:#1f3d27;--uf-gold:#f2b632;--uf-cream:#fffaf0;--uf-muted:#5f6658}
-.uf-sr{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.uf-sr{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;border:0;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap;top:0;left:0} /* 1.6.42: top/left 0 so it sits at its (relative) parent, not 870px out (REVIEW-1641 SHOULD-4) */
 .uf-wrap{max-width:1200px;margin-left:auto;margin-right:auto;padding-left:28px;padding-right:28px;box-sizing:border-box}
 .uf-hdr,.uf-hdr *,.uf,.uf *,.uf-foot,.uf-foot *{box-sizing:border-box}
 .uf-hdr,.uf,.uf-foot{font-family:"Nunito",Arial,sans-serif;color:var(--uf-ink);-webkit-font-smoothing:antialiased}
@@ -1778,3 +1778,15 @@ body.uf-hascbar .uf-foot{padding-bottom:90px}
 .uf-csbox p{display:flex;gap:10px;align-items:flex-start;margin:0;font-size:15.5px;line-height:1.45;color:#1d2b38}
 .uf-csbox .fi{width:26px;height:26px;flex:none}
 .uf-csbox a{font-weight:700;text-decoration:underline}
+
+/* 1.6.42 (REVIEW-1641 SHOULD-4): no sideways pan at 390/320. The active filter chip's hidden text could escape the
+   chip scroller; the chips now hold it, the cookie bar is the screen width, and the page clips any stray overflow. */
+.uf-qchips,.uf-qchip{position:relative}
+html,body{overflow-x:clip}
+@media (max-width:640px){.ukfd-cc{width:100%}}
+.uf-l35btn .uf-btn-gold,.uf-l35home .uf-btn-gold{min-height:44px;box-sizing:border-box} /* 1.6.42 (REVIEW-1641 SHOULD-6) */
+/* 1.6.42 (REVIEW-1641 SHOULD-10): 44px tap targets for breadcrumbs and the one-link lines (licence, close season,
+   what3words, map credits). The extra height is padding, so the text line itself does not move. */
+.uf-crumb a{display:inline-flex;align-items:center;min-height:44px;padding:0 2px}
+.uf-licline a,.uf-csbox a,.uf-access a,.uf-meta a{display:inline-flex;align-items:center;min-height:44px;vertical-align:middle}
+.uf-b39next a,.uf-arealinks a,.ec-vtypes li a,.uf-map-ph a,a.uf-b39more,.uf-nbc h3 a.uf-rlink{display:inline-flex;align-items:center;min-height:44px}
