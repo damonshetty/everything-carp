@@ -343,7 +343,7 @@ function ukfd_venue_area_links( $r ) {
 			if ( '' === $tt || '' === $tc ) {
 				continue;
 			}
-			$u = ukfd_town_url( $tt, $tc );
+			$u = function_exists( 'ukfd_s42_town_url' ) ? ukfd_s42_town_url( $r['country'] ?? '', $tc, $tt ) : ukfd_town_url( $tt, $tc ); // 1.6.42: indexable town pages only
 			if ( $u && false !== strpos( $u, '/location/' ) ) {
 				$town = $tt;
 				break;
@@ -829,17 +829,58 @@ function ukfd_river_cs_box( $r, $running ) {
 		return '';
 	}
 	$country = (string) ( $r['country'] ?? '' );
-	if ( '' !== $country && ! in_array( $country, array( 'England', 'Wales', 'United Kingdom' ), true ) ) {
+	if ( ! in_array( $country, array( 'England', 'Wales' ), true ) ) { // 1.6.42 (REVIEW-1641 SHOULD-3): never Scotland / NI
+		return '';
+	}
+	// 1.6.42 (REVIEW-1641 MUST-2): the coarse close season only matters where the venue lists coarse fish
+	// (e.g. not River Derwent, Keswick: brown trout, sea trout and salmon only).
+	if ( ! preg_match( '/\b(carp|bream|tench|roach|rudd|perch|pike|chub|barbel|dace|gudgeon|zander|eels?|ide|orfe|crucian|catfish|wels|grayling|bleak|ruffe|minnow|hybrids?|silver ?fish|coarse)\b/i', (string) ( $r['species'] ?? '' ) ) ) {
 		return '';
 	}
 	if ( preg_match( '/\b(there is )?no (statutory )?close(d)? season\b(?! fishing)/i', (string) ( $r['close_season'] ?? '' ) ) ) {
 		return '';
 	}
-	return '<aside class="uf-box uf-csbox" role="note" aria-label="River close season"><p>' . ukfd_icon( 'river' ) . '<span><strong>Close season:</strong> Rivers in England and Wales are closed to coarse fishing from 15 March to 15 June. <a href="https://www.gov.uk/freshwater-rod-fishing-rules/when-and-where-you-can-fish" rel="noopener">Check the GOV.UK rules</a>.</span></p></aside>';
+	return '<aside class="uf-box uf-csbox" role="note" aria-label="River close season"><p>' . ukfd_icon( 'river' ) . '<span><strong>Close season:</strong> ' . ( 'Wales' === $country
+		? 'Rivers in Wales are closed to coarse fishing from 15 March to 15 June inclusive. <a href="https://naturalresources.wales/guidance-and-advice/business-sectors/fisheries/angling-byelaws/when-what-and-where-you-can-fish/non-migratory-trout-arctic-charr-coarse-fish-and-eels-open-seasons/?lang=en" rel="noopener">Check the Natural Resources Wales rules</a>.'
+		: 'Rivers in England are closed to coarse fishing from 15 March to 15 June inclusive. <a href="https://www.gov.uk/freshwater-rod-fishing-rules/when-and-where-you-can-fish" rel="noopener">Check the GOV.UK rules</a>.' ) . '</span></p></aside>';
+}
+/**
+ * 1.6.42 (REVIEW-1641 SHOULD-5): one access line as HTML. A what3words line reads as one sentence (no "what3words:"
+ * label in front of "The car park is at ..."), and every ///word.word.word links to what3words (w3w.co).
+ */
+function ukfd_access_line_html( $label, $text ) {
+	$text = (string) $text;
+	if ( 'what3words' === $label ) {
+		if ( false === stripos( $text, 'what3words' ) ) {
+			$text = preg_replace( '#///#', 'what3words ///', $text, 1 );
+		}
+		$h = esc_html( 0 === stripos( $text, "what3words" ) ? $text : ukfd_ucfirst( $text ) );
+	} else {
+		$h = '<strong>' . esc_html( $label ) . ':</strong> ' . esc_html( $text );
+	}
+	return preg_replace_callback( '#///([a-z]+\.[a-z]+\.[a-z]+)#i', function ( $m ) {
+		return '<a class="uf-w3w" href="https://w3w.co/' . esc_attr( strtolower( $m[1] ) ) . '" rel="noopener" target="_blank">///' . esc_html( $m[1] ) . '<span class="uf-sr"> (what3words map, opens in a new tab)</span></a>';
+	}, $h );
 }
 /** Key facts item: icon inside the <dt> so the <dl> only holds div > dt + dd (valid structure). */
 function ukfd_kl_item( $icon, $label, $dd_html ) {
 	return '<div class="uf-it"><dt>' . ukfd_icon( $icon ) . esc_html( $label ) . '</dt><dd>' . $dd_html . '</dd></div>';
+}
+/**
+ * 1.6.42 (REVIEW-1641 MUST-1): DAERA's fishery pages give the dates the water is OPEN ("Season Open 1st January,
+ * Season Close 31st December"), which we stored in close_season as "1st January to 31st December (DAERA)". Shown as
+ * a close season that read as closed all year. For DAERA waters show it as the open season instead:
+ * array( label, text ) or null when the text is not in DAERA's form. Source: each water's daera-ni.gov.uk page.
+ */
+function ukfd_daera_season( $r ) {
+	$t = trim( (string) ( $r['close_season'] ?? '' ) );
+	if ( ! preg_match( '/^(\d{1,2})(?:st|nd|rd|th)? (\w+) to (\d{1,2})(?:st|nd|rd|th)? (\w+) \(DAERA\)\.?$/i', $t, $m ) ) {
+		return null;
+	}
+	if ( '1' === $m[1] && 0 === stripos( $m[2], 'jan' ) && '31' === $m[3] && 0 === stripos( $m[4], 'dec' ) ) {
+		return array( 'Fishing season', 'Open all year: no close season on this DAERA water (DAERA season 1 Jan to 31 Dec)' );
+	}
+	return array( 'Fishing season', sprintf( 'Open %s %s to %s %s (DAERA); closed the rest of the year', $m[1], ucfirst( substr( $m[2], 0, 3 ) ), $m[3], ucfirst( substr( $m[4], 0, 3 ) ) ) );
 }
 /** "15 March-15 June" / "15 Mar – 15 Jun" -> "15 Mar - 15 Jun"; other close-season text is left as stored. */
 function ukfd_close_season( $t ) {
@@ -1192,7 +1233,7 @@ function ukfd_onsite_html( $r ) {
 		$fold = '<button type="button" class="uf-osfold" aria-expanded="true" aria-controls="uf-osl" data-more="' . esc_attr( 'More facilities (' . $more . ')' ) . '" hidden>Fewer facilities</button>';
 	}
 	$nearh = $near ? '<p class="uf-osnear"><b>Nearby (not on site):</b> ' . esc_html( rtrim( implode( '; ', $near ), '. ' ) ) . '. Check with the venue.</p>' : '';
-	$rep  = '<a class="uf-rlink2" href="' . esc_url( ukfd_report_url( $r['post_id'] ) ) . '">Report a change</a>';
+	$rep  = '<a class="uf-rlink2" href="' . esc_url( ukfd_report_url( $r['post_id'] ) ) . '" rel="nofollow">Report a change</a>';
 	$foot = '' !== trim( (string) ( $r['onsite_checked'] ?? '' ) )
 		? 'Facilities checked ' . esc_html( ukfd_date( $r['onsite_checked'] ) ) . ' from ' . esc_html( ukfd_os_source_phrase( $r ) ) . '<span aria-hidden="true"> · </span> ' . $rep
 		: $rep;
@@ -1486,7 +1527,13 @@ function ukfd_render_venue() {
 	$bl = function ( $items ) { return $items ? '<ul class="uf-bl">' . implode( '', array_map( function ( $x ) { return '<li>' . esc_html( $x ) . '</li>'; }, $items ) ) . '</ul>' : ''; };
 	foreach ( array( 'key_rules' => 'Key rules', 'bait_rules' => 'Bait', 'tackle_rules' => 'Tackle', 'close_season' => 'Close season', 'max_rods_notes' => 'Rods' ) as $k => $lab ) {
 		if ( ukfd_has( $r[ $k ] ) ) {
-			$items = $rfilter( ukfd_note_bullets( 'close_season' === $k ? ukfd_close_season( $r[ $k ] ) : $r[ $k ] ) );
+			$ns = 'close_season' === $k ? ukfd_daera_season( $r ) : null; // 1.6.42 (REVIEW-1641 MUST-1)
+			if ( null !== $ns ) {
+				$lab = $ns[0];
+				$items = array( $ns[1] );
+			} else {
+				$items = $rfilter( ukfd_note_bullets( 'close_season' === $k ? ukfd_close_season( $r[ $k ] ) : $r[ $k ] ) );
+			}
 			if ( $items ) {
 				$rules .= '<dt>' . esc_html( $lab ) . '</dt><dd>' . $bl( $items ) . '</dd>';
 			}
@@ -1560,7 +1607,7 @@ function ukfd_render_venue() {
 		$gaps[] = 'phone';
 	}
 	// 1.5.13 (WAITLIST-LINE): an unknown waiting list is hidden, not listed as "waiting list (not stated by the club)".
-	$gaph = $gaps ? '<p class="uf-gapline"><b>Not yet listed:</b> ' . esc_html( implode( ', ', $gaps ) ) . '. Know these? <a class="uf-rlink2" href="' . esc_url( ukfd_report_url( $r['post_id'] ) ) . '">Report a change</a></p>' : '';
+	$gaph = $gaps ? '<p class="uf-gapline"><b>Not yet listed:</b> ' . esc_html( implode( ', ', $gaps ) ) . '. Know these? <a class="uf-rlink2" href="' . esc_url( ukfd_report_url( $r['post_id'] ) ) . '" rel="nofollow">Report a change</a></p>' : '';
 
 	/* key facts: prices */
 	$prices = ukfd_venue_prices( $r );
@@ -1612,7 +1659,7 @@ function ukfd_render_venue() {
 	if ( $sp ) {
 		$kl .= ukfd_kl_item( 'carp', 'Species', esc_html( $sp ) );
 	} elseif ( ukfd_species_not_listed( $r ) ) {
-		$kl .= ukfd_kl_item( 'carp', 'Species', 'Species not yet listed<br><a class="uf-rlink2" href="' . esc_url( ukfd_report_url( $r['post_id'] ) ) . '">Report a change</a>' );
+		$kl .= ukfd_kl_item( 'carp', 'Species', 'Species not yet listed<br><a class="uf-rlink2" href="' . esc_url( ukfd_report_url( $r['post_id'] ) ) . '" rel="nofollow">Report a change</a>' );
 	}
 	if ( ukfd_has( $r['biggest_fish'] ?? '' ) ) { // top weights exactly as the venue states them (stored data only): first 3 on one line, the rest behind "more"
 		$bf  = array_values( array_filter( array_map( 'trim', explode( ';', (string) $r['biggest_fish'] ) ) ) );
@@ -1644,9 +1691,9 @@ function ukfd_render_venue() {
 		$kl .= ukfd_kl_item( 'club', 'Club or owner', esc_html( $r['club_or_owner'] ) );
 	}
 	if ( $trust ) {
-		$kl .= ukfd_kl_item( 'rules', $lc ? 'Info last checked' : 'Source', esc_html( $trust ? preg_replace( '/^Info last checked: /', '', $trust ) : '' ) . '<br><a class="uf-rlink2" href="' . esc_url( ukfd_report_url( $r['post_id'] ) ) . '">Report a change</a>' );
+		$kl .= ukfd_kl_item( 'rules', $lc ? 'Info last checked' : 'Source', esc_html( $trust ? preg_replace( '/^Info last checked: /', '', $trust ) : '' ) . '<br><a class="uf-rlink2" href="' . esc_url( ukfd_report_url( $r['post_id'] ) ) . '" rel="nofollow">Report a change</a>' );
 	} else {
-		$kl .= ukfd_kl_item( 'rules', 'Something out of date?', '<a class="uf-rlink2" href="' . esc_url( ukfd_report_url( $r['post_id'] ) ) . '">Report a change</a>' );
+		$kl .= ukfd_kl_item( 'rules', 'Something out of date?', '<a class="uf-rlink2" href="' . esc_url( ukfd_report_url( $r['post_id'] ) ) . '" rel="nofollow">Report a change</a>' );
 	}
 	$kfh = '<section class="uf-box uf-kf" aria-labelledby="uf-kf-h"><h2 id="uf-kf-h">' . ukfd_icon( 'ticket' ) . 'Key facts</h2><div class="uf-kfin">' . $ph . '</div>' . ( $kl ? '<dl class="uf-kl">' . $kl . '</dl>' : '' ) . '</section>';
 
@@ -1659,7 +1706,10 @@ function ukfd_render_venue() {
 	if ( ukfd_has( $r['email'] ) && is_email( trim( $r['email'] ) ) ) {
 		$ct .= '<dt>Email</dt><dd><a href="mailto:' . esc_attr( trim( $r['email'] ) ) . '">' . esc_html( trim( $r['email'] ) ) . '</a></dd>';
 	}
-	if ( $addr ) {
+	// 1.6.42 (REVIEW-1641 SHOULD-9): the address is shown once, under the map / in "Getting there" (with county and
+	// postcode). Contact only keeps it when that block has nothing to show.
+	$s42_find = array_filter( array_map( 'trim', array_map( 'strval', array( $r['street'] ?? '', $r['city'] ?? '', $r['county'] ?? '' ) ) ) ) || preg_match( '/^[A-Z]{1,2}\d[A-Z\d]?\s*\d[A-Z]{2}$/i', trim( (string) ( $r['zip'] ?? '' ) ) );
+	if ( $addr && ! $s42_find ) {
 		$ct .= '<dt>Address</dt><dd>' . esc_html( $addr ) . '</dd>';
 	}
 	$soc = array();
@@ -1725,7 +1775,7 @@ function ukfd_render_venue() {
 	$fa_acc   = ukfd_access_lines()[ (int) $id ] ?? '';
 	$fa_acch  = '';
 	if ( '' !== $fa_acc && preg_match( '/^(Access|Sat-nav|what3words|Parking):\s*(.+)$/', $fa_acc, $fam ) ) {
-		$fa_acch = '<p class="uf-access"><strong>' . esc_html( $fam[1] ) . ':</strong> ' . esc_html( $fam[2] ) . '</p>';
+		$fa_acch = '<p class="uf-access">' . ukfd_access_line_html( $fam[1], $fam[2] ) . '</p>';
 	}
 	$findh = ( $fa_parts || $fa_zip ) ? '<h3 class="uf-sub3">Address</h3><p class="uf-find uf-addr2">' . esc_html( implode( ', ', $fa_parts ) ) . ( $fa_zip ? ( $fa_parts ? '<br>' : '' ) . '<strong>' . esc_html( $fa_lab ) . ': ' . esc_html( $fa_zip ) . '</strong>' : '' ) . '</p>' : '';
 	$findh .= $fa_acch;

@@ -36,6 +36,15 @@ function ukfd_weather_forecast( $lat, $lon ) {
 	if ( is_array( $hit ) && ! empty( $hit['days'] ) && array_key_exists( 'pressure', $hit ) ) {
 		return $hit;
 	}
+	// 1.6.42 (timeouts audit): never let the forecast hold a venue page up. A stale copy is kept for 2 days, a failed
+	// cell is not retried for 15 minutes, any failure pauses all fetches for 5 minutes, and one page makes at most one call.
+	static $calls = 0;
+	$stale = get_transient( 'ukfd_wxs_' . md5( $cell ) );
+	$stale = is_array( $stale ) && ! empty( $stale['days'] ) ? $stale : null;
+	if ( $calls > 0 || get_transient( 'ukfd_wxf_' . md5( $cell ) ) || get_transient( 'ukfd_wx_pause' ) ) {
+		return $stale;
+	}
+	$calls++;
 	$url = add_query_arg(
 		array(
 			'latitude'                   => round( $lat, 3 ),
@@ -50,13 +59,16 @@ function ukfd_weather_forecast( $lat, $lon ) {
 		),
 		'https://api.open-meteo.com/v1/forecast'
 	);
-	$res = wp_remote_get( $url, array( 'timeout' => 4, 'user-agent' => 'EverythingCarp/1.5.62 (venue forecast; contact via site)' ) );
+	$res = wp_remote_get( $url, array( 'timeout' => 2, 'redirection' => 0, 'user-agent' => 'EverythingCarp/1.5.62 (venue forecast; contact via site)' ) );
 	if ( is_wp_error( $res ) || 200 !== (int) wp_remote_retrieve_response_code( $res ) ) {
-		return is_array( $hit ) ? $hit : null; // keep stale if any
+		set_transient( 'ukfd_wxf_' . md5( $cell ), 1, 15 * MINUTE_IN_SECONDS );
+		set_transient( 'ukfd_wx_pause', 1, 5 * MINUTE_IN_SECONDS );
+		return $stale; // keep stale if any
 	}
 	$j = json_decode( wp_remote_retrieve_body( $res ), true );
 	if ( empty( $j['daily']['time'] ) || ! is_array( $j['daily']['time'] ) ) {
-		return null;
+		set_transient( 'ukfd_wxf_' . md5( $cell ), 1, 15 * MINUTE_IN_SECONDS );
+		return $stale;
 	}
 	$d    = $j['daily'];
 	$days = array();
@@ -73,6 +85,7 @@ function ukfd_weather_forecast( $lat, $lon ) {
 	}
 	$out = array( 'days' => $days, 'pressure' => ukfd_weather_pressure( $j ), 'fetched' => gmdate( 'c' ) );
 	set_transient( $key, $out, 3 * HOUR_IN_SECONDS );
+	set_transient( 'ukfd_wxs_' . md5( $cell ), $out, 2 * DAY_IN_SECONDS );
 	return $out;
 }
 

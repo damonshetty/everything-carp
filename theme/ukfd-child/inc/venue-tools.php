@@ -105,7 +105,7 @@ function ukfd_venue_tools( $r ) {
 		. '<button type="button" class="uf-tbtn uf-save" data-uf-save="' . $id . '" data-name="' . $n . '" aria-pressed="false">' . ukfd_tool_icon( 'heart' ) . '<span class="uf-tl">Save</span></button>'
 		. '<button type="button" class="uf-tbtn uf-cmp" data-uf-cmp="' . $id . '" data-name="' . $n . '" aria-pressed="false">' . ukfd_tool_icon( 'compare' ) . '<span class="uf-tl">Compare</span></button>'
 		. ukfd_share_box( get_permalink( $id ), $name, 'uf-sharepop-' . $id )
-		. '<a class="uf-tbtn uf-rep" href="' . esc_url( ukfd_report_url( $id ) ) . '">' . ukfd_tool_icon( 'flag' ) . '<span class="uf-tl">Report a change</span></a>'
+		. '<a class="uf-tbtn uf-rep" href="' . esc_url( ukfd_report_url( $id ) ) . '" rel="nofollow">' . ukfd_tool_icon( 'flag' ) . '<span class="uf-tl">Report a change</span></a>'
 		. '</div>';
 }
 

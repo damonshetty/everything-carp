@@ -333,7 +333,19 @@ add_action( 'wp', function () {
 	add_action( 'wp_head', function () use ( $loc, $total, $ids ) {
 		printf( '<meta name="description" content="%s">' . "\n", esc_attr( ukfd_location_meta_description( $loc, $total ) ) );
 		$canon = ukfd_location_canonical( $loc );
-		printf( '<link rel="canonical" href="%s">' . "\n", esc_url( $canon ) );
+		// 1.6.42 PAGING: page 2+ (?pg=N) is canonical to itself, with one set of prev/next (Yoast's is off here).
+		$s42pg = max( 1, (int) ( $_GET['pg'] ?? 1 ) );
+		$s42n  = 'country' === $loc['type'] ? 1 : (int) ceil( $total / 10 );
+		if ( $s42pg > $s42n ) {
+			$s42pg = 1;
+		}
+		printf( '<link rel="canonical" href="%s">' . "\n", esc_url( $s42pg > 1 ? add_query_arg( 'pg', $s42pg, $canon ) : $canon ) );
+		if ( $s42pg > 1 ) {
+			printf( '<link rel="prev" href="%s">' . "\n", esc_url( $s42pg > 2 ? add_query_arg( 'pg', $s42pg - 1, $canon ) : $canon ) );
+		}
+		if ( $s42pg < $s42n ) {
+			printf( '<link rel="next" href="%s">' . "\n", esc_url( add_query_arg( 'pg', $s42pg + 1, $canon ) ) );
+		}
 
 		$crumbs = array(
 			array( '@type' => 'ListItem', 'position' => 1, 'name' => 'Home', 'item' => home_url( '/' ) ),

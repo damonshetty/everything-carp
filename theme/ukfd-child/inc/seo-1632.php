@@ -119,7 +119,7 @@ add_filter( 'render_block', function ( $html, $block ) {
 	$done = true;
 	// Damon 22 Oct: a clear way from /venues/ to the plain all-venues list with the Filters panel.
 	$btn = sprintf( '<p class="ec-allv"><a class="ec-allv-btn" href="%s">Browse all venues with filters</a></p><style>.ec-allv{max-width:1200px;margin:1.5rem auto 0;padding:0 1rem;text-align:center}.ec-allv-btn{display:inline-block;background:#1f5d45;color:#fff;font-weight:700;padding:.8rem 1.6rem;border-radius:8px;text-decoration:none;font-size:1.05rem}.ec-allv-btn:hover,.ec-allv-btn:focus{background:#174634;color:#fff}@media(max-width:480px){.ec-allv-btn{display:block}}</style>', esc_url( home_url( '/places/' ) ) );
-	return $html . $btn . ukfd_seo32_venue_types_html();
+	return $html . ukfd_seo32_venue_types_html(); // 1.6.42 (REVIEW-1641 SHOULD-6): the hero's "Search all venues with filters" is the one button; $btn kept unused
 }, 21, 2 );
 add_filter( 'wpseo_sitemap_entry', function ( $url, $type = '', $term = null ) {
 	if ( ! is_array( $url ) || 'term' !== $type || ! ukfd_seo32_on() || ! is_object( $term ) || 'gd_placecategory' !== ( $term->taxonomy ?? '' ) ) {

@@ -327,6 +327,16 @@ function ukfd_render_site_search() {
 	$q     = ukfd_ws_query();
 	$paged = max( 1, (int) get_query_var( 'paged' ) );
 	$v     = ( '' !== $q && 1 === $paged ) ? ukfd_ws_venues( $q ) : array( 'ids' => array(), 'total' => 0 );
+	if ( '' !== $q && 1 === $paged && function_exists( 'ukfd_kw_extra' ) ) { // 1.6.42 (REVIEW-1641 SHOULD-7): venues on a named river first
+		$rv = array_map( 'intval', array_keys( ukfd_kw_extra( $q )['river'] ?? array() ) );
+		if ( $rv ) {
+			$v['ids']   = array_slice( array_values( array_unique( array_merge( $rv, array_map( 'intval', (array) $v['ids'] ) ) ) ), 0, max( 6, count( (array) $v['ids'] ) ) );
+			$v['total'] = max( (int) $v['total'], count( array_unique( array_merge( $rv, array_map( 'intval', (array) $v['ids'] ) ) ) ) );
+			if ( empty( $v['map'] ) ) {
+				$v['map'] = ukfd_ws_finder_url( array( 's' => $q ) );
+			}
+		}
+	}
 	$nv    = (int) $v['total'];
 	$np    = (int) $wp_query->found_posts;
 	ob_start();
@@ -344,8 +354,8 @@ function ukfd_render_site_search() {
 		?>
 		<?php if ( $v['ids'] ) : ?>
 		<section class="uf-ws-sec" aria-labelledby="uf-ws-v">
-			<div class="uf-ws-sh"><h2 id="uf-ws-v">Venues <span class="uf-ws-n"><?php echo esc_html( ! empty( $GLOBALS['ukfd_ws_trout_left'] ) ? number_format_i18n( $nv ) . ' carp & coarse ' . ( 1 === $nv ? 'venue' : 'venues' ) : ukfd_venues( $nv ) ); // 1.6.17 ?></span></h2>
-				<a class="uf-ws-all" href="<?php echo esc_url( $v['map'] ); ?>"><?php echo ukfd_icon( 'pin' ); // phpcs:ignore ?><?php echo $nv > count( $v['ids'] ) && empty( $GLOBALS['ukfd_ws_trout_left'] ) ? 'See all ' . esc_html( ukfd_num( $nv ) ) . ' on the map' : 'See all on the map'; ?></a></div>
+			<div class="uf-ws-sh"><h2 id="uf-ws-v">Venues <span class="uf-ws-n"><?php echo esc_html( ( $nv > count( $v['ids'] ) ? 'top ' . count( $v['ids'] ) . ' of ' : '' ) . ( ! empty( $GLOBALS['ukfd_ws_trout_left'] ) ? number_format_i18n( $nv ) . ' carp & coarse ' . ( 1 === $nv ? 'venue' : 'venues' ) : ukfd_venues( $nv ) ) ); // 1.6.17; 1.6.42: "top 6 of 10 venues" so the count matches the cards (REVIEW-1641 SHOULD-7) ?></span></h2>
+				<a class="uf-ws-all" href="<?php echo esc_url( $v['map'] ); ?>"><?php echo ukfd_icon( 'pin' ); // phpcs:ignore ?><?php echo $nv > count( $v['ids'] ) ? 'See them all on the map' : 'See all on the map'; // 1.6.42: no number here; the map search can match a few more (close spellings, lake names) ?></a></div>
 			<?php if ( ! empty( $v['near'] ) ) : ?>
 				<p class="uf-ws-near"><?php echo ukfd_icon( 'pin' ); // phpcs:ignore ?><a href="<?php echo esc_url( $v['near']['url'] ); ?>">Fishing <?php echo $v['near']['dist'] ? 'near ' : 'in '; ?><?php echo esc_html( $v['near']['label'] ); ?></a><?php echo $v['near']['dist'] ? ' <span>within ' . (int) $v['near']['dist'] . ' miles, nearest first</span>' : ''; ?></p>
 			<?php endif; ?>

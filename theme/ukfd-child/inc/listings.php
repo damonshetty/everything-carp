@@ -484,7 +484,7 @@ add_filter( 'paginate_links', 'ukfd_strip_page_one' );
 function ukfd_listing_url( $changes = array(), $page = 1 ) {
 	$args = array();
 	foreach ( $_GET as $k => $v ) {
-		if ( in_array( $k, array( 'paged' ), true ) ) {
+		if ( in_array( $k, array( 'paged', 'pg' ), true ) ) { // 1.6.42: ?pg is the /location/ page number; never carry it into list links
 			continue;
 		}
 		$args[ $k ] = is_array( $v ) ? array_map( 'sanitize_text_field', wp_unslash( $v ) ) : sanitize_text_field( wp_unslash( $v ) );
