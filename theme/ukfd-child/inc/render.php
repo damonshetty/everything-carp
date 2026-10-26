@@ -214,6 +214,7 @@ function ukfd_render_home_hero() {
 			<input id="uf-s" type="search" name="s" placeholder="Search venues, towns or postcodes" autocomplete="off"<?php echo ukfd_is_venues_page() ? ' data-uf-af' : ''; ?>>
 			<button type="submit">Search</button>
 		</form>
+		<p class="uf-l35home uf-l35venues"><a class="uf-btn-gold" href="<?php echo esc_url( ukfd_places_url() ); ?>"><?php echo ukfd_icon( 'search' ); // phpcs:ignore ?>Search all venues with filters</a></p><?php // 1.6.40 (Damon): same button as the homepage, under the Find venues search box ?>
 		<p class="uf-msg" role="status" aria-live="polite" hidden></p>
 		<button type="button" class="uf-loc" data-uf-near><?php echo ukfd_icon( 'pin' ); ?>Use my location</button>
 		<div class="uf-chips">
@@ -224,6 +225,7 @@ function ukfd_render_home_hero() {
 			<?php if ( (int) $uf_stay['glamp'][1] > 0 ) : // 1.6.17 GLAMP ?><a class="uf-chst" href="<?php echo esc_url( $uf_stay['glamp'][0] ); ?>"><?php echo ukfd_icon( 'pod' ); ?>Glamping &amp; pods</a><?php endif; ?>
 			<a href="<?php echo esc_url( $L['nightf'] ); ?>"><?php echo ukfd_icon( 'night' ); ?>Night fishing</a>
 			<a href="<?php echo esc_url( $L['day'] ); ?>"><?php echo ukfd_icon( 'ticket' ); ?>Day ticket</a>
+			<?php if ( isset( ukfd_water_options()['river'] ) ) : // 1.6.40 RIVERS ?><a href="<?php echo esc_url( ukfd_places_url( array( 'water' => 'river' ) ) ); ?>"><?php echo ukfd_icon( 'river' ); ?>River</a><?php endif; ?>
 			<?php // 1.5.73 (Damon 11 Oct 2026): Trout shortcut removed at launch (carp-led); add back here. ?>
 		</div>
 		<?php // 1.5.88 (Dan): Walk-up, £10 or less, Carp chips and the stats row ("870 carp venues") removed. ?>
