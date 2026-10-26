@@ -927,8 +927,18 @@ function ukfd_sp_river_first( $orderby, $q ) {
 	if ( ! $ids ) {
 		return $orderby;
 	}
+	global $wpdb; // 1.6.43 (REVIEW-1642 #4): real river matches, then other venues, then canal stretches (Trent & Mersey Canal)
+	return "CASE WHEN {$wpdb->posts}.ID IN (" . implode( ',', array_map( 'intval', $ids ) ) . ") THEN 0 WHEN {$wpdb->posts}.post_title LIKE '%canal%' THEN 2 ELSE 1 END ASC" . ( '' !== trim( $orderby ) ? ', ' . $orderby : '' );
+}
+/** 1.6.43 (REVIEW-1642 #4): keep $ids order but move canal stretches (not in $keep, the real river matches) to the end. */
+function ukfd_sp_canals_last( $ids, $keep = array() ) {
+	if ( ! $ids ) {
+		return $ids;
+	}
 	global $wpdb;
-	return "CASE WHEN {$wpdb->posts}.ID IN (" . implode( ',', array_map( 'intval', $ids ) ) . ') THEN 0 ELSE 1 END ASC' . ( '' !== trim( $orderby ) ? ', ' . $orderby : '' );
+	$canal = array_map( 'intval', $wpdb->get_col( "SELECT ID FROM {$wpdb->posts} WHERE ID IN (" . implode( ',', array_map( 'intval', $ids ) ) . ") AND post_title LIKE '%canal%'" ) );
+	$canal = array_diff( $canal, array_map( 'intval', $keep ) );
+	return array_values( array_merge( array_diff( $ids, $canal ), array_intersect( $ids, $canal ) ) );
 }
 function ukfd_kw_extra_ids( $kw ) {
 	$x = ukfd_kw_extra( $kw );

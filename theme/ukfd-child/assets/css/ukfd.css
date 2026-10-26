@@ -1790,3 +1790,9 @@ html,body{overflow-x:clip}
 .uf-crumb a{display:inline-flex;align-items:center;min-height:44px;padding:0 2px}
 .uf-licline a,.uf-csbox a,.uf-access a,.uf-meta a{display:inline-flex;align-items:center;min-height:44px;vertical-align:middle}
 .uf-b39next a,.uf-arealinks a,.ec-vtypes li a,.uf-map-ph a,a.uf-b39more,.uf-nbc h3 a.uf-rlink{display:inline-flex;align-items:center;min-height:44px}
+/* 1.6.43 (REVIEW-1642): close-season box lines, owner-rule source line, 44px Night fishing hint link */
+.uf-csbox .uf-csl{margin:.5rem 0 0;padding-left:1.25rem}
+.uf-csbox .uf-csl li{margin:.25rem 0}
+.uf-csbox .uf-csl a,.uf-src a{display:inline-flex;align-items:center;min-height:44px}
+.uf-src{margin:.25rem 0 0;font-size:.9em}
+.uf-stayhint a{display:inline-flex;align-items:center;min-height:44px;padding:0 .25rem}

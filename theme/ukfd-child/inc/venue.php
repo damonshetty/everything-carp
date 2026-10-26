@@ -840,9 +840,10 @@ function ukfd_river_cs_box( $r, $running ) {
 	if ( preg_match( '/\b(there is )?no (statutory )?close(d)? season\b(?! fishing)/i', (string) ( $r['close_season'] ?? '' ) ) ) {
 		return '';
 	}
-	return '<aside class="uf-box uf-csbox" role="note" aria-label="River close season"><p>' . ukfd_icon( 'river' ) . '<span><strong>Close season:</strong> ' . ( 'Wales' === $country
-		? 'Rivers in Wales are closed to coarse fishing from 15 March to 15 June inclusive. <a href="https://naturalresources.wales/guidance-and-advice/business-sectors/fisheries/angling-byelaws/when-what-and-where-you-can-fish/non-migratory-trout-arctic-charr-coarse-fish-and-eels-open-seasons/?lang=en" rel="noopener">Check the Natural Resources Wales rules</a>.'
-		: 'Rivers in England are closed to coarse fishing from 15 March to 15 June inclusive. <a href="https://www.gov.uk/freshwater-rod-fishing-rules/when-and-where-you-can-fish" rel="noopener">Check the GOV.UK rules</a>.' ) . '</span></p></aside>';
+	// 1.6.43 (REVIEW-1642 #3): official wording only. GOV.UK covers England and Wales; NRW gives the Welsh dates as an open season.
+	$en = '<li><strong>England and Wales (GOV.UK):</strong> &ldquo;You cannot fish for coarse fish on any river in England and Wales from 15 March to 15 June.&rdquo; <a href="https://www.gov.uk/freshwater-rod-fishing-rules/when-and-where-you-can-fish" rel="noopener">GOV.UK close seasons</a></li>';
+	$cy = '<li><strong>Wales (Natural Resources Wales):</strong> coarse fish open season on rivers (&ldquo;all other waters&rdquo;) is 16 June to 14 March following, dates inclusive. <a href="https://naturalresources.wales/guidance-and-advice/business-sectors/fisheries/angling-byelaws/when-what-and-where-you-can-fish/non-migratory-trout-arctic-charr-coarse-fish-and-eels-open-seasons/?lang=en" rel="noopener">NRW open seasons</a></li>';
+	return '<aside class="uf-box uf-csbox" role="note" aria-label="River close season"><p>' . ukfd_icon( 'river' ) . '<span><strong>Close season on rivers</strong> (official wording):</span></p><ul class="uf-csl">' . ( 'Wales' === $country ? $cy . $en : $en . $cy ) . '</ul></aside>';
 }
 /**
  * 1.6.42 (REVIEW-1641 SHOULD-5): one access line as HTML. A what3words line reads as one sentence (no "what3words:"
@@ -881,6 +882,21 @@ function ukfd_daera_season( $r ) {
 		return array( 'Fishing season', 'Open all year: no close season on this DAERA water (DAERA season 1 Jan to 31 Dec)' );
 	}
 	return array( 'Fishing season', sprintf( 'Open %s %s to %s %s (DAERA); closed the rest of the year', $m[1], ucfirst( substr( $m[2], 0, 3 ) ), $m[3], ucfirst( substr( $m[4], 0, 3 ) ) ) );
+}
+/**
+ * 1.6.43 (REVIEW-1642 #1): a close season the water's owner sets on its own page (e.g. the National Trust at Hatfield
+ * Forest) is shown as that owner's rule with a link to its page, not as a generic close season.
+ */
+function ukfd_owner_season( $r ) {
+	$w = (string) ( $r['website'] ?? '' );
+	$owners = array( 'nationaltrust.org.uk' => 'National Trust' );
+	$host = strtolower( (string) wp_parse_url( $w, PHP_URL_HOST ) );
+	foreach ( $owners as $d => $name ) {
+		if ( '' !== $host && ( $host === $d || substr( $host, -strlen( '.' . $d ) ) === '.' . $d ) ) {
+			return array( 'name' => $name, 'url' => $w );
+		}
+	}
+	return null;
 }
 /** "15 March-15 June" / "15 Mar – 15 Jun" -> "15 Mar - 15 Jun"; other close-season text is left as stored. */
 function ukfd_close_season( $t ) {
@@ -1534,7 +1550,10 @@ function ukfd_render_venue() {
 			} else {
 				$items = $rfilter( ukfd_note_bullets( 'close_season' === $k ? ukfd_close_season( $r[ $k ] ) : $r[ $k ] ) );
 			}
-			if ( $items ) {
+			$own = ( 'close_season' === $k && null === $ns ) ? ukfd_owner_season( $r ) : null;
+			if ( $items && $own ) { // 1.6.43 (REVIEW-1642 #1)
+				$rules .= '<dt>' . esc_html( 'Close season (' . $own['name'] . ' rule)' ) . '</dt><dd>' . $bl( $items ) . '<p class="uf-src">Set by the ' . esc_html( $own['name'] ) . ' for this water. <a href="' . esc_url( $own['url'] ) . '" rel="noopener">Read the ' . esc_html( $own['name'] ) . ' page</a></p></dd>';
+			} elseif ( $items ) {
 				$rules .= '<dt>' . esc_html( $lab ) . '</dt><dd>' . $bl( $items ) . '</dd>';
 			}
 		} elseif ( in_array( $k, array( 'bait_rules', 'tackle_rules', 'close_season' ), true ) ) {
