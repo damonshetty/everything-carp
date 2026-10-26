@@ -10,7 +10,7 @@
  */
 defined( 'ABSPATH' ) || exit;
 
-define( 'UKFD_VER', '1.6.38' );
+define( 'UKFD_VER', '1.6.39' );
 define( 'UKFD_DIR', get_stylesheet_directory() );
 define( 'UKFD_URI', get_stylesheet_directory_uri() );
 
@@ -69,6 +69,7 @@ require_once UKFD_DIR . '/inc/seo-caps.php'; // 1.6.3 SEO-CAPS (title 60 / descr
 require_once UKFD_DIR . '/inc/bounce-1634.php'; // 1.6.34 BOUNCE (next-step + similar venues, empty search state)
 require_once UKFD_DIR . '/inc/save-1637.php'; // 1.6.37 SAVE (account saves in GeoDirectory favourites, sign-up prompt, newsletter boxes)
 require_once UKFD_DIR . '/inc/quiz-1638.php'; // 1.6.38 QUIZ (quizzes hub + 3 free quizzes + members' bonus, tracking, Tools > Quiz stats)
+require_once UKFD_DIR . '/inc/bounce-1639.php'; // 1.6.39 BOUNCE mockup (venue Nearby strip + next steps, category quick picks, empty trout-only areas 301, outbound click counter off by default)
 require_once UKFD_DIR . '/inc/privacy-1633.php'; // 1.6.33 PRIVACY (geodir/v2 + users REST locked for the public, no author enumeration, personal mobiles/emails replaced on public pages + REST)
 
 /** Icon helper: inline SVG from inc/icons.php */

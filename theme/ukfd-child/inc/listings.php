@@ -989,6 +989,7 @@ function ukfd_render_listings() {
 		<div class="uf-ttl"><span class="uf-ttl-ic" aria-hidden="true"><?php echo ukfd_icon( isset( $f['species'] ) && 'carp' === $f['species'] ? 'carp' : ( ( $c['term'] && 'trout-fishery' === $c['term']->slug ) ? 'trout' : ( ( isset( $f['night'] ) || ( $c['term'] && 'night-fishing' === $c['term']->slug ) ) ? 'night' : 'pin' ) ) ); ?></span><h1><?php echo esc_html( $L['h1'] ); ?></h1></div>
 		<?php endif; ?>
 		<p class="uf-intro"><?php echo ukfd_listing_intro( $c ); // escaped inside ?></p>
+		<?php echo function_exists( 'ukfd_b39_cat_top' ) ? ukfd_b39_cat_top( $c ) : ''; // phpcs:ignore -- 1.6.39 BOUNCE mockup ?>
 		<div class="uf-lbar">
 			<form class="uf-search uf-search-sm" role="search" action="<?php echo esc_url( ukfd_search_url() ); ?>" method="get" data-uf-search>
 				<input type="hidden" name="geodir_search" value="1"><input type="hidden" name="stype" value="gd_place"><input type="hidden" name="snear" value=""><input type="hidden" name="sgeo_lat" value=""><input type="hidden" name="sgeo_lon" value="">
