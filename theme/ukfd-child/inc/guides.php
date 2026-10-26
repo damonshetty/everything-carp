@@ -208,12 +208,18 @@ function ukfd_guide_defs() {
 	// 1.6.44 GUIDES (reviewer 1643): indexable pages for the homepage Glamping and Hot tub cards and the /venues/ River chip
 	// (their filter URLs stay noindex). Same rules as the filters; intro wording is ours, built from counts only.
 	$d['river-carp-fishing'] = array(
-		'group' => 'feature',
-		'title' => 'River carp fishing venues',
-		'f'     => array( 'species' => 'carp', 'water' => 'river' ),
-		'what'  => 'river carp stretches and weir pools',
-		'intro' => 'We list %s river carp %s: stretches, weir pools and flood channels run by clubs, councils and fisheries. Rivers in England and Wales have a statutory coarse fish close season, so check the dates on each venue page and the venue\'s own rules before you go.',
-		'sort'  => 'az',
+		'group'   => 'feature',
+		'title'   => 'River carp fishing venues',
+		'f'       => array( 'species' => 'carp', 'water' => 'river' ),
+		'what'    => 'river carp stretches and weir pools',
+		// 1.6.45 (REVIEW-1644): man-made channels and drains stay tagged River (filter and data unchanged) but are not in this guide.
+		'exclude' => array( 'lee-flood-relief-channel-waltons-walk-lee-valley-fisheries', 'river-welland-coronation-channel-spalding-peterborough-daa', 'white-kemp-sewer-cranbrook-dac' ),
+		// The River Lee Navigation is the River Lee itself (EA: main river), listed after the other river stretches.
+		'later'   => array( 'river-lee-navigation-tottenham-to-rammey-marsh-river-lea-ac', 'river-lee-navigation-towpath-fishery-ware-ac-hertford-ac' ),
+		'intro'   => 'We list %s river %s where carp are among the species: stretches of natural rivers and the weir pools on them. Rivers in England and Wales have a statutory coarse fish close season, so check the dates on each venue page and the venue\'s own rules before you go.',
+		'order'   => 'Commercial fisheries first, then A–Z by venue name; the two River Lee Navigation stretches come last.',
+		'note'    => 'Why fewer than the River filter? The River filter shows every river water we list, for any species. This guide keeps only the ones that list carp, leaves out venues we list as closed and syndicates or clubs not taking new members, and leaves out man-made flood relief channels and drains.',
+		'sort'    => 'az',
 	);
 	$d['carp-fishing-glamping-pods'] = array(
 		'group' => 'feature',
@@ -305,10 +311,13 @@ function ukfd_guide_run( $def ) {
 		$dsql   = $wpdb->prepare( '( 3958.8 * 2 * ASIN( SQRT( POWER( SIN( RADIANS( d.latitude - %f ) / 2 ), 2 ) + COS( RADIANS( %f ) ) * COS( RADIANS( d.latitude ) ) * POWER( SIN( RADIANS( d.longitude - %f ) / 2 ), 2 ) ) ) )', $la, $la, $lo ); // same formula as the map points endpoint
 		$where .= " AND d.latitude <> '' AND d.longitude <> '' AND IFNULL(d.pin_source, '') <> 'osm_approximate' AND {$dsql} <= " . (float) $rad;
 	}
-	$rows = $wpdb->get_results( "SELECT d.*, p.post_title, p.post_content, {$dsql} AS uf_dist FROM " . ukfd_table() . " d JOIN {$wpdb->posts} p ON p.ID = d.post_id WHERE {$where}", ARRAY_A );
+	$rows = $wpdb->get_results( "SELECT d.*, p.post_title, p.post_name AS uf_slug, p.post_content, {$dsql} AS uf_dist FROM " . ukfd_table() . " d JOIN {$wpdb->posts} p ON p.ID = d.post_id WHERE {$where}", ARRAY_A );
 	$keep    = array();
 	$dropped = 0;
 	foreach ( $rows as $r ) {
+		if ( in_array( $r['uf_slug'], (array) ( $def['exclude'] ?? array() ), true ) ) { // 1.6.45: theme-level exclude list (data and filter tags unchanged)
+			continue;
+		}
 		$ci = ukfd_closure_info( $r );
 		if ( ( $ci && 'full' === $ci['scope'] ) || ukfd_membership_status( $r ) ) {
 			$dropped++;
@@ -331,7 +340,11 @@ function ukfd_guide_run( $def ) {
 	// 1.5.73 COMMERCIALS-FIRST, 1.6.8 COMMERCIAL-PRIORITY: every guide lists commercial fisheries first, then the
 	// guide's own order inside each group (A–Z, cheapest day / night ticket, nearest).
 	$com = function ( $r ) { return ukfd_is_commercial_first( $r['post_id'] ) ? 0 : 1; };
-	usort( $keep, function ( $a, $b ) use ( $key, $name, $com, $def ) {
+	$tier = function ( $r ) use ( $def ) { return in_array( $r['uf_slug'], (array) ( $def['later'] ?? array() ), true ) ? 1 : 0; }; // 1.6.45
+	usort( $keep, function ( $a, $b ) use ( $key, $name, $com, $def, $tier ) {
+		if ( $tier( $a ) !== $tier( $b ) ) {
+			return $tier( $a ) <=> $tier( $b );
+		}
 		if ( $com( $a ) !== $com( $b ) ) {
 			return $com( $a ) <=> $com( $b );
 		}
@@ -475,6 +488,9 @@ function ukfd_guide_order_short( $g ) {
 }
 
 function ukfd_guide_order_text( $g ) {
+	if ( ! empty( $g['order'] ) ) { // 1.6.45
+		return $g['order'];
+	}
 	switch ( $g['sort'] ) {
 		case 'day':
 			return 'Cheapest listed adult day ticket first; venues with no listed price come last.';
@@ -846,6 +862,7 @@ function ukfd_render_guide( $slug ) {
 		<?php echo ukfd_guide_crumbs( $g['title'] ); // phpcs:ignore ?>
 		<div class="uf-ttl"><span class="uf-ttl-ic" aria-hidden="true"><?php echo ukfd_icon( $geo ? 'pin' : ( 'county-night' === $g['group'] ? 'night' : 'carp' ) ); // phpcs:ignore ?></span><h1><?php echo esc_html( $g['title'] ); ?></h1></div>
 		<p class="uf-intro"><?php echo esc_html( ukfd_guide_intro( $g ) ); ?> <?php echo esc_html( ukfd_guide_order_text( $g ) ); ?></p>
+		<?php if ( ! empty( $g['note'] ) ) : // 1.6.45 ?><p class="uf-gnote"><?php echo esc_html( $g['note'] ); ?></p><?php endif; ?>
 		<?php if ( $surl ) : // 1.6.35 LINKS (Damon): clear filter button on every guide with a matching /places/ search ?><p class="uf-l35btn"><a class="uf-btn-gold" href="<?php echo esc_url( $surl ); ?>"><?php echo ukfd_icon( 'search' ); // phpcs:ignore ?>Filter these venues</a></p><?php endif; ?>
 		<?php if ( ! empty( $g['tips'] ) ) : ?><section class="uf-gtips" aria-labelledby="uf-gtips-h"><h2 id="uf-gtips-h">Tips</h2><ul><?php foreach ( $g['tips'] as $tip ) { echo '<li>' . esc_html( $tip ) . '</li>'; } ?></ul></section><?php endif; ?>
 		<?php if ( $cnav ) : ?><nav class="uf-gcnav" aria-label="Jump to a county"><h2>Counties</h2><ul><?php foreach ( $cnav as $aid => $c ) { echo '<li><a href="#' . esc_attr( $aid ) . '">' . esc_html( $c[0] ) . '</a> <span>' . (int) ( $capped ? ( $ccount[ 'County not recorded' === $c[0] ? '' : $c[0] ] ?? $c[1] ) : $c[1] ) . '</span></li>'; } ?></ul></nav><?php endif; ?>
@@ -854,7 +871,7 @@ function ukfd_render_guide( $slug ) {
 			<p>Built automatically from the facts on our venue pages, which come from each venue’s own official source. A venue is listed when all of these are true:</p>
 			<ul><?php echo $rules; // phpcs:ignore ?></ul>
 			<p>No ratings or opinions: order is <?php echo esc_html( ukfd_guide_order_short( $g ) ); ?>.<?php echo $cm ? ' Most recent venue check: ' . esc_html( $cm ) . '.' : ''; ?> Prices and rules change, so check with the venue before you go.</p>
-			<?php if ( $surl ) : ?><p><a href="<?php echo esc_url( $surl ); ?>">See the same search with all venue filters</a></p><?php endif; ?>
+			<?php if ( $surl ) : ?><p><a href="<?php echo esc_url( $surl ); ?>" aria-label="See the same search with all venue filters">See the same search with all venue filters</a></p><?php endif; ?>
 		</details>
 		<?php
 		// 1.6.1 (Damon 16 Oct 2026: "if I click lodges and cabins I don't see the near me link"): the stay guides
