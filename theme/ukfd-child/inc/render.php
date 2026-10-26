@@ -225,7 +225,7 @@ function ukfd_render_home_hero() {
 			<?php if ( (int) $uf_stay['glamp'][1] > 0 ) : // 1.6.17 GLAMP ?><a class="uf-chst" href="<?php echo esc_url( $uf_stay['glamp'][0] ); ?>"><?php echo ukfd_icon( 'pod' ); ?>Glamping &amp; pods</a><?php endif; ?>
 			<a href="<?php echo esc_url( $L['nightf'] ); ?>"><?php echo ukfd_icon( 'night' ); ?>Night fishing</a>
 			<a href="<?php echo esc_url( $L['day'] ); ?>"><?php echo ukfd_icon( 'ticket' ); ?>Day ticket</a>
-			<?php if ( isset( ukfd_water_options()['river'] ) ) : // 1.6.40 RIVERS ?><a href="<?php echo esc_url( ukfd_places_url( array( 'water' => 'river' ) ) ); ?>"><?php echo ukfd_icon( 'river' ); ?>River</a><?php endif; ?>
+			<?php if ( isset( ukfd_water_options()['river'] ) ) : // 1.6.40 RIVERS ?><a href="<?php echo esc_url( $uf_stay['river'][0] ?? ukfd_places_url( array( 'water' => 'river' ) ) ); // 1.6.44: river guide ?>"><?php echo ukfd_icon( 'river' ); ?>River</a><?php endif; ?>
 			<?php // 1.5.73 (Damon 11 Oct 2026): Trout shortcut removed at launch (carp-led); add back here. ?>
 		</div>
 		<?php // 1.5.88 (Dan): Walk-up, £10 or less, Carp chips and the stats row ("870 carp venues") removed. ?>
@@ -268,7 +268,7 @@ function ukfd_home_stay_links() {
 	);
 	// 1.6.17 (review S3): every stay tile counts CARP venues and says so ("75 carp venues"), the same number as the
 	// guide it links and as the chip on that page (the guides are carp guides; /places/?roof=yes counts all species).
-	foreach ( array( 'roof' => 'carp-fishing-lodges-cabins-cottages', 'stay' => 'carp-fishing-with-accommodation', 'camp' => 'carp-fishing-with-camping' ) as $k => $slug ) {
+	foreach ( array( 'roof' => 'carp-fishing-lodges-cabins-cottages', 'stay' => 'carp-fishing-with-accommodation', 'camp' => 'carp-fishing-with-camping', 'glamp' => 'carp-fishing-glamping-pods', 'tub' => 'carp-fishing-hot-tubs', 'river' => 'river-carp-fishing' ) as $k => $slug ) {
 		if ( isset( $G[ $slug ] ) ) {
 			$out[ $k ] = array( ukfd_guides_url( $slug ), count( $G[ $slug ]['ids'] ) );
 		}
@@ -292,7 +292,8 @@ function ukfd_stay_tiles() {
 	);
 	if ( function_exists( 'ukfd_hot_tub_count' ) && ukfd_hot_tub_count() >= 10 ) {
 		$hp  = get_page_by_path( 'carp-venues-with-hot-tubs' );
-		$t[] = array( 'tub', 'tub', 'Hot tub', 'Hot tub confirmed by the venue', ukfd_hot_tub_count(), ( $hp && 'publish' === $hp->post_status ) ? get_permalink( $hp ) : ukfd_places_url( array( 'acc' => 'hottub' ) ) );
+		$t[] = isset( $st['tub'] ) ? array( 'tub', 'tub', 'Hot tub', 'Hot tub confirmed by the venue', $st['tub'][1], $st['tub'][0], 'carp venues' ) // 1.6.44: the hot tub guide
+			: array( 'tub', 'tub', 'Hot tub', 'Hot tub confirmed by the venue', ukfd_hot_tub_count(), ( $hp && 'publish' === $hp->post_status ) ? get_permalink( $hp ) : ukfd_places_url( array( 'acc' => 'hottub' ) ) );
 	}
 	// 1.5.94 (Damon 15 Oct 2026: "Where to fish"): ticket type tiles, same rules as the existing venue filters
 	// (?ticket=day = walk-up or pre-book, not residents-only or DAERA permits; ?ticket=members = members only),

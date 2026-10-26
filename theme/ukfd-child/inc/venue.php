@@ -1487,7 +1487,8 @@ function ukfd_render_venue() {
 		$abouth .= '</div><button type="button" class="uf-amore" aria-expanded="false" aria-controls="uf-abody" hidden>Read more<span class="uf-sr"> about ' . esc_html( $name ) . '</span></button></section>';
 	}
 
-	$abouth = ukfd_river_cs_box( $r, $running ) . $abouth; // 1.6.40 RIVERS: close-season notice above About
+	$csbox  = ukfd_river_cs_box( $r, $running ); // 1.6.44: also drops 'close season' from Not yet listed
+	$abouth = $csbox . $abouth; // 1.6.40 RIVERS: close-season notice above About
 
 	/* facilities */
 	$gaps = array();
@@ -1556,7 +1557,7 @@ function ukfd_render_venue() {
 			} elseif ( $items ) {
 				$rules .= '<dt>' . esc_html( $lab ) . '</dt><dd>' . $bl( $items ) . '</dd>';
 			}
-		} elseif ( in_array( $k, array( 'bait_rules', 'tackle_rules', 'close_season' ), true ) ) {
+		} elseif ( in_array( $k, array( 'bait_rules', 'tackle_rules', 'close_season' ), true ) && ! ( 'close_season' === $k && '' !== $csbox ) ) { // 1.6.44 (REVIEW-1643): the statutory box already covers it
 			$gaps[] = strtolower( 'Bait' === $lab ? 'bait rules' : ( 'Tackle' === $lab ? 'tackle rules' : $lab ) );
 		}
 	}

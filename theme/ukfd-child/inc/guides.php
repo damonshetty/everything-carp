@@ -205,6 +205,32 @@ function ukfd_guide_defs() {
 		'what'  => 'carp venues that say they have lodges, cabins or holiday cottages on site',
 		'sort'  => 'az',
 	);
+	// 1.6.44 GUIDES (reviewer 1643): indexable pages for the homepage Glamping and Hot tub cards and the /venues/ River chip
+	// (their filter URLs stay noindex). Same rules as the filters; intro wording is ours, built from counts only.
+	$d['river-carp-fishing'] = array(
+		'group' => 'feature',
+		'title' => 'River carp fishing venues',
+		'f'     => array( 'species' => 'carp', 'water' => 'river' ),
+		'what'  => 'river carp stretches and weir pools',
+		'intro' => 'We list %s river carp %s: stretches, weir pools and flood channels run by clubs, councils and fisheries. Rivers in England and Wales have a statutory coarse fish close season, so check the dates on each venue page and the venue\'s own rules before you go.',
+		'sort'  => 'az',
+	);
+	$d['carp-fishing-glamping-pods'] = array(
+		'group' => 'feature',
+		'title' => 'Carp fishing with glamping and pods',
+		'f'     => array( 'species' => 'carp', 'glamp' => 'yes' ),
+		'what'  => 'carp venues with glamping pods, shepherd\'s huts, yurts or bell tents on site',
+		'intro' => 'We list %s carp %s where you can book a ready-made bed by the water: a glamping pod, shepherd\'s hut, yurt or bell tent on site. Ask the venue which units are open for your dates and whether fishing is included.',
+		'sort'  => 'az',
+	);
+	$d['carp-fishing-hot-tubs'] = array(
+		'group' => 'feature',
+		'title' => 'Carp fishing with hot tub accommodation',
+		'f'     => array( 'species' => 'carp', 'acc' => array( 'hottub' ) ),
+		'what'  => 'carp venues with a hot tub at a place to stay on site',
+		'intro' => 'We list %s carp %s where at least one place to stay on site has a hot tub. Often not every lodge or pod has one, so check when you book.',
+		'sort'  => 'az',
+	);
 	// Not in the starter set (too long for one page without pagination; split by region first if Damon wants them):
 	// specimen carp waters with day tickets (137 venues), carp venues you can book online (88 venues).
 	return $d;
@@ -406,6 +432,12 @@ function ukfd_guide_rules( $g ) {
 	if ( isset( $f['book'] ) ) {
 		$r[] = 'The venue has an online booking link we have checked (the same as the “Book online” button).';
 	}
+	if ( isset( $f['water'] ) && 'river' === $f['water'] ) { // 1.6.44
+		$r[] = 'The venue is a river stretch, weir pool or flood channel (the same as the River filter).';
+	}
+	if ( isset( $f['glamp'] ) ) { // 1.6.44
+		$r[] = 'The venue’s own website or official source says it has glamping pods, shepherd’s huts, yurts or bell tents on site (the same as the Glamping & pods filter).';
+	}
 	if ( isset( $f['stay'] ) ) { // 1.5.73
 		$r[] = 'The venue’s own website or official source says you can stay on site: lodges, cottages or holiday lets, static or touring caravans, camping, electric hook-up pitches, rooms, a holiday park or a shepherd’s hut. Places to stay nearby but off site do not count.';
 	}
@@ -459,6 +491,9 @@ function ukfd_guide_intro( $g ) {
 	$n = count( $g['ids'] );
 	if ( ! empty( $g['bycounty'] ) ) { // 1.6.35
 		return sprintf( 'We list %s %s.', number_format_i18n( $n ), $g['what'] ) . ' Always check the venue\'s own rules and prices before you go.';
+	}
+	if ( ! empty( $g['intro'] ) ) { // 1.6.44
+		return sprintf( $g['intro'], number_format_i18n( $n ), 1 === $n ? 'venue' : 'venues' );
 	}
 	$a = ukfd_guide_area_phrase( $g );
 	switch ( $g['group'] ) {
