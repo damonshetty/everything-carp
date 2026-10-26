@@ -888,6 +888,7 @@ function ukfd_render_guides_index() {
 			</ul>
 		</section>
 		<?php endforeach; ?>
+		<?php if ( function_exists( 'ukfd_quiz_url' ) ) : // 1.6.38 QUIZ ?><p class="uf-gnote uf-gquiz"><b>Test yourself:</b> <a href="<?php echo esc_url( ukfd_quiz_url() ); ?>">try our free carp fishing quizzes</a> (easy, medium and hard).</p><?php endif; ?>
 		<p class="uf-gnote">Prices and rules change. Always check with the venue before you travel. Spotted something out of date? <a href="<?php echo esc_url( home_url( '/report-a-change/' ) ); ?>">Report a change</a>.</p>
 	</div>
 </div>

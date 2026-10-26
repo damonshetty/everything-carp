@@ -151,6 +151,9 @@ function ukfd_render_home_landing() {
 			 $tag, $tag ? '' : '<span class="ec-go" aria-hidden="true">›</span>' // 1.5.90 (REVIEW-1589 NICE-14): no arrow on Coming soon
 		);
 	}
+	if ( function_exists( 'ukfd_quiz_url' ) ) { // 1.6.38 QUIZ: last tile
+		$boxes .= '<a class="ec-box ec-box-quiz" href="' . esc_url( ukfd_quiz_url() ) . '"><span class="ec-bi" aria-hidden="true">' . ukfd_icon( 'trophy' ) . '</span><span class="ec-bt">Test your carp knowledge</span><span class="ec-bd">Easy, medium or hard quiz</span><span class="ec-go" aria-hidden="true">›</span></a>';
+	}
 	ob_start();
 	?>
 <section class="ec-hero" aria-labelledby="ec-h1">

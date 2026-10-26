@@ -169,9 +169,22 @@ add_action( 'template_redirect', function () {
 	if ( function_exists( 'geodir_is_page' ) && geodir_is_page( 'add-listing' ) ) {
 		return;
 	}
+	// 1.6.38: account pages show only what the visitor typed (never venue data), so they are not masked.
+	if ( function_exists( 'ukfd_is_acct_page' ) && ukfd_is_acct_page() ) {
+		return;
+	}
 	$who = is_singular( 'gd_place' ) ? ukfd_1633_who( get_queried_object_id() ) : 'venue';
 	ob_start( function ( $html ) use ( $who ) {
+		// 1.6.38: values typed into email fields (re-shown after a form error) are the visitor's own, not venue contacts.
+		$keep = array();
+		$html = preg_replace_callback( '/<input\b[^>]*\b(?:type="email"|name="(?:email|user_login|user_email)")[^>]*>/i', function ( $m ) use ( &$keep ) {
+			$keep[] = $m[0];
+			return '<!--ukfd1638keep' . ( count( $keep ) - 1 ) . '-->';
+		}, $html );
 		$html = ukfd_1633_mask( $html, $who );
+		if ( $keep ) {
+			$html = preg_replace_callback( '/<!--ukfd1638keep(\d+)-->/', function ( $m ) use ( $keep ) { return $keep[ (int) $m[1] ]; }, $html );
+		}
 		// 1.6.36 (review-seo-1635): a masked contact is not a telephone / email, so drop it from JSON-LD.
 		$ph = '"(?:telephone|email)":"[Cc]ontact the (?:club|venue) through its website"';
 		return preg_replace( array( '/,' . $ph . '(?=\s*\})/', '/' . $ph . ',?/' ), '', $html );

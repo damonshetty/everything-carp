@@ -1766,3 +1766,8 @@ body.uf-hascbar .uf-foot{padding-bottom:90px}
 .uf-svcta p{margin:0 0 10px}.uf-svcta .uf-abtns{margin:0;display:flex;flex-wrap:wrap;gap:8px}
 .uf-nl-inline{margin-top:28px}
 @media (max-width:760px){.uf-nl-inline .uf-nl-box{grid-template-columns:1fr;gap:14px;padding:20px 18px}.uf-nl-inline .uf-nl-txt h2{font-size:22px}.uf-nl-inline .uf-nl-row{flex-direction:column}}
+
+/* 1.6.38 */
+.uf-svpop-age{font-size:13.5px;color:var(--uf-muted);margin:8px 0 0!important}
+/* 1.6.38 review: Accept and Decline always the same size and weight, side by side, nothing pre-selected */
+.ukfd-cc-b button[data-ukfd-cc]{flex:1 1 0!important;min-width:120px!important;background:#fff!important;color:#23301f!important;border:3px solid #3a2a12!important;font-weight:800!important}
