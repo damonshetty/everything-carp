@@ -10,7 +10,7 @@
  */
 defined( 'ABSPATH' ) || exit;
 
-define( 'UKFD_VER', '1.6.42' );
+define( 'UKFD_VER', '1.6.43' );
 define( 'UKFD_DIR', get_stylesheet_directory() );
 define( 'UKFD_URI', get_stylesheet_directory_uri() );
 
@@ -61,6 +61,7 @@ require_once UKFD_DIR . '/inc/nearby-1625.php'; // 1.6.25 NEARBY ("Near {Town}" 
 require_once UKFD_DIR . '/inc/index-1631.php'; // 1.6.31 INDEX (/location/ canonical + sitemaps, combo noindex, homepage counties, empty topic pages out of sitemap)
 require_once UKFD_DIR . '/inc/seo-1632.php'; // 1.6.32 SEO (same-name town twins noindex, /venues/ venue-type links, thin category pages out of sitemap)
 require_once UKFD_DIR . '/inc/seo-1642.php'; // 1.6.42 SEO (GSC audit: paging, town links, near-duplicate towns, sort canonicals, utility nofollow)
+require_once UKFD_DIR . '/inc/seo-1643.php'; // 1.6.43 SEO: filtered /places/ URLs noindex,follow + clean canonical
 require_once UKFD_DIR . '/inc/thin-1618.php'; // 1.6.18 THIN-PAGES (town / town combo pages under 2 venues: noindex,follow + out of sitemaps)
 require_once UKFD_DIR . '/inc/seo-1618.php'; // 1.6.18 SEO audit fixes (guides canonical, one description/robots/graph, og:image, short titles)
 require_once UKFD_DIR . '/inc/seo-1621.php'; // 1.6.21 breadcrumbs (town level only when indexable, one BreadcrumbList) + automatic venue photo alt

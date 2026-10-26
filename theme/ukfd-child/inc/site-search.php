@@ -326,11 +326,11 @@ function ukfd_render_site_search() {
 	global $wp_query;
 	$q     = ukfd_ws_query();
 	$paged = max( 1, (int) get_query_var( 'paged' ) );
-	$v     = ( '' !== $q && 1 === $paged ) ? ukfd_ws_venues( $q ) : array( 'ids' => array(), 'total' => 0 );
+	$v     = ( '' !== $q && 1 === $paged ) ? ukfd_ws_venues( $q, 30 ) : array( 'ids' => array(), 'total' => 0 );
 	if ( '' !== $q && 1 === $paged && function_exists( 'ukfd_kw_extra' ) ) { // 1.6.42 (REVIEW-1641 SHOULD-7): venues on a named river first
 		$rv = array_map( 'intval', array_keys( ukfd_kw_extra( $q )['river'] ?? array() ) );
 		if ( $rv ) {
-			$v['ids']   = array_slice( array_values( array_unique( array_merge( $rv, array_map( 'intval', (array) $v['ids'] ) ) ) ), 0, max( 6, count( (array) $v['ids'] ) ) );
+			$v['ids']   = array_slice( ukfd_sp_canals_last( array_values( array_unique( array_merge( $rv, array_map( 'intval', (array) $v['ids'] ) ) ) ), $rv ), 0, max( 30, count( (array) $v['ids'] ) ) ); // 1.6.43 (REVIEW-1642 #2, #4): all venues up to 30; canal stretches after real river matches
 			$v['total'] = max( (int) $v['total'], count( array_unique( array_merge( $rv, array_map( 'intval', (array) $v['ids'] ) ) ) ) );
 			if ( empty( $v['map'] ) ) {
 				$v['map'] = ukfd_ws_finder_url( array( 's' => $q ) );
