@@ -1796,3 +1796,7 @@ html,body{overflow-x:clip}
 .uf-csbox .uf-csl a,.uf-src a{display:inline-flex;align-items:center;min-height:44px}
 .uf-src{margin:.25rem 0 0;font-size:.9em}
 .uf-stayhint a{display:inline-flex;align-items:center;min-height:44px;padding:0 .25rem}
+/* 1.6.45 (REVIEW-1644): guide tap targets at least 44px */
+.uf-guide-page .uf-skipmap a,.uf-guide-page .uf-grel a,.uf-guide-page .uf-rlink,.uf-guide-page details a,.uf-guide-page .uf-gnote a,.uf-guide-page .uf-crumbs a{display:inline-flex;align-items:center;min-height:44px}
+.uf-guide-page .uf-grel li{margin:0}
+.uf-gnote{font-size:.95rem}

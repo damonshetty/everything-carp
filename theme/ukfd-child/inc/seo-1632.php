@@ -91,6 +91,10 @@ function ukfd_seo32_cat_links() {
 	foreach ( $terms as $term ) {
 		$n = $cc[ (int) $term->term_id ] ?? 0;
 		$u = get_term_link( $term );
+		if ( 'river-fishing' === $term->slug && function_exists( 'ukfd_s45_river_guide' ) && ( $rg = ukfd_s45_river_guide() ) ) { // 1.6.45: the river guide, not the noindex category
+			$out[] = array( 'River carp fishing', $rg[0], $rg[1] );
+			continue;
+		}
 		if ( $n >= UKFD_COMBO_MIN && ! is_wp_error( $u ) ) {
 			$out[] = array( html_entity_decode( $term->name, ENT_QUOTES ), $u, $n );
 		}
