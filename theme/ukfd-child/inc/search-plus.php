@@ -779,7 +779,7 @@ function ukfd_kw_extra( $kw ) {
 	if ( isset( $memo[ $kw ] ) ) {
 		return $memo[ $kw ];
 	}
-	$r = array( 'lake' => array(), 'typo' => array(), 'fix' => '', 'syn' => array(), 'addr' => array(), 'near' => array() );
+	$r = array( 'lake' => array(), 'river' => array(), 'typo' => array(), 'fix' => '', 'syn' => array(), 'addr' => array(), 'near' => array() );
 	if ( '' !== $kw && mb_strlen( $kw ) <= 60 && ! ukfd_pc_parse( $kw ) ) {
 		if ( function_exists( 'ukfd_nt_ids' ) ) { // 1.6.0 NEARBY-TOWNS: town in the address, then in nearby_towns
 			$nt        = ukfd_nt_ids( $kw );
@@ -791,15 +791,46 @@ function ukfd_kw_extra( $kw ) {
 		foreach ( ukfd_sp_lake_match( $kw ) as $ri => $names ) {
 			$r['lake'][ (int) $idx['r'][ $ri ][0] ] = $names;
 		}
+		$r['river'] = ukfd_sp_river_match( $kw, $idx ); // 1.6.40 RIVERS
 		if ( ! $r['syn'] ) { // a synonym is not a misspelling ("game" is not "gate")
 			list( $r['typo'], $r['fix'] ) = ukfd_sp_typo_match( $kw );
 		}
 	}
 	return $memo[ $kw ] = $r;
 }
+/**
+ * 1.6.40 RIVERS: venues on a named river ("Trent", "river severn", "trent carp"): every distinctive word of the
+ * search (not river / fishing / carp ...) must be a word of the venue's river_name (search index idx.rv). id => river.
+ */
+function ukfd_sp_river_match( $kw, $idx ) {
+	if ( empty( $idx['rv'] ) ) {
+		return array();
+	}
+	$skip = array_flip( array( 'river', 'rivers', 'the', 'fishing', 'fish', 'carp', 'stretch', 'stretches', 'on', 'of', 'in', 'near', 'day', 'ticket', 'tickets', 'and' ) );
+	$q    = array_values( array_filter( ukfd_fz_tokens( $kw ), function ( $w ) use ( $skip ) { return ! isset( $skip[ $w ] ) && strlen( $w ) >= 3; } ) );
+	if ( ! $q ) {
+		return array();
+	}
+	$hit = array();
+	foreach ( $idx['rv'] as $i => $name ) {
+		$t = array_flip( ukfd_fz_tokens( $name ) );
+		if ( ! array_diff( $q, array_keys( $t ) ) ) {
+			$hit[ $i ] = $name;
+		}
+	}
+	$out = array();
+	if ( $hit ) {
+		foreach ( $idx['r'] as $row ) {
+			if ( isset( $row[7], $hit[ $row[7] ] ) ) {
+				$out[ (int) $row[0] ] = $hit[ $row[7] ];
+			}
+		}
+	}
+	return $out;
+}
 function ukfd_kw_extra_ids( $kw ) {
 	$x = ukfd_kw_extra( $kw );
-	return array_values( array_unique( array_merge( array_keys( $x['lake'] ), array_keys( $x['typo'] ), array_keys( $x['syn'] ), array_keys( $x['addr'] ?? array() ), array_keys( $x['near'] ?? array() ) ) ) );
+	return array_values( array_unique( array_merge( array_keys( $x['lake'] ), array_keys( $x['river'] ?? array() ), array_keys( $x['typo'] ), array_keys( $x['syn'] ), array_keys( $x['addr'] ?? array() ), array_keys( $x['near'] ?? array() ) ) ) );
 }
 
 /* GeoDirectory keyword search: OR the lake / typo venues into the keyword clause (filters, radius and status still apply). */
@@ -1173,6 +1204,17 @@ function ukfd_quick_chips( $c = null ) {
 			$it[] = array( $y[1], $y[2] . ' (' . number_format_i18n( $n[ $y[0] ] ) . ')', $y[3], $y[4] );
 		}
 	}
+	// 1.6.40 RIVERS: "River (n)" (water_type river, the same rule as ?water=river and the River option in the filter
+	// panel) only when the current results include a river (or the filter is on). Plain chip where there is no result set.
+	if ( isset( ukfd_water_options()['river'] ) && ! ( $c && ! empty( $c['term'] ) && 'river-fishing' === $c['term']->slug ) ) { // not on the River category itself
+		$rvon = 'river' === ( $f['water'] ?? '' );
+		$rvn  = ukfd_river_chip_count( $c );
+		if ( null === $rvn ) {
+			$it[] = array( 'river', 'River', false, ukfd_places_url( array( 'water' => 'river' ) ) );
+		} elseif ( $rvon || $rvn > 0 ) {
+			$it[] = array( 'river', 'River (' . number_format_i18n( $rvn ) . ')', $rvon, ukfd_listing_url( array( 'water' => $rvon ? null : 'river' ) ) );
+		}
+	}
 	// 1.6.11 LAKE-EXCLUSIVE: "Lake exclusive (n)" only when the current results include one (or the filter is on);
 	// not on the Lake exclusive tag page itself, and not where there is no result set (homepage use).
 	if ( $c && function_exists( 'ukfd_lx_chip_count' ) && ! ukfd_lx_is_term( $c ) ) {
@@ -1195,6 +1237,18 @@ function ukfd_quick_chips( $c = null ) {
  * 1.5.80: counts for the Accommodation / Lodges & cabins / Hot tub chips within the current result ids (one SUM query,
  * same rules as ukfd_filter_sql; cached 10 minutes by the id list). Null when there is no result set.
  */
+/** 1.6.40 RIVERS: how many of the current results are rivers (water_type river); null without a result set. */
+function ukfd_river_chip_count( $c ) {
+	if ( ! $c || ! isset( $c['ids'] ) ) {
+		return null;
+	}
+	$ids = array_map( 'intval', (array) $c['ids'] );
+	if ( ! $ids ) {
+		return 0;
+	}
+	global $wpdb;
+	return (int) $wpdb->get_var( 'SELECT COUNT(*) FROM ' . ukfd_table() . " WHERE water_type = 'river' AND post_id IN (" . implode( ',', $ids ) . ')' );
+}
 function ukfd_stay_chip_counts( $c ) {
 	if ( ! $c || ! isset( $c['ids'] ) ) {
 		return null;

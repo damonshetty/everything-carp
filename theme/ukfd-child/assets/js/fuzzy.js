@@ -76,6 +76,7 @@
 			if ( row[ 3 ] >= 0 ) { tokens( idx.c[ row[ 3 ] ] ).forEach( function ( w ) { add( w, ri, 0.7, -1 ); } ); }
 			if ( row[ 4 ] ) { add( row[ 4 ].toLowerCase(), ri, 0.9, -1 ); }
 			if ( row[ 5 ] >= 0 ) { tokens( idx.t[ row[ 5 ] ] ).forEach( function ( w ) { add( w, ri, 0.5, -1 ); } ); }
+			if ( row[ 7 ] >= 0 && idx.rv ) { tokens( idx.rv[ row[ 7 ] ] ).forEach( function ( w ) { add( w, ri, 0.9, -1 ); } ); } /* 1.6.40 RIVERS: river name */
 			nlen[ ri ] = Math.max( 1, nt.length );
 		} );
 		return { idx: idx, vocab: vocab, keys: keys, nlen: nlen, cache: Object.create( null ) };

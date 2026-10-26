@@ -1771,3 +1771,8 @@ body.uf-hascbar .uf-foot{padding-bottom:90px}
 .uf-svpop-age{font-size:13.5px;color:var(--uf-muted);margin:8px 0 0!important}
 /* 1.6.38 review: Accept and Decline always the same size and weight, side by side, nothing pre-selected */
 .ukfd-cc-b button[data-ukfd-cc]{flex:1 1 0!important;min-width:120px!important;background:#fff!important;color:#23301f!important;border:3px solid #3a2a12!important;font-weight:800!important}
+/* 1.6.40 RIVERS: close-season notice on river venue pages */
+.uf-csbox{background:#eef5fb;border:1px solid #b9d3ea;border-left:5px solid #2b6ca3;padding:12px 14px!important}
+.uf-csbox p{display:flex;gap:10px;align-items:flex-start;margin:0;font-size:15.5px;line-height:1.45;color:#1d2b38}
+.uf-csbox .fi{width:26px;height:26px;flex:none}
+.uf-csbox a{font-weight:700;text-decoration:underline}
