@@ -130,6 +130,9 @@ function ukfd_cap_canonical_url() {
 		$kw = trim( (string) get_search_query( false ) );
 		return '' === $kw || ! empty( $_GET['sgeo_lat'] ) ? '' : add_query_arg( array( 'geodir_search' => '1', 'stype' => 'gd_place', 's' => rawurlencode( $kw ) ), ukfd_search_url() );
 	}
+	if ( function_exists( 'geodir_is_page' ) && geodir_is_page( 'add-listing' ) ) {
+		return strtok( home_url( add_query_arg( array() ) ), '?' ); // 1.6.42: the form page itself, not /add-listing/ (which 302s here)
+	}
 	if ( is_page() || is_singular() ) {
 		return (string) get_permalink( get_queried_object_id() );
 	}

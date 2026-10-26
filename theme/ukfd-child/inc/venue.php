@@ -343,7 +343,7 @@ function ukfd_venue_area_links( $r ) {
 			if ( '' === $tt || '' === $tc ) {
 				continue;
 			}
-			$u = ukfd_town_url( $tt, $tc );
+			$u = function_exists( 'ukfd_s42_town_url' ) ? ukfd_s42_town_url( $r['country'] ?? '', $tc, $tt ) : ukfd_town_url( $tt, $tc ); // 1.6.42: indexable town pages only
 			if ( $u && false !== strpos( $u, '/location/' ) ) {
 				$town = $tt;
 				break;
@@ -1192,7 +1192,7 @@ function ukfd_onsite_html( $r ) {
 		$fold = '<button type="button" class="uf-osfold" aria-expanded="true" aria-controls="uf-osl" data-more="' . esc_attr( 'More facilities (' . $more . ')' ) . '" hidden>Fewer facilities</button>';
 	}
 	$nearh = $near ? '<p class="uf-osnear"><b>Nearby (not on site):</b> ' . esc_html( rtrim( implode( '; ', $near ), '. ' ) ) . '. Check with the venue.</p>' : '';
-	$rep  = '<a class="uf-rlink2" href="' . esc_url( ukfd_report_url( $r['post_id'] ) ) . '">Report a change</a>';
+	$rep  = '<a class="uf-rlink2" href="' . esc_url( ukfd_report_url( $r['post_id'] ) ) . '" rel="nofollow">Report a change</a>';
 	$foot = '' !== trim( (string) ( $r['onsite_checked'] ?? '' ) )
 		? 'Facilities checked ' . esc_html( ukfd_date( $r['onsite_checked'] ) ) . ' from ' . esc_html( ukfd_os_source_phrase( $r ) ) . '<span aria-hidden="true"> · </span> ' . $rep
 		: $rep;
@@ -1560,7 +1560,7 @@ function ukfd_render_venue() {
 		$gaps[] = 'phone';
 	}
 	// 1.5.13 (WAITLIST-LINE): an unknown waiting list is hidden, not listed as "waiting list (not stated by the club)".
-	$gaph = $gaps ? '<p class="uf-gapline"><b>Not yet listed:</b> ' . esc_html( implode( ', ', $gaps ) ) . '. Know these? <a class="uf-rlink2" href="' . esc_url( ukfd_report_url( $r['post_id'] ) ) . '">Report a change</a></p>' : '';
+	$gaph = $gaps ? '<p class="uf-gapline"><b>Not yet listed:</b> ' . esc_html( implode( ', ', $gaps ) ) . '. Know these? <a class="uf-rlink2" href="' . esc_url( ukfd_report_url( $r['post_id'] ) ) . '" rel="nofollow">Report a change</a></p>' : '';
 
 	/* key facts: prices */
 	$prices = ukfd_venue_prices( $r );
@@ -1612,7 +1612,7 @@ function ukfd_render_venue() {
 	if ( $sp ) {
 		$kl .= ukfd_kl_item( 'carp', 'Species', esc_html( $sp ) );
 	} elseif ( ukfd_species_not_listed( $r ) ) {
-		$kl .= ukfd_kl_item( 'carp', 'Species', 'Species not yet listed<br><a class="uf-rlink2" href="' . esc_url( ukfd_report_url( $r['post_id'] ) ) . '">Report a change</a>' );
+		$kl .= ukfd_kl_item( 'carp', 'Species', 'Species not yet listed<br><a class="uf-rlink2" href="' . esc_url( ukfd_report_url( $r['post_id'] ) ) . '" rel="nofollow">Report a change</a>' );
 	}
 	if ( ukfd_has( $r['biggest_fish'] ?? '' ) ) { // top weights exactly as the venue states them (stored data only): first 3 on one line, the rest behind "more"
 		$bf  = array_values( array_filter( array_map( 'trim', explode( ';', (string) $r['biggest_fish'] ) ) ) );
@@ -1644,9 +1644,9 @@ function ukfd_render_venue() {
 		$kl .= ukfd_kl_item( 'club', 'Club or owner', esc_html( $r['club_or_owner'] ) );
 	}
 	if ( $trust ) {
-		$kl .= ukfd_kl_item( 'rules', $lc ? 'Info last checked' : 'Source', esc_html( $trust ? preg_replace( '/^Info last checked: /', '', $trust ) : '' ) . '<br><a class="uf-rlink2" href="' . esc_url( ukfd_report_url( $r['post_id'] ) ) . '">Report a change</a>' );
+		$kl .= ukfd_kl_item( 'rules', $lc ? 'Info last checked' : 'Source', esc_html( $trust ? preg_replace( '/^Info last checked: /', '', $trust ) : '' ) . '<br><a class="uf-rlink2" href="' . esc_url( ukfd_report_url( $r['post_id'] ) ) . '" rel="nofollow">Report a change</a>' );
 	} else {
-		$kl .= ukfd_kl_item( 'rules', 'Something out of date?', '<a class="uf-rlink2" href="' . esc_url( ukfd_report_url( $r['post_id'] ) ) . '">Report a change</a>' );
+		$kl .= ukfd_kl_item( 'rules', 'Something out of date?', '<a class="uf-rlink2" href="' . esc_url( ukfd_report_url( $r['post_id'] ) ) . '" rel="nofollow">Report a change</a>' );
 	}
 	$kfh = '<section class="uf-box uf-kf" aria-labelledby="uf-kf-h"><h2 id="uf-kf-h">' . ukfd_icon( 'ticket' ) . 'Key facts</h2><div class="uf-kfin">' . $ph . '</div>' . ( $kl ? '<dl class="uf-kl">' . $kl . '</dl>' : '' ) . '</section>';
 

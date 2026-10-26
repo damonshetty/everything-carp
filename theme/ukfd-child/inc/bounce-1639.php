@@ -43,9 +43,11 @@ function ukfd_b39_strip( $r, $near ) {
 		$h .= '</ul><a class="uf-b39more" href="#uf-nb-h">More nearby, with map ›</a></section>';
 	}
 	$row = array();
-	$tu  = '' !== trim( (string) $r['city'] ) ? ukfd_town_url( $r['city'], $r['region'] ) : '';
+	$tu  = '' !== trim( (string) $r['city'] ) ? ( function_exists( 'ukfd_s42_town_url' ) ? ukfd_s42_town_url( $r['country'] ?? '', $r['region'], $r['city'] ) : ukfd_town_url( $r['city'], $r['region'] ) ) : '';
 	if ( $tu && false !== strpos( $tu, '/location/' ) && $town ) {
 		$row[] = '<a href="' . esc_url( $tu ) . '">' . ukfd_icon( 'pin' ) . esc_html( 'See all lakes near ' . $town ) . '</a>';
+	} elseif ( '' !== $county && ( $cu0 = ukfd_county_url( $county, $r['country'] ?? '' ) ) && false !== strpos( $cu0, '/location/' ) ) {
+		$row[] = '<a href="' . esc_url( $cu0 ) . '">' . ukfd_icon( 'pin' ) . esc_html( 'See all lakes in ' . $county ) . '</a>'; // 1.6.42: thin / noindex town -> county
 	}
 	$cu = '' !== $county ? ukfd_county_url( $county, $r['country'] ?? '' ) : '';
 	if ( $cu && false !== strpos( $cu, '/location/' ) && ukfd_b39_county_night( $county ) > 0 ) {

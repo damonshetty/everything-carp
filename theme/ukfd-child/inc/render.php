@@ -67,17 +67,17 @@ function ukfd_render_header() {
 		$sin   = ukfd_is_acct_page( 'signin' );
 		$reg   = ukfd_is_acct_page( 'register' );
 		$si    = sprintf( '<a class="uf-pill%s" href="%s"%s>Sign in</a>', $sin ? ' is-on' : '', esc_url( ( $sin || $reg ) ? ukfd_acct_url( 'signin' ) : wp_login_url( $here ) ), $sin ? ' aria-current="page"' : '' );
-		$rg    = sprintf( '<a class="uf-pill uf-reg%s" href="%s"%s>Register</a>', $reg ? ' is-on' : '', esc_url( ukfd_acct_url( 'register' ) ), $reg ? ' aria-current="page"' : '' );
+		$rg    = sprintf( '<a class="uf-pill uf-reg%s" href="%s" rel="nofollow"%s>Register</a>', $reg ? ' is-on' : '', esc_url( ukfd_acct_url( 'register' ) ), $reg ? ' aria-current="page"' : '' );
 		$acct  = '<span class="uf-accg">' . $si . $rg . '</span>';
 		$macct = '<li>' . $si . '</li><li>' . $rg . '</li>';
 	}
-	$add = sprintf( '<a class="uf-btn-gold" href="%s">%sAdd a venue</a>', esc_url( $L['add'] ), ukfd_icon( 'plus' ) );
+	$add = sprintf( '<a class="uf-btn-gold" href="%s" rel="nofollow">%sAdd a venue</a>', esc_url( $L['add'] ), ukfd_icon( 'plus' ) );
 	ob_start();
 	?>
 <div class="uf-hdr <?php echo $over ? 'is-over' : 'is-bar'; ?>">
 	<div class="uf-wrap uf-hdr-in">
 		<a class="uf-brand" href="<?php echo esc_url( home_url( '/' ) ); ?>"><img class="ec-logo" src="<?php echo ukfd_img( 'ec-logo-h94.webp' ); ?>" srcset="<?php echo ukfd_img( 'ec-logo-h47.webp' ); ?> 240w, <?php echo ukfd_img( 'ec-logo-h94.webp' ); ?> 481w" sizes="(max-width: 640px) 163px, 235px" width="240" height="47" alt="<?php echo esc_attr( ukfd_home_text( 'logo_alt' ) ); // 1.6.7 DAN-ALT ?>"></a>
-		<a class="uf-svd<?php echo is_page( 'saved' ) ? ' is-on' : ''; ?>" href="<?php echo esc_url( home_url( '/saved/' ) ); ?>" data-uf-savedlink<?php echo is_page( 'saved' ) ? ' aria-current="page"' : ''; ?>><?php echo ukfd_tool_icon( 'heart' ); // phpcs:ignore ?><span class="uf-sr">My saved lakes</span><span class="uf-svdn" data-uf-savedn hidden></span></a>
+		<a class="uf-svd<?php echo is_page( 'saved' ) ? ' is-on' : ''; ?>" href="<?php echo esc_url( home_url( '/saved/' ) ); ?>" rel="nofollow" data-uf-savedlink<?php echo is_page( 'saved' ) ? ' aria-current="page"' : ''; ?>><?php echo ukfd_tool_icon( 'heart' ); // phpcs:ignore ?><span class="uf-sr">My saved lakes</span><span class="uf-svdn" data-uf-savedn hidden></span></a>
 		<div class="uf-acts"><?php echo $acct . $add; // phpcs:ignore ?></div>
 		<button class="uf-burger" type="button" aria-expanded="false" aria-controls="uf-mnav" aria-label="Open menu"><span class="b"><?php echo ukfd_icon( 'burger' ); ?></span><span class="x"><?php echo ukfd_icon( 'close' ); ?></span></button>
 	</div>
@@ -171,7 +171,7 @@ function ukfd_render_footer() {
 		<div class="uf-fcols">
 			<nav class="uf-fcol" aria-labelledby="uf-fh1"><p class="uf-fh" id="uf-fh1">Find fishing</p><a href="<?php echo esc_url( ukfd_venues_url() ); ?>">Find a venue</a><a href="<?php echo esc_url( $lodge ); ?>">Lodges, cabins &amp; B&amp;B</a><a href="<?php echo esc_url( ukfd_home_stay_links()['camp'][0] ); // 1.6.35 LINKS: the camping guide, like the stay card ?>">Camping &amp; caravans</a><a href="<?php echo esc_url( home_url( '/guides/' ) ); ?>">Guides</a><?php if ( function_exists( 'ukfd_quiz_url' ) ) { echo '<a href="' . esc_url( ukfd_quiz_url() ) . '">Quizzes</a>'; } // 1.6.38 QUIZ ?><?php echo ukfd_footer_link( 'Rod licence', 'rod-licence' ); ?></nav>
 			<nav class="uf-fcol" aria-labelledby="uf-fh2"><p class="uf-fh" id="uf-fh2">Browse by nation</p><?php foreach ( $nat as $slug => $name ) { printf( '<a href="%s">%s</a>', esc_url( home_url( '/location/' . $slug . '/' ) ), esc_html( $name ) ); } ?></nav>
-			<nav class="uf-fcol" aria-labelledby="uf-fh3"><p class="uf-fh" id="uf-fh3">Help &amp; info</p><?php echo ukfd_footer_extra( 'About', 'about' ); ?><a href="<?php echo esc_url( $L['add'] ); ?>">Add a venue</a><a href="<?php echo esc_url( home_url( '/report-a-change/' ) ); ?>">Report a change</a><?php echo ukfd_footer_link( 'Contact', 'contact' ); ?></nav>
+			<nav class="uf-fcol" aria-labelledby="uf-fh3"><p class="uf-fh" id="uf-fh3">Help &amp; info</p><?php echo ukfd_footer_extra( 'About', 'about' ); ?><a href="<?php echo esc_url( $L['add'] ); ?>" rel="nofollow">Add a venue</a><a href="<?php echo esc_url( home_url( '/report-a-change/' ) ); ?>" rel="nofollow">Report a change</a><?php echo ukfd_footer_link( 'Contact', 'contact' ); ?></nav>
 			<nav class="uf-fcol" aria-labelledby="uf-fh4"><p class="uf-fh" id="uf-fh4">Legal</p><?php echo $terms . ukfd_footer_extra( 'Privacy', 'privacy-policy' ) . ukfd_footer_link( 'Disclaimer', 'disclaimer' ); ?><a href="<?php echo esc_url( ukfd_page_url_if_live( 'privacy-policy' ) ?: '#ukfd-cc' ); ?>" data-ukfd-cc-open aria-controls="ukfd-cc" hidden>Cookie settings</a></nav><?php /* 1.5.33: shown and wired by the consent banner (mu-plugins/ukfd-iawp-privacy.php); 1.6.13 CONSENT-V2: reopens the one banner (visitor stats + Google Analytics) to change or withdraw consent */ ?>
 		</div>
 	</div>
