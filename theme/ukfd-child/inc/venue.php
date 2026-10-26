@@ -840,6 +840,16 @@ function ukfd_river_cs_box( $r, $running ) {
 	if ( preg_match( '/\b(there is )?no (statutory )?close(d)? season\b(?! fishing)/i', (string) ( $r['close_season'] ?? '' ) ) ) {
 		return '';
 	}
+	// 1.6.46 (REVIEW-1645 #3): Lee Navigation upstream of Aqueduct Lock is a canal with a byelaw close season (GOV.UK South
+	// East byelaws). Ware AC / Hertford AC Towpath Fishery runs Hertford to Broxbourne (lowest section Carthagena Lock 7 to
+	// Crown Meadow / Old Mill, Broxbourne), all above Aqueduct Lock 8 (Canal & River Trust lock numbering); the club says
+	// "A close season has to be observed on this fishery." So the canal byelaw wording replaces the generic rivers box.
+	if ( 'river-lee-navigation-towpath-fishery-ware-ac-hertford-ac' === get_post_field( 'post_name', (int) ( $r['post_id'] ?? 0 ) ) ) {
+		return '<aside class="uf-box uf-csbox" role="note" aria-label="Close season"><p>' . ukfd_icon( 'river' ) . '<span><strong>Close season: 15 March to 15 June</strong> (official wording):</span></p><ul class="uf-csl">'
+			. '<li><strong>Environment Agency South East byelaws (GOV.UK):</strong> the canals with a close season for coarse and eel fishing (15 March to 15 June) include &ldquo;the Lee Navigation, upstream of Aqueduct Lock&rdquo;. This stretch (Hertford to Broxbourne) is upstream of Aqueduct Lock. <a href="https://www.gov.uk/guidance/regional-rod-fishing-byelaws-south-east-region" rel="noopener">GOV.UK South East byelaws</a></li>'
+			. '<li><strong>Ware Angling Club:</strong> &ldquo;A close season has to be observed on this fishery.&rdquo; <a href="https://www.ware-angling-club.com/club-venues/the-river-lee-navigation/" rel="noopener">Ware AC: River Lee Navigation</a></li>'
+			. '</ul></aside>';
+	}
 	// 1.6.43 (REVIEW-1642 #3): official wording only. GOV.UK covers England and Wales; NRW gives the Welsh dates as an open season.
 	$en = '<li><strong>England and Wales (GOV.UK):</strong> &ldquo;You cannot fish for coarse fish on any river in England and Wales from 15 March to 15 June.&rdquo; <a href="https://www.gov.uk/freshwater-rod-fishing-rules/when-and-where-you-can-fish" rel="noopener">GOV.UK close seasons</a></li>';
 	$cy = '<li><strong>Wales (Natural Resources Wales):</strong> coarse fish open season on rivers (&ldquo;all other waters&rdquo;) is 16 June to 14 March following, dates inclusive. <a href="https://naturalresources.wales/guidance-and-advice/business-sectors/fisheries/angling-byelaws/when-what-and-where-you-can-fish/non-migratory-trout-arctic-charr-coarse-fish-and-eels-open-seasons/?lang=en" rel="noopener">NRW open seasons</a></li>';

@@ -213,12 +213,13 @@ function ukfd_guide_defs() {
 		'f'       => array( 'species' => 'carp', 'water' => 'river' ),
 		'what'    => 'river carp stretches and weir pools',
 		// 1.6.45 (REVIEW-1644): man-made channels and drains stay tagged River (filter and data unchanged) but are not in this guide.
-		'exclude' => array( 'lee-flood-relief-channel-waltons-walk-lee-valley-fisheries', 'river-welland-coronation-channel-spalding-peterborough-daa', 'white-kemp-sewer-cranbrook-dac' ),
-		// The River Lee Navigation is the River Lee itself (EA: main river), listed after the other river stretches.
-		'later'   => array( 'river-lee-navigation-tottenham-to-rammey-marsh-river-lea-ac', 'river-lee-navigation-towpath-fishery-ware-ac-hertford-ac' ),
+		// 1.6.46 (REVIEW-1645): GOV.UK South East byelaws list the Lee Navigation under canals (close season upstream of Aqueduct Lock,
+		// none downstream), so both Lee Navigation stretches leave this guide too (still tagged River; filter and data unchanged).
+		'exclude' => array( 'lee-flood-relief-channel-waltons-walk-lee-valley-fisheries', 'river-welland-coronation-channel-spalding-peterborough-daa', 'white-kemp-sewer-cranbrook-dac', 'river-lee-navigation-tottenham-to-rammey-marsh-river-lea-ac', 'river-lee-navigation-towpath-fishery-ware-ac-hertford-ac' ),
+		'later'   => array(),
 		'intro'   => 'We list %s river %s where carp are among the species: stretches of natural rivers and the weir pools on them. Rivers in England and Wales have a statutory coarse fish close season, so check the dates on each venue page and the venue\'s own rules before you go.',
-		'order'   => 'Commercial fisheries first, then A–Z by venue name; the two River Lee Navigation stretches come last.',
-		'note'    => 'Why fewer than the River filter? The River filter shows every river water we list, for any species. This guide keeps only the ones that list carp, leaves out venues we list as closed and syndicates or clubs not taking new members, and leaves out man-made flood relief channels and drains.',
+		'order'   => 'Commercial fisheries first, then A–Z by venue name.',
+		'note'    => 'Why fewer than the River filter? The River filter shows all %s river waters we list, for any species, including navigations, flood relief channels and drains. This guide keeps only natural river stretches and weir pools that list carp, and leaves out venues we list as closed and syndicates or clubs not taking new members.',
 		'sort'    => 'az',
 	);
 	$d['carp-fishing-glamping-pods'] = array(
@@ -446,7 +447,7 @@ function ukfd_guide_rules( $g ) {
 		$r[] = 'The venue has an online booking link we have checked (the same as the “Book online” button).';
 	}
 	if ( isset( $f['water'] ) && 'river' === $f['water'] ) { // 1.6.44
-		$r[] = 'The venue is a river stretch, weir pool or flood channel (the same as the River filter).';
+		$r[] = ! empty( $g['exclude'] ) ? 'The venue is a natural river stretch or weir pool. The River filter also includes navigations, flood relief channels and drains; this guide leaves those out.' : 'The venue is a river stretch, weir pool or flood channel (the same as the River filter).'; // 1.6.46
 	}
 	if ( isset( $f['glamp'] ) ) { // 1.6.44
 		$r[] = 'The venue’s own website or official source says it has glamping pods, shepherd’s huts, yurts or bell tents on site (the same as the Glamping & pods filter).';
@@ -862,7 +863,7 @@ function ukfd_render_guide( $slug ) {
 		<?php echo ukfd_guide_crumbs( $g['title'] ); // phpcs:ignore ?>
 		<div class="uf-ttl"><span class="uf-ttl-ic" aria-hidden="true"><?php echo ukfd_icon( $geo ? 'pin' : ( 'county-night' === $g['group'] ? 'night' : 'carp' ) ); // phpcs:ignore ?></span><h1><?php echo esc_html( $g['title'] ); ?></h1></div>
 		<p class="uf-intro"><?php echo esc_html( ukfd_guide_intro( $g ) ); ?> <?php echo esc_html( ukfd_guide_order_text( $g ) ); ?></p>
-		<?php if ( ! empty( $g['note'] ) ) : // 1.6.45 ?><p class="uf-gnote"><?php echo esc_html( $g['note'] ); ?></p><?php endif; ?>
+		<?php if ( ! empty( $g['note'] ) ) : // 1.6.45; 1.6.46: real River filter count ?><p class="uf-gnote"><?php echo esc_html( false !== strpos( $g['note'], '%s' ) ? sprintf( $g['note'], number_format_i18n( ukfd_s46_river_filter_count() ) ) : $g['note'] ); ?></p><?php endif; ?>
 		<?php if ( $surl ) : // 1.6.35 LINKS (Damon): clear filter button on every guide with a matching /places/ search ?><p class="uf-l35btn"><a class="uf-btn-gold" href="<?php echo esc_url( $surl ); ?>"><?php echo ukfd_icon( 'search' ); // phpcs:ignore ?>Filter these venues</a></p><?php endif; ?>
 		<?php if ( ! empty( $g['tips'] ) ) : ?><section class="uf-gtips" aria-labelledby="uf-gtips-h"><h2 id="uf-gtips-h">Tips</h2><ul><?php foreach ( $g['tips'] as $tip ) { echo '<li>' . esc_html( $tip ) . '</li>'; } ?></ul></section><?php endif; ?>
 		<?php if ( $cnav ) : ?><nav class="uf-gcnav" aria-label="Jump to a county"><h2>Counties</h2><ul><?php foreach ( $cnav as $aid => $c ) { echo '<li><a href="#' . esc_attr( $aid ) . '">' . esc_html( $c[0] ) . '</a> <span>' . (int) ( $capped ? ( $ccount[ 'County not recorded' === $c[0] ? '' : $c[0] ] ?? $c[1] ) : $c[1] ) . '</span></li>'; } ?></ul></nav><?php endif; ?>
@@ -946,4 +947,16 @@ function ukfd_render_guides_index() {
 </div>
 	<?php
 	return ob_get_clean();
+}
+
+/** 1.6.46 (REVIEW-1645): the real count behind /places/?water=river (same SQL as the River filter), cached per version. */
+function ukfd_s46_river_filter_count() {
+	$k = 'ukfd_s46_rivn_' . UKFD_VER;
+	$n = get_transient( $k );
+	if ( false === $n ) {
+		global $wpdb;
+		$n = (int) $wpdb->get_var( 'SELECT COUNT(*) FROM ' . ukfd_join() . ' WHERE 1=1' . ukfd_filter_sql( array( 'water' => 'river' ), 'd' ) );
+		set_transient( $k, $n, 6 * HOUR_IN_SECONDS );
+	}
+	return (int) $n;
 }
