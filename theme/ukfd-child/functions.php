@@ -74,6 +74,7 @@ require_once UKFD_DIR . '/inc/save-1637.php'; // 1.6.37 SAVE (account saves in G
 require_once UKFD_DIR . '/inc/quiz-1638.php'; // 1.6.38 QUIZ (quizzes hub + 3 free quizzes + members' bonus, tracking, Tools > Quiz stats)
 require_once UKFD_DIR . '/inc/access-lines.php'; // 1.6.41 ACCESS: short access lines replace the long 'Finding the venue' directions
 require_once UKFD_DIR . '/inc/bounce-1639.php'; // 1.6.39 BOUNCE mockup (venue Nearby strip + next steps, category quick picks, empty trout-only areas 301, outbound click counter off by default)
+require_once UKFD_DIR . '/inc/ia-vpages-1647.php'; // 1.6.47 IA: guides/quizzes/club pages tracked as their own pages, not as Blog
 require_once UKFD_DIR . '/inc/privacy-1633.php'; // 1.6.33 PRIVACY (geodir/v2 + users REST locked for the public, no author enumeration, personal mobiles/emails replaced on public pages + REST)
 
 /** Icon helper: inline SVG from inc/icons.php */
