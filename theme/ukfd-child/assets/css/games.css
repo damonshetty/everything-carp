@@ -1,0 +1,47 @@
+/* 1.6.48 GAMES: /games/ hub + Daily Weigh-In. Loaded only on game pages. */
+.uf-games .uf-wrap{max-width:760px;margin:0 auto;padding:18px 16px 40px}
+.uf-games h1{font-family:"Baloo 2","Nunito",Arial,sans-serif;font-size:32px;line-height:1.1;margin:8px 0}
+.uf-gm-hub{list-style:none;margin:20px 0;padding:0;display:grid;gap:14px}
+.uf-gm-card>a,.uf-gm-card>div{display:flex;flex-direction:column;gap:6px;background:#fff;border:3px solid var(--uf-line);border-radius:18px;box-shadow:0 4px 0 var(--uf-line);padding:18px;color:var(--uf-ink);text-decoration:none;min-height:44px}
+.uf-gm-card>a:hover,.uf-gm-card>a:focus-visible{background:var(--uf-cream)}
+.uf-gm-card.is-soon>div{opacity:.7;box-shadow:none;border-style:dashed}
+.uf-gm-ico{width:96px;height:48px}
+.uf-gm-tag{align-self:flex-start;font-size:13px;font-weight:800;background:#e7e3d6;border-radius:99px;padding:3px 10px}.uf-gm-tag.is-live{background:var(--uf-gold)}
+.uf-gm-t{font-family:"Baloo 2","Nunito",Arial,sans-serif;font-size:24px;font-weight:800;line-height:1.1}
+.uf-gm-b{color:var(--uf-muted)}
+.uf-gm-note,.uf-gm-more{font-size:14px;color:var(--uf-muted)}
+.uf-qz-games{margin:6px 0 18px}
+.uf-wi-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.uf-wi-head h1{margin-right:auto}.uf-wi-head small{font-size:16px;color:var(--uf-muted)}
+.uf-wi-tools{display:flex;gap:6px}
+.uf-wi-ib{width:44px;height:44px;border-radius:12px;border:2.5px solid var(--uf-line);background:#fff;font:800 20px "Nunito",Arial,sans-serif;color:var(--uf-dark);cursor:pointer;box-shadow:0 3px 0 var(--uf-line);padding:0;flex:none}
+.uf-wi-ib:active{transform:translateY(2px);box-shadow:0 1px 0 var(--uf-line)}
+.uf-wi-sub{margin:0 0 12px;color:var(--uf-muted)}
+.uf-wi-stage{border:3px solid var(--uf-line);border-radius:18px;overflow:hidden;aspect-ratio:3/2;background:#eaf3e3}
+.uf-wi-stage canvas{display:block;width:100%;height:100%}
+.uf-wi-clues{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}
+.uf-wi-clues div{background:#fff;border:2px solid var(--uf-line);border-radius:12px;padding:8px 4px;text-align:center;font-size:13px;color:var(--uf-muted)}
+.uf-wi-clues b{display:block;font:800 18px "Baloo 2","Nunito",Arial,sans-serif;color:var(--uf-ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.uf-wi-ctl{background:#fff;border:3px solid var(--uf-line);border-radius:16px;padding:12px}
+.uf-wi-row{display:flex;gap:8px;align-items:center}.uf-wi-sp{justify-content:space-between;margin-top:6px}
+.uf-wi-row input[type=range]{flex:1;min-width:0;height:44px;accent-color:var(--uf-green)}
+.uf-wi-val{font:800 26px "Baloo 2","Nunito",Arial,sans-serif;min-width:9ch;font-variant-numeric:tabular-nums}
+.uf-wi-go{font-size:18px;min-height:48px;cursor:pointer}
+.uf-wi-gs{list-style:none;padding:0;margin:12px 0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.uf-wi-gs li{display:block;width:auto;border-radius:10px;padding:10px 6px;text-align:center;font-weight:800;color:#fff;min-height:44px;animation:ufwiPop .3s}
+.uf-wi-gs .e{background:#e7e3d6;color:#8a8374;animation:none}.uf-wi-gs .lo{background:#2c7cbf}.uf-wi-gs .hi{background:#c4601a}.uf-wi-gs .near{background:#e0a92a;color:#2b2208}.uf-wi-gs .ok{background:var(--uf-green)}
+@keyframes ufwiPop{from{transform:scale(.7);opacity:0}to{transform:none;opacity:1}}
+.uf-wi-done{background:#fff;border:3px solid var(--uf-line);border-radius:18px;box-shadow:0 4px 0 var(--uf-line);padding:16px;text-align:center;animation:ufwiPop .35s}
+.uf-wi-done h2{font-family:"Baloo 2","Nunito",Arial,sans-serif;margin:0;font-size:26px}
+.uf-wi-ans{font-size:18px}.uf-wi-ans b{color:var(--uf-green)}
+.uf-wi-sts{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:10px 0}
+.uf-wi-sts div{background:var(--uf-cream);border-radius:10px;padding:6px 2px;font-size:12px}.uf-wi-sts b{display:block;font:800 22px "Baloo 2","Nunito",Arial,sans-serif}
+.uf-wi-share{display:inline-block;max-width:100%;white-space:pre-wrap;color:var(--uf-ink);font-family:ui-monospace,Menlo,Consolas,monospace;border:0;background:var(--uf-cream);border-radius:10px;padding:10px 14px;text-align:left;font-size:15px;line-height:1.35;margin:4px 0}
+.uf-wi-next b{font-variant-numeric:tabular-nums}
+.uf-wi-dlg{border:3px solid var(--uf-line);border-radius:18px;padding:20px;max-width:min(420px,92vw);color:var(--uf-ink);font-family:"Nunito",Arial,sans-serif}
+.uf-wi-dlg::backdrop{background:rgba(20,30,20,.6)}
+.uf-wi-dlg h2{font-family:"Baloo 2","Nunito",Arial,sans-serif;margin:0 0 6px}.uf-wi-dlg li{margin:6px 0}
+.uf-wi-dist{list-style:none;padding:0;margin:0}.uf-wi-dist li{display:flex;gap:6px;align-items:center;margin:4px 0}.uf-wi-dist span{width:14px;font-weight:800}
+.uf-wi-dist i{font-style:normal;background:#8a8374;color:#fff;font-weight:800;text-align:right;padding:2px 6px;border-radius:4px}.uf-wi-dist i.on{background:var(--uf-green)}
+.uf-wi-note{font-size:13px;color:var(--uf-muted)}
+@media (prefers-reduced-motion:reduce){.uf-wi-gs li,.uf-wi-done{animation:none}}
+@media (min-width:761px){.uf-games h1{font-size:40px}.uf-gm-hub{grid-template-columns:repeat(3,1fr)}.uf-wi-gs{grid-template-columns:repeat(4,1fr)}}

@@ -37,14 +37,14 @@ add_filter( 'post_type_link', function ( $link, $post ) {
 }, 10, 2 );
 
 function ukfd_vp_current_path() {
-	foreach ( array( 'ukfd_guide', 'ukfd_quiz', 'ukfd_club' ) as $qv ) {
+	foreach ( array( 'ukfd_guide', 'ukfd_quiz', 'ukfd_club', 'ukfd_game' ) as $qv ) {
 		if ( '' !== (string) get_query_var( $qv ) ) {
 			if ( is_404() || 200 !== http_response_code() ) {
 				return '';
 			}
 			$path = (string) wp_parse_url( isset( $_SERVER['REQUEST_URI'] ) ? wp_unslash( $_SERVER['REQUEST_URI'] ) : '', PHP_URL_PATH ); // phpcs:ignore
 			$path = '/' . trim( strtolower( $path ), '/' ) . '/';
-			return preg_match( '#^/(guides|quizzes|club)(/[a-z0-9-]+)?/$#', $path ) ? $path : '';
+			return preg_match( '#^/(guides|quizzes|club|games)(/[a-z0-9-]+)?/$#', $path ) ? $path : '';
 		}
 	}
 	return '';

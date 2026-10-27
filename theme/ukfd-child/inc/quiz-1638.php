@@ -132,7 +132,9 @@ function ukfd_quiz_render_hub() {
 		$bs   = isset( $best[ $slug ] ) ? '<span class="uf-qz-best">Your best: ' . (int) $best[ $slug ] . '/' . count( $z['qs'] ) . '</span>' : '';
 		$h   .= '<li class="uf-qz-card is-' . esc_attr( $slug ) . ( $lock ? ' is-locked' : '' ) . '"><a href="' . esc_url( ukfd_quiz_url( $slug ) ) . '"><span class="uf-qz-lvl">' . esc_html( $z['short'] ) . ( ! empty( $z['bonus'] ) ? ( $lock ? ' · members' : ' · unlocked' ) : '' ) . '</span><span class="uf-qz-t">' . esc_html( $z['title'] ) . '</span><span class="uf-qz-b">' . esc_html( $z['blurb'] ) . '</span><span class="uf-qz-n">' . count( $z['qs'] ) . ' questions' . ( $lock ? ' · free account needed' : '' ) . '</span>' . $bs . '</a></li>';
 	}
-	$h .= '</ul>' . ukfd_quiz_safe();
+	$h .= '</ul>';
+	if ( function_exists( 'ukfd_games_url' ) ) { $h .= '<p class="uf-qz-games"><a class="uf-btn" href="' . esc_url( ukfd_games_url() ) . '">🎣 Play our carp games: Daily Weigh-In</a></p>'; }
+	$h .= ukfd_quiz_safe();
 	if ( ! $in ) { $h .= ukfd_quiz_join( 'Adults (18+) can create a free account to unlock more quizzes and save best scores.', 'Members get the bonus quiz, and their best score on every quiz is kept on their account.', ukfd_quiz_url() ); }
 	$h .= '<p class="uf-qz-note">Questions checked against GOV.UK, the Environment Agency, the Angling Trust and the Canal &amp; River Trust on 25 October 2026. Rules change: always check the current byelaws and the venue’s own rules.</p>';
 	return $h . '</div></div>';
