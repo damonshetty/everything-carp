@@ -1,7 +1,7 @@
 <?php
 /**
  * 1.6.50 LEARN data. Every fact in a built lesson carries a source (official/primary page, checked date).
- * 'tip' = angler tip: opinion, shown with "Awaiting Damon's check" until Damon signs it off.
+ * 'tip' = angler tip: opinion, shown in an 'Angler tip' box (approved by Damon 2026-10-27).
  */
 defined( 'ABSPATH' ) || exit;
 

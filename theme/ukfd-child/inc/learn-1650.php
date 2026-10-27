@@ -8,8 +8,8 @@
  */
 defined( 'ABSPATH' ) || exit;
 require_once __DIR__ . '/learn-data-1650.php';
-/* Angler tips stay hidden until Damon approves them (reviewer MUST-1). */
-defined( 'UKFD_LEARN_TIPS' ) || define( 'UKFD_LEARN_TIPS', false );
+/* Angler tips approved by Damon 2026-10-27. */
+defined( 'UKFD_LEARN_TIPS' ) || define( 'UKFD_LEARN_TIPS', true );
 function ukfd_learn_built_count( $l ) { $n = 0; foreach ( $l['lessons'] as $s => $x ) { $n += empty( $x['built'] ) ? 0 : 1; } return $n; }
 
 function ukfd_learn_url( $level = '', $lesson = '' ) { return home_url( '/learn/' . ( $level ? $level . '/' : '' ) . ( $lesson ? $lesson . '/' : '' ) ); }
@@ -209,7 +209,7 @@ function ukfd_learn_src_html( $k ) {
 	$s = ukfd_learn_src()[ $k ];
 	return '<p class="uf-ln-src">Source: <a href="' . esc_url( $s[1] ) . '" rel="noopener" target="_blank">' . esc_html( $s[0] ) . '</a> (checked ' . esc_html( $s[2] ) . ')</p>';
 }
-function ukfd_learn_tip( $t ) { return '<aside class="uf-ln-tip"><b>Angler tip</b> <span class="uf-ln-chk">Awaiting Damon’s check</span><p>' . esc_html( $t ) . '</p></aside>'; }
+function ukfd_learn_tip( $t ) { return '<aside class="uf-ln-tip"><b>Angler tip</b><p>' . esc_html( $t ) . '</p></aside>'; }
 function ukfd_learn_svg( $k ) {
 	$fish = '<g class="uf-ln-fish"><ellipse cx="160" cy="70" rx="70" ry="18" fill="#c8932f" stroke="#3a2a12" stroke-width="3"/><path d="M228 70 262 52v36z" fill="#b07a2a" stroke="#3a2a12" stroke-width="3" stroke-linejoin="round"/><circle cx="108" cy="66" r="3.5" fill="#222"/></g>';
 	$mat  = '<rect x="50" y="98" width="220" height="22" rx="10" fill="#2f7a4a"/><text x="160" y="114" text-anchor="middle" font-size="12" fill="#fff">wet unhooking mat</text>';
