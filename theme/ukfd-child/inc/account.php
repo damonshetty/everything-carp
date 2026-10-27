@@ -679,7 +679,7 @@ function ukfd_render_account() {
 	$pend = get_user_meta( $me->ID, 'ukfd_tok_email', true );
 	$h    = ukfd_flash_html();
 	$h   .= '<p class="uf-lead">Signed in as <b>' . esc_html( $me->display_name ) . '</b> (' . esc_html( $me->user_email ) . '). <a href="' . esc_url( wp_logout_url( ukfd_acct_url( 'signin', array( 'msg' => 'loggedout' ) ) ) ) . '">Sign out</a></p>';
-	$h   .= '<nav class="uf-atoc" aria-label="Account sections"><a href="#uf-a-details">Your details</a><a href="#uf-a-pass">Password</a><a href="#uf-a-subs">Your suggestions</a><a href="#uf-a-del">Delete account</a></nav>';
+	$h   .= '<nav class="uf-atoc" aria-label="Account sections"><a href="#uf-a-details">Your details</a><a href="#uf-a-pass">Password</a><a href="#uf-a-subs">Your suggestions</a>' . ( function_exists( 'ukfd_learn_account_html' ) ? '<a href="#uf-a-learn">My learning</a>' : '' ) . '<a href="#uf-a-del">Delete account</a></nav>';
 
 	// Details.
 	$h .= '<section class="uf-acard" id="uf-a-details" aria-labelledby="uf-a-details-h"><h2 id="uf-a-details-h">Your details</h2>' . ukfd_form_errors( 'details' )
@@ -712,6 +712,8 @@ function ukfd_render_account() {
 		. ( $rows ? '<ul class="uf-asubs">' . $rows . '</ul>' : '<p>You have not suggested any venues yet.</p>' )
 		. '<p class="uf-note">We check every suggestion before it goes on the site. To correct a live listing, please email us.</p>'
 		. '<p><a class="uf-btn-gold" href="' . esc_url( ukfd_links()['add'] ) . '">' . ukfd_icon( 'plus' ) . 'Suggest a venue</a></p></section>';
+
+	if ( function_exists( 'ukfd_learn_account_html' ) ) { $h .= ukfd_learn_account_html( $me->ID ); } // 1.6.50 LEARN
 
 	// Delete.
 	if ( ! user_can( $me, 'edit_others_posts' ) ) {

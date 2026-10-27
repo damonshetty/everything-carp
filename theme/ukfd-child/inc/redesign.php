@@ -157,6 +157,9 @@ function ukfd_render_home_landing() {
 	if ( function_exists( 'ukfd_games_url' ) ) { // 1.6.49 GAMES: homepage tile (Damon 27 Oct 2026: homepage only, not the main menu)
 		$boxes .= '<a class="ec-box ec-box-games" href="' . esc_url( ukfd_games_url() ) . '"><span class="ec-bi" aria-hidden="true">' . ukfd_icon( 'carp' ) . '</span><span class="ec-bt">Play carp games</span><span class="ec-bd">Daily Weigh-In and Guess the Species. Free, no sign-up.</span><span class="ec-go" aria-hidden="true">›</span></a>';
 	}
+	if ( function_exists( 'ukfd_learn_url' ) ) { // 1.6.50 LEARN: homepage tile (Damon: homepage card, not the main menu)
+		$boxes .= '<a class="ec-box ec-box-learn" href="' . esc_url( ukfd_learn_url() ) . '"><span class="ec-bi" aria-hidden="true">' . ukfd_icon( 'eye' ) . '</span><span class="ec-bt">Learn carp fishing</span><span class="ec-bd">Free interactive lessons: beginner, moderate and advanced.</span><span class="ec-go" aria-hidden="true">›</span></a>';
+	}
 	ob_start();
 	?>
 <section class="ec-hero" aria-labelledby="ec-h1">
