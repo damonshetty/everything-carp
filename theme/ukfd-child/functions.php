@@ -10,7 +10,7 @@
  */
 defined( 'ABSPATH' ) || exit;
 
-define( 'UKFD_VER', '1.6.48' );
+define( 'UKFD_VER', '1.6.49' );
 define( 'UKFD_DIR', get_stylesheet_directory() );
 define( 'UKFD_URI', get_stylesheet_directory_uri() );
 

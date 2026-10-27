@@ -12,13 +12,14 @@ function ukfd_games_url( $slug = '' ) { return home_url( '/games/' . ( $slug ? $
 function ukfd_games_list() {
 	return array(
 		'weigh-in' => array( 'title' => 'Daily Weigh-In', 'blurb' => 'One carp a day. Four guesses to read the scales. Keep your streak going.', 'live' => true ),
+		'guess-the-species' => array( 'title' => 'Guess the Species', 'blurb' => 'Spot the carp from its scales, fins and mouth. Eight varieties, every clue linked to its source.', 'live' => true ),
 		'reel-it-in' => array( 'title' => 'Reel It In', 'blurb' => 'Hold to reel, ease off when the carp runs. Land three without snapping the line.', 'live' => false ),
 		'surface-strike' => array( 'title' => 'Surface Strike', 'blurb' => 'Tap when the carp takes the bait. Golden carp score extra in 45 seconds.', 'live' => false ),
 	);
 }
 function ukfd_games_cur() {
 	$q = (string) get_query_var( 'ukfd_game' );
-	return ( 'index' === $q || 'weigh-in' === $q ) ? $q : '';
+	return in_array( $q, array( 'index', 'weigh-in', 'guess-the-species' ), true ) ? $q : '';
 }
 
 add_action( 'init', function () {
@@ -33,10 +34,12 @@ add_filter( 'query_vars', function ( $v ) { $v[] = 'ukfd_game'; return $v; } );
 add_filter( 'ukfd_lean_js', function ( $l ) { return $l || '' !== (string) get_query_var( 'ukfd_game' ); } );
 
 function ukfd_games_title( $cur ) {
-	return ( 'index' === $cur ? 'Free carp fishing games' : 'Daily Weigh-In: guess the carp' ) . ' | ' . ukfd_site_name();
+	$t = array( 'index' => 'Free carp fishing games', 'weigh-in' => 'Daily Weigh-In: guess the carp', 'guess-the-species' => 'Guess the Species: carp ID game' );
+	return $t[ $cur ] . ' | ' . ukfd_site_name();
 }
 function ukfd_games_desc( $cur ) {
-	if ( 'index' === $cur ) { return 'Free carp fishing games to play on your phone. Try Daily Weigh-In, a new carp to weigh every day. No sign-up needed.'; }
+	if ( 'index' === $cur ) { return 'Free carp fishing games for your phone: Daily Weigh-In, a new carp to weigh every day, and Guess the Species. No sign-up needed.'; }
+	if ( 'guess-the-species' === $cur ) { return 'Can you tell a mirror from a leather, or a grass carp from a crucian? Free carp ID game, every clue linked to its source.'; }
 	return 'Daily Weigh-In: a free carp puzzle. Guess the weight of today’s carp in four goes, keep your streak and share your score. New fish every day.';
 }
 
@@ -60,6 +63,7 @@ add_action( 'wp', function () {
 	add_action( 'wp_enqueue_scripts', function () use ( $cur ) {
 		list( $u, $v ) = ukfd_asset( 'assets/css/games.css' );
 		wp_enqueue_style( 'ukfd-games', $u, array( 'ukfd' ), $v );
+		if ( 'guess-the-species' === $cur ) { list( $gu, $gv ) = ukfd_asset( 'assets/css/gts.css' ); wp_enqueue_style( 'ukfd-gts', $gu, array( 'ukfd-games' ), $gv ); ukfd_enqueue_js( 'ukfd-gts', 'assets/js/gts.js', array() ); }
 		if ( 'weigh-in' === $cur ) { ukfd_enqueue_js( 'ukfd-weighin', 'assets/js/weighin.js', array() ); wp_localize_script( 'ukfd-weighin', 'UKFDWI', array( 'img' => UKFD_URI . '/assets/img/' ) ); }
 	}, 30 );
 } );
@@ -71,7 +75,7 @@ add_action( 'template_redirect', function () {
 		global $wp_query; $wp_query->set_404(); status_header( 404 ); nocache_headers(); include get_query_template( '404' ); exit;
 	}
 	status_header( 200 );
-	$html = 'index' === $cur ? ukfd_games_render_hub() : ukfd_games_render_weighin();
+	$html = 'index' === $cur ? ukfd_games_render_hub() : ( 'guess-the-species' === $cur ? ukfd_games_render_gts() : ukfd_games_render_weighin() );
 	$out  = do_blocks( '<!-- wp:template-part {"slug":"header","tagName":"header","className":"site-header uf-site-header"} /-->' );
 	$out .= '<main class="wp-block-group uf-main" id="main">' . $html . '</main>';
 	$out .= do_blocks( '<!-- wp:ukfd/site-footer /-->' );
@@ -104,10 +108,13 @@ function ukfd_games_mascot( $which, $w = 96, $cls = 'uf-gm-masc' ) {
 function ukfd_games_render_hub() {
 	$h  = '<div class="uf uf-games"><div class="uf-wrap">' . ukfd_games_crumbs( '' ) . '<h1>Carp fishing games</h1>';
 	$h .= '<p class="uf-lead">Quick, free games for carp anglers. Play on your phone, no sign-up needed.</p>';
-	$h .= '<div class="uf-gm-intro"><p>Everything Carp games are short puzzles and challenges you can play in a spare minute, on the bank or at home. Each game is free and works in your phone’s web browser. There’s nothing to download.</p><p>Start with <b>Daily Weigh-In</b>. Every day there’s a new carp in the weigh sling, and everyone gets the same fish. Read the length and type, then try to guess its weight in four goes. Keep a daily streak going and share your result with friends without giving away the answer.</p><p>There are no accounts, chat or adverts. Your streaks and best scores stay on your own device.</p></div>';
+	$h .= '<div class="uf-gm-intro"><p>Everything Carp games are short puzzles and challenges you can play in a spare minute, on the bank or at home. Each game is free and works in your phone’s web browser. There’s nothing to download.</p><p>Start with <b>Daily Weigh-In</b>. Every day there’s a new carp in the weigh sling, and everyone gets the same fish. Read the length and type, then try to guess its weight in four goes. Keep a daily streak going and share your result with friends without giving away the answer.</p><p>Then try <b>Guess the Species</b>: work out which of eight carp varieties is drawn, using clues from the Canal &amp; River Trust and other named sources.</p><p>There are no accounts, chat or adverts. Your streaks and best scores stay on your own device.</p></div>';
 	$games = ukfd_games_list();
-	$g = $games['weigh-in'];
-	$h .= '<a class="uf-gm-live" href="' . esc_url( ukfd_games_url( 'weigh-in' ) ) . '">' . ukfd_games_mascot( 'net', 96 ) . '<span class="uf-gm-txt"><span class="uf-gm-tag is-live">New carp every day</span><span class="uf-gm-t">' . esc_html( $g['title'] ) . '</span><span class="uf-gm-b">' . esc_html( $g['blurb'] ) . '</span><span class="uf-gm-play">Play now ›</span></span></a>';
+	$live = array( 'weigh-in' => array( 'net', 'New carp every day' ), 'guess-the-species' => array( 'map', 'Carp ID · 8 varieties' ) );
+	foreach ( $live as $slug => $m ) {
+		$g = $games[ $slug ];
+		$h .= '<a class="uf-gm-live" href="' . esc_url( ukfd_games_url( $slug ) ) . '">' . ukfd_games_mascot( $m[0], 96 ) . '<span class="uf-gm-txt"><span class="uf-gm-tag is-live">' . esc_html( $m[1] ) . '</span><span class="uf-gm-t">' . esc_html( $g['title'] ) . '</span><span class="uf-gm-b">' . esc_html( $g['blurb'] ) . '</span><span class="uf-gm-play">Play now ›</span></span></a>';
+	}
 	$h .= '<h2 class="uf-gm-h2">Coming next</h2><ul class="uf-gm-soon">';
 	foreach ( $games as $slug => $x ) {
 		if ( $x['live'] ) { continue; }
@@ -131,5 +138,15 @@ function ukfd_games_render_weighin() {
 	// dialogs
 	$h .= '<dialog class="uf-wi-dlg" id="wi-how" aria-labelledby="wi-how-h"><div class="uf-wi-howtop">' . ukfd_games_mascot( 'map', 72, 'uf-wi-hmasc' ) . '<h2 id="wi-how-h">How to play</h2></div><ol><li>Every day there’s a new carp in the weigh sling. Everyone gets the same fish.</li><li>Slide to pick a weight, then press <b>Weigh it!</b></li><li>You have <b>4 guesses</b>. Each one turns a colour:</li></ol><ul class="uf-wi-gs uf-wi-ex" aria-label="Example guesses"><li class="hi">30 lb 0 oz ⬇ lighter</li><li class="lo">15 lb 0 oz ⬆ heavier</li><li class="near">21 lb 0 oz ⬆ heavier ★ close</li><li class="ok">23 lb 8 oz ✓ spot on</li></ul><p class="uf-wi-key"><b>Orange</b>: too heavy, go lighter. <b>Blue</b>: too light, go heavier. <b>Yellow ★</b>: close, within 3 lb. <b>Green</b>: within 1 lb, you win!</p><p>Win to keep your daily streak going.</p><p>Tip: the length and type are clues. A long, deep mirror is heavier than a slim common of the same length.</p><button type="button" class="uf-btn-gold" data-close>Let’s weigh!</button></dialog>';
 	$h .= '<dialog class="uf-wi-dlg" id="wi-stats" aria-labelledby="wi-stats-h"><h2 id="wi-stats-h">Your stats</h2><div id="wi-stbody"></div><button type="button" class="uf-btn-gold" data-close>Close</button></dialog>';
+	return $h . '</div></div>';
+}
+
+function ukfd_games_render_gts() {
+	$h  = '<div class="uf uf-games"><div class="uf-gts" id="gts">' . ukfd_games_crumbs( 'Guess the Species' );
+	$h .= '<div class="gts-head"><h1>Guess the Species</h1><button type="button" class="gts-ib" id="gts-how" aria-label="How to play">?</button><button type="button" class="gts-ib" id="gts-snd" aria-pressed="false" aria-label="Sound off">🔇</button></div>';
+	$h .= '<section id="gts-intro" class="gts-card"><div class="uf-wi-howtop">' . ukfd_games_mascot( 'map', 72, 'uf-wi-hmasc' ) . '<h2>How to play</h2></div><ol><li>We draw a carp. Study its scales, fins and mouth.</li><li>Read the clue, then pick one of four varieties.</li><li>Stuck? Tap <b>Show another clue</b>, but a correct answer is then worth 1 point instead of 2.</li><li>Eight fish per game: mirror, common, linear, leather, ghost, koi, grass and crucian.</li></ol><p class="gts-muted">Every clue comes from a named source, linked after you answer. Drawings are illustrations, not exact portraits. Nothing is sent anywhere. Only your best score and best streak are saved on this device.</p><p class="gts-muted" id="gts-ibest"></p><button type="button" class="gts-btn" id="gts-go">Start</button></section>';
+	$h .= '<section id="gts-play" hidden><div class="gts-bar"><span id="gts-n"></span><span id="gts-sc" aria-live="polite"></span></div><div class="gts-stage"><canvas id="gts-cv" role="img" width="600" height="400"></canvas></div><ul class="gts-clues" id="gts-cl" aria-live="polite"></ul><button type="button" class="gts-btn alt" id="gts-hint">Show another clue (−1 point)</button><div class="gts-opts" id="gts-opts" role="group" aria-label="Which carp is it?"></div><p class="gts-fb" id="gts-fb" aria-live="assertive"></p><p class="gts-srcs" id="gts-srcs" hidden></p><button type="button" class="gts-btn" id="gts-next" hidden>Next fish ›</button></section>';
+	$h .= '<section id="gts-end" class="gts-card" hidden><h2 tabindex="-1">Your result</h2><p class="gts-big" id="gts-final"></p><p style="text-align:center;font-weight:800" id="gts-rank"></p><p class="gts-grid" id="gts-grid" aria-hidden="true"></p><p class="gts-muted" id="gts-stats"></p><div class="gts-row"><button type="button" class="gts-btn" id="gts-share">Copy my result</button><button type="button" class="gts-btn alt" id="gts-again">Play again</button></div></section>';
+	$h .= '<p class="uf-gm-note">Fish are drawn illustrations. Clues are paraphrased from the Canal &amp; River Trust, NIEA, Fisheries and Oceans Canada and Farnham Angling Society.</p><p><a class="uf-gm-link" href="' . esc_url( ukfd_games_url() ) . '">More games ›</a></p>';
 	return $h . '</div></div>';
 }
