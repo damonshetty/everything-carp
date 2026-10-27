@@ -16,7 +16,6 @@
 .uf-ln-store{background:var(--uf-cream);border:2px dashed var(--uf-line);border-radius:12px;padding:8px 12px}
 .uf-ln-kick,.uf-ln-stepno{color:var(--uf-muted);font-weight:700;margin:0}
 .uf-ln-lesson{max-width:720px}.uf-ln-step{background:#fff;border:3px solid var(--uf-line);border-radius:18px;padding:16px;margin:14px 0}
-.uf-ln-step h2:focus{outline:3px solid #1F66A3;outline-offset:3px}
 .uf-ln-svg{width:100%;max-width:480px;height:auto;display:block;margin:6px auto;background:#eaf3e3;border-radius:12px}
 .uf-ln-svg text{font-family:Arial,sans-serif;fill:#23301f}
 .uf-ln-fish{animation:ufLnSway 3s ease-in-out infinite}@keyframes ufLnSway{50%{transform:translateY(3px)}}
@@ -43,3 +42,9 @@
 .uf-ln-promo{display:block;background:#fff4d6;border:2px solid #3a2a12;border-radius:12px;padding:12px;margin:0 0 16px}.uf-ln-promo a{display:inline-block;min-height:44px;line-height:44px}
 @media(prefers-reduced-motion:reduce){.uf-ln-fish{animation:none}.uf-ln-bar i{transition:none}}
 .uf-ln-name .uf-chk{display:flex;gap:10px;align-items:center;justify-content:flex-start}.uf-ln-name .uf-chk input{width:28px;height:28px;margin:0;flex:none}.uf-ln-store{margin:10px 0}
+/* build2: reviewer fixes */
+.uf-ln-level h2 a,.uf-ln-store a,.uf-learn .uf-gm-link,.uf-ln-src a,.uf-ln-nextl,.uf-ln-promo a{display:inline-flex;align-items:center;min-height:44px;padding:0 4px}
+.uf-ln-src{line-height:1.3}
+.uf-ln-step h2:focus{outline:none}.uf-ln-step h2:focus-visible{outline:2px dotted #5f6658;outline-offset:4px}
+.uf-ln-step h2:focus:not(:focus-visible){outline:none}
+.uf-ln-nextl{font-weight:800;color:#1F66A3}

@@ -62,6 +62,7 @@ function ukfd_learn_levels() {
 function ukfd_learn_lesson_body( $slug ) {
 	$b = array(
 		'handling-carp-safely' => array(
+			'desc'  => 'Keep it wet, low and quick: a free interactive lesson on unhooking, holding and returning a carp safely, with a 3-question check.',
 			'steps' => array(
 				array( 'h' => 'Be ready before you land it', 'p' => 'Have your unhooking tools, camera and other essentials ready and close to hand before a fish is on the bank.', 'src' => 'at',
 					'reveal' => array( array( 'Which tool do I need?', 'For larger fish such as carp, forceps are better than a disgorger for taking the hook out.', 'at' ), array( 'Could I use barbless hooks?', 'The Angling Trust says to consider barbless hooks, as they make unhooking simpler and safer.', 'at' ) ), 'svg' => 'kit' ),
@@ -81,10 +82,11 @@ function ukfd_learn_lesson_body( $slug ) {
 			'more' => array( 'Carp Fishing For Beginners', '/carp-fishing-for-beginners/' ),
 		),
 		'rod-licences-and-rules' => array(
+			'desc'  => 'When you need a rod licence, free junior licences, permission to fish and close seasons. A free interactive lesson with a quick check.',
 			'steps' => array(
 				array( 'h' => 'Do I need a rod licence?', 'p' => 'In England and Wales you must have a rod licence to fish for freshwater fish, such as carp, if you are aged 13 or older.', 'src' => 'govw',
 					'reveal' => array( array( 'Even on a private lake?', 'Yes. It includes fishing on private land, such as angling club waters or private fishing lakes.', 'govl' ), array( 'What if I can’t show one?', 'You can be fined up to £2,500 if you cannot show a valid rod licence when asked.', 'govl' ), array( 'Fishing in Wales?', 'Natural Resources Wales doesn’t sell licences itself: you buy the same licence on GOV.UK.', 'nrwl' ) ), 'svg' => 'licence' ),
-				array( 'h' => 'Children and juniors', 'p' => 'Children under 13 do not need a licence. Anglers aged 13 to 16 need a junior licence, and junior licences are free.', 'src' => 'govl',
+				array( 'h' => 'Children and juniors', 'p' => 'Children under 13 do not need a licence. Anglers aged 13 to 16 need a junior licence, and junior licences are free. It’s free, but you still need to get one on GOV.UK before you fish.', 'src' => 'govl',
 					'reveal' => array( array( 'Does a parent or carer need one?', 'Carers who are with someone fishing do not need a licence unless they are fishing themselves.', 'govl' ) ), 'advice' => 'Our advice: if you’re under 16, go fishing with a responsible adult. That’s our recommendation, not a law.', 'svg' => 'junior' ),
 				array( 'h' => 'Permission to fish', 'p' => 'A rod licence isn’t enough on its own. You also need permission from the land or fishery owner, which is usually a fishing permit or day ticket.', 'src' => 'govl',
 					'reveal' => array( array( 'Any other rules?', 'You must follow national and local rod fishing byelaws, and there may be extra rules in some areas, so check with the landowner.', 'govl' ) ), 'svg' => 'ticket' ),

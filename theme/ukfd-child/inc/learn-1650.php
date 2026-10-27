@@ -4,10 +4,13 @@
  * /learn/ hub, /learn/{level}/, /learn/{level}/{lesson}/. Outlines for every lesson, 2 built lessons with the engine.
  * Logged out: progress in localStorage only. Signed in (18+ accounts): progress saved to user meta 'ukfd_learn'
  * via POST /wp-json/ukfd/v1/learn (cookie auth + wp_rest nonce, current user only, validated small data).
- * Certificate name is stored on the account only if the user ticks "save my name". Certificates are drawn on the device.
+ * The certificate name is typed on the device and NEVER sent to or stored on the server (Damon's rule). Certificates are drawn on the device.
  */
 defined( 'ABSPATH' ) || exit;
 require_once __DIR__ . '/learn-data-1650.php';
+/* Angler tips stay hidden until Damon approves them (reviewer MUST-1). */
+defined( 'UKFD_LEARN_TIPS' ) || define( 'UKFD_LEARN_TIPS', false );
+function ukfd_learn_built_count( $l ) { $n = 0; foreach ( $l['lessons'] as $s => $x ) { $n += empty( $x['built'] ) ? 0 : 1; } return $n; }
 
 function ukfd_learn_url( $level = '', $lesson = '' ) { return home_url( '/learn/' . ( $level ? $level . '/' : '' ) . ( $lesson ? $lesson . '/' : '' ) ); }
 function ukfd_learn_slugs() { $o = array(); foreach ( ukfd_learn_levels() as $lk => $l ) { foreach ( $l['lessons'] as $s => $x ) { $o[ $s ] = $lk; } } return $o; }
@@ -33,19 +36,20 @@ function ukfd_learn_title( $c ) {
 	$L = ukfd_learn_levels();
 	if ( 'index' === $c[0] ) { $t = 'Learn Carp Fishing: Free Lessons'; }
 	elseif ( '' === $c[1] ) { $t = $L[ $c[0] ]['seo']; }
-	else { $t = $L[ $c[0] ]['lessons'][ $c[1] ][0] . ': ' . $L[ $c[0] ]['title'] . ' Lesson'; }
+	else { $t = $L[ $c[0] ]['lessons'][ $c[1] ][0]; }
 	$full = $t . ' | ' . ukfd_site_name();
 	return mb_strlen( $full ) < 60 ? $full : $t;
 }
 function ukfd_learn_desc( $c ) {
 	$L = ukfd_learn_levels();
-	if ( 'index' === $c[0] ) { return 'Free interactive carp fishing lessons for beginner, moderate and advanced anglers. Short lessons, quick checks and badges. No sign-up needed.'; }
+	if ( 'index' === $c[0] ) { return 'Free interactive carp fishing lessons for beginner, moderate and advanced anglers. Short lessons, quick checks and badges. No sign-up.'; }
 	if ( '' === $c[1] ) { return $L[ $c[0] ]['intro']; }
-	return $L[ $c[0] ]['lessons'][ $c[1] ][1] . ' A free ' . strtolower( $L[ $c[0] ]['title'] ) . ' carp fishing lesson from Everything Carp.';
+	$b = ukfd_learn_lesson_body( $c[1] );
+	return ( $b && ! empty( $b['desc'] ) ) ? $b['desc'] : $L[ $c[0] ]['lessons'][ $c[1] ][1];
 }
 
 /* ---------- Storage (signed-in users) ---------- */
-function ukfd_learn_clean( $in, $allow_name ) {
+function ukfd_learn_clean( $in ) {
 	$out = array( 'v' => 1, 'l' => array() );
 	$slugs = ukfd_learn_slugs();
 	if ( is_array( $in['l'] ?? null ) ) {
@@ -55,10 +59,6 @@ function ukfd_learn_clean( $in, $allow_name ) {
 			$out['l'][ $s ] = array( 's' => $sc, 't' => $t );
 		}
 	}
-	if ( $allow_name && ! empty( $in['k'] ) ) {
-		$n = trim( preg_replace( '/[^\p{L}\p{M} \'\-\.]/u', '', wp_strip_all_tags( (string) ( $in['n'] ?? '' ) ) ) );
-		if ( '' !== $n ) { $out['n'] = mb_substr( $n, 0, 40 ); $out['k'] = 1; }
-	}
 	return $out;
 }
 function ukfd_learn_get( $uid ) { $d = get_user_meta( $uid, 'ukfd_learn', true ); return is_array( $d ) ? $d : array( 'v' => 1, 'l' => array() ); }
@@ -66,7 +66,6 @@ function ukfd_learn_merge( $a, $b ) {
 	foreach ( $b['l'] as $s => $r ) {
 		if ( ! isset( $a['l'][ $s ] ) || $r['s'] > $a['l'][ $s ]['s'] ) { $a['l'][ $s ] = $r; }
 	}
-	if ( array_key_exists( 'n', $b ) ) { $a['n'] = $b['n']; $a['k'] = 1; }
 	return $a;
 }
 add_action( 'rest_api_init', function () {
@@ -78,10 +77,9 @@ add_action( 'rest_api_init', function () {
 			$in  = json_decode( $raw, true );
 			if ( ! is_array( $in ) ) { return new WP_Error( 'bad', 'Bad data', array( 'status' => 400 ) ); }
 			$uid = get_current_user_id();
-			$cur = ukfd_learn_clean( ukfd_learn_get( $uid ), true );
-			$new = ukfd_learn_clean( $in, true );
+			$cur = ukfd_learn_clean( ukfd_learn_get( $uid ) );
+			$new = ukfd_learn_clean( $in );
 			$m   = ukfd_learn_merge( $cur, $new );
-			if ( ! empty( $in['forget'] ) ) { unset( $m['n'], $m['k'] ); }
 			update_user_meta( $uid, 'ukfd_learn', $m );
 			return $m;
 		} ),
@@ -123,6 +121,9 @@ add_action( 'wp', function () {
 		echo '<script type="application/ld+json">' . wp_json_encode( ukfd_learn_schema( $c ), JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE ) . "</script>\n"; // phpcs:ignore
 	}, 3 );
 	add_action( 'wp_enqueue_scripts', 'ukfd_learn_enqueue', 30 );
+	if ( $c[1] && null === ukfd_learn_lesson_body( $c[1] ) ) { // outlines stay out of the index until written (reviewer SHOULD-6)
+		add_filter( 'wp_robots', function () { return array( 'noindex' => true, 'follow' => true ); }, 9999 );
+	}
 } );
 
 function ukfd_learn_schema( $c ) {
@@ -174,7 +175,7 @@ function ukfd_learn_crumbs( $c ) {
 function ukfd_learn_lesson_list( $lk, $l ) {
 	$h = '<ol class="uf-ln-list">';
 	foreach ( $l['lessons'] as $s => $x ) {
-		$h .= '<li data-ln="' . esc_attr( $s ) . '"><a href="' . esc_url( ukfd_learn_url( $lk, $s ) ) . '"><span class="uf-ln-tick" aria-hidden="true"></span><span class="uf-ln-name">' . esc_html( $x[0] ) . '</span>' . ( empty( $x['built'] ) ? '<span class="uf-ln-soon">Outline</span>' : '<span class="uf-ln-new">Interactive</span>' ) . '</a></li>';
+		$h .= '<li data-ln="' . esc_attr( $s ) . '"><a href="' . esc_url( ukfd_learn_url( $lk, $s ) ) . '"><span class="uf-ln-tick" aria-hidden="true"></span><span class="uf-ln-name">' . esc_html( $x[0] ) . '</span>' . ( empty( $x['built'] ) ? '<span class="uf-ln-soon">Coming soon</span>' : '<span class="uf-ln-new">Interactive</span>' ) . '</a></li>';
 	}
 	return $h . '</ol>';
 }
@@ -184,9 +185,9 @@ function ukfd_learn_render_hub() {
 	$h .= '<p class="uf-ln-store" data-learn-store>Your progress is saved on this device. <a href="' . esc_url( function_exists( 'ukfd_acct_url' ) ? ukfd_acct_url( 'signin' ) : wp_login_url() ) . '">Sign in</a> to keep it on your account too.</p>';
 	$h .= '<div class="uf-ln-levels">';
 	foreach ( ukfd_learn_levels() as $lk => $l ) {
-		$n = count( $l['lessons'] );
+		$n = ukfd_learn_built_count( $l );
 		$h .= '<section class="uf-ln-level" data-level="' . esc_attr( $lk ) . '" aria-labelledby="lv-' . esc_attr( $lk ) . '"><h2 id="lv-' . esc_attr( $lk ) . '"><span aria-hidden="true">' . $l['icon'] . '</span> <a href="' . esc_url( ukfd_learn_url( $lk ) ) . '">' . esc_html( $l['title'] ) . '</a></h2>';
-		$h .= '<p class="uf-ln-badge">Badge: <b>' . esc_html( $l['badge'] ) . '</b> · <span data-count>0</span> of ' . $n . ' done</p><div class="uf-ln-bar" role="progressbar" aria-label="' . esc_attr( $l['title'] ) . ' progress" aria-valuemin="0" aria-valuemax="' . $n . '" aria-valuenow="0"><i></i></div>';
+		$h .= '<p class="uf-ln-badge">Badge: <b>' . esc_html( $l['badge'] ) . '</b> · <span data-count>0</span> of ' . $n . ' interactive ' . ( 1 === $n ? 'lesson' : 'lessons' ) . ' done</p><div class="uf-ln-bar" role="progressbar" aria-label="' . esc_attr( $l['title'] ) . ' progress" aria-valuemin="0" aria-valuemax="' . $n . '" aria-valuenow="0"><i></i></div>';
 		$h .= '<p>' . esc_html( $l['intro'] ) . '</p>' . ukfd_learn_lesson_list( $lk, $l ) . '</section>';
 	}
 	$h .= '</div><div class="uf-ln-also"><h2>Read and play more</h2><p><a class="uf-gm-link" href="' . esc_url( home_url( '/carp-fishing-for-beginners/' ) ) . '">Carp Fishing For Beginners guide ›</a><br><a class="uf-gm-link" href="' . esc_url( home_url( '/rigs-methods/' ) ) . '">Rigs &amp; Methods ›</a><br><a class="uf-gm-link" href="' . esc_url( home_url( '/quizzes/' ) ) . '">Carp fishing quizzes ›</a><br><a class="uf-gm-link" href="' . esc_url( home_url( '/games/' ) ) . '">Carp games ›</a></p></div>';
@@ -194,12 +195,12 @@ function ukfd_learn_render_hub() {
 	return $h . '</div></div>';
 }
 function ukfd_learn_render_level( $lk ) {
-	$l = ukfd_learn_levels()[ $lk ]; $n = count( $l['lessons'] );
+	$l = ukfd_learn_levels()[ $lk ]; $n = ukfd_learn_built_count( $l );
 	$h  = '<div class="uf uf-learn"><div class="uf-wrap">' . ukfd_learn_crumbs( array( $lk, '' ) ) . '<h1><span aria-hidden="true">' . $l['icon'] . '</span> ' . esc_html( $l['seo'] ) . '</h1><p class="uf-lead">' . esc_html( $l['intro'] ) . '</p>';
-	$h .= '<section class="uf-ln-level" data-level="' . esc_attr( $lk ) . '"><p class="uf-ln-badge">Finish every lesson to earn the <b>' . esc_html( $l['badge'] ) . '</b> badge · <span data-count>0</span> of ' . $n . ' done</p><div class="uf-ln-bar" role="progressbar" aria-label="Progress" aria-valuemin="0" aria-valuemax="' . $n . '" aria-valuenow="0"><i></i></div>';
+	$h .= '<section class="uf-ln-level" data-level="' . esc_attr( $lk ) . '"><p class="uf-ln-badge">' . ( $n ? 'Finish the interactive lessons to earn the <b>' . esc_html( $l['badge'] ) . '</b> badge · <span data-count>0</span> of ' . $n . ' done' : 'The <b>' . esc_html( $l['badge'] ) . '</b> badge opens when the first interactive lesson is ready.' ) . '</p><div class="uf-ln-bar" role="progressbar" aria-label="Progress" aria-valuemin="0" aria-valuemax="' . $n . '" aria-valuenow="0"><i></i></div>';
 	$h .= '<ol class="uf-ln-list is-full">';
 	foreach ( $l['lessons'] as $s => $x ) {
-		$h .= '<li data-ln="' . esc_attr( $s ) . '"><a href="' . esc_url( ukfd_learn_url( $lk, $s ) ) . '"><span class="uf-ln-tick" aria-hidden="true"></span><span class="uf-ln-name">' . esc_html( $x[0] ) . '<small>' . esc_html( $x[1] ) . '</small></span>' . ( empty( $x['built'] ) ? '<span class="uf-ln-soon">Outline</span>' : '<span class="uf-ln-new">Interactive</span>' ) . '</a></li>';
+		$h .= '<li data-ln="' . esc_attr( $s ) . '"><a href="' . esc_url( ukfd_learn_url( $lk, $s ) ) . '"><span class="uf-ln-tick" aria-hidden="true"></span><span class="uf-ln-name">' . esc_html( $x[0] ) . '<small>' . esc_html( $x[1] ) . '</small></span>' . ( empty( $x['built'] ) ? '<span class="uf-ln-soon">Coming soon</span>' : '<span class="uf-ln-new">Interactive</span>' ) . '</a></li>';
 	}
 	$h .= '</ol></section><p><a class="uf-gm-link" href="' . esc_url( ukfd_learn_url() ) . '">‹ All levels</a></p>';
 	return $h . '</div></div>';
@@ -232,9 +233,9 @@ function ukfd_learn_render_lesson( $lk, $ls ) {
 	$h .= '<p class="uf-ln-kick">' . esc_html( $l['title'] ) . ' · lesson ' . ( $i + 1 ) . ' of ' . count( $keys ) . '</p><h1>' . esc_html( $x[0] ) . '</h1><p class="uf-lead">' . esc_html( $x[1] ) . '</p>';
 	if ( ! $b ) {
 		$h .= '<div class="uf-ln-outline">';
-		foreach ( $x[2] as $sec ) { $h .= '<h2>' . esc_html( $sec ) . '</h2><div class="uf-ln-ph" role="note">Interactive lesson coming soon</div>'; }
-		$h .= '<h2>Quick check</h2><div class="uf-ln-ph" role="note">3-question check coming soon</div></div>';
-		$h .= '<p class="uf-gm-note">This lesson is an outline. Every fact will link to its official source when it is written.</p>';
+		foreach ( $x[2] as $sec ) { $h .= '<h2>' . esc_html( $sec ) . '</h2><div class="uf-ln-ph" role="note">Coming soon</div>'; }
+		$h .= '<h2>Quick check</h2><div class="uf-ln-ph" role="note">Coming soon</div></div>';
+		$h .= '<p class="uf-gm-note">This lesson is coming soon. Every fact will link to its official source when it is written.</p>';
 	} else {
 		$n = count( $b['steps'] );
 		$h .= '<div class="uf-ln-lesson" data-lesson="' . esc_attr( $ls ) . '" data-level="' . esc_attr( $lk ) . '"><div class="uf-ln-bar" role="progressbar" aria-label="Lesson progress" aria-valuemin="0" aria-valuemax="' . ( $n + 1 ) . '" aria-valuenow="1"><i style="width:' . round( 100 / ( $n + 1 ) ) . '%"></i></div>';
@@ -245,7 +246,7 @@ function ukfd_learn_render_lesson( $lk, $ls ) {
 				$h .= '<div class="uf-ln-rev"><button type="button" class="uf-ln-revb" aria-expanded="false" aria-controls="' . $id . '">' . esc_html( $r[0] ) . '</button><div id="' . $id . '" class="uf-ln-reva" hidden><p>' . esc_html( $r[1] ) . '</p>' . ukfd_learn_src_html( $r[2] ) . '</div></div>';
 			}
 			if ( ! empty( $st['advice'] ) ) { $h .= '<p class="uf-ln-advice">' . esc_html( $st['advice'] ) . '</p>'; }
-			if ( $si === $n - 1 ) { foreach ( $b['tips'] as $t ) { $h .= ukfd_learn_tip( $t ); } }
+			if ( UKFD_LEARN_TIPS && $si === $n - 1 ) { foreach ( $b['tips'] as $t ) { $h .= ukfd_learn_tip( $t ); } }
 			$h .= '</section>';
 		}
 		$h .= '<section class="uf-ln-step uf-ln-quiz" data-step="' . $n . '" aria-labelledby="stq"><h2 id="stq" tabindex="-1">Quick check: 3 questions</h2><p>Get 2 out of 3 to complete the lesson.</p>';
@@ -268,20 +269,24 @@ function ukfd_learn_account_html( $uid ) {
 	$d = ukfd_learn_get( $uid );
 	$h = '<section class="uf-acard uf-ln-acct" id="uf-a-learn" aria-labelledby="uf-a-learn-h" data-learn-acct><h2 id="uf-a-learn-h">My learning</h2><p>Your lesson progress, badges and certificates, saved to your account so you can see them on any device.</p>';
 	foreach ( ukfd_learn_levels() as $lk => $l ) {
-		$n = count( $l['lessons'] ); $done = 0; $rows = '';
+		$n = ukfd_learn_built_count( $l ); $done = 0; $rows = '';
 		foreach ( $l['lessons'] as $s => $x ) {
 			$ok = isset( $d['l'][ $s ] ) && $d['l'][ $s ]['s'] >= 2; $done += $ok ? 1 : 0;
 			$rows .= '<li><a href="' . esc_url( ukfd_learn_url( $lk, $s ) ) . '">' . esc_html( $x[0] ) . '</a> ' . ( $ok ? '<span class="uf-chip g">Done ' . (int) $d['l'][ $s ]['s'] . '/3</span> <button type="button" class="uf-btn uf-ln-cert" data-cert="' . esc_attr( $s ) . '">Certificate</button>' : ( empty( $x['built'] ) ? '<span class="uf-chip">Coming soon</span>' : '<span class="uf-chip y">Not done</span>' ) ) . '</li>';
 		}
-		$h .= '<h3>' . $l['icon'] . ' ' . esc_html( $l['title'] ) . ' <small>' . $done . ' of ' . $n . '</small></h3><div class="uf-ln-bar" role="progressbar" aria-label="' . esc_attr( $l['title'] ) . ' progress" aria-valuemin="0" aria-valuemax="' . $n . '" aria-valuenow="' . $done . '"><i style="width:' . round( 100 * $done / $n ) . '%"></i></div>';
-		$h .= '<p class="uf-ln-badge">' . ( $done === $n ? '🏅 <b>' . esc_html( $l['badge'] ) . '</b> badge earned' . ' <button type="button" class="uf-btn uf-ln-cert" data-cert="level:' . esc_attr( $lk ) . '">Certificate</button>' : 'Badge: ' . esc_html( $l['badge'] ) . ' (finish every lesson)' ) . '</p><ul class="uf-asubs">' . $rows . '</ul>';
+		$h .= '<h3>' . $l['icon'] . ' ' . esc_html( $l['title'] ) . ' <small>' . ( $n ? $done . ' of ' . $n . ' interactive' : 'coming soon' ) . '</small></h3><div class="uf-ln-bar" role="progressbar" aria-label="' . esc_attr( $l['title'] ) . ' progress" aria-valuemin="0" aria-valuemax="' . max( 1, $n ) . '" aria-valuenow="' . $done . '"><i style="width:' . ( $n ? round( 100 * $done / $n ) : 0 ) . '%"></i></div>';
+		$h .= '<p class="uf-ln-badge">' . ( $n && $done === $n ? '🏅 <b>' . esc_html( $l['badge'] ) . '</b> badge earned' . ' <button type="button" class="uf-btn uf-ln-cert" data-cert="level:' . esc_attr( $lk ) . '">Certificate</button>' : 'Badge: ' . esc_html( $l['badge'] ) . ( $n ? ' (finish the interactive lessons)' : ' (coming soon)' ) ) . '</p><ul class="uf-asubs">' . $rows . '</ul>';
 	}
-	$h .= '<div class="uf-ln-name"><label for="ln-name">Name on certificates (optional)</label><input id="ln-name" type="text" maxlength="40" autocomplete="off" value="' . esc_attr( $d['n'] ?? '' ) . '"><p class="uf-chk"><input id="ln-keep" type="checkbox" ' . checked( ! empty( $d['k'] ), true, false ) . '><label for="ln-keep">Save this name on my account</label></p><p class="uf-note">If you don’t tick the box, your name is only used to draw the certificate on this device and isn’t sent to us.</p></div>';
+	$h .= '<div class="uf-ln-name"><label for="ln-name">Name on certificates (optional)</label><input id="ln-name" type="text" maxlength="40" autocomplete="off"><p class="uf-note">Your name is only used to draw the certificate on this device. It is never sent to us or saved on your account.</p></div>';
 	return $h . '<p><a class="uf-gm-link" href="' . esc_url( ukfd_learn_url() ) . '">Go to Learn ›</a></p></section>';
 }
 
 /* ---------- Links: homepage card + Beginners guide ---------- */
 add_filter( 'the_content', function ( $c ) {
-	if ( is_admin() || ! is_page( 'carp-fishing-for-beginners' ) || ! in_the_loop() || ! is_main_query() ) { return $c; }
+	if ( is_admin() || ! in_the_loop() || ! is_main_query() ) { return $c; }
+	if ( is_page( 'rod-licence' ) ) {
+		return $c . '<aside class="uf-ln-promo"><b>Learn the rules step by step.</b> Our free interactive lesson <a href="' . esc_url( ukfd_learn_url( 'beginner', 'rod-licences-and-rules' ) ) . '">Rod licences and rules</a> covers licences, permission and close seasons, with a quick check at the end.</aside>';
+	}
+	if ( ! is_page( 'carp-fishing-for-beginners' ) ) { return $c; }
 	return '<aside class="uf-ln-promo"><b>New: learn step by step.</b> Try our free interactive <a href="' . esc_url( ukfd_learn_url( 'beginner' ) ) . '">beginner carp fishing lessons</a>, with quick checks and a badge. <a href="' . esc_url( ukfd_learn_url() ) . '">All levels ›</a></aside>' . $c;
 }, 20 );
