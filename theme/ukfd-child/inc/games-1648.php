@@ -60,7 +60,7 @@ add_action( 'wp', function () {
 	add_action( 'wp_enqueue_scripts', function () use ( $cur ) {
 		list( $u, $v ) = ukfd_asset( 'assets/css/games.css' );
 		wp_enqueue_style( 'ukfd-games', $u, array( 'ukfd' ), $v );
-		if ( 'weigh-in' === $cur ) { ukfd_enqueue_js( 'ukfd-weighin', 'assets/js/weighin.js', array() ); }
+		if ( 'weigh-in' === $cur ) { ukfd_enqueue_js( 'ukfd-weighin', 'assets/js/weighin.js', array() ); wp_localize_script( 'ukfd-weighin', 'UKFDWI', array( 'img' => UKFD_URI . '/assets/img/' ) ); }
 	}, 30 );
 } );
 
@@ -96,14 +96,24 @@ function ukfd_games_icon( $slug ) {
 	$c = array( 'weigh-in' => '#c8932f', 'reel-it-in' => '#8a6a2a', 'surface-strike' => '#e0a92a' );
 	return '<svg class="uf-gm-ico" viewBox="0 0 120 60" width="120" height="60" aria-hidden="true"><ellipse cx="60" cy="30" rx="38" ry="15" fill="' . esc_attr( $c[ $slug ] ?? '#b07a2a' ) . '" stroke="#3a2a12" stroke-width="3"/><path d="M24 30 6 14v32z" fill="' . esc_attr( $c[ $slug ] ?? '#b07a2a' ) . '" stroke="#3a2a12" stroke-width="3" stroke-linejoin="round"/><circle cx="84" cy="26" r="4" fill="#fff"/><circle cx="85" cy="26" r="2" fill="#222"/><path d="M50 22a8 8 0 0 1 0 16M62 22a8 8 0 0 1 0 16" stroke="rgba(58,42,18,.35)" stroke-width="2" fill="none"/></svg>';
 }
+function ukfd_games_mascot( $which, $w = 96, $cls = 'uf-gm-masc' ) {
+	$h = array( 'net' => 135, 'map' => 148 );
+	$b = UKFD_URI . '/assets/img/mascot-games-' . $which;
+	return '<img class="' . esc_attr( $cls ) . '" src="' . esc_url( $b . '.webp' ) . '" srcset="' . esc_url( $b . '-2x.webp' ) . ' 2x" width="' . (int) $w . '" height="' . (int) round( $h[ $which ] * $w / 120 ) . '" alt="" loading="lazy" decoding="async">';
+}
 function ukfd_games_render_hub() {
 	$h  = '<div class="uf uf-games"><div class="uf-wrap">' . ukfd_games_crumbs( '' ) . '<h1>Carp fishing games</h1>';
-	$h .= '<p class="uf-lead">Quick, free games for carp anglers. Play on your phone, no sign-up needed. Your streaks and best scores stay on your own device.</p><ul class="uf-gm-hub">';
-	foreach ( ukfd_games_list() as $slug => $g ) {
-		$inner = ukfd_games_icon( $slug ) . '<span class="uf-gm-tag' . ( $g['live'] ? ' is-live' : '' ) . '">' . ( $g['live'] ? 'Play now · new carp daily' : 'Coming soon' ) . '</span><span class="uf-gm-t">' . esc_html( $g['title'] ) . '</span><span class="uf-gm-b">' . esc_html( $g['blurb'] ) . '</span>';
-		$h .= $g['live'] ? '<li class="uf-gm-card"><a href="' . esc_url( ukfd_games_url( $slug ) ) . '">' . $inner . '</a></li>' : '<li class="uf-gm-card is-soon"><div aria-disabled="true">' . $inner . '</div></li>';
+	$h .= '<p class="uf-lead">Quick, free games for carp anglers. Play on your phone, no sign-up needed.</p>';
+	$h .= '<div class="uf-gm-intro"><p>Everything Carp games are short puzzles and challenges you can play in a spare minute, on the bank or at home. Each game is free and works in your phone’s web browser. There’s nothing to download.</p><p>Start with <b>Daily Weigh-In</b>. Every day there’s a new carp in the weigh sling, and everyone gets the same fish. Read the length and type, then try to guess its weight in four goes. Keep a daily streak going and share your result with friends without giving away the answer.</p><p>There are no accounts, chat or adverts. Your streaks and best scores stay on your own device.</p></div>';
+	$games = ukfd_games_list();
+	$g = $games['weigh-in'];
+	$h .= '<a class="uf-gm-live" href="' . esc_url( ukfd_games_url( 'weigh-in' ) ) . '">' . ukfd_games_mascot( 'net', 96 ) . '<span class="uf-gm-txt"><span class="uf-gm-tag is-live">New carp every day</span><span class="uf-gm-t">' . esc_html( $g['title'] ) . '</span><span class="uf-gm-b">' . esc_html( $g['blurb'] ) . '</span><span class="uf-gm-play">Play now ›</span></span></a>';
+	$h .= '<h2 class="uf-gm-h2">Coming next</h2><ul class="uf-gm-soon">';
+	foreach ( $games as $slug => $x ) {
+		if ( $x['live'] ) { continue; }
+		$h .= '<li>' . ukfd_games_icon( $slug ) . '<span><b>' . esc_html( $x['title'] ) . '</b> ' . esc_html( $x['blurb'] ) . '</span></li>';
 	}
-	$h .= '</ul><p class="uf-gm-more">Prefer questions? <a href="' . esc_url( home_url( '/quizzes/' ) ) . '">Try our carp fishing quizzes</a>.</p>';
+	$h .= '</ul><p class="uf-gm-more"><a class="uf-gm-link" href="' . esc_url( home_url( '/quizzes/' ) ) . '">Prefer questions? Try our carp fishing quizzes ›</a></p>';
 	$h .= '<p class="uf-gm-note">The fish in our games are made-up, drawn carp. They aren’t real catches, anglers or venues.</p>';
 	return $h . '</div></div>';
 }
@@ -114,12 +124,12 @@ function ukfd_games_render_weighin() {
 	$h .= '<div class="uf-wi-stage"><canvas id="wi-c" width="390" height="260" aria-label="Today’s carp in a weigh sling under the scales" role="img"></canvas></div>';
 	$h .= '<div class="uf-wi-clues"><div><b id="wi-len">–</b>length</div><div><b id="wi-type">–</b>type</div><div><b id="wi-name">–</b>name</div></div>';
 	$h .= '<div class="uf-wi-ctl" id="wi-ctl"><div class="uf-wi-row"><button type="button" class="uf-wi-ib" id="wi-m" aria-label="Lighter by 4 ounces">−</button><input type="range" id="wi-r" min="4" max="50" step="0.25" value="20" aria-label="Your weight guess in pounds"><button type="button" class="uf-wi-ib" id="wi-p" aria-label="Heavier by 4 ounces">+</button></div>';
-	$h .= '<div class="uf-wi-row uf-wi-sp"><output class="uf-wi-val" id="wi-v" for="wi-r">20 lb 0 oz</output><button type="button" class="uf-btn-gold uf-wi-go" id="wi-go">Weigh it!</button></div></div>';
+	$h .= '<div class="uf-wi-row uf-wi-sp"><output class="uf-wi-val" id="wi-v" for="wi-r">20 lb 0 oz</output><button type="button" class="uf-btn-gold uf-wi-go" id="wi-go">Weigh it!</button></div><p class="uf-wi-left" id="wi-left">4 of 4 guesses left</p></div>';
 	$h .= '<ol class="uf-wi-gs" id="wi-gs" aria-live="polite"></ol><div class="uf-wi-done" id="wi-done" hidden></div>';
 	$h .= '<noscript><p>Daily Weigh-In needs JavaScript turned on.</p></noscript>';
-	$h .= '<p class="uf-gm-note">Today’s carp is a made-up, drawn fish, not a real catch. Your streak is saved on this device only. <a href="' . esc_url( ukfd_games_url() ) . '">More games</a></p>';
+	$h .= '<p class="uf-gm-note">Today’s carp is a made-up, drawn fish, not a real catch. Your streak is saved on this device only.</p><p><a class="uf-gm-link" href="' . esc_url( ukfd_games_url() ) . '">More games ›</a></p>';
 	// dialogs
-	$h .= '<dialog class="uf-wi-dlg" id="wi-how" aria-labelledby="wi-how-h"><h2 id="wi-how-h">How to play</h2><ol><li>Every day there’s a new carp in the weigh sling. Everyone gets the same fish.</li><li>Slide to pick a weight, then press <b>Weigh it!</b></li><li>You have <b>4 guesses</b>. Arrows tell you to go <b>⬆ heavier</b> or <b>⬇ lighter</b>. Yellow means you’re within 3 lb.</li><li>Get within <b>1 lb</b> to win and keep your streak going.</li></ol><p>Tip: the length and type are clues. A long, deep mirror is heavier than a slim common of the same length.</p><button type="button" class="uf-btn-gold" data-close>Let’s weigh!</button></dialog>';
+	$h .= '<dialog class="uf-wi-dlg" id="wi-how" aria-labelledby="wi-how-h"><div class="uf-wi-howtop">' . ukfd_games_mascot( 'map', 72, 'uf-wi-hmasc' ) . '<h2 id="wi-how-h">How to play</h2></div><ol><li>Every day there’s a new carp in the weigh sling. Everyone gets the same fish.</li><li>Slide to pick a weight, then press <b>Weigh it!</b></li><li>You have <b>4 guesses</b>. Each one turns a colour:</li></ol><ul class="uf-wi-gs uf-wi-ex" aria-label="Example guesses"><li class="hi">30 lb 0 oz ⬇ lighter</li><li class="lo">15 lb 0 oz ⬆ heavier</li><li class="near">21 lb 0 oz ⬆ heavier ★ close</li><li class="ok">23 lb 8 oz ✓ spot on</li></ul><p class="uf-wi-key"><b>Orange</b>: too heavy, go lighter. <b>Blue</b>: too light, go heavier. <b>Yellow ★</b>: close, within 3 lb. <b>Green</b>: within 1 lb, you win!</p><p>Win to keep your daily streak going.</p><p>Tip: the length and type are clues. A long, deep mirror is heavier than a slim common of the same length.</p><button type="button" class="uf-btn-gold" data-close>Let’s weigh!</button></dialog>';
 	$h .= '<dialog class="uf-wi-dlg" id="wi-stats" aria-labelledby="wi-stats-h"><h2 id="wi-stats-h">Your stats</h2><div id="wi-stbody"></div><button type="button" class="uf-btn-gold" data-close>Close</button></dialog>';
 	return $h . '</div></div>';
 }
