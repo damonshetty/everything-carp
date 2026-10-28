@@ -160,6 +160,9 @@ function ukfd_render_home_landing() {
 	if ( function_exists( 'ukfd_learn_url' ) ) { // 1.6.50 LEARN: homepage tile (Damon: homepage card, not the main menu)
 		$boxes .= '<a class="ec-box ec-box-learn" href="' . esc_url( ukfd_learn_url() ) . '"><span class="ec-bi" aria-hidden="true">' . ukfd_icon( 'eye' ) . '</span><span class="ec-bt">Learn carp fishing</span><span class="ec-bd">Free interactive lessons: beginner, moderate and advanced.</span><span class="ec-go" aria-hidden="true">›</span></a>';
 	}
+	if ( function_exists( 'ukfd_trip_url' ) && UKFD_TRIP_TRIAL ) { // TRIAL trip planner: homepage tile only on the test copy (not the main menu)
+		$boxes .= '<a class="ec-box ec-box-trip" href="' . esc_url( ukfd_trip_url() ) . '"><span class="ec-bi" aria-hidden="true">' . ukfd_icon( 'clock' ) . '</span><span class="ec-bt">Plan a fishing trip</span><span class="ec-bd">1 to 5 days: venues, prices, tackle shops and stays. Trial.</span><span class="ec-go" aria-hidden="true">›</span></a>';
+	}
 	ob_start();
 	?>
 <section class="ec-hero" aria-labelledby="ec-h1">

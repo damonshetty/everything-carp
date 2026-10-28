@@ -1,0 +1,25 @@
+/* TRIAL trip planner. Same palette/standards as learn/games: AA contrast, 44px targets. */
+.uf-trip{--uf-cream:#fffaf0;--uf-dark:#1f3d27;--uf-gold:#f2b632;--uf-green:#2f7a4a;--uf-ink:#23301f;--uf-line:#3a2a12;--uf-muted:#5f6658}
+.uf-trip .uf-wrap{max-width:1000px}
+.uf-tp-trial{display:inline-block;background:var(--uf-gold);color:var(--uf-ink);font-weight:700;border-radius:99px;padding:2px 12px;font-size:14px;margin:8px 0 0}
+.uf-tp-form{display:grid;gap:12px;background:#fff;border:3px solid var(--uf-line);border-radius:18px;box-shadow:0 4px 0 var(--uf-line);padding:16px;margin:16px 0}
+@media(min-width:760px){.uf-tp-form{grid-template-columns:repeat(3,1fr)}.uf-tp-q{grid-column:1/-1}.uf-tp-chk{grid-column:1/3}}
+.uf-tp-f{display:flex;flex-direction:column;gap:4px;font-weight:600;color:var(--uf-dark);font-size:15px}
+.uf-tp-f input,.uf-tp-f select{min-height:46px;border:2px solid var(--uf-line);border-radius:10px;padding:6px 10px;font-size:16px;background:#fff;color:var(--uf-ink)}
+.uf-tp-chk{display:flex;align-items:center;gap:8px;min-height:44px}.uf-tp-chk input{width:22px;height:22px}
+.uf-tp-form button{min-height:48px;font-size:17px}
+.uf-tp-sum{background:var(--uf-cream);border:2px solid var(--uf-line);border-radius:12px;padding:12px}
+.uf-tp-tools .uf-btn{min-height:44px}
+.uf-tp-day{background:#fff;border:3px solid var(--uf-line);border-radius:18px;box-shadow:0 4px 0 var(--uf-line);padding:16px;margin:18px 0}
+.uf-tp-dlab{margin:0;font-weight:800;color:var(--uf-green);text-transform:uppercase;letter-spacing:.04em;font-size:14px}
+.uf-tp-day h3{margin:2px 0 4px;font-size:24px}.uf-tp-day h3 a{color:var(--uf-ink)}
+.uf-tp-chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.uf-tp-chips span{background:#e9f3ec;border:1px solid var(--uf-green);color:var(--uf-dark);border-radius:99px;padding:2px 10px;font-size:14px}
+.uf-tp-dl{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;margin:8px 0}.uf-tp-dl dt{font-weight:700}.uf-tp-dl dd{margin:0}
+.uf-tp-acts{display:flex;flex-wrap:wrap;gap:8px}.uf-tp-acts .uf-btn{min-height:44px}
+.uf-tp-near{margin-top:12px;border-top:2px dashed #d8d1bd;padding-top:8px}.uf-tp-near summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}
+.uf-tp-ngrid{display:grid;gap:12px}@media(min-width:700px){.uf-tp-ngrid{grid-template-columns:repeat(4,1fr)}}
+.uf-tp-ngrid h4{margin:0 0 4px;font-size:16px}.uf-tp-ngrid ul{margin:0;padding-left:18px}.uf-tp-ngrid li{margin:4px 0}
+.uf-tp-cl{list-style:none;padding:0}.uf-tp-cl label{display:flex;gap:8px;align-items:flex-start;min-height:40px}.uf-tp-cl input{width:20px;height:20px;margin-top:2px}
+.uf-tp-safe{background:#fff4d6;border-left:5px solid var(--uf-gold);padding:8px 12px}
+.uf-tp-alts li{margin:6px 0}
+@media print{.uf-site-header,.site-header,footer,.uf-tp-form,.uf-tp-tools,.uf-tp-trial,.uf-crumb,.uf-wx{display:none!important}.uf-tp-day{box-shadow:none;break-inside:avoid}.uf-tp-near{display:block}.uf-tp-near[open] summary,.uf-tp-near summary{list-style:none}}
