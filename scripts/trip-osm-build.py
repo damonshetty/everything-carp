@@ -8,9 +8,18 @@ import json, math, re, sys, osmium
 venues = json.load(open(sys.argv[1]))
 R, MAXKM, KEEP = 6371.0, 8.0, 3
 BAD_TACKLE = re.compile(r"fish\s*(&|and|n)?\s*chip|chippy|fish bar|fishmonger|seafood|fish market|plaice|fishery|fisheries|lakes?$|aquatic|aquarium|koi|pet|anglers.? association|angling (club|society|association)|\bAA$", re.I)
-BAD_STAY = re.compile(r"fishery|fisheries|\blakes?\b|angling|carp", re.I)   # review SHOULD-10: the venue's own stay is shown first
+BAD_STAY = re.compile(r"fishery|fisheries|\blakes?\b|angling|carp", re.I)
+# 28 Oct v4: "Fishing" in a stay name drops it only when the place is a fishery, not a campsite with fishing
+FISHING = re.compile(r"\bfishing\b", re.I)
+STAY_WORDS = re.compile(r"hotel|motel|\bb ?(&|and|n) ?b\b|bed (&|and) breakfast|guest ?house|camp|caravan|touring|holiday park|lodge|cottage|glamping|pods?\b|yurt|shepherd", re.I)
+# A stay is never dropped by the 150 m pub rule when its name says it is a stay, it is tagged as a motel / guest house /
+# camp or caravan site / chalet, or it has rooms or beds tagged (an inn with rooms). tourism=hotel on its own is the usual
+# pub mis-tag, so a "hotel" needs the word in its name (or rooms/beds) to be protected.
+PROTECT_TOURISM = ('motel', 'guest_house', 'camp_site', 'caravan_site', 'chalet')
+protected = set()   # review SHOULD-10: the venue's own stay is shown first
 BAD_FOOD = re.compile(r"vineyard|winery|wine estate|brewery|distillery", re.I)
 pts = []
+FISH_DROPPED = []
 class H(osmium.SimpleHandler):
     def add(self, tags, lat, lon):
         name = tags.get('name')
@@ -34,10 +43,18 @@ class H(osmium.SimpleHandler):
         elif tour in ('hotel', 'guest_house', 'camp_site', 'caravan_site', 'chalet', 'motel'):
             if tags.get('access') in ('private', 'no') or tags.get('disused') == 'yes' or BAD_STAY.search(name) or tags.get('craft') == 'winery':
                 return
+            is_fishery = tags.get('leisure') == 'fishing' or tags.get('sport') == 'fishing' or tags.get('fishing') in ('yes', 'only')
+            campsite = tour in ('camp_site', 'caravan_site') or STAY_WORDS.search(name)
+            if FISHING.search(name) and not campsite:  # a campsite with fishing stays; is_fishery kept for reference
+                FISH_DROPPED.append(name)
+                return
             k = 's'
         if not k or tags.get('disused:shop') or tags.get('opening_hours') == 'closed':
             return
-        pts.append((k, name, lat, lon))
+        t = (k, name, lat, lon)
+        pts.append(t)
+        if k == 's' and (STAY_WORDS.search(name) or tour in PROTECT_TOURISM or tags.get('rooms') or tags.get('beds')):
+            protected.add(id(t))
     def node(self, n):
         if n.tags and n.location.valid():
             self.add(n.tags, n.location.lat, n.location.lon)
@@ -72,7 +89,11 @@ def pub_near(name, a, b):
                 if km(a, b, pa, pb) <= 0.15 and pn and (pn == nn or pn in nn or nn in pn):
                     return True
     return False
-dropped_pub_stays = [p for p in pts if p[0] == 's' and pub_near(p[1], p[2], p[3])]
+print('stays dropped as fisheries ("Fishing")', len(FISH_DROPPED), FISH_DROPPED[:20], file=sys.stderr)
+cand = [p for p in pts if p[0] == 's' and pub_near(p[1], p[2], p[3])]
+print('150 m pub matches before protection', len(cand), file=sys.stderr)
+dropped_pub_stays = [p for p in cand if id(p) not in protected]
+json.dump([p[1] for p in cand if id(p) in protected], open(sys.argv[3] + '.kept.json', 'w'))
 print('stays dropped as pubs (150 m rule)', len(dropped_pub_stays), file=sys.stderr)
 json.dump([p[1] for p in dropped_pub_stays], open(sys.argv[3] + '.pubstays.json', 'w'))
 _drop = set(map(id, dropped_pub_stays))
