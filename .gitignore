@@ -58,3 +58,4 @@ $RECYCLE.BIN/
 .cursor/*
 !.cursor/rules/
 .cursorignore.local
+__pycache__/
