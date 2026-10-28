@@ -28,6 +28,9 @@ class H(osmium.SimpleHandler):
             k = 'f'
         elif am == 'pub':
             k = 'p'
+            # Damon 28 Oct 2026: pubs that serve food also appear under Food
+            if tags.get('food') in ('yes', 'only') or tags.get('kitchen') or tags.get('cuisine') or tags.get('diet:vegetarian') or tags.get('kitchen_hours'):
+                pts.append(('f', name, lat, lon))
         elif tour in ('hotel', 'guest_house', 'camp_site', 'caravan_site', 'chalet', 'motel'):
             if tags.get('access') in ('private', 'no') or tags.get('disused') == 'yes' or BAD_STAY.search(name) or tags.get('craft') == 'winery':
                 return
@@ -50,13 +53,33 @@ class H(osmium.SimpleHandler):
             pass
 H().apply_file(sys.argv[2], locations=True)
 print('points', len(pts), file=sys.stderr)
-grid = {}
-for p in pts:
-    grid.setdefault((int(p[2] * 10), int(p[3] * 10)), []).append(p)
 def km(a, b, c, d):
     p1, p2 = math.radians(a), math.radians(c)
     x = math.sin((p2 - p1) / 2) ** 2 + math.cos(p1) * math.cos(p2) * math.sin(math.radians(d - b) / 2) ** 2
     return 2 * R * math.asin(math.sqrt(x))
+# Pub within 150 m rule: a stay that is really a pub (same or contained name, pub within 150 m) is dropped from stays.
+def _n(x):
+    return re.sub(r'[^a-z0-9 ]', '', x.lower().replace('&', 'and')).strip()
+pubgrid = {}
+for k, name, a, b in pts:
+    if k == 'p':
+        pubgrid.setdefault((int(a * 100), int(b * 100)), []).append((_n(name), a, b))
+def pub_near(name, a, b):
+    nn = _n(name)
+    for di in (-1, 0, 1):
+        for dj in (-1, 0, 1, 2, -2):
+            for pn, pa, pb in pubgrid.get((int(a * 100) + di, int(b * 100) + dj), []):
+                if km(a, b, pa, pb) <= 0.15 and pn and (pn == nn or pn in nn or nn in pn):
+                    return True
+    return False
+dropped_pub_stays = [p for p in pts if p[0] == 's' and pub_near(p[1], p[2], p[3])]
+print('stays dropped as pubs (150 m rule)', len(dropped_pub_stays), file=sys.stderr)
+json.dump([p[1] for p in dropped_pub_stays], open(sys.argv[3] + '.pubstays.json', 'w'))
+_drop = set(map(id, dropped_pub_stays))
+pts = [p for p in pts if id(p) not in _drop]
+grid = {}
+for p in pts:
+    grid.setdefault((int(p[2] * 10), int(p[3] * 10)), []).append(p)
 out = {}
 for pid, lat, lon in venues:
     gi, gj = int(lat * 10), int(lon * 10)
@@ -67,8 +90,6 @@ for pid, lat, lon in venues:
                 d = km(lat, lon, a, b)
                 if d <= MAXKM:
                     near.setdefault(k, []).append((d, name, a, b))
-    pubs = {n.lower() for d, n, a, b in near.get('p', [])}
-    near['s'] = [x for x in near.get('s', []) if x[1].lower() not in pubs]   # a pub also tagged as a stay stays in Pubs
     rec = {}
     for k, l in near.items():
         if not l:
