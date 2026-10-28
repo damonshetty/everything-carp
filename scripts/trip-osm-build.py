@@ -8,6 +8,8 @@ import json, math, re, sys, osmium
 venues = json.load(open(sys.argv[1]))
 R, MAXKM, KEEP = 6371.0, 8.0, 3
 BAD_TACKLE = re.compile(r"fish\s*(&|and|n)?\s*chip|chippy|fish bar|fishmonger|seafood|fish market|plaice|fishery|fisheries|lakes?$|aquatic|aquarium|koi|pet|anglers.? association|angling (club|society|association)|\bAA$", re.I)
+BAD_STAY = re.compile(r"fishery|fisheries|\blakes?\b|angling|carp", re.I)   # review SHOULD-10: the venue's own stay is shown first
+BAD_FOOD = re.compile(r"vineyard|winery|wine estate|brewery|distillery", re.I)
 pts = []
 class H(osmium.SimpleHandler):
     def add(self, tags, lat, lon):
@@ -21,11 +23,13 @@ class H(osmium.SimpleHandler):
                 return
             k = 't'
         elif am in ('fast_food', 'cafe'):
+            if BAD_FOOD.search(name):
+                return
             k = 'f'
         elif am == 'pub':
             k = 'p'
         elif tour in ('hotel', 'guest_house', 'camp_site', 'caravan_site', 'chalet', 'motel'):
-            if tags.get('access') in ('private', 'no') or tags.get('disused') == 'yes':
+            if tags.get('access') in ('private', 'no') or tags.get('disused') == 'yes' or BAD_STAY.search(name) or tags.get('craft') == 'winery':
                 return
             k = 's'
         if not k or tags.get('disused:shop') or tags.get('opening_hours') == 'closed':
@@ -63,8 +67,12 @@ for pid, lat, lon in venues:
                 d = km(lat, lon, a, b)
                 if d <= MAXKM:
                     near.setdefault(k, []).append((d, name, a, b))
+    pubs = {n.lower() for d, n, a, b in near.get('p', [])}
+    near['s'] = [x for x in near.get('s', []) if x[1].lower() not in pubs]   # a pub also tagged as a stay stays in Pubs
     rec = {}
     for k, l in near.items():
+        if not l:
+            continue
         l.sort(); seen = set(); keep = []
         for d, name, a, b in l:
             if name.lower() in seen:
