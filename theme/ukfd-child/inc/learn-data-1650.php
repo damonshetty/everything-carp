@@ -6,7 +6,7 @@
 defined( 'ABSPATH' ) || exit;
 
 function ukfd_learn_src() {
-	$d = '27 Oct 2026';
+	$d = '27 Oct 2026'; $e = '29 Oct 2026';
 	return array(
 		'at'    => array( 'Angling Trust: Best Practice Guide for Freshwater Angling (v8)', 'https://anglingtrust.net/wp-content/uploads/2025/09/Best-Practice-Guide-to-Freshwater-Angling-v8-compress.pdf', $d ),
 		'govl'  => array( 'GOV.UK: Buy a rod fishing licence – when you need a licence', 'https://www.gov.uk/fishing-licences', $d ),
@@ -15,6 +15,15 @@ function ukfd_learn_src() {
 		'nrws'  => array( 'Natural Resources Wales: coarse fish and eels open seasons', 'https://naturalresources.wales/guidance-and-advice/business-sectors/fisheries/angling-byelaws/when-what-and-where-you-can-fish/non-migratory-trout-arctic-charr-coarse-fish-and-eels-open-seasons/?lang=en', $d ),
 		'nie'   => array( 'nidirect (DAERA): Angling rod licences explained', 'https://www.nidirect.gov.uk/articles/angling-rod-licences-explained', $d ),
 		'nic'   => array( 'nidirect (DAERA): Coarse rod licence prices', 'https://www.nidirect.gov.uk/articles/coarse-rod-licence-prices-daera', $d ),
+		'govt'  => array( 'GOV.UK: Freshwater rod fishing rules – tackle you can use', 'https://www.gov.uk/freshwater-rod-fishing-rules/tackle-you-can-use', $e ),
+		'govs'  => array( 'GOV.UK: Freshwater rod fishing rules – fish size and catch limits', 'https://www.gov.uk/freshwater-rod-fishing-rules/fish-size-and-catch-limits', $e ),
+		'govty' => array( 'GOV.UK: Buy a rod fishing licence – types of licences and rod limits', 'https://www.gov.uk/fishing-licences/types-of-licences-and-rod-limits', $e ),
+		'govmv' => array( 'GOV.UK (Environment Agency): Apply to move live fish to or from a fishery', 'https://www.gov.uk/guidance/permission-to-move-live-fish-to-or-from-a-fishery', $e ),
+		'ccd'   => array( 'GB Non-native Species Secretariat: Check Clean Dry', 'https://www.nonnativespecies.org/what-can-i-do/check-clean-dry/', $e ),
+		'ena'   => array( 'Energy Networks Association: Angling Guidance (overhead power lines)', 'https://www.energynetworks.org/assets/images/Resource%20library/Angling%20Guidance%20Information%20Sheet%20Final.pdf', $e ),
+		'metp'  => array( 'Met Office: High and low pressure', 'https://weather.metoffice.gov.uk/learn-about/weather/how-weather-works/high-and-low-pressure', $e ),
+		'metw'  => array( 'Met Office: Wind flow', 'https://weather.metoffice.gov.uk/learn-about/weather/how-weather-works/high-and-low-pressure/wind-flow', $e ),
+		'mets'  => array( 'Met Office: Winter water safety (cold water shock, Float to Live, ice)', 'https://weather.metoffice.gov.uk/warnings-and-advice/seasonal-advice/travel/out-and-about/winter-water-safety', $e ),
 	);
 }
 
@@ -55,6 +64,7 @@ function ukfd_learn_levels() {
 				'fish-welfare-in-depth' => array( 'Fish welfare in depth', 'Weighing, photos, retention, hot weather and biosecurity.', array( 'Weighing and photos', 'Retention rules', 'Hot weather and low oxygen', 'Stopping the spread of disease' ) ),
 			) ),
 	);
+	foreach ( $L as $lk => $l ) { foreach ( $l['lessons'] as $s => $x ) { if ( null !== ukfd_learn_lesson_body( $s ) ) { $L[ $lk ]['lessons'][ $s ]['built'] = true; } } }
 	return $L;
 }
 
@@ -104,5 +114,6 @@ function ukfd_learn_lesson_body( $slug ) {
 			'more' => array( 'Carp waters open all year', '/guides/carp-waters-open-all-year/' ),
 		),
 	);
+	if ( ! isset( $b[ $slug ] ) && function_exists( 'ukfd_learn_lessons_1651' ) ) { static $m = null; $m = $m ?? ukfd_learn_lessons_1651(); return $m[ $slug ] ?? null; }
 	return $b[ $slug ] ?? null;
 }
