@@ -191,12 +191,12 @@ function ukfd_trip_osm_list( $items, $max = 3 ) {
 	return $h;
 }
 function ukfd_trip_day_card( $c, $label, $in, $wx ) {
-	$r = $c['r']; $id = (int) $r['post_id']; $url = get_permalink( $id );
+	$r = ukfd_agg_row( $c['r'] ); $id = (int) $r['post_id']; $url = get_permalink( $id );
 	$osm = ukfd_trip_osm()[ $id ] ?? array();
 	$h  = '<article class="uf-tp-day"><p class="uf-tp-dlab">' . esc_html( $label ) . '</p>';
 	$h .= '<h3><a href="' . esc_url( $url ) . '">' . esc_html( html_entity_decode( $r['post_title'] ) ) . '</a></h3>';
 	if ( ukfd_trip_has_lodge( $r ) ) { // review SHOULD-7: the venue's own stay comes first, before any OSM stays
-		$lu = $r['booking_url'] ?: $r['website'];
+		$lu = ukfd_agg_url( $r['booking_url'] ) ?: $r['website'];
 		$h .= '<div class="uf-tp-lodge"><p><b>🏠 Stay on site</b> ' . esc_html( $r['accommodation_types'] ? ucfirst( $r['accommodation_types'] ) : 'Accommodation listed by the venue' ) . '</p>' . ( $lu ? '<a class="uf-btn" href="' . esc_url( $lu ) . '" rel="noopener nofollow" target="_blank">Check stays with the venue<span class="uf-sr"> (opens in a new tab)</span></a>' : '' ) . '</div>';
 	}
 	$h .= '<p class="uf-meta">' . esc_html( trim( $r['city'] . ', ' . $r['county'], ', ' ) ) . ( $r['zip'] ? ' · ' . esc_html( $r['zip'] ) : '' ) . ( null !== $c['mi'] ? ' · ' . esc_html( number_format( $c['mi'], 1 ) ) . ' miles away' : '' ) . '</p>';
@@ -219,7 +219,7 @@ function ukfd_trip_day_card( $c, $label, $in, $wx ) {
 	$h .= '</dl>';
 	if ( $lc = strtotime( (string) $r['last_checked'] ) ) { $h .= '<p class="uf-meta">Prices checked ' . esc_html( gmdate( 'j M Y', $lc ) ) . ' on the venue’s website</p>'; } // review SHOULD-5
 	$h .= '<p class="uf-tp-acts"><a class="uf-btn" href="' . esc_url( $url ) . '">Venue details and rules ›</a>';
-	$bu = $r['booking_url'] ?: ( $r['permit_online_url'] ?: '' );
+	$bu = ukfd_agg_url( $r['booking_url'] ) ?: ( ukfd_agg_url( $r['permit_online_url'] ) ?: '' );
 	if ( $bu ) { $h .= ' <a class="uf-btn green" href="' . esc_url( $bu ) . '" rel="noopener nofollow" target="_blank">Book or buy online<span class="uf-sr"> (opens in a new tab)</span></a>'; }
 	$h .= '</p>';
 	if ( $wx && ( $wb = ukfd_weather_box( $r ) ) ) { $h .= '<p class="uf-tp-wxnote"><b>Forecast for the next 3 days</b> near this venue. Your trip dates may differ, so check again before you go.</p>' . $wb; } // review SHOULD-11: once per plan

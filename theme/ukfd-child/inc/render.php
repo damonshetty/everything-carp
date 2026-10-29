@@ -467,6 +467,7 @@ function ukfd_render_home_night() {
 
 /* ---------------- Recently checked ---------------- */
 function ukfd_card( $r ) {
+	$r = ukfd_agg_row( $r ); // HIDE-AGGREGATORS
 	list( $ic, $cls ) = ukfd_type_icon( $r );
 	$rows             = ukfd_price_rows( $r );
 	$kv               = '';

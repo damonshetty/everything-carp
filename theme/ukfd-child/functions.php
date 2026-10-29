@@ -15,6 +15,7 @@ define( 'UKFD_DIR', get_stylesheet_directory() );
 define( 'UKFD_URI', get_stylesheet_directory_uri() );
 
 require_once UKFD_DIR . '/inc/speed.php'; // 1.5.53 SPEED: .min assets, lean pages
+require_once UKFD_DIR . '/inc/hide-aggregators.php'; // HIDE-AGGREGATORS trial: Swimbooker/GoCatch off, reversible
 require_once UKFD_DIR . '/inc/data.php';
 require_once UKFD_DIR . '/inc/render.php';
 require_once UKFD_DIR . '/inc/filter-settings.php'; // 1.5.72 FILTER-SETTINGS (Settings > Filters)

@@ -15,7 +15,7 @@ function ukfd_venue_row( $id = 0 ) {
 	global $wpdb;
 	$id = $id ? (int) $id : (int) get_queried_object_id();
 	if ( ! isset( $cache[ $id ] ) ) {
-		$cache[ $id ] = $wpdb->get_row( $wpdb->prepare( 'SELECT d.*, p.post_content, p.post_title AS title, p.post_status AS pstatus FROM ' . ukfd_table() . " d JOIN {$wpdb->posts} p ON p.ID = d.post_id WHERE d.post_id = %d", $id ), ARRAY_A );
+		$cache[ $id ] = ukfd_agg_row( $wpdb->get_row( $wpdb->prepare( 'SELECT d.*, p.post_content, p.post_title AS title, p.post_status AS pstatus FROM ' . ukfd_table() . " d JOIN {$wpdb->posts} p ON p.ID = d.post_id WHERE d.post_id = %d", $id ), ARRAY_A ) );
 	}
 	return $cache[ $id ];
 }
