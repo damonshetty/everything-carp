@@ -183,7 +183,7 @@ function ukfd_learn_lesson_list( $lk, $l ) {
 function ukfd_learn_render_hub() {
 	$h  = '<div class="uf uf-learn"><div class="uf-wrap">' . ukfd_learn_crumbs( array( 'index', '' ) ) . '<h1>Learn carp fishing</h1>';
 	$h .= '<p class="uf-lead">Short, free lessons with a quick check at the end. Pick any level, all three are open.</p>';
-	$h .= '<p class="uf-ln-store" data-learn-store>Your progress is saved on this device. <a href="' . esc_url( function_exists( 'ukfd_acct_url' ) ? ukfd_acct_url( 'signin' ) : wp_login_url() ) . '">Sign in</a> to keep it on your account too.</p>';
+	$h .= '<p class="uf-ln-store" data-learn-store>Your progress is saved on this device. Adults (18+) can <a href="' . esc_url( function_exists( 'ukfd_acct_url' ) ? ukfd_acct_url( 'signin' ) : wp_login_url() ) . '">sign in</a> to keep it on an account.</p>';
 	$h .= '<div class="uf-ln-levels">';
 	foreach ( ukfd_learn_levels() as $lk => $l ) {
 		$n = ukfd_learn_built_count( $l );
@@ -207,6 +207,7 @@ function ukfd_learn_render_level( $lk ) {
 	return $h . '</div></div>';
 }
 function ukfd_learn_src_html( $k ) {
+	if ( 'own' === $k ) { return '<p class="uf-ln-src">Our advice, not a rule or law</p>'; }
 	if ( '' === (string) $k ) { return ''; } /* plain technique wording, no legal or safety claim */
 	$s = ukfd_learn_src()[ $k ];
 	return '<p class="uf-ln-src">Source: <a href="' . esc_url( $s[1] ) . '" rel="noopener" target="_blank">' . esc_html( $s[0] ) . '</a> (checked ' . esc_html( $s[2] ) . ')</p>';
@@ -246,7 +247,7 @@ function ukfd_learn_render_lesson( $lk, $ls ) {
 		$n = count( $b['steps'] );
 		$h .= '<div class="uf-ln-lesson" data-lesson="' . esc_attr( $ls ) . '" data-level="' . esc_attr( $lk ) . '"><div class="uf-ln-bar" role="progressbar" aria-label="Lesson progress" aria-valuemin="0" aria-valuemax="' . ( $n + 1 ) . '" aria-valuenow="1"><i style="width:' . round( 100 / ( $n + 1 ) ) . '%"></i></div>';
 		foreach ( $b['steps'] as $si => $st ) {
-			$h .= '<section class="uf-ln-step" data-step="' . $si . '" aria-labelledby="st' . $si . '"><p class="uf-ln-stepno">Step ' . ( $si + 1 ) . ' of ' . $n . '</p><h2 id="st' . $si . '" tabindex="-1">' . esc_html( $st['h'] ) . '</h2>' . ukfd_learn_svg( $st['svg'] ) . '<p>' . esc_html( $st['p'] ) . '</p>' . ukfd_learn_src_html( $st['src'] );
+			$h .= '<section class="uf-ln-step" data-step="' . $si . '" aria-labelledby="st' . $si . '"><p class="uf-ln-stepno">Step ' . ( $si + 1 ) . ' of ' . $n . '</p><h2 id="st' . $si . '" tabindex="-1">' . esc_html( $st['h'] ) . '</h2>' . ukfd_learn_svg( $st['svg'] ) . '<p>' . esc_html( $st['p'] ) . '</p>' . ( '' === (string) $st['src'] ? '<p class="uf-ln-src">How it works (our explanation)</p>' : ( 'own' === $st['src'] ? '<p class="uf-ln-src">Our advice, not a rule or law</p>' : ukfd_learn_src_html( $st['src'] ) ) );
 			foreach ( $st['reveal'] as $ri => $r ) {
 				$id = 'rv' . $si . '-' . $ri;
 				$h .= '<div class="uf-ln-rev"><button type="button" class="uf-ln-revb" aria-expanded="false" aria-controls="' . $id . '">' . esc_html( $r[0] ) . '</button><div id="' . $id . '" class="uf-ln-reva" hidden><p>' . esc_html( $r[1] ) . '</p>' . ukfd_learn_src_html( $r[2] ) . '</div></div>';
@@ -257,8 +258,11 @@ function ukfd_learn_render_lesson( $lk, $ls ) {
 		}
 		$h .= '<section class="uf-ln-step uf-ln-quiz" data-step="' . $n . '" aria-labelledby="stq"><h2 id="stq" tabindex="-1">Quick check: 3 questions</h2><p>Get 2 out of 3 to complete the lesson.</p>';
 		foreach ( $b['quiz'] as $qi => $q ) {
-			$h .= '<fieldset class="uf-ln-q" data-ans="' . (int) $q[2] . '"><legend>' . ( $qi + 1 ) . '. ' . esc_html( $q[0] ) . '</legend>';
-			foreach ( $q[1] as $oi => $o ) { $h .= '<button type="button" class="uf-ln-opt" data-o="' . $oi . '">' . esc_html( $o ) . '</button>'; }
+			/* Fixed order per lesson: the right answer sits at a different position in each question (1st, 2nd, 3rd), so guessing one position never passes. */
+			$opts = $q[1]; $right = $opts[ (int) $q[2] ]; unset( $opts[ (int) $q[2] ] ); $opts = array_values( $opts );
+			$pos = ( $qi + abs( crc32( $ls ) ) ) % count( $q[1] ); array_splice( $opts, $pos, 0, array( $right ) );
+			$h .= '<fieldset class="uf-ln-q" data-ans="' . $pos . '"><legend>' . ( $qi + 1 ) . '. ' . esc_html( $q[0] ) . '</legend>';
+			foreach ( $opts as $oi => $o ) { $h .= '<button type="button" class="uf-ln-opt" data-o="' . $oi . '">' . esc_html( $o ) . '</button>'; }
 			$h .= '<p class="uf-ln-fb" aria-live="polite"></p><div class="uf-ln-qsrc" hidden>' . ukfd_learn_src_html( $q[3] ) . '</div></fieldset>';
 		}
 		$h .= '<div class="uf-ln-result" aria-live="polite"></div></section>';
