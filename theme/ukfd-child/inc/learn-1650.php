@@ -1,15 +1,16 @@
 <?php
 /**
  * 1.6.50 LEARN (test copy only until Damon says yes).
- * /learn/ hub, /learn/{level}/, /learn/{level}/{lesson}/. Outlines for every lesson, 2 built lessons with the engine.
+ * /learn/ hub, /learn/{level}/, /learn/{level}/{lesson}/. All 19 lessons built (1.6.51); outline renderer kept for any future lesson without a body.
  * Logged out: progress in localStorage only. Signed in (18+ accounts): progress saved to user meta 'ukfd_learn'
  * via POST /wp-json/ukfd/v1/learn (cookie auth + wp_rest nonce, current user only, validated small data).
  * The certificate name is typed on the device and NEVER sent to or stored on the server (Damon's rule). Certificates are drawn on the device.
  */
 defined( 'ABSPATH' ) || exit;
 require_once __DIR__ . '/learn-data-1650.php';
-/* Angler tips approved by Damon 2026-10-27. */
-defined( 'UKFD_LEARN_TIPS' ) || define( 'UKFD_LEARN_TIPS', true );
+require_once __DIR__ . '/learn-lessons-1651.php';
+/* Angler tips hidden for 1.6.52 (as instructed 2026-10-30; the 3 tips approved 27 Oct are hidden too while the new lessons' tips await sign-off). */
+defined( 'UKFD_LEARN_TIPS' ) || define( 'UKFD_LEARN_TIPS', false );
 function ukfd_learn_built_count( $l ) { $n = 0; foreach ( $l['lessons'] as $s => $x ) { $n += empty( $x['built'] ) ? 0 : 1; } return $n; }
 
 function ukfd_learn_url( $level = '', $lesson = '' ) { return home_url( '/learn/' . ( $level ? $level . '/' : '' ) . ( $lesson ? $lesson . '/' : '' ) ); }
@@ -182,7 +183,7 @@ function ukfd_learn_lesson_list( $lk, $l ) {
 function ukfd_learn_render_hub() {
 	$h  = '<div class="uf uf-learn"><div class="uf-wrap">' . ukfd_learn_crumbs( array( 'index', '' ) ) . '<h1>Learn carp fishing</h1>';
 	$h .= '<p class="uf-lead">Short, free lessons with a quick check at the end. Pick any level, all three are open.</p>';
-	$h .= '<p class="uf-ln-store" data-learn-store>Your progress is saved on this device. <a href="' . esc_url( function_exists( 'ukfd_acct_url' ) ? ukfd_acct_url( 'signin' ) : wp_login_url() ) . '">Sign in</a> to keep it on your account too.</p>';
+	$h .= '<p class="uf-ln-store" data-learn-store>Your progress is saved on this device. Adults (18+) can <a href="' . esc_url( function_exists( 'ukfd_acct_url' ) ? ukfd_acct_url( 'signin' ) : wp_login_url() ) . '">sign in</a> to keep it on an account.</p>';
 	$h .= '<div class="uf-ln-levels">';
 	foreach ( ukfd_learn_levels() as $lk => $l ) {
 		$n = ukfd_learn_built_count( $l );
@@ -206,6 +207,8 @@ function ukfd_learn_render_level( $lk ) {
 	return $h . '</div></div>';
 }
 function ukfd_learn_src_html( $k ) {
+	if ( 'own' === $k ) { return '<p class="uf-ln-src">Our advice, not a rule or law</p>'; }
+	if ( '' === (string) $k ) { return ''; } /* plain technique wording, no legal or safety claim */
 	$s = ukfd_learn_src()[ $k ];
 	return '<p class="uf-ln-src">Source: <a href="' . esc_url( $s[1] ) . '" rel="noopener" target="_blank">' . esc_html( $s[0] ) . '</a> (checked ' . esc_html( $s[2] ) . ')</p>';
 }
@@ -224,6 +227,10 @@ function ukfd_learn_svg( $k ) {
 		'calendar'=> '<rect x="40" y="30" width="240" height="80" rx="10" fill="#fff" stroke="#3a2a12" stroke-width="3"/><rect x="100" y="50" width="70" height="40" fill="#A84F12"/><text x="135" y="75" text-anchor="middle" font-size="11" fill="#fff">15 Mar–15 Jun</text><text x="225" y="75" text-anchor="middle" font-size="11">rivers closed</text>',
 		'map'     => '<text x="100" y="75" text-anchor="middle" font-size="13">England &amp; Wales</text><text x="230" y="55" text-anchor="middle" font-size="13">Scotland</text><text x="230" y="95" text-anchor="middle" font-size="13">N. Ireland</text><path d="M160 70h20" stroke="#3a2a12" stroke-width="2"/><text x="160" y="125" text-anchor="middle" font-size="11">different rules</text>',
 	);
+	if ( ! isset( $a[ $k ] ) && false !== strpos( $k, '|' ) ) {
+		list( $em, $lb ) = explode( '|', $k, 2 );
+		$a[ $k ] = '<rect x="20" y="15" width="280" height="100" rx="14" fill="#fffaf0" stroke="#3a2a12" stroke-width="3"/><text x="160" y="62" text-anchor="middle" font-size="34">' . esc_html( $em ) . '</text><text x="160" y="98" text-anchor="middle" font-size="14" font-weight="700">' . esc_html( $lb ) . '</text>';
+	}
 	return '<svg class="uf-ln-svg" viewBox="0 0 320 130" role="img" aria-hidden="true"><defs><marker id="ar" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 10 5 0 10z" fill="#A84F12"/></marker></defs>' . ( $a[ $k ] ?? '' ) . '</svg>';
 }
 function ukfd_learn_render_lesson( $lk, $ls ) {
@@ -240,7 +247,7 @@ function ukfd_learn_render_lesson( $lk, $ls ) {
 		$n = count( $b['steps'] );
 		$h .= '<div class="uf-ln-lesson" data-lesson="' . esc_attr( $ls ) . '" data-level="' . esc_attr( $lk ) . '"><div class="uf-ln-bar" role="progressbar" aria-label="Lesson progress" aria-valuemin="0" aria-valuemax="' . ( $n + 1 ) . '" aria-valuenow="1"><i style="width:' . round( 100 / ( $n + 1 ) ) . '%"></i></div>';
 		foreach ( $b['steps'] as $si => $st ) {
-			$h .= '<section class="uf-ln-step" data-step="' . $si . '" aria-labelledby="st' . $si . '"><p class="uf-ln-stepno">Step ' . ( $si + 1 ) . ' of ' . $n . '</p><h2 id="st' . $si . '" tabindex="-1">' . esc_html( $st['h'] ) . '</h2>' . ukfd_learn_svg( $st['svg'] ) . '<p>' . esc_html( $st['p'] ) . '</p>' . ukfd_learn_src_html( $st['src'] );
+			$h .= '<section class="uf-ln-step" data-step="' . $si . '" aria-labelledby="st' . $si . '"><p class="uf-ln-stepno">Step ' . ( $si + 1 ) . ' of ' . $n . '</p><h2 id="st' . $si . '" tabindex="-1">' . esc_html( $st['h'] ) . '</h2>' . ukfd_learn_svg( $st['svg'] ) . '<p>' . esc_html( $st['p'] ) . '</p>' . ( '' === (string) $st['src'] ? '<p class="uf-ln-src">How it works (our explanation)</p>' : ( 'own' === $st['src'] ? '<p class="uf-ln-src">Our advice, not a rule or law</p>' : ukfd_learn_src_html( $st['src'] ) ) );
 			foreach ( $st['reveal'] as $ri => $r ) {
 				$id = 'rv' . $si . '-' . $ri;
 				$h .= '<div class="uf-ln-rev"><button type="button" class="uf-ln-revb" aria-expanded="false" aria-controls="' . $id . '">' . esc_html( $r[0] ) . '</button><div id="' . $id . '" class="uf-ln-reva" hidden><p>' . esc_html( $r[1] ) . '</p>' . ukfd_learn_src_html( $r[2] ) . '</div></div>';
@@ -251,14 +258,17 @@ function ukfd_learn_render_lesson( $lk, $ls ) {
 		}
 		$h .= '<section class="uf-ln-step uf-ln-quiz" data-step="' . $n . '" aria-labelledby="stq"><h2 id="stq" tabindex="-1">Quick check: 3 questions</h2><p>Get 2 out of 3 to complete the lesson.</p>';
 		foreach ( $b['quiz'] as $qi => $q ) {
-			$h .= '<fieldset class="uf-ln-q" data-ans="' . (int) $q[2] . '"><legend>' . ( $qi + 1 ) . '. ' . esc_html( $q[0] ) . '</legend>';
-			foreach ( $q[1] as $oi => $o ) { $h .= '<button type="button" class="uf-ln-opt" data-o="' . $oi . '">' . esc_html( $o ) . '</button>'; }
+			/* Fixed order per lesson: the right answer sits at a different position in each question (1st, 2nd, 3rd), so guessing one position never passes. */
+			$opts = $q[1]; $right = $opts[ (int) $q[2] ]; unset( $opts[ (int) $q[2] ] ); $opts = array_values( $opts );
+			$pos = ( $qi + abs( crc32( $ls ) ) ) % count( $q[1] ); array_splice( $opts, $pos, 0, array( $right ) );
+			$h .= '<fieldset class="uf-ln-q" data-ans="' . $pos . '"><legend>' . ( $qi + 1 ) . '. ' . esc_html( $q[0] ) . '</legend>';
+			foreach ( $opts as $oi => $o ) { $h .= '<button type="button" class="uf-ln-opt" data-o="' . $oi . '">' . esc_html( $o ) . '</button>'; }
 			$h .= '<p class="uf-ln-fb" aria-live="polite"></p><div class="uf-ln-qsrc" hidden>' . ukfd_learn_src_html( $q[3] ) . '</div></fieldset>';
 		}
 		$h .= '<div class="uf-ln-result" aria-live="polite"></div></section>';
 		$h .= '<div class="uf-ln-nav"><button type="button" class="uf-btn uf-ln-back">‹ Back</button><button type="button" class="uf-btn green uf-ln-next">Next ›</button></div>';
 		$h .= '<noscript><p>Turn on JavaScript to do the quick check and save progress. All lesson text is above.</p></noscript></div>';
-		$h .= '<p class="uf-ln-more">Want more detail? <a href="' . esc_url( home_url( $b['more'][1] ) ) . '">' . esc_html( $b['more'][0] ) . ' ›</a></p>';
+		if ( ! empty( $b['more'] ) ) { $h .= '<p class="uf-ln-more">Want more detail? <a href="' . esc_url( home_url( $b['more'][1] ) ) . '">' . esc_html( $b['more'][0] ) . ' ›</a></p>'; }
 	}
 	$h .= '<p class="uf-ln-pn">' . ( $next ? '<a class="uf-gm-link" href="' . esc_url( ukfd_learn_url( $lk, $next ) ) . '">Next lesson: ' . esc_html( $l['lessons'][ $next ][0] ) . ' ›</a> · ' : '' ) . '<a class="uf-gm-link" href="' . esc_url( ukfd_learn_url( $lk ) ) . '">All ' . esc_html( strtolower( $l['title'] ) ) . ' lessons</a></p>';
 	return $h . '</div></div>';

@@ -28,14 +28,14 @@
 		var lvk, title, sub;
 		if (key.indexOf('level:') === 0) { lvk = key.slice(6); title = C.levels[lvk].badge + ' badge'; sub = C.levels[lvk].t + ' level complete'; }
 		else { Object.keys(C.levels).forEach(function (k) { if (C.levels[k].lessons[key]) { lvk = k; title = C.levels[k].lessons[key].t; } }); sub = 'Lesson complete · ' + C.levels[lvk].t; }
-		var cv = document.createElement('canvas'); cv.width = 1200; cv.height = 850; var x = cv.getContext('2d');
-		x.fillStyle = '#fffaf0'; x.fillRect(0, 0, 1200, 850); x.strokeStyle = '#2f7a4a'; x.lineWidth = 18; x.strokeRect(30, 30, 1140, 790);
+		var cv = document.createElement('canvas'); cv.width = 1200; cv.height = 900; var x = cv.getContext('2d');
+		x.fillStyle = '#fffaf0'; x.fillRect(0, 0, 1200, 900); x.strokeStyle = '#2f7a4a'; x.lineWidth = 18; x.strokeRect(30, 30, 1140, 840);
 		x.fillStyle = '#1f3d27'; x.textAlign = 'center'; x.font = '700 40px Arial'; x.fillText(C.site || 'Everything Carp', 600, 140);
 		x.font = '700 64px Arial'; x.fillText('Certificate', 600, 250); x.font = '28px Arial'; x.fillText('This is to say that', 600, 330);
 		x.font = '700 54px Arial'; x.fillText(name || 'A keen carp angler', 600, 410); x.font = '28px Arial'; x.fillText('has completed', 600, 480);
 		x.fillStyle = '#A84F12'; x.font = '700 48px Arial'; x.fillText(title, 600, 560); x.fillStyle = '#23301f'; x.font = '28px Arial'; x.fillText(sub, 600, 615);
 		var r = D.l[key] ? new Date(D.l[key].t * 1000) : new Date(); x.fillText(r.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }), 600, 680);
-		x.font = 'italic 24px Arial'; x.fillText('Lesson completion, not a qualification.', 600, 740); x.font = '56px Arial'; x.fillText('🎣', 600, 800);
+		x.font = 'italic 24px Arial'; x.fillText('Lesson completion, not a qualification.', 600, 740); x.font = '56px Arial'; x.fillText('🎣', 600, 805);
 		var a = document.createElement('a'); a.download = 'everything-carp-certificate-' + key.replace(':', '-') + '.png'; a.href = cv.toDataURL('image/png'); document.body.appendChild(a); a.click(); a.remove();
 	}
 	function nameNow() { var i = document.getElementById('ln-name'); if (i) return i.value.trim().slice(0, 40); try { return localStorage.getItem(NK) || ''; } catch (e) { return ''; } }

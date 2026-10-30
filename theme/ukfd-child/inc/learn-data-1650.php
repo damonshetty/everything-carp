@@ -6,7 +6,7 @@
 defined( 'ABSPATH' ) || exit;
 
 function ukfd_learn_src() {
-	$d = '27 Oct 2026';
+	$d = '27 Oct 2026'; $e = '29 Oct 2026';
 	return array(
 		'at'    => array( 'Angling Trust: Best Practice Guide for Freshwater Angling (v8)', 'https://anglingtrust.net/wp-content/uploads/2025/09/Best-Practice-Guide-to-Freshwater-Angling-v8-compress.pdf', $d ),
 		'govl'  => array( 'GOV.UK: Buy a rod fishing licence – when you need a licence', 'https://www.gov.uk/fishing-licences', $d ),
@@ -15,6 +15,15 @@ function ukfd_learn_src() {
 		'nrws'  => array( 'Natural Resources Wales: coarse fish and eels open seasons', 'https://naturalresources.wales/guidance-and-advice/business-sectors/fisheries/angling-byelaws/when-what-and-where-you-can-fish/non-migratory-trout-arctic-charr-coarse-fish-and-eels-open-seasons/?lang=en', $d ),
 		'nie'   => array( 'nidirect (DAERA): Angling rod licences explained', 'https://www.nidirect.gov.uk/articles/angling-rod-licences-explained', $d ),
 		'nic'   => array( 'nidirect (DAERA): Coarse rod licence prices', 'https://www.nidirect.gov.uk/articles/coarse-rod-licence-prices-daera', $d ),
+		'govt'  => array( 'GOV.UK: Freshwater rod fishing rules – tackle you can use', 'https://www.gov.uk/freshwater-rod-fishing-rules/tackle-you-can-use', $e ),
+		'govs'  => array( 'GOV.UK: Freshwater rod fishing rules – fish size and catch limits', 'https://www.gov.uk/freshwater-rod-fishing-rules/fish-size-and-catch-limits', $e ),
+		'govty' => array( 'GOV.UK: Buy a rod fishing licence – types of licences and rod limits', 'https://www.gov.uk/fishing-licences/types-of-licences-and-rod-limits', $e ),
+		'govmv' => array( 'GOV.UK (Environment Agency): Apply to move live fish to or from a fishery', 'https://www.gov.uk/guidance/permission-to-move-live-fish-to-or-from-a-fishery', $e ),
+		'ccd'   => array( 'GB Non-native Species Secretariat: Check Clean Dry', 'https://www.nonnativespecies.org/what-can-i-do/check-clean-dry/', $e ),
+		'ena'   => array( 'Energy Networks Association: Angling Guidance (overhead power lines)', 'https://www.energynetworks.org/assets/images/Resource%20library/Angling%20Guidance%20Information%20Sheet%20Final.pdf', $e ),
+		'metp'  => array( 'Met Office: High and low pressure', 'https://weather.metoffice.gov.uk/learn-about/weather/how-weather-works/high-and-low-pressure', $e ),
+		'metw'  => array( 'Met Office: Wind flow', 'https://weather.metoffice.gov.uk/learn-about/weather/how-weather-works/high-and-low-pressure/wind-flow', $e ),
+		'mets'  => array( 'Met Office: Winter water safety (cold water shock, Float to Live, ice)', 'https://weather.metoffice.gov.uk/warnings-and-advice/seasonal-advice/travel/out-and-about/winter-water-safety', $e ),
 	);
 }
 
@@ -55,6 +64,7 @@ function ukfd_learn_levels() {
 				'fish-welfare-in-depth' => array( 'Fish welfare in depth', 'Weighing, photos, retention, hot weather and biosecurity.', array( 'Weighing and photos', 'Retention rules', 'Hot weather and low oxygen', 'Stopping the spread of disease' ) ),
 			) ),
 	);
+	foreach ( $L as $lk => $l ) { foreach ( $l['lessons'] as $s => $x ) { if ( null !== ukfd_learn_lesson_body( $s ) ) { $L[ $lk ]['lessons'][ $s ]['built'] = true; } } }
 	return $L;
 }
 
@@ -75,9 +85,9 @@ function ukfd_learn_lesson_body( $slug ) {
 			),
 			'tips' => array( 'Lay your mat, forceps and a bucket of lake water out before you cast, so nothing is rushed when a fish comes in.', 'Take off watches and bracelets before handling fish.' ),
 			'quiz' => array(
-				array( 'Why should your hands be wet when you handle a carp?', array( 'To stop you rubbing off its protective slime', 'So you can grip it more tightly', 'It makes no difference' ), 0, 'at' ),
-				array( 'Where should you hold a carp for a photo?', array( 'Standing up, at chest height', 'Low, over a wet mat, a cradle or the water', 'Over dry grass' ), 1, 'at' ),
-				array( 'A carp has fought hard. What should you do first?', array( 'Unhook it quickly on the bank', 'Let it rest in the water in your landing net', 'Weigh it straight away' ), 1, 'at' ),
+				array( 'Why should your hands be wet when you handle a carp?', array( 'To stop you rubbing off its protective slime', 'To keep the fish cool while you weigh it', 'So the fish doesn’t slip out of your hands' ), 0, 'at' ),
+				array( 'Where should you hold a carp for a photo?', array( 'Low, over a wet mat, a cradle or the water', 'Standing up, so the fish is clear of the bank', 'Kneeling, over the dry grass behind your swim' ), 0, 'at' ),
+				array( 'A carp has fought hard. What should you do first?', array( 'Let it rest in the water in your landing net', 'Unhook it on the bank as quickly as you can', 'Weigh it straight away before it recovers' ), 0, 'at' ),
 			),
 			'more' => array( 'Carp Fishing For Beginners', '/carp-fishing-for-beginners/' ),
 		),
@@ -97,12 +107,13 @@ function ukfd_learn_lesson_body( $slug ) {
 			),
 			'tips' => array( 'Keep your licence confirmation on your phone so you can show it on the bank.' ),
 			'quiz' => array(
-				array( 'You’re 14 and going to a private carp lake in England. What do you need?', array( 'Nothing, it’s a private lake', 'A free junior rod licence, plus permission such as a day ticket', 'Only a day ticket' ), 1, 'govl' ),
-				array( 'Can you fish for carp on a river in England on 1 April?', array( 'Yes, any time', 'No, it’s the river close season (15 March to 15 June)', 'Only at night' ), 1, 'govw' ),
-				array( 'Does a GB rod licence let you fish in Northern Ireland?', array( 'Yes', 'No, you need a Northern Ireland licence plus a permit or day ticket', 'Only on rivers' ), 1, 'nie' ),
+				array( 'You’re 14 and going to a private carp lake in England. What do you need?', array( 'A free junior rod licence, plus permission such as a day ticket', 'Only a day ticket, as private lakes don’t need a licence', 'A full adult rod licence' ), 0, 'govl' ),
+				array( 'Can you fish for carp on a river in England on 1 April?', array( 'No, it’s the river close season (15 March to 15 June)', 'Yes, the close season only applies to lakes', 'Yes, if you return every fish' ), 0, 'govw' ),
+				array( 'Does a GB rod licence let you fish in Northern Ireland?', array( 'No, you need a Northern Ireland licence plus a permit or day ticket', 'Yes, a GB licence covers the whole UK', 'Yes, but only for coarse fish' ), 0, 'nie' ),
 			),
 			'more' => array( 'Carp waters open all year', '/guides/carp-waters-open-all-year/' ),
 		),
 	);
+	if ( ! isset( $b[ $slug ] ) && function_exists( 'ukfd_learn_lessons_1651' ) ) { static $m = null; $m = $m ?? ukfd_learn_lessons_1651(); return $m[ $slug ] ?? null; }
 	return $b[ $slug ] ?? null;
 }

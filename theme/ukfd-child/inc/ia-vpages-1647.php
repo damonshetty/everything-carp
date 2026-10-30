@@ -6,6 +6,7 @@
  * gets one hidden record (post type ukfd_vpage: not public, no UI, not in search/sitemaps) and, only while IA builds
  * its tracking payload in wp_footer, the query briefly points at that record (singular). IA then lists the page under
  * its own title and real URL. Nothing else (Yoast, canonical, title, body) changes; the query is restored straight after.
+ * 1.6.51: /learn/, /learn/{level}/ and /learn/{level}/{lesson}/ added (they were showing as Blog in IA).
  * One small row is created the first time a given URL is viewed (status 200 only).
  */
 defined( 'ABSPATH' ) || exit;
@@ -37,14 +38,14 @@ add_filter( 'post_type_link', function ( $link, $post ) {
 }, 10, 2 );
 
 function ukfd_vp_current_path() {
-	foreach ( array( 'ukfd_guide', 'ukfd_quiz', 'ukfd_club', 'ukfd_game' ) as $qv ) {
+	foreach ( array( 'ukfd_guide', 'ukfd_quiz', 'ukfd_club', 'ukfd_game', 'ukfd_learn' ) as $qv ) {
 		if ( '' !== (string) get_query_var( $qv ) ) {
 			if ( is_404() || 200 !== http_response_code() ) {
 				return '';
 			}
 			$path = (string) wp_parse_url( isset( $_SERVER['REQUEST_URI'] ) ? wp_unslash( $_SERVER['REQUEST_URI'] ) : '', PHP_URL_PATH ); // phpcs:ignore
 			$path = '/' . trim( strtolower( $path ), '/' ) . '/';
-			return preg_match( '#^/(guides|quizzes|club|games)(/[a-z0-9-]+)?/$#', $path ) ? $path : '';
+			return preg_match( '#^/(?:(?:guides|quizzes|club|games)(?:/[a-z0-9-]+)?|learn(?:/[a-z]+(?:/[a-z0-9-]+)?)?)/$#', $path ) ? $path : '';
 		}
 	}
 	return '';
