@@ -1,6 +1,6 @@
 <?php
 /**
- * HIDE-AGGREGATORS (trial, 28 Oct 2026): temporarily hide Swimbooker and GoCatch everywhere on the site.
+ * HIDE-AGGREGATORS (trial, 28 Oct 2026): temporarily hide Swimbooker, GoCatch, DigiTickets, LiveIt and slfbooking.co.uk everywhere on the site.
  * Reversible: set UKFD_HIDE_AGGREGATORS to false (or define it false in wp-config.php) and everything shows again.
  * No data is changed; values are filtered at display time. Backup of every affected value + restore script:
  * /workspace/swim-gocatch-backup/
@@ -17,10 +17,11 @@ function ukfd_hide_agg() {
 	return (bool) UKFD_HIDE_AGGREGATORS;
 }
 
-/** True for a swimbooker.com or gocatch.fish URL (any subdomain). */
+/** True for a hidden third-party booking URL (any subdomain): Swimbooker, GoCatch, DigiTickets, LiveIt, slfbooking.co.uk.
+ * Kept on purpose (Damon, 30 Oct 2026): Clubmate, Fishing Passport, Canal & River Trust, DAERA. */
 function ukfd_is_agg_url( $u ) {
 	$h = strtolower( (string) wp_parse_url( trim( (string) $u ), PHP_URL_HOST ) );
-	return (bool) preg_match( '/(^|\.)(swimbooker\.com|gocatch\.fish)$/', $h );
+	return (bool) preg_match( '/(^|\.)(swimbooker\.com|gocatch\.fish|digitickets\.co\.uk|liveit\.io|slfbooking\.co\.uk)$/', $h );
 }
 
 /** A URL with aggregator links blanked when the switch is on. */
@@ -30,11 +31,12 @@ function ukfd_agg_url( $u ) {
 
 /** Display text with Swimbooker / GoCatch mentions reworded to "online" when the switch is on. */
 function ukfd_agg_text( $s ) {
-	if ( ! ukfd_hide_agg() || ! is_string( $s ) || ! preg_match( '/swim\s?booker|go\s?catch/i', $s ) ) {
+	if ( ! ukfd_hide_agg() || ! is_string( $s ) || ! preg_match( '/swim\s?booker|go\s?catch|digitickets|liveit\.io|slfbooking/i', $s ) ) {
 		return $s;
 	}
 	$n = '(?:swim\s?booker|go\s?catch)(?:\.fish|\.com)?(?:\s*\(Catch\))?';
-	$s = preg_replace( '/<a\b[^>]*(?:swimbooker|gocatch)[^>]*>(.*?)<\/a>/is', '$1', $s );
+	$s = preg_replace( '/<a\b[^>]*(?:swimbooker|gocatch|digitickets|liveit\.io|slfbooking)[^>]*>(.*?)<\/a>/is', '$1', $s );
+	$s = preg_replace( '#\s*\(?https?://[^\s)]*(?:digitickets\.co\.uk|liveit\.io|slfbooking\.co\.uk)[^\s)]*\)?#i', '', $s );
 	$s = preg_replace( '/\s*\([^()]*' . $n . '[^()]*\)/i', '', $s );                  // "(free Swimbooker membership needed)", "(gocatch.fish)"
 	$s = preg_replace( '/\b' . $n . '\s+(booking\s+)?emails/i', 'booking emails', $s );    // "SwimBooker booking emails"
 	$s = preg_replace( '/\b(?:free\s+)?' . $n . '\s+membership/i', 'free online membership', $s );
