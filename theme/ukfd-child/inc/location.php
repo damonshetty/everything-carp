@@ -556,9 +556,9 @@ function ukfd_render_location() {
 			$cn_
 		);
 	}
-	$lm_ = ukfd_location_lm_seo( $loc ); // 1.6.54: Dan's Location Description replaces our generated sentence
+	$lm_ = ukfd_location_lm_seo( $loc ); // 1.6.54: Dan's Location Description follows our generated sentence
 	if ( '' !== $lm_['text'] ) {
-		$intro = nl2br( $lm_['text'], false );
+		$intro .= '<br>' . nl2br( $lm_['text'], false );
 	}
 	$intro .= ukfd_location_licence_note( $loc ); // 1.5.55: licence / permit line for Wales, Scotland and Northern Ireland
 	$intro .= ukfd_location_facts_line( $loc, $ids ); // 1.6.15 SEO: data-only facts on the larger county / town pages
