@@ -421,6 +421,17 @@ function ukfd_venue_titles_for( $r ) {
 	$town  = $parts ? end( $parts ) : '';
 	$head  = $name . ( '' !== $town && false === stripos( $name, $town ) ? ', ' . $town : '' );
 	$brand = ' | ' . ukfd_site_name();
+	// 1.6.53 (Damon 30 Oct 2026): when "{Venue}, {Town}" is too long, drop trailing "(club / owner)" groups so the town
+	// fits. Titles that already show the town or county are left exactly as they were.
+	$nb = $name;
+	while ( preg_match( '/^(.+?)\s*\([^()]*\)$/u', $nb, $m ) ) {
+		$nb = trim( $m[1] );
+	}
+	$cty = trim( (string) ( $r['region'] ?? '' ) );
+	$hnb = ( '' !== $town && $nb !== $name && false === stripos( $nb, $town ) ) ? $nb . ', ' . $town : '';
+	$noloc = function ( $t ) use ( $town, $cty ) { // only titles that show neither town nor county are changed
+		return '' !== $town && false === stripos( $t, $town ) && ( '' === $cty || false === stripos( $t, $cty ) );
+	};
 	$fit   = function ( $tries ) {
 		foreach ( $tries as $t ) {
 			if ( mb_strlen( $t ) <= 60 ) {
@@ -450,15 +461,35 @@ function ukfd_venue_titles_for( $r ) {
 			$tries[] = $sn . ' | ' . $f2;
 		}
 		$tries[] = ukfd_cap_words( $sn, max( 20, 60 - mb_strlen( ' | ' . $sf ) ) ) . ' | ' . $sf;
+		$t = $fit( $tries );
+		// 1.6.53: a status title that lost the town gets it back when it fits, with the same status wording.
+		if ( $noloc( $t ) ) {
+			foreach ( array_unique( array( $name, $sn ) ) as $nm ) {
+				if ( 0 !== strpos( $t, $nm . ' | ' ) ) { continue; }
+				$rest = mb_substr( $t, mb_strlen( $nm ) );
+				$bare = ( $brand === mb_substr( $rest, -mb_strlen( $brand ) ) ) ? mb_substr( $rest, 0, -mb_strlen( $brand ) ) : $rest;
+				foreach ( array_filter( array( $head !== $name ? $head : '', $hnb ) ) as $h2 ) {
+					foreach ( array( $h2 . $rest, $h2 . $bare ) as $c ) {
+						if ( mb_strlen( $c ) <= 60 ) { $t = $c; break 3; }
+					}
+				}
+			}
+		}
 		return array(
-			'title'  => $fit( $tries ), // status never dropped
+			'title'  => $t, // status never dropped
 			'social' => $head . ' | ' . $fact . $brand,
 		);
 	}
 	$carp = false !== stripos( (string) ( $r['species'] ?? '' ), 'carp' );
 	$sn   = ukfd_title_short_name( $name );
+	$t    = $fit( array( $head . ': ' . ( $carp ? 'Carp Fishing' : 'Fishing' ) . $brand, $head . $brand, $head, $name, $sn . $brand, $sn ) );
+	if ( '' !== $hnb && $noloc( $t ) ) { // 1.6.53: bracket-free name + town, when it fits
+		foreach ( array( $hnb . $brand, $hnb ) as $c ) {
+			if ( mb_strlen( $c ) <= 60 ) { $t = $c; break; }
+		}
+	}
 	return array(
-		'title'  => $fit( array( $head . ': ' . ( $carp ? 'Carp Fishing' : 'Fishing' ) . $brand, $head . $brand, $head, $name, $sn . $brand, $sn ) ),
+		'title'  => $t,
 		'social' => $head . ': ' . ( $carp ? 'carp fishing & prices' : 'fishing & prices' ) . $brand,
 	);
 }

@@ -77,6 +77,7 @@ require_once UKFD_DIR . '/inc/bounce-1639.php'; // 1.6.39 BOUNCE mockup (venue N
 require_once UKFD_DIR . '/inc/games-1648.php'; // 1.6.48 GAMES (/games/ hub + Daily Weigh-In; device-only streaks, no data collection)
 require_once UKFD_DIR . '/inc/learn-1650.php'; // 1.6.50 LEARN (/learn/ lessons; device progress, account sync for signed-in users)
 require_once UKFD_DIR . '/inc/trip-planner.php'; // TRIAL trip planner (test copy only; Damon to review)
+require_once UKFD_DIR . '/inc/sitemap-1653.php'; // 1.6.53 theme-built pages (Learn, Games) in a Yoast sitemap
 require_once UKFD_DIR . '/inc/ia-vpages-1647.php'; // 1.6.47 IA: guides/quizzes/club pages tracked as their own pages, not as Blog
 require_once UKFD_DIR . '/inc/privacy-1633.php'; // 1.6.33 PRIVACY (geodir/v2 + users REST locked for the public, no author enumeration, personal mobiles/emails replaced on public pages + REST)
 
