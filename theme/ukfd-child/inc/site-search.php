@@ -14,6 +14,7 @@
  * Search results are always noindex. Read-only: no database writes.
  */
 defined( 'ABSPATH' ) || exit;
+require_once __DIR__ . '/city-search.php'; // CITY-SEARCH trial
 
 /** A plain site search (not GeoDirectory's /search/ venue finder). */
 function ukfd_ws_is() {
@@ -152,6 +153,48 @@ function ukfd_ws_venues( $q, $max = 6 ) {
 			$out['near'] = array( 'label' => strtoupper( $g[2] ), 'url' => $out['map'], 'dist' => 15 );
 			return $memo[ $q ] = $out;
 		}
+	} elseif ( function_exists( 'ukfd_city_match' ) && ( $cm = ukfd_city_match( $q ) ) ) {
+		// CITY-SEARCH: a city is always "near X": 20 miles (London 15), commercial first then nearest; widen to 30, 50.
+		list( $cname, $clat, $clon, $ctypo ) = $cm;
+		$d    = $dist_sql( $clat, $clon );
+		$base = 'London' === $cname ? 15 : 20;
+		$want = ukfd_city_radius_req();
+		$rad  = $want ?: $base;
+		$cnt  = function ( $r ) use ( $J, $nt, $d ) {
+			global $wpdb;
+			return (int) $wpdb->get_var( "SELECT COUNT(*) FROM $J WHERE 1=1 $nt AND d.latitude <> '' AND $d <= " . (int) $r );
+		};
+		$widened = 0;
+		if ( ! $want ) {
+			foreach ( array( 30, 50 ) as $wr ) {
+				if ( $cnt( $rad ) >= 5 ) {
+					break;
+				}
+				$widened = $base;
+				$rad     = $wr;
+			}
+		}
+		$cr    = function_exists( 'ukfd_commercial_rank_sql' ) ? ukfd_commercial_rank_sql( 'p.ID' ) : '';
+		$order = ( '' !== $cr ? "{$cr} ASC, " : '' ) . "$d ASC";
+		list( $out['ids'], $out['total'] ) = $sql_ids( " AND d.latitude <> '' AND $d <= $rad", $order, $max );
+		$args        = array( 's' => '', 'snear' => $cname, 'sgeo_lat' => (string) round( $clat, 5 ), 'sgeo_lon' => (string) round( $clon, 5 ), 'dist' => (string) $rad );
+		$out['map']  = ukfd_ws_finder_url( $args );
+		$town        = function_exists( 'ukfd_sp_intent' ) ? ukfd_sp_intent( $cname ) : null;
+		$turl        = ( $town && ! empty( $town['place']['area'] ) && 'county' !== ( $town['place']['type'] ?? '' ) && function_exists( 'ukfd_sp_area_url' ) ) ? ukfd_sp_area_url( $town['place']['area'] ) : '';
+		$out['near'] = array( 'label' => $cname, 'url' => $out['map'], 'dist' => $rad );
+		// Venues named after the city ("Stoke-on-Trent AS", "Manchester Ship Canal"), wherever they are: an extra strip.
+		$named = array();
+		$cw    = ukfd_fz_norm( preg_replace( '/[-]/', ' ', $cname ) );
+		foreach ( ukfd_search_index()['r'] as $row ) {
+			if ( false !== strpos( ' ' . ukfd_fz_norm( str_replace( '-', ' ', $row[1] ) ) . ' ', ' ' . $cw . ' ' ) && ! in_array( (int) $row[0], $out['ids'], true ) ) {
+				$named[] = (int) $row[0];
+			}
+		}
+		if ( $named ) {
+			$named = array_map( 'intval', (array) $wpdb->get_col( "SELECT p.ID FROM $J WHERE p.ID IN (" . implode( ',', $named ) . ") $nt ORDER BY p.post_title LIMIT 8" ) );
+		}
+		$out['city'] = array( 'name' => $cname, 'q' => $q, 'typo' => $ctypo, 'dist' => $rad, 'base' => $base, 'widened' => $widened, 'chosen' => (bool) $want, 'town' => $turl, 'named' => $named );
+		return $memo[ $q ] = $out;
 	} else {
 		$x = ukfd_sp_intent( $q );
 	}
@@ -345,18 +388,19 @@ function ukfd_render_site_search() {
 	<h1 class="uf-ws-h"><?php echo '' !== $q ? 'Search results for “' . esc_html( $q ) . '”' : 'Search Everything Carp'; ?></h1>
 	<?php echo ukfd_ws_form( $q ); // phpcs:ignore ?>
 	<?php if ( '' !== $q && 1 === $paged ) : ?>
-		<?php if ( ! empty( $v['fix'] ) && ukfd_fz_norm( $v['fix'] ) !== ukfd_fz_norm( $q ) ) : ?>
+		<?php if ( ! empty( $v['city'] ) ) { echo ukfd_city_block( $v ); } // phpcs:ignore -- CITY-SEARCH ?>
+		<?php if ( empty( $v['city'] ) && ! empty( $v['fix'] ) && ukfd_fz_norm( $v['fix'] ) !== ukfd_fz_norm( $q ) ) : ?>
 			<p class="uf-ws-fix">Showing venues in and around <b><?php echo esc_html( $v['fix'] ); ?></b>.</p>
 		<?php endif; ?>
 		<?php
-		$cards = function_exists( 'ukfd_sp_area_cards' ) && ! ukfd_pc_parse( $q ) ? ukfd_sp_area_cards( $q ) : '';
+		$cards = empty( $v['city'] ) && function_exists( 'ukfd_sp_area_cards' ) && ! ukfd_pc_parse( $q ) ? ukfd_sp_area_cards( $q ) : ''; // CITY-SEARCH: the city block replaces the cards
 		echo $cards; // phpcs:ignore -- town / county / country cards ("Londonderry" → Derry)
 		?>
 		<?php if ( $v['ids'] ) : ?>
 		<section class="uf-ws-sec" aria-labelledby="uf-ws-v">
 			<div class="uf-ws-sh"><h2 id="uf-ws-v">Venues <span class="uf-ws-n"><?php echo esc_html( ( $nv > count( $v['ids'] ) ? 'top ' . count( $v['ids'] ) . ' of ' : '' ) . ( ! empty( $GLOBALS['ukfd_ws_trout_left'] ) ? number_format_i18n( $nv ) . ' carp & coarse ' . ( 1 === $nv ? 'venue' : 'venues' ) : ukfd_venues( $nv ) ) ); // 1.6.17; 1.6.42: "top 6 of 10 venues" so the count matches the cards (REVIEW-1641 SHOULD-7) ?></span></h2>
 				<a class="uf-ws-all" href="<?php echo esc_url( $v['map'] ); ?>"><?php echo ukfd_icon( 'pin' ); // phpcs:ignore ?><?php echo $nv > count( $v['ids'] ) ? 'See them all on the map' : 'See all on the map'; // 1.6.42: no number here; the map search can match a few more (close spellings, lake names) ?></a></div>
-			<?php if ( ! empty( $v['near'] ) ) : ?>
+			<?php if ( ! empty( $v['near'] ) && empty( $v['city'] ) ) : ?>
 				<p class="uf-ws-near"><?php echo ukfd_icon( 'pin' ); // phpcs:ignore ?><a href="<?php echo esc_url( $v['near']['url'] ); ?>">Fishing <?php echo $v['near']['dist'] ? 'near ' : 'in '; ?><?php echo esc_html( $v['near']['label'] ); ?></a><?php echo $v['near']['dist'] ? ' <span>within ' . (int) $v['near']['dist'] . ' miles, nearest first</span>' : ''; ?></p>
 			<?php endif; ?>
 			<div class="uf-cards"><?php foreach ( ukfd_ws_rows( $v['ids'] ) as $r ) { echo ukfd_card( $r ); } // phpcs:ignore ?></div>
@@ -382,7 +426,7 @@ function ukfd_render_site_search() {
 			?>
 		</section>
 	<?php endif; ?>
-	<?php if ( '' !== $q && ! $v['ids'] && ! have_posts() && '' === ( $cards ?? '' ) ) : ?>
+	<?php if ( '' !== $q && ! $v['ids'] && empty( $v['city'] ) && ! have_posts() && '' === ( $cards ?? '' ) ) : ?>
 		<?php echo str_replace( 'No bites here. Try a different spelling or widen your filters.', 'No bites for that one. Check the spelling, or try a venue name, town, county or postcode.', ukfd_no_results( $q ) ); // phpcs:ignore -- did you mean, similar places, popular venues ?>
 	<?php elseif ( '' === $q ) : ?>
 		<p class="uf-ws-tip">Type a venue name, town, county or postcode, or a topic such as “hot tub” or “night fishing”.</p>
