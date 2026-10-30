@@ -629,6 +629,7 @@ function ukfd_stay_type_labels( $r ) {
 }
 
 function ukfd_result_card( $r, $num, $c ) {
+	$r = function_exists( 'ukfd_agg_row' ) ? ukfd_agg_row( $r ) : $r; // 1.6.54 HIDE-AGGREGATORS: result-card summary too
 	list( $ic, $cls ) = ukfd_type_icon( $r );
 	$ci    = ukfd_closure_info( $r );
 	$cfull = $ci && 'full' === $ci['scope'];
