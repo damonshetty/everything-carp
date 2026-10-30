@@ -2,7 +2,7 @@
 /**
  * Plugin Name: UKFD visitor stats (cookieless)
  * Description: Privacy-friendly page counter stored in this site's database. No cookies, no IP addresses, no user agents stored. Aggregated daily counts only: page views, entry visits (arrivals from outside the site), device type, top venues, counties and towns, filters used, search terms and which search box was used. Skips logged-in users, bots, and browsers sending Do Not Track / Global Privacy Control.
- * Version: 1.3.0 (5 Oct 2026, STATS-EXTEND: + device type, county/town, filters used, search entry points and suggestions picked)
+ * Version: 1.4.0 (30 Oct 2026, STATS-INFLATION: headless 'ukfd-test' browsers count only where UKFD_STATS_COUNT_TEST_UA is true (test copy); per-IP throttle on /hit, IP only ever hashed)
  */
 defined( 'ABSPATH' ) || exit;
 
@@ -27,6 +27,30 @@ add_action( 'init', function () {
 	) " . $wpdb->get_charset_collate() . ';' );
 	update_option( 'ukfd_stats_db', UKFD_STATS_DB, false );
 } );
+
+/* 1.4.0 (30 Oct 2026, Damon, STATS-INFLATION): 2,606 fake visits on 30 Oct came from automated headless browsers.
+   - Headless browsers that say "ukfd-test" are counted ONLY when wp-config.php defines UKFD_STATS_COUNT_TEST_UA as true
+     (the :8092 test copy). Off on live by default. Our own verify / screenshot tools send a UA with "bot" in it, so they never count.
+   - Throttle: at most UKFD_STATS_MAX_HITS beacons per 10 minutes from one IP. The IP is only used as a salted hash inside a
+     transient key (deleted after 10 minutes); the raw IP is never stored. Over the limit: silently ignored (204). */
+if ( ! defined( 'UKFD_STATS_COUNT_TEST_UA' ) ) define( 'UKFD_STATS_COUNT_TEST_UA', false );
+if ( ! defined( 'UKFD_STATS_MAX_HITS' ) ) define( 'UKFD_STATS_MAX_HITS', 30 );
+function ukfd_stats_ua_ok( $ua ) {
+	$ua = (string) $ua;
+	if ( '' === $ua || preg_match( '/bot|crawl|spider|slurp|facebookexternalhit|preview|lighthouse|curl|wget|python|monitor|phantomjs|puppeteer|playwright|selenium|webdriver/i', $ua ) ) return false;
+	if ( false !== stripos( $ua, 'ukfd-test' ) ) return (bool) UKFD_STATS_COUNT_TEST_UA; // our own test browsers: test copy only
+	return ! preg_match( '/headless/i', $ua );
+}
+function ukfd_stats_throttle_ok() {
+	$ip = (string) ( $_SERVER['REMOTE_ADDR'] ?? '' ); // used only to build a hash below, never stored
+	if ( '' === $ip ) return true;
+	$k = 'ukfd_hit_' . substr( hash_hmac( 'sha256', $ip, wp_salt( 'nonce' ) ), 0, 24 );
+	$w = get_transient( $k ); $now = time();
+	if ( ! is_array( $w ) || ! isset( $w[0], $w[1] ) || $now - (int) $w[1] >= 10 * MINUTE_IN_SECONDS ) $w = array( 0, $now ); // [hits, window start]
+	if ( (int) $w[0] >= (int) UKFD_STATS_MAX_HITS ) return false;
+	set_transient( $k, array( (int) $w[0] + 1, (int) $w[1] ), max( 1, 10 * MINUTE_IN_SECONDS - ( $now - (int) $w[1] ) ) );
+	return true;
+}
 
 function ukfd_stats_bump( $kind, $item = '' ) {
 	global $wpdb;
@@ -138,8 +162,8 @@ add_action( 'rest_api_init', function () {
 				return new WP_REST_Response( null, 204 ); // switched off: nothing recorded
 			}
 			$ua = (string) ( $_SERVER['HTTP_USER_AGENT'] ?? '' ); // checked here, never stored
-			if ( '' === $ua || preg_match( '/bot|crawl|spider|slurp|facebookexternalhit|preview|headlesschrome(?!.*ukfd-test)|lighthouse|curl|wget|python|monitor/i', $ua ) ) {
-				return new WP_REST_Response( null, 204 );
+			if ( ! ukfd_stats_ua_ok( $ua ) || ! ukfd_stats_throttle_ok() ) {
+				return new WP_REST_Response( null, 204 ); // bots, test browsers and over-limit senders: silently ignored
 			}
 			$b = json_decode( $req->get_body(), true );
 			if ( ! is_array( $b ) ) return new WP_REST_Response( null, 204 );
