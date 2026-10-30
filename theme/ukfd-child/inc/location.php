@@ -258,11 +258,48 @@ function ukfd_location_canonical( $loc ) {
 		: home_url( user_trailingslashit( 'location/' . $loc['country_slug'] . '/' . $loc['region_slug'] ) );
 }
 
+/**
+ * 1.6.54: text Dan types in Location Manager (GeoDirectory > Settings > Locations > Regions / Cities > edit SEO) for a
+ * county or town page. Only used when filled in; our generated text stays the fallback. Read-only: renaming is not supported.
+ */
+function ukfd_location_lm_seo( $loc ) {
+	static $memo = array();
+	if ( ! $loc || ! in_array( $loc['type'] ?? '', array( 'region', 'city' ), true ) || ! class_exists( 'GeoDir_Location_SEO' ) ) {
+		return array( 'title' => '', 'desc' => '', 'text' => '' );
+	}
+	$k = $loc['type'] . '|' . $loc['country_slug'] . '|' . $loc['region_slug'] . '|' . $loc['city_slug'];
+	if ( isset( $memo[ $k ] ) ) {
+		return $memo[ $k ];
+	}
+	$row = 'city' === $loc['type']
+		? GeoDir_Location_SEO::get_seo_by_slug( $loc['city_slug'], 'city', $loc['country_slug'], $loc['region_slug'] )
+		: GeoDir_Location_SEO::get_seo_by_slug( $loc['region_slug'], 'region', $loc['country_slug'] );
+	$clean = function ( $v ) {
+		$v = trim( preg_replace( '/\s+/u', ' ', wp_strip_all_tags( html_entity_decode( (string) $v, ENT_QUOTES, 'UTF-8' ) ) ) );
+		return false !== strpos( $v, '%%' ) ? '' : $v; // LM template variables are not ours: fall back
+	};
+	$title = $row ? $clean( $row->meta_title ?? '' ) : '';
+	if ( '' !== $title && false === stripos( $title, ukfd_site_name() ) && mb_strlen( $title . ' | ' . ukfd_site_name() ) <= 60 ) {
+		$title .= ' | ' . ukfd_site_name();
+	}
+	if ( mb_strlen( $title ) > 60 ) {
+		$title = ''; // over the 60-character cap: our title instead
+	}
+	$text = $row ? trim( (string) ( $row->location_desc ?? '' ) ) : '';
+	$text = '' !== trim( wp_strip_all_tags( $text ) ) ? wp_kses( $text, array( 'a' => array( 'href' => true ), 'b' => array(), 'strong' => array(), 'i' => array(), 'em' => array(), 'br' => array() ) ) : '';
+	return $memo[ $k ] = array( 'title' => $title, 'desc' => $row ? $clean( $row->meta_desc ?? '' ) : '', 'text' => $text );
+}
+
 function ukfd_location_title( $loc, $total ) {
-	return sprintf( 'Fishing in %s | %s', $loc['label'], ukfd_site_name() );
+	$lm = ukfd_location_lm_seo( $loc );
+	return '' !== $lm['title'] ? $lm['title'] : sprintf( 'Fishing in %s | %s', $loc['label'], ukfd_site_name() );
 }
 
 function ukfd_location_meta_description( $loc, $total ) {
+	$lm = ukfd_location_lm_seo( $loc );
+	if ( '' !== $lm['desc'] ) {
+		return function_exists( 'ukfd_cap_desc' ) ? ukfd_cap_desc( $lm['desc'] ) : $lm['desc'];
+	}
 	if ( 'country' === $loc['type'] ) {
 		$nc = count( ukfd_location_counties( $loc ) );
 		return sprintf(
@@ -518,6 +555,10 @@ function ukfd_render_location() {
 			esc_html( $loc['label'] ),
 			$cn_
 		);
+	}
+	$lm_ = ukfd_location_lm_seo( $loc ); // 1.6.54: Dan's Location Description replaces our generated sentence
+	if ( '' !== $lm_['text'] ) {
+		$intro = nl2br( $lm_['text'], false );
 	}
 	$intro .= ukfd_location_licence_note( $loc ); // 1.5.55: licence / permit line for Wales, Scotland and Northern Ireland
 	$intro .= ukfd_location_facts_line( $loc, $ids ); // 1.6.15 SEO: data-only facts on the larger county / town pages
