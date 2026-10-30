@@ -11,6 +11,12 @@
 defined( 'ABSPATH' ) || exit;
 
 function ukfd_booking_vetted() {
+	$v = ukfd_booking_vetted_all();
+	return ( function_exists( 'ukfd_hide_agg' ) && ukfd_hide_agg() ) ? array_filter( $v, function ( $u ) { return ! ukfd_is_agg_url( $u ); } ) : $v;
+}
+
+/** The full hand-checked list, aggregators included (kept for restore). */
+function ukfd_booking_vetted_all() {
 	return array(
 		43  => 'https://sevenlakesfishery.clubmate.co.uk/MemberArea/Bookings',       // Seven Lakes – Clubmate, linked from sevenlakes.co.uk
 		44  => 'https://www.thealefisheries.co.uk/tickets-memberships-ts-cs.html',   // Theale – own ticket shop
@@ -178,7 +184,7 @@ function ukfd_booking_button( $r, $cls = '' ) {
  * Notes: /workspace/launch/join-online/apply.json
  */
 function ukfd_join_url( $r, $field = 'join_online_url' ) {
-	$url = trim( (string) ( $r[ $field ] ?? '' ) );
+	$url = trim( (string) ukfd_agg_url( $r[ $field ] ?? '' ) );
 	if ( '' === $url || 'members_only' !== ( $r['booking_type'] ?? '' ) || ! ukfd_url_ok( $url ) ) {
 		return '';
 	}
@@ -234,12 +240,12 @@ function ukfd_joinclub_preview( $r ) {
 }
 
 function ukfd_joinclub_url( $r ) {
-	$url = trim( (string) ( $r['join_online_url'] ?? '' ) );
+	$url = trim( (string) ukfd_agg_url( $r['join_online_url'] ?? '' ) );
 	// 1.5.43 (JOIN-BTN-MEMBERSHIP): no join_online_url on file, so fall back to the club's official membership page for
 	// members-only or club waters, so they get the same "Join the club" button. Permit / ticket / shop pages stay as the
 	// "Club permits page" button in the Tickets box.
 	if ( ( '' === $url || 'NULL' === $url ) && ( 'members_only' === ( $r['booking_type'] ?? '' ) || 'club_water' === ( $r['venue_type'] ?? '' ) ) ) {
-		$mu = trim( (string) ( $r['membership_url'] ?? '' ) );
+		$mu = trim( (string) ukfd_agg_url( $r['membership_url'] ?? '' ) );
 		if ( '' !== $mu && ! preg_match( '/permit|ticket|product|shop|basket|cart/i', (string) wp_parse_url( $mu, PHP_URL_PATH ) ) ) {
 			$url = $mu;
 		}
@@ -303,7 +309,7 @@ function ukfd_dayticket_url( $r ) {
 	}
 	$cands = array();
 	foreach ( array( 'booking_url', 'membership_url' ) as $k ) {
-		$u = trim( (string) ( $r[ $k ] ?? '' ) );
+		$u = trim( (string) ukfd_agg_url( $r[ $k ] ?? '' ) );
 		if ( '' !== $u && 'NULL' !== $u && preg_match( '#^https?://#i', $u ) && ukfd_url_ok( $u ) ) {
 			$cands[ $k ] = array( $u, (string) wp_parse_url( $u, PHP_URL_PATH ) );
 		}
