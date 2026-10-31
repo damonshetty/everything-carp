@@ -2,7 +2,7 @@
 /**
  * Plugin Name: UKFD visitor stats (cookieless)
  * Description: Privacy-friendly page counter stored in this site's database. No cookies, no IP addresses, no user agents stored. Aggregated daily counts only: page views, entry visits (arrivals from outside the site), device type, top venues, counties and towns, filters used, search terms and which search box was used. Skips logged-in users, bots, and browsers sending Do Not Track / Global Privacy Control.
- * Version: 1.4.0 (30 Oct 2026, STATS-INFLATION: headless 'ukfd-test' browsers count only where UKFD_STATS_COUNT_TEST_UA is true (test copy); per-IP throttle on /hit, IP only ever hashed)
+ * Version: 1.4.1 (31 Oct 2026, throttle default 30 -> 100 hits / 10 min per IP; 1.4.0 30 Oct 2026, STATS-INFLATION: headless 'ukfd-test' browsers count only where UKFD_STATS_COUNT_TEST_UA is true (test copy); per-IP throttle on /hit, IP only ever hashed)
  */
 defined( 'ABSPATH' ) || exit;
 
@@ -34,7 +34,7 @@ add_action( 'init', function () {
    - Throttle: at most UKFD_STATS_MAX_HITS beacons per 10 minutes from one IP. The IP is only used as a salted hash inside a
      transient key (deleted after 10 minutes); the raw IP is never stored. Over the limit: silently ignored (204). */
 if ( ! defined( 'UKFD_STATS_COUNT_TEST_UA' ) ) define( 'UKFD_STATS_COUNT_TEST_UA', false );
-if ( ! defined( 'UKFD_STATS_MAX_HITS' ) ) define( 'UKFD_STATS_MAX_HITS', 30 );
+if ( ! defined( 'UKFD_STATS_MAX_HITS' ) ) define( 'UKFD_STATS_MAX_HITS', 100 ); // 1.4.1 (31 Oct 2026, Damon): was 30
 function ukfd_stats_ua_ok( $ua ) {
 	$ua = (string) $ua;
 	if ( '' === $ua || preg_match( '/bot|crawl|spider|slurp|facebookexternalhit|preview|lighthouse|curl|wget|python|monitor|phantomjs|puppeteer|playwright|selenium|webdriver/i', $ua ) ) return false;
