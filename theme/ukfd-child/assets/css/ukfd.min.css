@@ -5,3 +5,4 @@
 .comment-form-cookies-consent{display:flex;align-items:center;gap:8px}.comment-form-cookies-consent label{display:inline-flex;align-items:center;min-height:44px}
 .uf-oslink,.uf-lx-src a,.uf-bfm>summary{display:inline-flex;align-items:center;min-height:44px}
 .uf-doc-body .uf-cheap{padding-left:0;padding-right:0}.uf-os-t a.uf-oslink{display:inline-flex;align-items:center;min-height:44px}
+.uf-doc-body>.uf-cheap{padding-left:0!important;padding-right:0!important}
