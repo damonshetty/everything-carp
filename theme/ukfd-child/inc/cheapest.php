@@ -16,8 +16,19 @@ defined( 'ABSPATH' ) || exit;
  * ("2020 prices", "prices from 1 January 2021", "tariff 2022/23"), or (b) give a price period whose end date has passed
  * ("apply between 1st April 2025 to 31st March 2026"). Returns array( year_or_0, ended_ymd_or_'' ).
  */
-function ukfd_cheap_age( $notes ) {
+function ukfd_cheap_age( $notes, $price = null ) {
 	$n  = (string) $notes;
+	// r3: end dates only count in a sentence that holds the day-ticket price being shown, and never in an offer / half-day
+	// sentence. (Winter is not excluded: Foxhills' only tariff is a winter list "the latest on the site".)
+	$ends = '';
+	if ( null !== $price ) {
+		$pr = preg_quote( rtrim( rtrim( number_format( (float) $price, 2, '.', '' ), '0' ), '.' ), '/' );
+		foreach ( preg_split( '/(?<=\.)\s+(?=[A-Z])/u', $n ) as $sent ) {
+			if ( preg_match( '/£' . $pr . '(?:\.00)?\b/u', $sent ) && ! preg_match( '/\b(?:offer|half[- ]day)\b/i', $sent ) ) {
+				$ends .= ' ' . $sent;
+			}
+		}
+	}
 	$pw = '(?:price|prices|priced|ticket|tickets|tariff|season|charges?|fees?|from|dated|headed|list)';
 	$y  = 0;
 	if ( preg_match_all( '/\b' . $pw . '\b[^.;()]{0,40}?\b(20\d\d)(?:\s*\/\s*(\d\d))?\b|\b(20\d\d)(?:\s*\/\s*(\d\d))?\s+' . $pw . '\b/iu', $n, $m, PREG_SET_ORDER ) ) {
@@ -28,7 +39,7 @@ function ukfd_cheap_age( $notes ) {
 		}
 	}
 	$end = '';
-	if ( preg_match_all( '/\b(?:to|until|till|valid until|expires?|ends?)\s+(?:the\s+)?(\d{1,2})(?:st|nd|rd|th)?\s+(January|February|March|April|May|June|July|August|September|October|November|December)\s+(20\d\d)\b/iu', $n, $m, PREG_SET_ORDER ) ) {
+	if ( preg_match_all( '/\b(?:to|until|till|valid until|expires?|ends?)\s+(?:the\s+)?(\d{1,2})(?:st|nd|rd|th)?\s+(January|February|March|April|May|June|July|August|September|October|November|December)\s+(20\d\d)\b/iu', $ends, $m, PREG_SET_ORDER ) ) {
 		foreach ( $m as $x ) {
 			$t = strtotime( $x[1] . ' ' . $x[2] . ' ' . $x[3] );
 			if ( $t && $t < strtotime( 'today' ) ) {
@@ -58,7 +69,7 @@ function ukfd_cheap_rodlabel( $r, $p ) {
 }
 
 function ukfd_cheap_data() {
-	$c = get_transient( 'ukfd_cheap_v2' );
+	$c = get_transient( 'ukfd_cheap_v3' );
 	if ( is_array( $c ) ) {
 		return $c;
 	}
@@ -88,7 +99,7 @@ function ukfd_cheap_data() {
 		if ( null === $p || null === ukfd_gbp( $p ) || '' === $cty || ! preg_match( '/^\d{4}-\d\d-\d\d$/', $chk ) || '' === $src ) {
 			continue;
 		}
-		list( $yr, $ended ) = ukfd_cheap_age( $r['price_notes'] ?? '' );
+		list( $yr, $ended ) = ukfd_cheap_age( $r['price_notes'] ?? '', (float) $p );
 		$out[ $cty ][] = array(
 			'id' => $id, 'name' => get_the_title( $id ), 'url' => get_permalink( $id ), 'price' => (float) $p,
 			'chk' => $chk, 'src' => $src, 'old' => $yr, 'ended' => $ended, 'rod' => ukfd_cheap_rodlabel( $r, (float) $p ),
@@ -97,7 +108,7 @@ function ukfd_cheap_data() {
 		);
 	}
 	ksort( $out );
-	set_transient( 'ukfd_cheap_v2', $out, 6 * HOUR_IN_SECONDS );
+	set_transient( 'ukfd_cheap_v3', $out, 6 * HOUR_IN_SECONDS );
 	return $out;
 }
 
