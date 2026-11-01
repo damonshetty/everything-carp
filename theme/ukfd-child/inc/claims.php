@@ -267,7 +267,7 @@ function ukfd_claim_form_html( $id ) {
 		. $fld( 'phone', 'Phone', 'A number we can call to check.', '<input id="uf-c-phone" type="tel" name="c_phone" required maxlength="40" autocomplete="tel" value="' . esc_attr( $v['phone'] ?? '' ) . '"' . $inv( 'phone' ) . '>' )
 		. $fld( 'proof', 'How can we confirm you run this venue?', 'For example: “I’m listed as owner on our website’s contact page” or “call the office number and ask for me”.', '<textarea id="uf-c-proof" name="c_proof" rows="4" required maxlength="2000"' . $inv( 'proof' ) . '>' . esc_textarea( $v['proof'] ?? '' ) . '</textarea>' )
 		. '<div class="uf-hp" aria-hidden="true"><label for="uf-c-website">Leave this empty</label><input id="uf-c-website" type="text" name="c_website" value="" tabindex="-1" autocomplete="off"></div>'
-		. '<p class="uf-fld' . ( isset( $err['consent'] ) ? ' has-err' : '' ) . '">' . $e( 'consent' ) . '<span class="uf-chk"><input id="uf-c-consent" type="checkbox" name="c_consent" value="1"' . checked( ! empty( $v['ok'] ), true, false ) . $inv( 'consent' ) . '><label for="uf-c-consent">I run or represent this venue, and I agree that Everything Carp can store these details and contact me and the venue to check this claim. See our ' . $pl . '.</label></span></p>'
+		. '<p class="uf-fld' . ( isset( $err['consent'] ) ? ' has-err' : '' ) . '">' . $e( 'consent' ) . '<span class="uf-chk"><input id="uf-c-consent" type="checkbox" name="c_consent" value="1"' . checked( ! empty( $v['ok'] ), true, false ) . $inv( 'consent' ) . '><label for="uf-c-consent">I&rsquo;m 18 or over, I run or am authorised to act for this venue, and I agree that Everything Carp can store these details and contact me and the venue to check this claim. See our ' . $pl . '.</label></span></p>'
 		. '<button type="submit" class="uf-btn green">Send claim for review</button>'
 		. '</form></section>';
 }
@@ -578,4 +578,13 @@ function ukfd_claims_admin_page() {
 		echo '</tbody></table>';
 	}
 	echo '</div>';
+}
+
+/* ideas-1101: "Verified by venue" tick. Shown only when the site flag ukfd_claim_tick_on is 1 (off by default; no UI
+   switch yet, Damon to decide) AND an admin has approved a claim for the venue (_ukfd_owner_id set by ukfd_claim_decide). */
+function ukfd_verified_tick( $post_id ) {
+	if ( ! get_option( 'ukfd_claim_tick_on', 0 ) || ! ukfd_venue_claimed( $post_id ) ) {
+		return '';
+	}
+	return '<p class="uf-vtick"><span aria-hidden="true">&#10004;</span> Verified by venue</p>';
 }
