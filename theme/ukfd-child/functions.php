@@ -82,6 +82,7 @@ require_once UKFD_DIR . '/inc/sitemap-1653.php'; // 1.6.53 theme-built pages (Le
 require_once UKFD_DIR . '/inc/ia-vpages-1647.php'; // 1.6.47 IA: guides/quizzes/club pages tracked as their own pages, not as Blog
 require_once UKFD_DIR . '/inc/privacy-1633.php'; // 1.6.33 PRIVACY (geodir/v2 + users REST locked for the public, no author enumeration, personal mobiles/emails replaced on public pages + REST)
 require_once UKFD_DIR . '/inc/quick-wins.php'; // quick-wins: one title separator (|) site-wide
+require_once UKFD_DIR . '/inc/forms-1657.php'; // 1.6.57 review moderation notice, styled password reset page, friendly names in emails, random usernames
 
 /** Icon helper: inline SVG from inc/icons.php */
 function ukfd_icon( $name ) {

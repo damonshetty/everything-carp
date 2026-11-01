@@ -43,6 +43,7 @@ function ukfd_flash( $key = null ) {
 		'emailsent'    => array( 'ok', 'We have sent a link to your new email address. Your email will change when you click it.' ),
 		'emailchanged' => array( 'ok', 'Your email address has been changed.' ),
 		'password'     => array( 'ok', 'Your password has been changed.' ),
+		'resetdone'    => array( 'ok', 'Your new password is saved. You can sign in now.' ),
 		'lostsent'     => array( 'ok', 'If that email address has an account, we have sent a link to reset the password. The link works for 24 hours.' ),
 		'needlogin'    => array( 'info', 'Please sign in to suggest a venue.' ),
 	);
@@ -437,13 +438,7 @@ add_action( 'template_redirect', function () {
 				wp_safe_redirect( ukfd_acct_url( 'signin', array( 'msg' => 'checkmail' ) ) );
 				exit;
 			}
-			$base  = sanitize_user( strtolower( strtok( $email, '@' ) ), true );
-			$base  = $base ? substr( $base, 0, 40 ) : 'angler';
-			$login = $base;
-			$i     = 1;
-			while ( username_exists( $login ) ) {
-				$login = $base . ( ++$i );
-			}
+			$login = ukfd_new_login(); // 1.6.57: random username, not built from the email (people sign in with their email)
 			$uid = wp_insert_user( array(
 				'user_login'   => $login,
 				'user_email'   => $email,
@@ -481,6 +476,10 @@ add_action( 'template_redirect', function () {
 			}
 			wp_safe_redirect( ukfd_safe_redirect_to( user_can( $u, 'edit_posts' ) && empty( $_REQUEST['redirect_to'] ) ? admin_url() : ukfd_acct_url( 'account' ) ) );
 			exit;
+
+		case 'resetpass': // 1.6.57 our styled reset page (core key checks)
+			ukfd_handle_resetpass( $P );
+			return;
 
 		case 'lost':
 			$login = trim( sanitize_text_field( $P['user_login'] ?? '' ) );
@@ -637,6 +636,9 @@ function ukfd_render_register() {
 }
 
 function ukfd_render_signin() {
+	if ( ! empty( $_GET['rp'] ) && function_exists( 'ukfd_render_resetpass' ) ) { // 1.6.57
+		return ukfd_render_resetpass();
+	}
 	if ( ! empty( $_GET['lost'] ) ) {
 		$h = '<p class="uf-lead">Enter your email address and we will send you a link to choose a new password.</p>'
 			. '<form class="uf-acard uf-aform" method="post" action="' . esc_url( ukfd_acct_url( 'signin' ) ) . '">'
