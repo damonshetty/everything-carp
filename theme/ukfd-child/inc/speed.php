@@ -47,7 +47,10 @@ function ukfd_lean_js() {
 		|| ( function_exists( 'ukfd_is_listing' ) && ukfd_is_listing() )
 		|| ( function_exists( 'ukfd_is_location_hub' ) && ukfd_is_location_hub() )
 		|| get_query_var( 'ukfd_club' )
-		|| is_page( array( 'saved', 'compare', 'report-a-change', 'rod-licence', 'sign-in', 'register' ) );
+		|| is_page( array( 'saved', 'compare', 'report-a-change', 'rod-licence', 'sign-in', 'register' ) )
+		// review-1101: plain text pages (topic sections and legal pages: paragraphs, headings and a post list, no
+		// BlockStrap or GeoDirectory blocks) skip jQuery/Bootstrap and use the lean AUI stylesheet (was ~450 KB unused CSS).
+		|| is_page( array( 'latest-news', 'catch-reports', 'rigs-methods', 'product-bait-reviews', 'specimen-hunters', 'carp-fishing-for-beginners', 'disclaimer', 'privacy-policy' ) );
 	return $lean = (bool) apply_filters( 'ukfd_lean_js', $lean );
 }
 function ukfd_lean_css() {

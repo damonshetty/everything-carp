@@ -28,7 +28,8 @@ function ukfd_trip_in() {
 		'b' => max( 0, min( 500, (int) $g( 'b', 0 ) ) ),
 		'm' => 'long' === $g( 'm' ) ? 'long' : 'hop',
 		'n' => in_array( $g( 'n' ), array( 'day', 'night' ), true ) ? $g( 'n' ) : 'any',
-		's' => in_array( $g( 's' ), array( 'lodge', 'bivvy' ), true ) ? $g( 's' ) : 'any',
+		// review-1101 (d): stay choice is ?sl= (was ?s=, which WordPress reads as a site search and so set a /search/ canonical).
+		'sl' => in_array( $g( 'sl' ), array( 'lodge', 'bivvy' ), true ) ? $g( 'sl' ) : 'any',
 		'w' => 'yes' === $g( 'w' ) ? 'yes' : '',
 	);
 	if ( ! in_array( $in['r'], array( 10, 20, 30, 50 ), true ) ) { $in['r'] = 20; }
@@ -121,8 +122,8 @@ function ukfd_trip_candidates( $in, $pl ) {
 			$mi = null;
 		} else { continue; }
 		$night = ukfd_night_ok( $r ) && 'Yes' === (string) $r['night_fishing_filter'];
-		if ( ( 'night' === $in['n'] || 'long' === $in['m'] || 'bivvy' === $in['s'] ) && ! $night ) { continue; }
-		if ( 'lodge' === $in['s'] && ! ukfd_trip_has_lodge( $r ) ) { continue; }
+		if ( ( 'night' === $in['n'] || 'long' === $in['m'] || 'bivvy' === $in['sl'] ) && ! $night ) { continue; }
+		if ( 'lodge' === $in['sl'] && ! ukfd_trip_has_lodge( $r ) ) { continue; }
 		if ( 'yes' === $in['w'] && 'yes' !== (string) $r['winter_open'] ) { continue; }
 		$days = 'long' === $in['m'] ? $in['d'] : 1;
 		list( $cost, $clab, $cfrom, $crows ) = ukfd_trip_cost( $r, $days, $in['m'], $in['n'] );
@@ -143,7 +144,8 @@ add_action( 'wp', function () {
 	if ( '' === (string) get_query_var( 'ukfd_trip' ) ) { return; }
 	add_filter( 'pre_get_document_title', function () { return 'Carp Fishing Trip Planner | ' . ukfd_site_name(); }, 2000 );
 	add_filter( 'wpseo_title', function () { return 'Carp Fishing Trip Planner | ' . ukfd_site_name(); }, 100 );
-	foreach ( array( 'wpseo_canonical', 'wpseo_metadesc', 'wpseo_json_ld_output' ) as $f ) { add_filter( $f, '__return_false', 100 ); }
+	foreach ( array( 'wpseo_metadesc', 'wpseo_json_ld_output' ) as $f ) { add_filter( $f, '__return_false', 100 ); }
+	add_filter( 'wpseo_canonical', function () { return home_url( '/trip-planner/' ); }, 100 ); // review-1101 (d): every plan URL points at the planner itself
 	remove_action( 'wp_head', 'blockstrap_default_meta_description' );
 	add_filter( 'wp_robots', function () { return array( 'noindex' => true, 'follow' => true ); }, 9999 ); // trial + plan URLs: never indexed
 	add_action( 'wp_head', function () { echo '<meta name="description" content="Plan a 1 to 5 day carp fishing trip: venues with official prices, night fishing, nearby tackle shops, food and places to stay.">' . "\n"; }, 3 );
@@ -151,6 +153,8 @@ add_action( 'wp', function () {
 } );
 add_action( 'template_redirect', function () {
 	if ( '' === (string) get_query_var( 'ukfd_trip' ) ) { return; }
+	// review-1101 (d): old shared links used ?s=lodge|bivvy. Move them to ?sl= so WordPress search never runs here.
+	if ( isset( $_GET['s'] ) ) { $q = array_filter( wp_unslash( $_GET ), 'is_scalar' ); $sv = sanitize_text_field( (string) ( $q['s'] ?? '' ) ); unset( $q['s'] ); if ( in_array( $sv, array( 'lodge', 'bivvy' ), true ) ) { $q['sl'] = $sv; } wp_safe_redirect( add_query_arg( array_map( 'sanitize_text_field', array_map( 'strval', $q ) ), home_url( '/trip-planner/' ) ), 301 ); exit; } // phpcs:ignore
 	$in = ukfd_trip_in();
 	if ( ! empty( $in['full_pc'] ) ) { unset( $in['full_pc'] ); wp_safe_redirect( ukfd_trip_url( array_filter( $in ) ), 302 ); exit; }
 	status_header( 200 ); nocache_headers();
@@ -175,7 +179,7 @@ function ukfd_trip_form( $in ) {
 	$h .= ukfd_trip_sel( 'd', array( 1 => '1 day', 2 => '2 days', 3 => '3 days', 4 => '4 days', 5 => '5 days' ), $in['d'], 'How long?' );
 	$h .= ukfd_trip_sel( 'm', array( 'hop' => 'Lake-hop: a new venue each day', 'long' => 'One long session at one venue' ), $in['m'], 'Trip style' );
 	$h .= ukfd_trip_sel( 'n', array( 'any' => 'Days or nights', 'day' => 'Day tickets only', 'night' => 'Night fishing (24–48h)' ), $in['n'], 'Fishing' );
-	$h .= ukfd_trip_sel( 's', array( 'any' => 'No preference', 'bivvy' => 'Bivvy on the bank', 'lodge' => 'Lodge or on-site stay' ), $in['s'], 'Where will you sleep?' );
+	$h .= ukfd_trip_sel( 'sl', array( 'any' => 'No preference', 'bivvy' => 'Bivvy on the bank', 'lodge' => 'Lodge or on-site stay' ), $in['sl'], 'Where will you sleep?' );
 	$h .= ukfd_trip_sel( 'b', array( 0 => 'Any budget', 10 => 'Up to £10 a day', 15 => 'Up to £15 a day', 20 => 'Up to £20 a day', 30 => 'Up to £30 a day', 50 => 'Up to £50 a day' ), $in['b'], 'Ticket budget' );
 	$h .= '<label class="uf-tp-chk"><input type="checkbox" name="w" value="yes"' . checked( $in['w'], 'yes', false ) . '> Winter: only venues that say they open all year</label>';
 	return $h . '<button class="uf-btn green" type="submit">Plan my trip</button></form>';
@@ -231,7 +235,7 @@ function ukfd_trip_day_card( $c, $label, $in, $wx ) {
 }
 
 function ukfd_trip_checklist( $nations, $in ) {
-	$night = 'night' === $in['n'] || 'long' === $in['m'] || 'bivvy' === $in['s'];
+	$night = 'night' === $in['n'] || 'long' === $in['m'] || 'bivvy' === $in['sl'];
 	$h  = '<section class="uf-box uf-tp-check" aria-labelledby="tp-ck"><h2 id="tp-ck">Session checklist</h2><ul class="uf-tp-cl">';
 	$items = array( 'Ticket or permit booked (or cash/card for walk-up, check the venue page)', 'Rods, reels, landing net (check the minimum net size in the venue rules)', 'Unhooking mat or cradle, forceps, fish care kit', 'Bait that the venue allows (some ban nuts or high-oil baits)', 'Warm and waterproof layers, food and drink, phone charged' );
 	if ( $night ) { array_push( $items, 'Bivvy, bedchair and sleeping bag', 'Head torch (red light keeps the bank dark for others)', 'Gas cooker only where allowed: many venues ban fires and BBQs' ); }
@@ -264,7 +268,7 @@ function ukfd_trip_render() {
 	if ( ! in_array( $pl['kind'], array( 'point', 'county', 'nation' ), true ) ) { return $h . '<div class="uf-box"><p>We couldn’t find “' . esc_html( $in['q'] ) . '”. Try a town, a county or the first part of a postcode.</p></div></div></div>'; }
 	$cands = ukfd_trip_candidates( $in, $pl );
 	$where = 'point' === $pl['kind'] ? 'within ' . $in['r'] . ' miles of ' . $pl['label'] : 'in ' . $pl['label'];
-	if ( ! $cands ) { return $h . '<div class="uf-box"><p>No venues match those choices ' . esc_html( $where ) . '. Try a longer travel range, or <a href="' . esc_url( ukfd_trip_url( array_merge( $in, array( 'w' => '', 's' => 'any', 'b' => 0 ) ) ) ) . '">the same trip without the winter, stay and budget filters</a>.</p></div></div></div>'; }
+	if ( ! $cands ) { return $h . '<div class="uf-box"><p>No venues match those choices ' . esc_html( $where ) . '. Try a longer travel range, or <a href="' . esc_url( ukfd_trip_url( array_merge( $in, array( 'w' => '', 'sl' => 'any', 'b' => 0 ) ) ) ) . '">the same trip without the winter, stay and budget filters</a>.</p></div></div></div>'; }
 	$plan = array(); $days = $in['d'];
 	if ( 'long' === $in['m'] ) { $plan[] = array( $cands[0], 1 === $days ? 'Your session' : 'Days 1–' . $days . ': one long session' ); }
 	else { for ( $i = 0; $i < $days && $i < count( $cands ); $i++ ) { $plan[] = array( $cands[ $i ], 'Day ' . ( $i + 1 ) ); } }
@@ -276,7 +280,7 @@ function ukfd_trip_render() {
 	foreach ( $plan as $p ) { $any_from = $any_from || $p[0]['from']; $work[] = html_entity_decode( $p[0]['r']['post_title'] ) . ': ' . $p[0]['clab']; if ( null !== $p[0]['cost'] ) { $nums[] = $g( $p[0]['cost'] ); } }
 	$h .= '<div class="uf-tp-sum"><p class="uf-tp-sumh"><span class="uf-tp-est">Estimate</span> <b>Tickets ' . ( $total ? ( $any_from ? 'from ' : '' ) . esc_html( $g( $total ) ) : '—' ) . '</b> per angler' . ( count( $nums ) > 1 ? ' <span class="uf-tp-work">(' . esc_html( implode( ' + ', $nums ) . ' = ' . $g( $total ) ) . ')</span>' : '' ) . '</p>';
 	$h .= '<p>' . esc_html( implode( ' · ', $work ) ) . '.' . ( $unknown ? ' ' . $unknown . ' venue' . ( $unknown > 1 ? 's have' : ' has' ) . ' no listed price, so ' . ( $unknown > 1 ? 'they are' : 'it is' ) . ' not in the total.' : '' ) . ( $any_from ? ' “From” means the cheapest listed ticket (fewest rods).' : '' ) . ' Prices from the venues’ own websites on the dates shown; confirm before you go. Rod licence not included.</p></div>';
-	if ( count( $cands ) < $days + 1 && ( $in['w'] || 'any' !== $in['s'] || $in['b'] ) ) { $h .= '<p class="uf-meta">Few venues match. Try <a href="' . esc_url( ukfd_trip_url( array_merge( $in, array( 'w' => '', 's' => 'any', 'b' => 0 ) ) ) ) . '">the same trip without the winter, stay and budget filters</a>.</p>'; }
+	if ( count( $cands ) < $days + 1 && ( $in['w'] || 'any' !== $in['sl'] || $in['b'] ) ) { $h .= '<p class="uf-meta">Few venues match. Try <a href="' . esc_url( ukfd_trip_url( array_merge( $in, array( 'w' => '', 'sl' => 'any', 'b' => 0 ) ) ) ) . '">the same trip without the winter, stay and budget filters</a>.</p>'; }
 	if ( 'hop' === $in['m'] && count( $plan ) < $days ) { $h .= '<p class="uf-meta">Only ' . count( $plan ) . ' venue' . ( count( $plan ) > 1 ? 's' : '' ) . ' matched, so the plan is shorter. Try “One long session” or a longer range.</p>'; }
 	$h .= '<p class="uf-tp-tools"><button type="button" class="uf-btn" data-tp-share>Copy share link</button> <button type="button" class="uf-btn" onclick="window.print()">Print plan</button> <span class="uf-meta" data-tp-msg role="status"></span></p>';
 	foreach ( $plan as $i => $p ) { $h .= ukfd_trip_day_card( $p[0], $p[1], $in, 0 === $i ); }
