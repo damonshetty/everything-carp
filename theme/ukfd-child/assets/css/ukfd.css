@@ -1821,3 +1821,25 @@ html,body{overflow-x:clip}
 }
 /* 1.6.58: on reopen the current-choice line sits under the banner text, directly above Accept and Decline */
 #ukfd-cc.ukfd-cc-re p.ukfd-cc-st:not([hidden]){order:0!important;flex:1 0 100%;margin:0 0 4px!important;font-size:13px!important;font-weight:700;color:#23301f}
+
+/* review-1658 MUST 2: 44px tap targets on the remaining link lists (height from min-height/padding, text unchanged) */
+.ec-counties .ec-cn-nat ul{line-height:1.3}
+.ec-counties .ec-cn-nat li a,.ec-counties .ec-cn-nat h3 a{display:inline-flex;align-items:center;min-height:44px;min-width:44px}
+.uf-ln-promo a{display:inline-block;padding:13px 0;margin:-13px 0}
+.ec-spec-all,.uf-skipmap a,.uf-club-hub-link{display:inline-flex;align-items:center;min-height:44px}
+.uf-ghow summary{min-height:44px;line-height:44px}
+.uf-places li a{min-width:44px;justify-content:center}
+.uf-places li a{display:inline-flex;align-items:center;min-height:44px;padding:0;margin:-6px 0}
+.uf-apply-s{min-height:44px}
+.uf-tbtn{min-height:44px}
+.uf-tp-chk{min-height:44px}
+/* review-1658 SHOULD 6: the decorative "·" separator (already aria-hidden) at 4.9:1 */
+.uf-also-sep{color:#6b7262}
+/* review-1658 SHOULD 4: the slim cookie wording at every width (full wording stays behind the Privacy link) and a
+   shorter desktop card: text on top, Accept and Decline side by side under it */
+#ukfd-cc .ukfd-cc-long{display:none!important}
+@media (min-width:481px){
+ #ukfd-cc.ukfd-cc{padding:10px 14px!important;font-size:14px!important;line-height:1.4!important}
+ #ukfd-cc.ukfd-cc>p{margin:0 0 8px!important}
+ #ukfd-cc .ukfd-cc-b button[data-ukfd-cc]{min-height:44px!important;padding:6px 12px!important}
+}

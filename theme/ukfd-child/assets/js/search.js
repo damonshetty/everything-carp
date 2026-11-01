@@ -238,7 +238,7 @@
 				if ( row[ 2 ] ) { meta.push( row[ 2 ] ); }
 				if ( row[ 3 ] >= 0 && idx.c[ row[ 3 ] ] !== row[ 2 ] ) { meta.push( idx.c[ row[ 3 ] ] ); }
 				var type = row[ 5 ] >= 0 ? idx.t[ row[ 5 ] ] : '';
-				var note = lk ? '<span class="lk">' + esc( ( lk.length > 1 ? 'Has lakes called ' + lk.slice( 0, 2 ).join( ' and ' ) : 'Has a lake called ' + lk[ 0 ] ) ) + '</span>' : '';
+				var note = lk ? '<span class="lk">' + esc( ( lk.length > 1 ? 'Has waters called ' + lk.slice( 0, 2 ).join( ' and ' ) : 'Has a water called ' + lk[ 0 ] ) ) + '</span>' : '';
 				addRow( lk ? 'is-lake' : '', row[ 6 ] ? idx.b + encodeURIComponent( row[ 6 ] ) + '/' : '/?p=' + row[ 0 ], '<span class="nm">' + mark( row[ 1 ], q ) + '</span>' + note + '<span class="mt">' + esc( meta.join( ', ' ) ) + ( type ? '<span class="ty">' + esc( type ) + '</span>' : '' ) + '</span>' );
 			} );
 			var bits = it ? [ 'a search with filters' ] : [], ncy = ( cities || [] ).length, nc = ( clubs || [] ).length, na = ( areas || [] ).length;
@@ -295,6 +295,10 @@
 				   the city results page links to it ("Manchester area page"). */
 					var ck = {}; cities.forEach( function ( c ) { c[ 1 ].forEach( function ( k ) { ck[ k ] = 1; } ); } );
 					areas = areas.filter( function ( r ) { var a = r.area, nm = String( a[ 8 ] || a[ 0 ] ).toLowerCase().normalize( 'NFD' ).replace( /[\u0300-\u036f]/g, '' ).replace( /[^a-z0-9&\/]+/g, ' ' ).trim(); return ! ck[ nm ] && ! ck[ String( a[ 0 ] ).toLowerCase().replace( /[^a-z0-9&\/]+/g, ' ' ).trim() ]; } );
+				}
+				if ( cities.length ) { /* review-1658 SHOULD 3: venues inside the city's radius (idx.cy[5]) first, far-off name matches after */
+					var inr = {}; cities.forEach( function ( c ) { ( c[ 5 ] || [] ).forEach( function ( id ) { inr[ id ] = 1; } ); } );
+					venues = venues.filter( function ( r ) { return inr[ r[ 0 ] ]; } ).concat( venues.filter( function ( r ) { return ! inr[ r[ 0 ] ]; } ) );
 				}
 				render( q, venues.slice( 0, Math.max( 0, 8 - cities.length - clubs.length - areas.length - ( it ? 1 : 0 ) ) ), clubs, areas, lakeById, it, cities );
 			} );
