@@ -1800,3 +1800,4 @@ html,body{overflow-x:clip}
 .uf-guide-page .uf-skipmap a,.uf-guide-page .uf-grel a,.uf-guide-page .uf-rlink,.uf-guide-page details a,.uf-guide-page .uf-gnote a,.uf-guide-page .uf-crumbs a{display:inline-flex;align-items:center;min-height:44px}
 .uf-guide-page .uf-grel li{margin:0}
 .uf-gnote{font-size:.95rem}
+.uf-sugg .ty.city{background:#1b4f91;color:#fff}.uf-sugg .is-city .nm{font-weight:700}

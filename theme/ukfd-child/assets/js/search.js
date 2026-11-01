@@ -185,11 +185,30 @@
 			li.addEventListener( 'mousemove', function () { if ( active !== k ) { setActive( k ); } } );
 			list.appendChild( li ); items.push( li );
 		}
+		/* CITY-LABELS mockup: "Manchester · City · 123 venues nearby" (idx.cy: [name, keys, venues, miles, official]).
+		   Whole name / alias, a name being typed (4+ letters), or one close spelling that fits only one city (Dery: no guess). */
+		function lev( a, b ) { var m = a.length, n2 = b.length, d = [], i, j; for ( i = 0; i <= m; i++ ) { d[ i ] = [ i ]; } for ( j = 0; j <= n2; j++ ) { d[ 0 ][ j ] = j; } for ( i = 1; i <= m; i++ ) { for ( j = 1; j <= n2; j++ ) { d[ i ][ j ] = Math.min( d[ i - 1 ][ j ] + 1, d[ i ][ j - 1 ] + 1, d[ i - 1 ][ j - 1 ] + ( a[ i - 1 ] === b[ j - 1 ] ? 0 : 1 ) ); } } return d[ m ][ n2 ]; }
+		function cityMatch( cy, q ) {
+			var nq = String( q ).toLowerCase().normalize( 'NFD' ).replace( /[\u0300-\u036f]/g, '' ).replace( /[^a-z0-9&\/]+/g, ' ' ).trim(), out = [], fuzzy = {};
+			if ( ! cy || nq.length < 3 || /\b(county|co|shire)\b/.test( nq ) ) { return out; }
+			cy.forEach( function ( c ) { if ( c[ 1 ].indexOf( nq ) >= 0 ) { out.push( c ); } } );
+			if ( ! out.length && nq.length >= 4 ) { cy.forEach( function ( c ) { if ( c[ 1 ].some( function ( k ) { return k.indexOf( nq ) === 0; } ) ) { out.push( c ); } } ); }
+			if ( ! out.length && nq.length >= 5 && ! /\d/.test( nq ) ) {
+				var mx = nq.length >= 8 ? 2 : 1;
+				cy.forEach( function ( c ) { c[ 1 ].forEach( function ( k ) { if ( Math.abs( k.length - nq.length ) <= mx && lev( nq, k ) <= mx ) { fuzzy[ c[ 0 ] ] = c; } } ); } );
+				var ks = Object.keys( fuzzy ); if ( ks.length === 1 ) { out.push( fuzzy[ ks[ 0 ] ] ); }
+			}
+			return out.slice( 0, 2 );
+		}
 		function plural( n, one, many ) { return n + ' ' + ( n === 1 ? one : many ); }
 		/* 1.5.48: clubs first ("Club"), then town / county pages ("Area"), then venues (a lake-name match says "Has a lake called …") */
-		function render( q, venues, clubs, areas, lakeById, it ) {
+		function render( q, venues, clubs, areas, lakeById, it, cities ) {
 			list.innerHTML = ''; items = []; active = -1; unattr( 'aria-activedescendant' );
 			var idx = P.idx, nq = F.norm( q );
+			( cities || [] ).forEach( function ( c ) { /* CITY-LABELS: city first; runs the 1.6.54 city search (/?s=<name>) */
+				var lab = c[ 4 ] ? 'City' : 'Town';
+				addRow( 'is-area is-city', '/?s=' + encodeURIComponent( c[ 0 ] ), '<span class="nm">' + mark( c[ 0 ], q ) + '</span><span class="mt">' + esc( lab + ' · ' + plural( c[ 2 ], 'venue', 'venues' ) + ' nearby · within ' + c[ 3 ] + ' miles, nearest first' ) + '<span class="ty city">' + lab + '</span></span>' );
+			} );
 			/* 1.5.50: "carp newton-le-willows" => one row that runs the search as place + filters */
 			if ( it ) { addRow( 'is-pc is-intent', '', '<span class="nm">' + esc( it.label ) + '</span><span class="mt">Search with these filters<span class="ty pc">Search</span></span>' ); }
 			/* 1.5.48: search synonyms ("game", "fly fishing" ... => Trout fisheries), first */
@@ -222,7 +241,8 @@
 				var note = lk ? '<span class="lk">' + esc( ( lk.length > 1 ? 'Has lakes called ' + lk.slice( 0, 2 ).join( ' and ' ) : 'Has a lake called ' + lk[ 0 ] ) ) + '</span>' : '';
 				addRow( lk ? 'is-lake' : '', row[ 6 ] ? idx.b + encodeURIComponent( row[ 6 ] ) + '/' : '/?p=' + row[ 0 ], '<span class="nm">' + mark( row[ 1 ], q ) + '</span>' + note + '<span class="mt">' + esc( meta.join( ', ' ) ) + ( type ? '<span class="ty">' + esc( type ) + '</span>' : '' ) + '</span>' );
 			} );
-			var bits = it ? [ 'a search with filters' ] : [], nc = ( clubs || [] ).length, na = ( areas || [] ).length;
+			var bits = it ? [ 'a search with filters' ] : [], ncy = ( cities || [] ).length, nc = ( clubs || [] ).length, na = ( areas || [] ).length;
+			if ( ncy ) { bits.push( plural( ncy, 'city search', 'city searches' ) ); }
 			if ( nc ) { bits.push( plural( nc, 'club', 'clubs' ) ); }
 			if ( na ) { bits.push( plural( na, 'area page', 'area pages' ) ); }
 			if ( venues.length ) { bits.push( plural( venues.length, 'venue suggestion', 'venue suggestions' ) ); }
@@ -270,7 +290,13 @@
 				var it = intent( p, q );
 				if ( it && it.kw && clubs.length ) { it = null; } /* "telford aa": a club, not a place + keyword */
 				if ( it && ! it.amb ) { areas = []; } /* the row already names the place (1.5.55: not when it could be either Bangor) */
-				render( q, venues.slice( 0, Math.max( 0, 8 - clubs.length - areas.length - ( it ? 1 : 0 ) ) ), clubs, areas, lakeById, it );
+				var cities = it && it.kw ? [] : cityMatch( p.idx.cy, q );
+				if ( cities.length ) { /* CITY-LABELS v2: one row per city. Its town/area page of the same name is dropped here;
+				   the city results page links to it ("Manchester area page"). */
+					var ck = {}; cities.forEach( function ( c ) { c[ 1 ].forEach( function ( k ) { ck[ k ] = 1; } ); } );
+					areas = areas.filter( function ( r ) { var a = r.area, nm = String( a[ 8 ] || a[ 0 ] ).toLowerCase().normalize( 'NFD' ).replace( /[\u0300-\u036f]/g, '' ).replace( /[^a-z0-9&\/]+/g, ' ' ).trim(); return ! ck[ nm ] && ! ck[ String( a[ 0 ] ).toLowerCase().replace( /[^a-z0-9&\/]+/g, ' ' ).trim() ]; } );
+				}
+				render( q, venues.slice( 0, Math.max( 0, 8 - cities.length - clubs.length - areas.length - ( it ? 1 : 0 ) ) ), clubs, areas, lakeById, it, cities );
 			} );
 		}
 		input.addEventListener( 'focus', function () { load(); } );
