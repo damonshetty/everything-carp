@@ -6,3 +6,6 @@ Version: 1.6.59
 Text Domain: ukfd-child
 */
 /* Styles live in assets/css/ukfd.css (enqueued from functions.php). */
+
+/* 1.6.60 TAP: footer hello@ link at least 44px tall to tap */
+.uf-femail a.uf-email{display:inline-flex;align-items:center;min-height:44px;padding:0 4px}
