@@ -1357,7 +1357,7 @@ function ukfd_render_venue() {
 	$lcd   = ukfd_checked_date( $r['post_id'] );
 	$lcm   = preg_match( '/^(\d{4})-(\d\d)-\d\d$/', $lcd, $lm ) ? date( 'F', mktime( 12, 0, 0, (int) $lm[2], 1, 2000 ) ) . ' ' . $lm[1] : '';
 	$lcw   = $lcm ? 'Details last checked: ' . $lcm . ( trim( (string) ( $r['website'] ?? '' ) ) ? " against the venue's official website" : '' ) : '';
-	$trust = implode( ' · ', array_filter( array( $lcw, ( $src && ! ( $lcm && 'official website' === wp_strip_all_tags( $src ) ) ) ? 'Source: ' . $src : '' ) ) );
+	$trust = implode( ' · ', array_filter( array( $lcw, ( $src && ! ( $lcm && trim( (string) ( $r['website'] ?? '' ) ) && in_array( wp_strip_all_tags( $src ), array( 'official website', 'club website', 'council website' ), true ) ) ) ? 'Source: ' . $src : '' /* ideas-1101 S4 */ ) ) );
 
 	/* summary strip */
 	$mstat = ukfd_membership_status( $r ); // club not taking new members (closed / suspended / full)
@@ -1712,6 +1712,10 @@ function ukfd_render_venue() {
 	}
 	if ( ukfd_has( $r['price_notes'] ) ) {
 		list( $pn, $pdrop ) = ukfd_note_safe_parts( $r['price_notes'] ); // 1.5.6: unsafe sentences are left out, the rest is shown
+		if ( false !== strpos( $ph, '<table' ) ) { // ideas-1101 S5: official prices are held and shown above, so drop the "see venue website" stand-in
+			$pn = trim( preg_replace( '/(?:^|[;.]\s*)prices: see venue website\.?/i', '', $pn ), " ;\t" );
+			$pn = '' !== $pn && ! preg_match( '/[.!?]$/', $pn ) ? $pn . '.' : $pn;
+		}
 		$webl = $web ? '<a href="' . esc_url( $web ) . '" rel="noopener" target="_blank">see venue website<span class="uf-sr"> (opens in a new tab)</span></a>' : 'see venue website';
 		if ( '' === $pn || preg_match( '/^Prices: see venue website\.?$/', $pn ) ) {
 			$ph .= '<p class="uf-rawna">Full price details: ' . $webl . '</p>';
@@ -1757,7 +1761,7 @@ function ukfd_render_venue() {
 		$kl .= ukfd_kl_item( 'club', 'Club or owner', esc_html( $r['club_or_owner'] ) );
 	}
 	if ( $trust ) {
-		$kl .= ukfd_kl_item( 'rules', $lc ? 'Info last checked' : 'Source', esc_html( $trust ? preg_replace( '/^Info last checked: /', '', $trust ) : '' ) . '<br><a class="uf-rlink2" href="' . esc_url( ukfd_report_url( $r['post_id'] ) ) . '" rel="nofollow">Report a change</a>' );
+		$kl .= ukfd_kl_item( 'rules', $lcm ? 'Details last checked' : ( $lc ? 'Info last checked' : 'Source' ), esc_html( $trust ? preg_replace( array( '/^(?:Info|Details) last checked: /', "/ against the venue's official website/" ), array( '', " (venue's official website)" ), $trust ) : '' ) /* ideas-1101 S4 */ . '<br><a class="uf-rlink2" href="' . esc_url( ukfd_report_url( $r['post_id'] ) ) . '" rel="nofollow">Report a change</a>' );
 	} else {
 		$kl .= ukfd_kl_item( 'rules', 'Something out of date?', '<a class="uf-rlink2" href="' . esc_url( ukfd_report_url( $r['post_id'] ) ) . '" rel="nofollow">Report a change</a>' );
 	}

@@ -11,18 +11,54 @@
  */
 defined( 'ABSPATH' ) || exit;
 
-function ukfd_cheap_latest_year( $notes ) {
-	$y = 0;
-	if ( preg_match_all( '/\b(20\d\d)(?:\s*\/\s*(\d\d))?\b/', (string) $notes, $m, PREG_SET_ORDER ) ) {
+/**
+ * S3: a price counts as Older when its own notes (a) date it before 2023, matching only years next to price words
+ * ("2020 prices", "prices from 1 January 2021", "tariff 2022/23"), or (b) give a price period whose end date has passed
+ * ("apply between 1st April 2025 to 31st March 2026"). Returns array( year_or_0, ended_ymd_or_'' ).
+ */
+function ukfd_cheap_age( $notes ) {
+	$n  = (string) $notes;
+	$pw = '(?:price|prices|priced|ticket|tickets|tariff|season|charges?|fees?|from|dated|headed|list)';
+	$y  = 0;
+	if ( preg_match_all( '/\b' . $pw . '\b[^.;()]{0,40}?\b(20\d\d)(?:\s*\/\s*(\d\d))?\b|\b(20\d\d)(?:\s*\/\s*(\d\d))?\s+' . $pw . '\b/iu', $n, $m, PREG_SET_ORDER ) ) {
 		foreach ( $m as $x ) {
-			$y = max( $y, (int) $x[1], ! empty( $x[2] ) ? 2000 + (int) $x[2] : 0 );
+			$a = (int) ( $x[1] ?: ( $x[3] ?? 0 ) );
+			$b = ! empty( $x[2] ) ? 2000 + (int) $x[2] : ( ! empty( $x[4] ) ? 2000 + (int) $x[4] : 0 );
+			$y = max( $y, $a, $b );
 		}
 	}
-	return $y;
+	$end = '';
+	if ( preg_match_all( '/\b(?:to|until|till|valid until|expires?|ends?)\s+(?:the\s+)?(\d{1,2})(?:st|nd|rd|th)?\s+(January|February|March|April|May|June|July|August|September|October|November|December)\s+(20\d\d)\b/iu', $n, $m, PREG_SET_ORDER ) ) {
+		foreach ( $m as $x ) {
+			$t = strtotime( $x[1] . ' ' . $x[2] . ' ' . $x[3] );
+			if ( $t && $t < strtotime( 'today' ) ) {
+				$end = max( $end, gmdate( 'Y-m-d', $t ) );
+			} elseif ( $t ) {
+				return array( 0, '' ); // a period still running wins
+			}
+		}
+	}
+	return array( ( $y && $y < 2023 ) ? $y : 0, $end );
+}
+/** S2: which ticket the price is for: "1 rod", "per rod" or "" (per angler / not stated). */
+function ukfd_cheap_rodlabel( $r, $p ) {
+	if ( is_numeric( $r['day_per_angler'] ?? '' ) && abs( (float) $r['day_per_angler'] - $p ) < 0.001 ) {
+		return preg_match( '/\bper rod\b/i', (string) ( $r['price_notes'] ?? '' ) ) ? 'per rod' : '';
+	}
+	if ( is_numeric( $r['day_1rod'] ?? '' ) && abs( (float) $r['day_1rod'] - $p ) < 0.001 ) {
+		return preg_match( '/\bper rod\b/i', (string) ( $r['price_notes'] ?? '' ) ) ? 'per rod' : '1 rod';
+	}
+	if ( is_numeric( $r['day_2rod'] ?? '' ) && abs( (float) $r['day_2rod'] - $p ) < 0.001 ) {
+		return '2 rods';
+	}
+	if ( is_numeric( $r['day_3rod'] ?? '' ) && abs( (float) $r['day_3rod'] - $p ) < 0.001 ) {
+		return '3 rods';
+	}
+	return '';
 }
 
 function ukfd_cheap_data() {
-	$c = get_transient( 'ukfd_cheap_v1' );
+	$c = get_transient( 'ukfd_cheap_v2' );
 	if ( is_array( $c ) ) {
 		return $c;
 	}
@@ -52,16 +88,16 @@ function ukfd_cheap_data() {
 		if ( null === $p || null === ukfd_gbp( $p ) || '' === $cty || ! preg_match( '/^\d{4}-\d\d-\d\d$/', $chk ) || '' === $src ) {
 			continue;
 		}
-		$yr  = ukfd_cheap_latest_year( $r['price_notes'] ?? '' );
+		list( $yr, $ended ) = ukfd_cheap_age( $r['price_notes'] ?? '' );
 		$out[ $cty ][] = array(
 			'id' => $id, 'name' => get_the_title( $id ), 'url' => get_permalink( $id ), 'price' => (float) $p,
-			'chk' => $chk, 'src' => $src, 'old' => ( $yr && $yr < 2023 ) ? $yr : 0,
+			'chk' => $chk, 'src' => $src, 'old' => $yr, 'ended' => $ended, 'rod' => ukfd_cheap_rodlabel( $r, (float) $p ),
 			'com' => function_exists( 'ukfd_is_commercial_first' ) && ukfd_is_commercial_first( $id ) ? 0 : 1,
 			'country' => (string) ( $r['country'] ?? '' ),
 		);
 	}
 	ksort( $out );
-	set_transient( 'ukfd_cheap_v1', $out, 6 * HOUR_IN_SECONDS );
+	set_transient( 'ukfd_cheap_v2', $out, 6 * HOUR_IN_SECONDS );
 	return $out;
 }
 
@@ -72,16 +108,16 @@ add_shortcode( 'ukfd_cheapest_county', function () {
 		} );
 	};
 	$row = function ( $v ) {
-		return '<li><a href="' . esc_url( $v['url'] ) . '">' . esc_html( $v['name'] ) . '</a> <b>' . esc_html( ukfd_gbp( $v['price'] ) ) . '</b>'
+		return '<li><a href="' . esc_url( $v['url'] ) . '">' . esc_html( $v['name'] ) . '</a> <b>' . esc_html( ukfd_gbp( $v['price'] ) ) . '</b>' . ( $v['rod'] && '1 rod' !== $v['rod'] ? ' <span class="uf-chrod">(' . esc_html( $v['rod'] ) . ')</span>' : '' )
 			. '<span class="uf-chmeta">Checked ' . esc_html( ukfd_date( $v['chk'] ) ) . ' · <a href="' . esc_url( $v['src'] ) . '" rel="nofollow noopener" target="_blank">Official source (' . esc_html( ukfd_domain( $v['src'] ) ) . ')</a>'
-			. ( $v['old'] ? ' · price dated ' . (int) $v['old'] . ' on the official site' : '' ) . '</span></li>';
+			. ( $v['ended'] ? ' · price period ended ' . esc_html( ukfd_date( $v['ended'] ) ) : ( $v['old'] ? ' · price dated ' . (int) $v['old'] . ' on the official site' : '' ) ) . '</span></li>';
 	};
-	$h = '<p class="uf-chintro">Lowest standard day-ticket price we hold for each venue, taken from the venue&rsquo;s own website and shown with the date we checked it. Prices change, so always confirm with the venue before you go. Counties with fewer than three priced venues are not shown.</p>';
+	$h = '<p class="uf-chintro">The lowest adult day ticket at each venue, from its own website, with the date we checked it. Only venues where we have checked a price on the venue&rsquo;s own website are listed. Prices are for one rod unless stated. Prices change, so confirm with the venue before you go. Counties with fewer than three priced venues are not shown.</p>';
 	$toc = array();
 	$body = '';
 	foreach ( ukfd_cheap_data() as $cty => $vs ) {
-		$cur = array_values( array_filter( $vs, function ( $v ) { return ! $v['old']; } ) );
-		$old = array_values( array_filter( $vs, function ( $v ) { return $v['old']; } ) );
+		$cur = array_values( array_filter( $vs, function ( $v ) { return ! $v['old'] && ! $v['ended']; } ) );
+		$old = array_values( array_filter( $vs, function ( $v ) { return $v['old'] || $v['ended']; } ) );
 		if ( count( $cur ) < 3 ) {
 			continue;
 		}
@@ -91,12 +127,27 @@ add_shortcode( 'ukfd_cheapest_county', function () {
 		$toc[] = '<a href="#' . esc_attr( $slug ) . '">' . esc_html( $cty ) . '</a>';
 		$body .= '<section class="uf-chc" id="' . esc_attr( $slug ) . '"><h2>' . esc_html( $cty ) . '</h2><ol class="uf-chl">' . implode( '', array_map( $row, $cur ) ) . '</ol>';
 		if ( $old ) {
-			$body .= '<h3 class="uf-chold">Older prices (dated before 2023 on the venue&rsquo;s site)</h3><ul class="uf-chl">' . implode( '', array_map( $row, $old ) ) . '</ul>';
+			$body .= '<h3 class="uf-chold">Older prices (dated before 2023, or the price period has ended)</h3><ul class="uf-chl">' . implode( '', array_map( $row, $old ) ) . '</ul>';
 		}
 		$body .= '<p class="uf-chmore"><a href="' . esc_url( ukfd_county_url( $cty, $vs[0]['country'] ) ) . '">All venues in ' . esc_html( $cty ) . '</a></p></section>';
 	}
 	if ( ! $toc ) {
 		return '<p>No counties have enough checked prices yet.</p>';
 	}
-	return '<div class="uf-cheap">' . $h . '<nav class="uf-chtoc" aria-label="Counties">' . implode( '', $toc ) . '</nav>' . $body . '</div>';
+		$opts = implode( '', array_map( function ( $a ) { return preg_replace( '#<a href="([^"]+)">(.*)</a>#', '<option value="$1">$2</option>', $a ); }, $toc ) );
+	$jump = '<form class="uf-chjump" onsubmit="return false"><label for="uf-chsel">Jump to a county</label><select id="uf-chsel" onchange="if(this.value)location.hash=this.value.slice(1)"><option value="">Choose a county</option>' . $opts . '</select></form>'; // N1: phones
+	return '<div class="uf-cheap">' . $h . $jump . '<nav class="uf-chtoc" aria-label="Counties">' . implode( '', $toc ) . '</nav>' . $body . '</div>';
 } );
+
+/* M1: meta description for this page only (theme fallback; Yoast's own field wins when set). */
+function ukfd_cheap_desc() {
+	return 'The cheapest carp day tickets in each county, from venues\' own websites, with the date we checked each price. Always confirm with the venue.';
+}
+add_filter( 'wpseo_metadesc', function ( $d ) {
+	return ( '' === trim( (string) $d ) && is_page( 'cheapest-carp-day-tickets' ) ) ? ukfd_cheap_desc() : $d;
+}, 20 );
+add_action( 'wp_head', function () {
+	if ( is_page( 'cheapest-carp-day-tickets' ) && ! defined( 'WPSEO_VERSION' ) ) {
+		echo '<meta name="description" content="' . esc_attr( ukfd_cheap_desc() ) . '">' . "\n";
+	}
+}, 2 );
