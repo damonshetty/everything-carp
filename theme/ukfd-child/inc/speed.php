@@ -50,7 +50,7 @@ function ukfd_lean_js() {
 		|| is_page( array( 'saved', 'compare', 'report-a-change', 'rod-licence', 'sign-in', 'register' ) )
 		// review-1101: plain text pages (topic sections and legal pages: paragraphs, headings and a post list, no
 		// BlockStrap or GeoDirectory blocks) skip jQuery/Bootstrap and use the lean AUI stylesheet (was ~450 KB unused CSS).
-		|| is_page( array( 'latest-news', 'catch-reports', 'rigs-methods', 'product-bait-reviews', 'specimen-hunters', 'carp-fishing-for-beginners', 'disclaimer', 'privacy-policy' ) );
+		|| ukfd_text_page();
 	return $lean = (bool) apply_filters( 'ukfd_lean_js', $lean );
 }
 function ukfd_lean_css() {
@@ -99,3 +99,37 @@ add_action( 'wp', function () {
 	remove_action( 'wp_footer', array( 'GeoDir_Frontend_Scripts', 'js_location_functions' ) );
 	remove_action( 'wp_footer', 'geodir_location_autocomplete_script' );
 }, 99 );
+
+/**
+ * review-1658 MUST 1: plain text pages (topic sections, legal pages, /learn/): paragraphs, headings, post lists and
+ * the learn course. The rules these pages use from aui-lean.css + ukfd.css (tools/build-crit-text.sh) are inlined in the
+ * head, and both full stylesheets load without blocking rendering.
+ */
+function ukfd_text_page() {
+	static $t = null;
+	if ( null === $t ) {
+		$t = ! is_admin() && ( is_page( array( 'latest-news', 'catch-reports', 'rigs-methods', 'product-bait-reviews', 'specimen-hunters', 'carp-fishing-for-beginners', 'disclaimer', 'privacy-policy' ) ) || '' !== (string) get_query_var( 'ukfd_learn' ) );
+	}
+	return $t;
+}
+/** True when the inlined subset is at least as new as both stylesheets it was built from (else: normal blocking CSS). */
+function ukfd_crit_text_ok() {
+	static $ok = null;
+	if ( null === $ok ) {
+		$c  = UKFD_DIR . '/assets/css/crit-text.css';
+		$ok = ukfd_text_page() && is_readable( $c ) && filemtime( $c ) >= max( (int) @filemtime( UKFD_DIR . '/assets/css/ukfd.css' ), (int) @filemtime( UKFD_DIR . '/assets/css/aui-lean.css' ) );
+	}
+	return $ok;
+}
+add_filter( 'style_loader_tag', function ( $tag, $handle ) {
+	if ( in_array( $handle, array( 'ayecode-ui', 'ukfd' ), true ) && ukfd_crit_text_ok() && false !== strpos( $tag, "media='all'" ) ) {
+		static $printed = false;
+		$crit = '';
+		if ( ! $printed ) { // inline subset goes where the first of the two sheets was, so the cascade order is unchanged
+			$printed = true;
+			$crit    = '<style id="ukfd-crit-text">' . str_replace( '__UKFD_FONTS__', esc_url( get_stylesheet_directory_uri() . '/assets/fonts' ), (string) file_get_contents( UKFD_DIR . '/assets/css/crit-text.css' ) ) . "</style>\n";
+		}
+		$tag = $crit . str_replace( "media='all'", "media='print' onload=\"this.media='all'\"", $tag ) . '<noscript>' . $tag . '</noscript>';
+	}
+	return $tag;
+}, 10, 2 );

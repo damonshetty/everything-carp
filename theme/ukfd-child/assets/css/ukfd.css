@@ -866,7 +866,7 @@ body:has(.uf-acct){background:var(--uf-cream)}
 .uf-bfm[open]{display:block;margin:4px 0 0}
 .uf-bfm summary:focus-visible{outline:3px solid #1d5a34;outline-offset:2px;border-radius:4px}
 /* "Report a change": at least 24px target, 44px on phones */
-.uf-rlink2{display:inline-flex;align-items:center;min-height:24px}
+.uf-rlink2{display:inline-flex;align-items:center;min-height:44px}
 @media (max-width:760px){.uf-rlink2{min-height:44px}.uf-osmore .uf-rlink2{display:flex;width:max-content}.uf-osdot{display:none}}
 
 /* ---- 1.5.0 filters: toggles, active-filter chips, result-card facility chips, mobile bottom sheet ---- */
@@ -1739,7 +1739,7 @@ body.uf-hascbar .uf-foot{padding-bottom:90px}
 /* 1.6.26: "Near {Town}" map pins (lighter, smaller, under the town's own pins) */
 .uf-pin.uf-pin-nb{width:26px;height:34px;filter:drop-shadow(0 1px 0 rgba(58,42,18,.3))}
 .uf-pin.uf-pin-nb::before{width:24px;height:24px;background:#fff;border:2.5px solid #2f7a4a}
-.uf-pin.uf-pin-nb span{width:26px;padding-top:6px;font-size:11px;color:#2f7a4a}
+.uf-pin.uf-pin-nb span{width:26px;padding-top:6px;font-size:11px;color:#2b6f44}
 .uf-key .knb{background:#fff;border-color:#2f7a4a}
 /* 1.6.26: phones: the distance badge goes under the venue name instead of squeezing it */
 @media (max-width:760px){.uf-top{flex-wrap:wrap;gap:4px 10px}.uf-top h2{flex:1 1 100%;min-width:0}.uf-dist{margin-top:0}}
@@ -1821,3 +1821,27 @@ html,body{overflow-x:clip}
 }
 /* 1.6.58: on reopen the current-choice line sits under the banner text, directly above Accept and Decline */
 #ukfd-cc.ukfd-cc-re p.ukfd-cc-st:not([hidden]){order:0!important;flex:1 0 100%;margin:0 0 4px!important;font-size:13px!important;font-weight:700;color:#23301f}
+
+/* review-1658 MUST 2: 44px tap targets on the remaining link lists (height from min-height/padding, text unchanged) */
+.ec-counties .ec-cn-nat ul{line-height:1.3}
+.ec-counties .ec-cn-nat li a,.ec-counties .ec-cn-nat h3 a{display:inline-flex;align-items:center;min-height:44px;min-width:44px}
+.uf-ln-promo a{display:inline-block;padding:13px 0;margin:-13px 0}
+.ec-spec-all,.uf-skipmap a,.uf-club-hub-link{display:inline-flex;align-items:center;min-height:44px}
+.uf-ghow summary{min-height:44px;line-height:44px}
+.uf-places li a{min-width:44px;justify-content:center}
+.uf-places li a{display:inline-flex;align-items:center;min-height:44px;padding:0;margin:-6px 0}
+.uf-apply-s{min-height:44px}
+.uf-tbtn{min-height:44px}
+.uf-tp-chk{min-height:44px}
+/* review-1658 SHOULD 6: the decorative "·" separator (already aria-hidden) at 4.9:1 */
+.uf-also-sep{color:#6b7262}
+/* review-1658 SHOULD 4: the slim cookie wording at every width (full wording stays behind the Privacy link) and a
+   shorter desktop card: text on top, Accept and Decline side by side under it */
+#ukfd-cc .ukfd-cc-long{display:none!important}
+@media (min-width:481px){
+ #ukfd-cc.ukfd-cc{padding:10px 14px!important;font-size:14px!important;line-height:1.4!important}
+ #ukfd-cc.ukfd-cc>p{margin:0 0 8px!important}
+ #ukfd-cc .ukfd-cc-b button[data-ukfd-cc]{min-height:44px!important;padding:6px 12px!important}
+}
+/* review-cycle2: 44px numbered venue heading links on town pages */
+.uf-rlink{display:inline-flex;align-items:center;min-height:44px}

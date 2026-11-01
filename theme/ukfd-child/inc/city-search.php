@@ -133,11 +133,13 @@ function ukfd_city_sugg_rows() {
 	$cr = $_GET['cr'] ?? null; // phpcs:ignore WordPress.Security.NonceVerification -- the default radius, never a visitor's ?cr=
 	unset( $_GET['cr'] );
 	foreach ( ukfd_city_list() as $name => $c ) {
-		$v = ukfd_ws_venues( $name . ' ', 1 ); // trailing space: its own memo key, so the page's own search is not cut to 1 id
+		$v = ukfd_ws_venues( $name . ' ', 400 ); // trailing space: its own memo key, so the page's own search is not cut
+		// review-1658 SHOULD 3: [5] = ids of the venues the city page lists (within its radius), so the dropdown can put
+		// those above far-off venues that only share the name ("Leeds & Liverpool Canal" in Merseyside).
 		if ( empty( $v['city'] ) ) {
 			continue;
 		}
-		$o[] = array( $name, array_values( array_unique( array_merge( array( ukfd_city_norm( $name ) ), array_map( 'ukfd_city_norm', $c[2] ) ) ) ), (int) $v['total'], (int) $v['city']['dist'], ukfd_city_is_official( $name ) ? 1 : 0 );
+		$o[] = array( $name, array_values( array_unique( array_merge( array( ukfd_city_norm( $name ) ), array_map( 'ukfd_city_norm', $c[2] ) ) ) ), (int) $v['total'], (int) $v['city']['dist'], ukfd_city_is_official( $name ) ? 1 : 0, array_values( array_map( 'intval', (array) ( $v['ids'] ?? array() ) ) ) );
 	}
 	if ( null !== $cr ) {
 		$_GET['cr'] = $cr;

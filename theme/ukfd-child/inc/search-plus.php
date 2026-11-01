@@ -1010,7 +1010,7 @@ function ukfd_sp_lake_note( $pid, $c ) {
 		return '';
 	}
 	$names = array_slice( $names, 0, 2 );
-	return '<p class="uf-lakehit">' . ukfd_icon( 'lake' ) . '<span>' . ( 1 === count( $names ) ? 'Has a lake called ' : 'Has lakes called ' ) . '<b>' . implode( '</b> and <b>', array_map( 'esc_html', $names ) ) . '</b></span></p>';
+	return '<p class="uf-lakehit">' . ukfd_icon( 'lake' ) . '<span>' . ( 1 === count( $names ) ? 'Has a water called ' : 'Has waters called ' ) . '<b>' . implode( '</b> and <b>', array_map( 'esc_html', $names ) ) . '</b></span></p>';
 }
 
 /** Above the results: place typo note, synonym note, or venue-name close spellings. */
