@@ -1352,7 +1352,12 @@ function ukfd_render_venue() {
 	/* trust line */
 	$lc    = ukfd_checked_label( $r['post_id'] ); // 1.5.51: recorded official-source check only ("Sept 2026"), never post_modified
 	$src   = ukfd_venue_source( $r );
-	$trust = implode( ' · ', array_filter( array( $lc ? 'Info last checked: ' . $lc : '', $src ? 'Source: ' . $src : '' ) ) );
+	// feat/last-checked: "Details last checked: October 2026 against the venue's official website". Real recorded
+	// check date only (ukfd_checked_date: GD last_checked field or the built official-source check file); none = no line.
+	$lcd   = ukfd_checked_date( $r['post_id'] );
+	$lcm   = preg_match( '/^(\d{4})-(\d\d)-\d\d$/', $lcd, $lm ) ? date( 'F', mktime( 12, 0, 0, (int) $lm[2], 1, 2000 ) ) . ' ' . $lm[1] : '';
+	$lcw   = $lcm ? 'Details last checked: ' . $lcm . ( trim( (string) ( $r['website'] ?? '' ) ) ? " against the venue's official website" : '' ) : '';
+	$trust = implode( ' · ', array_filter( array( $lcw, ( $src && ! ( $lcm && 'official website' === wp_strip_all_tags( $src ) ) ) ? 'Source: ' . $src : '' ) ) );
 
 	/* summary strip */
 	$mstat = ukfd_membership_status( $r ); // club not taking new members (closed / suspended / full)
