@@ -169,6 +169,10 @@ function ukfd_search_index() {
 		unset( $k['h'] );
 		$idx['k'] = $k;
 	}
+	$mem = $idx; // CITY-LABELS: the city counts below use ukfd_ws_venues(), which reads this index, so it must be in memory first
+	if ( function_exists( 'ukfd_city_sugg_rows' ) ) { // CITY-LABELS mockup: "Manchester · City · N venues nearby" rows
+		$idx['cy'] = ukfd_city_sugg_rows();
+	}
 	set_transient( 'ukfd_search_index', $idx, DAY_IN_SECONDS );
 	ukfd_fc_put( 'sidx', $sig, $idx );
 	return $mem = $idx;

@@ -154,7 +154,7 @@ function ukfd_ws_venues( $q, $max = 6 ) {
 			return $memo[ $q ] = $out;
 		}
 	} elseif ( function_exists( 'ukfd_city_match' ) && ( $cm = ukfd_city_match( $q ) ) ) {
-		// CITY-SEARCH: a city is always "near X": 20 miles (London 15), commercial first then nearest; widen to 30, 50.
+		// CITY-SEARCH: a city is always "near X": 20 miles (London 15), commercial first then nearest; widen 25/30/35 until 15+ venues, then 50 if under 5.
 		list( $cname, $clat, $clon, $ctypo ) = $cm;
 		$d    = $dist_sql( $clat, $clon );
 		$base = 'London' === $cname ? 15 : 20;
@@ -166,12 +166,18 @@ function ukfd_ws_venues( $q, $max = 6 ) {
 		};
 		$widened = 0;
 		if ( ! $want ) {
-			foreach ( array( 30, 50 ) as $wr ) {
-				if ( $cnt( $rad ) >= 5 ) {
+			// CITY-LABELS v2 rule, same for every city: start at 20 miles (London 15); while fewer than 15 venues, widen
+			// 25 -> 30 -> 35 miles; if still fewer than 5 (rural Scotland / NI), one last step to 50.
+			foreach ( array( 25, 30, 35 ) as $wr ) {
+				if ( $cnt( $rad ) >= 15 ) {
 					break;
 				}
 				$widened = $base;
 				$rad     = $wr;
+			}
+			if ( $cnt( $rad ) < 5 ) {
+				$widened = $base;
+				$rad     = 50;
 			}
 		}
 		$cr    = function_exists( 'ukfd_commercial_rank_sql' ) ? ukfd_commercial_rank_sql( 'p.ID' ) : '';

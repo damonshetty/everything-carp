@@ -2,7 +2,7 @@
 /**
  * CITY-SEARCH (trial, approved by Damon 30 Oct 2026): a search that is just a UK city or big town ("Manchester",
  * "Brum", "Edinburough", "Stoke on Trent") is always a "near X" radius search: 20 miles (London 15), commercial
- * fisheries first, then nearest; widened to 30 then 50 miles when fewer than 5 venues are found (and the page says so).
+ * fisheries first, then nearest; widened 25/30/35 miles until 15+ venues, then 50 if still under 5 (and the page says so).
  * Exact names and aliases win over close spellings, and a close spelling that fits two cities (Derry / Derby) is not
  * guessed. Only a whole-query match counts, so "carp Manchester", "County Derry", postcodes, counties and towns
  * that are not on this list keep their old behaviour.
@@ -80,7 +80,69 @@ function ukfd_city_list() {
 		'Perth'         => array( 56.3950, -3.4308, array() ),
 		'Lisburn'       => array( 54.5162, -6.0580, array() ),
 		'Newry'         => array( 54.1751, -6.3402, array() ),
+		// CITY-LABELS v2: the rest of the GOV.UK official cities (list of 29 Aug 2022). Centres: cathedral / town hall.
+		'Salford'       => array( 53.4875, -2.2901, array( 'salford city', 'salford quays' ) ),
+		'Westminster'   => array( 51.4975, -0.1357, array( 'city of westminster' ) ),
+		'St Albans'     => array( 51.7520, -0.3360, array( 'saint albans', 'st albans city', 'stalbans' ) ),
+		'Winchester'    => array( 51.0632, -1.3080, array() ),
+		'Canterbury'    => array( 51.2802, 1.0789, array() ),
+		'Chichester'    => array( 50.8365, -0.7792, array() ),
+		'Salisbury'     => array( 51.0688, -1.7945, array() ),
+		'Lichfield'     => array( 52.6816, -1.8317, array() ),
+		'Hereford'      => array( 52.0565, -2.7160, array() ),
+		'Truro'         => array( 50.2632, -5.0510, array() ),
+		'Ely'           => array( 52.3990, 0.2624, array() ),
+		'Wells'         => array( 51.2094, -2.6450, array() ),
+		'Durham'        => array( 54.7761, -1.5733, array( 'durham city' ) ),
+		'Lancaster'     => array( 54.0466, -2.8007, array() ),
+		'Ripon'         => array( 54.1381, -1.5240, array() ),
+		'Dunfermline'   => array( 56.0719, -3.4393, array() ),
+		'Newport (Wales)' => array( 51.5842, -2.9977, array( 'newport wales', 'newport gwent', 'newport south wales', 'casnewydd' ) ),
+		'Bangor (Wales)'  => array( 53.2274, -4.1293, array( 'bangor gwynedd', 'bangor north wales' ) ),
+		'St Asaph'      => array( 53.2575, -3.4420, array( 'saint asaph', 'llanelwy' ) ),
+		'St Davids'     => array( 51.8812, -5.2660, array( 'st david s', 'saint davids', 'tyddewi' ) ),
+		'Armagh'        => array( 54.3503, -6.6528, array() ),
+		'Bangor (Northern Ireland)' => array( 54.6600, -5.6689, array( 'bangor ni', 'bangor northern ireland', 'bangor down' ) ),
 	);
+}
+
+/**
+ * CITY-LABELS (mockup, 1 Nov 2026, test copy only): names on ukfd_city_list() that hold official UK city status, from
+ * GOV.UK "List of cities" (published 29 Aug 2022, incl. the 2022 Platinum Jubilee awards):
+ * https://www.gov.uk/government/publications/list-of-cities/list-of-cities-html
+ * Only these get the "City" label; the rest of the list (Reading, Luton, Bolton ...) are big towns and say "Town".
+ * Hull = Kingston-upon-Hull, Derry = Londonderry, Brighton = Brighton & Hove on the GOV.UK list.
+ */
+function ukfd_city_official() {
+	return array( 'London', 'Birmingham', 'Manchester', 'Leeds', 'Liverpool', 'Sheffield', 'Bristol', 'Glasgow', 'Edinburgh', 'Cardiff', 'Belfast', 'Newcastle upon Tyne', 'Nottingham', 'Leicester', 'Coventry', 'Bradford', 'Hull', 'Stoke-on-Trent', 'Wolverhampton', 'Derby', 'Swansea', 'Southampton', 'Portsmouth', 'Plymouth', 'Norwich', 'Aberdeen', 'Dundee', 'Derry', 'York', 'Oxford', 'Cambridge', 'Brighton', 'Milton Keynes', 'Peterborough', 'Exeter', 'Gloucester', 'Bath', 'Worcester', 'Lincoln', 'Doncaster', 'Wakefield', 'Preston', 'Chester', 'Sunderland', 'Carlisle', 'Colchester', 'Chelmsford', 'Southend-on-Sea', 'Wrexham', 'Inverness', 'Stirling', 'Perth', 'Lisburn', 'Newry', 'Salford', 'Westminster', 'St Albans', 'Winchester', 'Canterbury', 'Chichester', 'Salisbury', 'Lichfield', 'Hereford', 'Truro', 'Ely', 'Wells', 'Durham', 'Lancaster', 'Ripon', 'Dunfermline', 'Newport (Wales)', 'Bangor (Wales)', 'St Asaph', 'St Davids', 'Armagh', 'Bangor (Northern Ireland)' );
+}
+function ukfd_city_is_official( $name ) {
+	return in_array( $name, ukfd_city_official(), true );
+}
+
+/**
+ * Suggestion rows for the Find a venue box (search index key "cy"): [ name, [normalised name + aliases], venues, miles,
+ * 1 = official city / 0 = big town ]. The count is the real total the /?s=<name> page shows (same radius, widening,
+ * trout rule), from ukfd_ws_venues().
+ */
+function ukfd_city_sugg_rows() {
+	if ( ! function_exists( 'ukfd_ws_venues' ) ) {
+		return array();
+	}
+	$o  = array();
+	$cr = $_GET['cr'] ?? null; // phpcs:ignore WordPress.Security.NonceVerification -- the default radius, never a visitor's ?cr=
+	unset( $_GET['cr'] );
+	foreach ( ukfd_city_list() as $name => $c ) {
+		$v = ukfd_ws_venues( $name . ' ', 1 ); // trailing space: its own memo key, so the page's own search is not cut to 1 id
+		if ( empty( $v['city'] ) ) {
+			continue;
+		}
+		$o[] = array( $name, array_values( array_unique( array_merge( array( ukfd_city_norm( $name ) ), array_map( 'ukfd_city_norm', $c[2] ) ) ) ), (int) $v['total'], (int) $v['city']['dist'], ukfd_city_is_official( $name ) ? 1 : 0 );
+	}
+	if ( null !== $cr ) {
+		$_GET['cr'] = $cr;
+	}
+	return $o;
 }
 
 function ukfd_city_norm( $s ) {
@@ -156,9 +218,9 @@ function ukfd_city_block( $v ) {
 	if ( $c['typo'] ) {
 		$h .= '<p class="uf-city-fix">Showing results for <b>' . esc_html( $c['name'] ) . '</b> (you searched “' . esc_html( $c['q'] ) . '”).</p>';
 	}
-	$h .= '<p class="uf-city-h"><span class="uf-city-lab">City</span><b>Fishing near ' . esc_html( $c['name'] ) . ': ' . esc_html( ukfd_venues( $n ) ) . ' within ' . (int) $c['dist'] . ' miles</b>' . ( $n ? ', commercial fisheries first, then nearest' : '' ) . '</p>';
+	$h .= '<p class="uf-city-h"><span class="uf-city-lab">' . ( ukfd_city_is_official( $c['name'] ) ? 'City' : 'Town' ) . '</span><b>Fishing near ' . esc_html( $c['name'] ) . ': ' . esc_html( ukfd_venues( $n ) ) . ' within ' . (int) $c['dist'] . ' miles</b>' . ( $n ? ', commercial fisheries first, then nearest' : '' ) . '</p>';
 	if ( $c['widened'] ) {
-		$h .= '<p class="uf-city-note">Fewer than 5 venues within ' . (int) $c['widened'] . ' miles of ' . esc_html( $c['name'] ) . ', so we widened the search to ' . (int) $c['dist'] . ' miles.' . ( $n ? '' : ' Still nothing that close: try the map or a nearby town.' ) . '</p>';
+		$h .= '<p class="uf-city-note">Few venues within ' . (int) $c['widened'] . ' miles of ' . esc_html( $c['name'] ) . ', so we widened the search to ' . (int) $c['dist'] . ' miles.' . ( $n ? '' : ' Still nothing that close: try the map or a nearby town.' ) . '</p>';
 	}
 	$h .= '<nav class="uf-city-r" aria-label="Distance from ' . esc_attr( $c['name'] ) . '">';
 	foreach ( array( 10, 20, 30, 50 ) as $r ) {
