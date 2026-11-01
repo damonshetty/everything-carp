@@ -1803,3 +1803,19 @@ html,body{overflow-x:clip}
 .uf-sugg .ty.city{background:#1b4f91;color:#fff}.uf-sugg .is-city .nm{font-weight:700}
 /* quick-wins: hidden column headers for the venue price table (a11y: first row is no longer a colspan "fake caption") */
 .uf-pt thead.uf-pth{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap}
+
+/* review-1101 (b): 44px tap targets. Header pills, desktop nav, gold button and footer links get the height from
+   padding/min-height, so text lines do not move. The menu button no longer shrinks at 320px (was 33px wide). */
+.uf-acts .uf-pill,.uf-nav .uf-pill{display:inline-flex;align-items:center;min-height:44px;box-sizing:border-box}
+.uf-acts .uf-btn-gold{min-height:44px;box-sizing:border-box}
+.uf-burger{flex:none;min-width:44px;min-height:44px}
+.uf-crumb a{min-width:44px;justify-content:center}
+.uf-foot .uf-fcol a{display:flex;align-items:center;min-height:44px}
+/* review-1101 (a): phone cookie bar is a slim strip. Text runs the full width; Accept and Decline sit side by side
+   below it, same size and weight, 44px tall. The full wording stays behind the Privacy link. */
+@media (max-width:480px){
+ #ukfd-cc.ukfd-cc{flex-wrap:wrap!important;gap:6px 8px!important;padding:8px 12px!important}
+ #ukfd-cc.ukfd-cc>p{flex:1 0 100%!important;margin:0!important;font-size:13px!important;line-height:1.35!important}
+ #ukfd-cc .ukfd-cc-b{flex:1 0 100%!important;display:flex!important;gap:8px!important}
+ #ukfd-cc .ukfd-cc-b button[data-ukfd-cc]{min-width:0!important;min-height:44px!important;padding:6px 10px!important}
+}
