@@ -1800,3 +1800,5 @@ html,body{overflow-x:clip}
 .uf-guide-page .uf-skipmap a,.uf-guide-page .uf-grel a,.uf-guide-page .uf-rlink,.uf-guide-page details a,.uf-guide-page .uf-gnote a,.uf-guide-page .uf-crumbs a{display:inline-flex;align-items:center;min-height:44px}
 .uf-guide-page .uf-grel li{margin:0}
 .uf-gnote{font-size:.95rem}
+/* quick-wins: hidden column headers for the venue price table (a11y: first row is no longer a colspan "fake caption") */
+.uf-pt thead.uf-pth{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap}
