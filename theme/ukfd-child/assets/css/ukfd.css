@@ -1801,3 +1801,5 @@ html,body{overflow-x:clip}
 .uf-guide-page .uf-grel li{margin:0}
 .uf-gnote{font-size:.95rem}
 .uf-sugg .ty.city{background:#1b4f91;color:#fff}.uf-sugg .is-city .nm{font-weight:700}
+/* quick-wins: hidden column headers for the venue price table (a11y: first row is no longer a colspan "fake caption") */
+.uf-pt thead.uf-pth{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap}

@@ -1674,7 +1674,7 @@ function ukfd_render_venue() {
 	$prices = ukfd_venue_prices( $r );
 	$ph     = '';
 	if ( $prices ) {
-		$ph = '<table class="uf-pt"><caption class="uf-sr">Prices</caption><tbody>';
+		$ph = '<table class="uf-pt"><caption class="uf-sr">Prices</caption><thead class="uf-pth"><tr><th scope="col">Ticket</th><th scope="col">Price</th></tr></thead><tbody>';
 		$g  = '';
 		foreach ( $prices as $p ) {
 			if ( $p[2] !== $g ) {
