@@ -7,7 +7,8 @@
  * - Prices whose own notes date them before 2023 (latest year mentioned <= 2022; "2022/23" counts as 2023) go in a separate,
  *   labelled group under each county and never count as "cheapest".
  * - Counties with fewer than 3 current priced venues are skipped. Trout-only and hidden river venues are left out.
- * - Order: price, then commercial-first, then name.
+ * - Order (r4, Damon 2 Nov): commercial-first, then price, then name. ?sort=price = cheapest first (price, commercial, name).
+ *   Plain links (no JS), so each order is its own cacheable URL; canonical stays the page URL.
  */
 defined( 'ABSPATH' ) || exit;
 
@@ -113,11 +114,18 @@ function ukfd_cheap_data() {
 }
 
 add_shortcode( 'ukfd_cheapest_county', function () {
-	$sort = function ( &$a ) {
-		usort( $a, function ( $x, $y ) {
-			return array( $x['price'], $x['com'], $x['name'] ) <=> array( $y['price'], $y['com'], $y['name'] );
+	$byp  = 'price' === sanitize_key( $_GET['sort'] ?? '' );
+	$sort = function ( &$a ) use ( $byp ) {
+		usort( $a, function ( $x, $y ) use ( $byp ) {
+			return $byp
+				? array( $x['price'], $x['com'], $x['name'] ) <=> array( $y['price'], $y['com'], $y['name'] )
+				: array( $x['com'], $x['price'], $x['name'] ) <=> array( $y['com'], $y['price'], $y['name'] );
 		} );
 	};
+	$base = remove_query_arg( 'sort', get_permalink() );
+	$tg   = '<nav class="uf-chsort" aria-label="Order of venues"><span class="uf-chsortl">Order:</span> '
+		. '<a href="' . esc_url( $base ) . '"' . ( $byp ? '' : ' aria-current="true"' ) . '>Commercial fisheries first</a> '
+		. '<a href="' . esc_url( add_query_arg( 'sort', 'price', $base ) ) . '"' . ( $byp ? ' aria-current="true"' : '' ) . '>Cheapest first</a></nav>';
 	$row = function ( $v ) {
 		return '<li><a href="' . esc_url( $v['url'] ) . '">' . esc_html( $v['name'] ) . '</a> <b>' . esc_html( ukfd_gbp( $v['price'] ) ) . '</b>' . ( $v['rod'] && '1 rod' !== $v['rod'] ? ' <span class="uf-chrod">(' . esc_html( $v['rod'] ) . ')</span>' : '' )
 			. '<span class="uf-chmeta">Checked ' . esc_html( ukfd_date( $v['chk'] ) ) . ' · <a href="' . esc_url( $v['src'] ) . '" rel="nofollow noopener" target="_blank">Official source (' . esc_html( ukfd_domain( $v['src'] ) ) . ')</a>'
@@ -147,7 +155,7 @@ add_shortcode( 'ukfd_cheapest_county', function () {
 	}
 		$opts = implode( '', array_map( function ( $a ) { return preg_replace( '#<a href="([^"]+)">(.*)</a>#', '<option value="$1">$2</option>', $a ); }, $toc ) );
 	$jump = '<form class="uf-chjump" onsubmit="return false"><label for="uf-chsel">Jump to a county</label><select id="uf-chsel" onchange="if(this.value)location.hash=this.value.slice(1)"><option value="">Choose a county</option>' . $opts . '</select></form>'; // N1: phones
-	return '<div class="uf-cheap">' . $h . $jump . '<nav class="uf-chtoc" aria-label="Counties">' . implode( '', $toc ) . '</nav>' . $body . '</div>';
+	return '<div class="uf-cheap">' . $h . $tg . $jump . '<nav class="uf-chtoc" aria-label="Counties">' . implode( '', $toc ) . '</nav>' . $body . '</div>';
 } );
 
 /* M1: meta description for this page only (theme fallback; Yoast's own field wins when set). */
@@ -162,3 +170,9 @@ add_action( 'wp_head', function () {
 		echo '<meta name="description" content="' . esc_attr( ukfd_cheap_desc() ) . '">' . "\n";
 	}
 }, 2 );
+/* r4: ?sort=price is the same list in another order: no separate indexing. */
+add_action( 'wp_head', function () {
+	if ( is_page( 'cheapest-carp-day-tickets' ) && isset( $_GET['sort'] ) && ! defined( 'WPSEO_VERSION' ) ) {
+		echo '<link rel="canonical" href="' . esc_url( get_permalink() ) . '">' . "\n";
+	}
+}, 3 );
