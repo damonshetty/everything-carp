@@ -46,6 +46,7 @@ require_once UKFD_DIR . '/inc/ai-search.php'; // 1.5.67 AI-SEARCH (summary, loca
 require_once UKFD_DIR . '/inc/guides.php'; // 1.5.68 GUIDES (factual /guides/ lists)
 require_once UKFD_DIR . '/inc/guide-filters.php'; // 1.6.1 GUIDE-FILTERS (filter panel + counted chips on the stay guides)
 require_once UKFD_DIR . '/inc/venue-list.php'; // 1.5.81 [venue_list] shortcode
+require_once UKFD_DIR . '/inc/venue-growth.php'; // feat/venue-growth-1102: badge generator, /for-venues/ + booking interest (DB only), report mail-off option, tick switch
 require_once UKFD_DIR . '/inc/claims.php'; // 1.5.85 CLAIMS (manual approval; 1.5.84 'Edit your listing' rewrite removed)
 require_once UKFD_DIR . '/inc/cheapest.php'; // ideas-1101 cheapest day tickets by county (test copy)
 require_once UKFD_DIR . '/inc/newsletter.php'; // 1.5.81 NEWSLETTER (double opt-in, SMTP settings)

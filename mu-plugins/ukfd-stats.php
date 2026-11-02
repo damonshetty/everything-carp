@@ -133,7 +133,27 @@ add_action( 'wp_footer', function () {
 		. 'var b=JSON.stringify({k:d.k,v:d.v||0,s:d.s||"",e:(r||!document.referrer)?1:0,r:r,d:v,f:d.f||[],a:d.a||null,q:q,p:p});'
 		. 'if(navigator.sendBeacon){navigator.sendBeacon(d.u,new Blob([b],{type:"text/plain"}));}else{fetch(d.u,{method:"POST",body:b,keepalive:true,credentials:"omit"});}}catch(e){}})('
 		. wp_json_encode( $d, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP ) . ');</script>' . "\n"; // 1.5.70: HEX_TAG so typed "</script>" cannot end this block (reflected XSS)
+	/* feat/venue-growth-1102: venue contact clicks (phone / email / website / booking). Counts only the venue ID + link type. */
+	if ( is_singular( 'gd_place' ) ) {
+		echo '<script>(function(u,v){if(navigator.doNotTrack=="1"||navigator.globalPrivacyControl)return;try{if(localStorage.getItem("ukfd-stats-optout")==="1")return;}catch(e){}document.addEventListener("click",function(ev){var a=ev.target.closest&&ev.target.closest("a[href]");if(!a)return;var h=a.getAttribute("href")||"",t="";if(/^tel:/i.test(h))t="phone";else if(/^mailto:/i.test(h))t="email";else if(/^https?:/i.test(h)&&a.host!==location.host)t=/book|ticket|reserv/i.test(h+" "+a.textContent)?"booking":"website";if(!t)return;var b=JSON.stringify({v:v,t:t});try{navigator.sendBeacon?navigator.sendBeacon(u,new Blob([b],{type:"text/plain"})):fetch(u,{method:"POST",body:b,keepalive:true,credentials:"omit"});}catch(e){}},true);})('
+			. wp_json_encode( esc_url_raw( rest_url( 'ukfd/v1/vclick' ) ), JSON_UNESCAPED_SLASHES | JSON_HEX_TAG ) . ',' . (int) get_queried_object_id() . ');</script>' . "\n";
+	}
 }, 99 );
+
+add_action( 'rest_api_init', function () {
+	register_rest_route( 'ukfd/v1', '/vclick', array(
+		'methods'             => 'POST',
+		'permission_callback' => '__return_true',
+		'callback'            => function ( WP_REST_Request $req ) {
+			if ( ! UKFD_STATS_COLLECT || ! ukfd_stats_ua_ok( (string) ( $_SERVER['HTTP_USER_AGENT'] ?? '' ) ) || ! ukfd_stats_throttle_ok() ) return new WP_REST_Response( null, 204 );
+			$b = json_decode( $req->get_body(), true );
+			$v = (int) ( $b['v'] ?? 0 );
+			$t = in_array( $b['t'] ?? '', array( 'phone', 'email', 'website', 'booking' ), true ) ? $b['t'] : '';
+			if ( $t && $v && 'gd_place' === get_post_type( $v ) && 'publish' === get_post_status( $v ) ) ukfd_stats_bump( 'vclick', $v . '|' . $t );
+			return new WP_REST_Response( null, 204 );
+		},
+	) );
+} );
 
 /** Which search box a search came from, from the previous page's path on this site (the path itself is not stored). */
 function ukfd_stats_search_source( $p, $picked ) {
@@ -253,6 +273,7 @@ function ukfd_stats_page() {
 	};
 	$sec = array(
 		'venue'     => array( 'Top venues', null ),
+		'vclick'    => array( 'Venue contact clicks (venue | phone, email, website or booking link)', null ),
 		'county'    => array( 'Venue page views by county', null ),
 		'town'      => array( 'Venue page views by town', null ),
 		'countypg'  => array( 'County pages viewed', null ),
@@ -267,7 +288,8 @@ function ukfd_stats_page() {
 		echo '<h2>' . esc_html( $h[0] ) . '</h2><table class="widefat striped" style="max-width:720px"><tbody>';
 		$rows = $top( $k );
 		foreach ( $rows as $r ) {
-			if ( 'venue' === $k ) $label = '<a href="' . esc_url( get_permalink( (int) $r->item ) ) . '">' . esc_html( get_the_title( (int) $r->item ) ) . '</a>';
+			if ( 'vclick' === $k ) { $pp = explode( '|', $r->item ); $label = '<a href="' . esc_url( get_permalink( (int) $pp[0] ) ) . '">' . esc_html( get_the_title( (int) $pp[0] ) ) . '</a> | ' . esc_html( $pp[1] ?? '' ); }
+			elseif ( 'venue' === $k ) $label = '<a href="' . esc_url( get_permalink( (int) $r->item ) ) . '">' . esc_html( get_the_title( (int) $r->item ) ) . '</a>';
 			else $label = esc_html( $h[1] ? $h[1]( $r->item ) : ( 0 === strpos( $r->item, 'lm:' ) ? substr( $r->item, 3 ) : $r->item ) );
 			echo '<tr><td>' . $label . '</td><td style="width:90px">' . (int) $r->h . '</td></tr>'; // phpcs:ignore
 		}

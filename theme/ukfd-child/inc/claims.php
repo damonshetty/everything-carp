@@ -28,7 +28,7 @@ function ukfd_claims_installed() {
 	return (int) get_option( 'ukfd_claims_db' ) >= UKFD_CLAIMS_DB;
 }
 function ukfd_claims_on() {
-	return (bool) get_option( 'ukfd_claims_enabled', false ) && function_exists( 'ukfd_smtp_ready' ) && ukfd_smtp_ready() && ukfd_claims_installed();
+	return (bool) get_option( 'ukfd_claims_enabled', false ) && (bool) apply_filters( 'ukfd_claims_mail_ready', function_exists( 'ukfd_smtp_ready' ) && ukfd_smtp_ready() ) && ukfd_claims_installed(); // venue-growth-1102: filter lets the no-mail test copy show claims
 }
 add_action( 'init', function () {
 	if ( get_option( 'ukfd_claims_enabled', false ) ) {
@@ -163,7 +163,7 @@ function ukfd_claim_line( $id ) {
 	if ( ukfd_venue_claimed( $id ) ) {
 		return '';
 	}
-	return '<p class="uf-claimline">Own or run this venue? <a href="' . esc_url( ukfd_claim_url( $id ) ) . '">Claim this listing</a></p>';
+	return '<p class="uf-claimline">Own or run this venue? <a href="' . esc_url( ukfd_claim_url( $id ) ) . '">Claim this listing</a>' . ( function_exists( 'ukfd_fv_url' ) ? ' · <a href="' . esc_url( add_query_arg( 'venue', (int) $id, ukfd_fv_url( 'badge' ) ) ) . '" rel="nofollow">Get a free badge</a>' : '' ) . '</p>';
 }
 
 function ukfd_claim_sig( $t ) {
