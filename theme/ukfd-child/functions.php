@@ -84,6 +84,7 @@ require_once UKFD_DIR . '/inc/ia-vpages-1647.php'; // 1.6.47 IA: guides/quizzes/
 require_once UKFD_DIR . '/inc/privacy-1633.php'; // 1.6.33 PRIVACY (geodir/v2 + users REST locked for the public, no author enumeration, personal mobiles/emails replaced on public pages + REST)
 require_once UKFD_DIR . '/inc/quick-wins.php'; // quick-wins: one title separator (|) site-wide
 require_once UKFD_DIR . '/inc/forms-1657.php'; // 1.6.57 review moderation notice, styled password reset page, friendly names in emails, random usernames
+require_once UKFD_DIR . '/inc/county-hubs-1102.php'; // 1.6.61 COUNTY-HUBS (test copy)
 
 /** Icon helper: inline SVG from inc/icons.php */
 function ukfd_icon( $name ) {

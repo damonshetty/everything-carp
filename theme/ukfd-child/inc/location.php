@@ -292,7 +292,13 @@ function ukfd_location_lm_seo( $loc ) {
 
 function ukfd_location_title( $loc, $total ) {
 	$lm = ukfd_location_lm_seo( $loc );
-	return '' !== $lm['title'] ? $lm['title'] : sprintf( 'Fishing in %s | %s', $loc['label'], ukfd_site_name() );
+	if ( '' !== $lm['title'] ) {
+		return $lm['title']; // Dan's Meta Title (Location Manager) always wins
+	}
+	if ( 'region' === $loc['type'] && function_exists( 'ukfd_ch_title' ) ) {
+		return ukfd_ch_title( $loc, ukfd_location_venue_ids( $loc ) ); // 1.6.61 COUNTY-HUBS
+	}
+	return sprintf( 'Fishing in %s | %s', $loc['label'], ukfd_site_name() );
 }
 
 function ukfd_location_meta_description( $loc, $total ) {
@@ -447,12 +453,14 @@ add_action( 'wp', function () {
 		$page = array_slice( $ids, $off, $per );
 		$items = array();
 		foreach ( $page as $i => $pid ) {
-			$items[] = array(
-				'@type'    => 'ListItem',
-				'position' => $off + $i + 1,
-				'url'      => get_permalink( $pid ),
-				'name'     => html_entity_decode( get_the_title( $pid ), ENT_QUOTES ),
-			);
+			$items[] = ( 'region' === $loc['type'] && function_exists( 'ukfd_ch_lb' ) )
+				? array( '@type' => 'ListItem', 'position' => $off + $i + 1, 'item' => ukfd_ch_lb( $pid ) ) // 1.6.61 COUNTY-HUBS
+				: array(
+					'@type'    => 'ListItem',
+					'position' => $off + $i + 1,
+					'url'      => get_permalink( $pid ),
+					'name'     => html_entity_decode( get_the_title( $pid ), ENT_QUOTES ),
+				);
 		}
 		if ( $items ) {
 			echo '<script type="application/ld+json">' . wp_json_encode( array(
@@ -646,6 +654,7 @@ function ukfd_render_location() {
 		<p class="uf-intro"><?php echo $intro; // phpcs:ignore ?></p>
 		<p class="uf-count" id="uf-loc-count"><b><?php echo esc_html( ukfd_venues( $total ) ); ?></b> in <?php echo esc_html( $loc['label'] ); ?><?php echo $nbm ? esc_html( ', plus ' . number_format_i18n( $nbm ) . ' more within ' . UKFD_NB_MILES . ' miles' ) : ''; // 1.6.27 ?></p>
 
+		<?php echo ( 1 === $pg && function_exists( 'ukfd_ch_cheapest_html' ) ) ? ukfd_ch_cheapest_html( $loc, $ids ) : ''; // 1.6.61 COUNTY-HUBS // phpcs:ignore ?>
 		<p class="uf-skipmap"><a href="#uf-loc-list">Skip map · venues list</a></p>
 		<aside class="uf-loc-mapwrap" aria-label="<?php echo esc_attr( $map_caption ); ?>">
 			<p class="uf-loc-mapcap"><?php echo esc_html( $map_caption ); ?></p>
