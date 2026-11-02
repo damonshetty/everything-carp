@@ -47,9 +47,9 @@ function ukfd_frr_check_urls( $urls ) {
 			$res = $cls::request_multiple( $reqs, $opt );
 			foreach ( $res as $u => $r ) {
 				if ( is_object( $r ) && isset( $r->status_code ) ) {
-					$out[ $u ] = array( (int) $r->status_code, '' );
+					$out[ $u ] = array( (int) $r->status_code, '', (string) ( $r->url ?? $u ) ); // [2] final URL after redirects
 				} else {
-					$out[ $u ] = array( 0, is_object( $r ) && method_exists( $r, 'getMessage' ) ? substr( $r->getMessage(), 0, 120 ) : 'no answer' );
+					$out[ $u ] = array( 0, is_object( $r ) && method_exists( $r, 'getMessage' ) ? substr( $r->getMessage(), 0, 120 ) : 'no answer', '' );
 				}
 			}
 		}
