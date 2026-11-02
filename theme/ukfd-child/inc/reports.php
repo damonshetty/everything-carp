@@ -134,7 +134,7 @@ add_action( 'manage_ukfd_report_posts_custom_column', function ( $col, $id ) {
 	} elseif ( 'ukfd_types' === $col ) {
 		echo esc_html( implode( ', ', array_intersect_key( ukfd_report_types(), array_flip( (array) get_post_meta( $id, '_ukfd_types', true ) ) ) ) );
 	} elseif ( 'ukfd_owner' === $col ) {
-		echo 'yes' === get_post_meta( $id, '_ukfd_owner', true ) ? '<b>Yes</b>' : 'No';
+		$o = get_post_meta( $id, '_ukfd_owner', true ); echo 'yes' === $o ? '<b>Yes</b>' : ( 'unsure' === $o ? 'Not sure / fishes here' : ( 'no' === $o ? 'No' : '—' ) );
 	} elseif ( 'ukfd_status' === $col ) {
 		echo esc_html( ukfd_report_statuses()[ get_post_status( $id ) ] ?? get_post_status( $id ) );
 	}
@@ -300,7 +300,7 @@ add_action( 'template_redirect', function () {
 	if ( '' !== $src && ( ! ukfd_url_ok( $src ) || ! preg_match( '#^https?://#i', $src ) || mb_strlen( $src ) > 500 ) ) {
 		ukfd_report_e( 'source', 'Enter a full web address starting with https://, or leave this empty.' );
 	}
-	if ( ! in_array( $own, array( 'yes', 'no' ), true ) ) {
+	if ( '' !== $own && ! in_array( $own, array( 'yes', 'no', 'unsure' ), true ) ) {
 		ukfd_report_e( 'owner', 'Choose yes or no.' );
 	}
 	if ( '' !== $em && ! is_email( $em ) ) {
@@ -339,11 +339,11 @@ add_action( 'template_redirect', function () {
 		"What's changed: " . implode( ', ', $labels ),
 		"Details:\n" . $det,
 		'Official source: ' . ( $src ? $src : '(none given)' ),
-		'Owner or runs the club: ' . ( 'yes' === $own ? 'yes (not verified)' : 'no' ),
+		'Owner or runs the club: ' . ( 'yes' === $own ? 'yes (not verified)' : ( $own ? $own : 'not answered' ) ),
 		'Reply email: ' . ( $em ? $em : '(none given)' ),
 		"Open the report in wp-admin:\n" . admin_url( 'post.php?post=' . $rid . '&action=edit' ),
 	) );
-	wp_safe_redirect( add_query_arg( array( 'venue' => $vid, 'sent' => 1 ), ukfd_report_url() ) );
+	wp_safe_redirect( add_query_arg( array_filter( array( 'venue' => $vid, 'sent' => 1, 'own' => 'yes' === $own ? 1 : 0 ) ), ukfd_report_url() ) );
 	exit;
 }, 5 );
 
@@ -372,7 +372,8 @@ function ukfd_render_report() {
 	$vbox  = '<div class="uf-rvenue"><span class="uf-rv-l">Venue</span><b>' . esc_html( $vname ) . '</b>' . ( $vloc ? '<span class="uf-rv-loc">' . esc_html( $vloc ) . '</span>' : '' ) . '</div>';
 
 	if ( ! empty( $_GET['sent'] ) && 'POST' !== ( $_SERVER['REQUEST_METHOD'] ?? '' ) ) {
-		$h = '<div class="uf-acard uf-rthanks" role="status"><h2>Thank you</h2><p>Your report about <b>' . esc_html( $vname ) . '</b> has been sent. We check every report against the venue\'s official website before changing anything, so it may take a little while to show on the site.</p>'
+		$h = '<div class="uf-acard uf-rthanks" role="status"><h2>Thanks, we\'ll check this against the official website</h2><p>Your report about <b>' . esc_html( $vname ) . '</b> is saved. We check every report against the venue\'s official website before changing anything, so it may take a little while to show on the site.</p>'
+			. ( ! empty( $_GET['own'] ) && function_exists( 'ukfd_claims_on' ) && ukfd_claims_on() && ! ukfd_venue_claimed( $vid ) ? '<p><b>Run this venue?</b> <a href="' . esc_url( ukfd_claim_url( $vid ) ) . '">Claim this listing</a> so you can suggest updates directly.</p>' : '' )
 			. '<p class="uf-abtns"><a class="uf-btn green" href="' . esc_url( $vurl ) . '">Back to ' . esc_html( $vname ) . '</a><a class="uf-btn" href="' . esc_url( ukfd_places_url() ) . '">Find another venue</a></p></div>';
 		return ukfd_acct_shell( 'Report a change', $h, 'is-report' );
 	}
@@ -405,8 +406,8 @@ function ukfd_render_report() {
 		. '<textarea id="uf-r-details" name="details" rows="5" required maxlength="3000"' . ukfd_report_inv( 'details', 'uf-r-details-h' ) . '>' . esc_textarea( $v['det'] ?? '' ) . '</textarea></p>'
 		. '<p class="uf-fld' . ( isset( $err['source'] ) ? ' has-err' : '' ) . '"><label for="uf-r-source">Link to the official source <span class="uf-opt">(optional)</span></label><span class="uf-help" id="uf-r-source-h">The venue or club page that shows the change, if there is one.</span>' . ukfd_report_ferr( 'source' )
 		. '<input id="uf-r-source" name="source" type="url" inputmode="url" autocomplete="url" placeholder="https://" maxlength="500" value="' . esc_attr( $v['src'] ?? '' ) . '"' . ukfd_report_inv( 'source', 'uf-r-source-h' ) . '></p>'
-		. '<fieldset class="uf-rfs' . ( isset( $err['owner'] ) ? ' has-err' : '' ) . '"' . ( isset( $err['owner'] ) ? ' aria-describedby="uf-r-owner-e"' : '' ) . '><legend>Are you the owner, or do you run the club?</legend>' . ukfd_report_ferr( 'owner' )
-		. '<div class="uf-rrad"><span class="uf-chk"><input id="uf-r-own-yes" type="radio" name="owner" value="yes"' . checked( 'yes', $own, false ) . '><label for="uf-r-own-yes">Yes</label></span><span class="uf-chk"><input id="uf-r-own-no" type="radio" name="owner" value="no"' . checked( 'no', $own, false ) . '><label for="uf-r-own-no">No</label></span></div></fieldset>'
+		. '<fieldset class="uf-rfs' . ( isset( $err['owner'] ) ? ' has-err' : '' ) . '"' . ( isset( $err['owner'] ) ? ' aria-describedby="uf-r-owner-e"' : '' ) . '><legend>Are you the owner, or do you run the club? <span class="uf-opt">(optional)</span></legend>' . ukfd_report_ferr( 'owner' )
+		. '<div class="uf-rrad"><span class="uf-chk"><input id="uf-r-own-yes" type="radio" name="owner" value="yes"' . checked( 'yes', $own, false ) . '><label for="uf-r-own-yes">Yes</label></span><span class="uf-chk"><input id="uf-r-own-no" type="radio" name="owner" value="no"' . checked( 'no', $own, false ) . '><label for="uf-r-own-no">No</label></span><span class="uf-chk"><input id="uf-r-own-unsure" type="radio" name="owner" value="unsure"' . checked( 'unsure', $own, false ) . '><label for="uf-r-own-unsure">Not sure / I fish here</label></span></div></fieldset>'
 		. '<p class="uf-fld' . ( isset( $err['email'] ) ? ' has-err' : '' ) . '"><label for="uf-r-email">Your email <span class="uf-opt">(optional)</span></label><span class="uf-help" id="uf-r-email-h">Only if you would like a reply. We don\'t use it for anything else.</span>' . ukfd_report_ferr( 'email' )
 		. '<input id="uf-r-email" name="email" type="email" inputmode="email" autocomplete="email" maxlength="190" value="' . esc_attr( $v['em'] ?? '' ) . '"' . ukfd_report_inv( 'email', 'uf-r-email-h' ) . '></p>'
 		// Honeypot: hidden from people and screen readers; bots tend to fill it in.

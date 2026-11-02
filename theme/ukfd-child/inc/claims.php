@@ -163,7 +163,8 @@ function ukfd_claim_line( $id ) {
 	if ( ukfd_venue_claimed( $id ) ) {
 		return '';
 	}
-	return '<p class="uf-claimline">Own or run this venue? <a href="' . esc_url( ukfd_claim_url( $id ) ) . '">Claim this listing</a>' . ( function_exists( 'ukfd_fv_url' ) ? ' · <a href="' . esc_url( add_query_arg( 'venue', (int) $id, ukfd_fv_url( 'badge' ) ) ) . '" rel="nofollow">Get a free badge</a>' : '' ) . '</p>';
+	$own = function_exists( 'ukfd_fv_url' ) ? '<a href="' . esc_url( add_query_arg( 'venue', (int) $id, ukfd_fv_url() ) ) . '#interest" rel="nofollow">Own or run this venue?</a>' : 'Own or run this venue?';
+	return '<p class="uf-claimline">' . $own . ' <a href="' . esc_url( ukfd_claim_url( $id ) ) . '">Claim this listing</a>' . ( function_exists( 'ukfd_fv_url' ) ? ' · <a href="' . esc_url( add_query_arg( 'venue', (int) $id, ukfd_fv_url( 'badge' ) ) ) . '" rel="nofollow">Get a free badge</a>' : '' ) . '</p>';
 }
 
 function ukfd_claim_sig( $t ) {
@@ -232,7 +233,7 @@ function ukfd_claim_form_html( $id ) {
 	global $ukfd_claim_state;
 	$st = isset( $_GET['claim'] ) ? sanitize_key( $_GET['claim'] ) : '';
 	if ( 'sent' === $st ) {
-		return '<section class="uf-acard uf-claim" id="uf-claim" aria-labelledby="uf-claim-h"><h2 id="uf-claim-h">Thanks, we’ve got your claim</h2><p role="status">We check every claim by hand, usually by contacting the venue on the phone number or email on its official website. We’ll email you once it’s been reviewed.</p></section>';
+		return '<section class="uf-acard uf-claim" id="uf-claim" aria-labelledby="uf-claim-h"><h2 id="uf-claim-h">Thanks, we’ve got your claim</h2><p role="status">We check every claim by hand, usually by contacting the venue on the phone number or email on its official website. We’ll email you once it’s been reviewed.</p><h3>What happens next</h3><ol><li>We check your claim by hand, usually within [TURNAROUND TBC].</li><li>Once approved, your listing shows a <b>Verified by venue</b> tick.</li><li>You can then suggest updates to your listing. We check them before they go live.</li></ol></section>';
 	}
 	if ( '1' !== $st && empty( $ukfd_claim_state ) ) {
 		return '';
@@ -257,7 +258,7 @@ function ukfd_claim_form_html( $id ) {
 	$name = esc_html( html_entity_decode( get_the_title( $id ), ENT_QUOTES ) );
 	return '<section class="uf-acard uf-claim" id="uf-claim" aria-labelledby="uf-claim-h">'
 		. '<h2 id="uf-claim-h">Claim this listing: ' . $name . '</h2>'
-		. '<p>For venue owners, managers and club officials. We check every claim by hand before anything changes, usually by contacting the venue on the phone number or email shown on its official website. Once approved you can suggest changes to this listing, and we check those before they go live.</p>'
+		. '<p>For venue owners, managers and club officials. We check every claim by hand before anything changes, usually by contacting the venue on the phone number or email shown on its official website. Once approved you can suggest changes to this listing, and we check those before they go live.</p><h3>What happens next</h3><ol><li>We check your claim by hand, usually within [TURNAROUND TBC].</li><li>Once approved, your listing shows a <b>Verified by venue</b> tick.</li><li>You can then suggest updates to your listing. We check them before they go live.</li></ol>'
 		. ( isset( $err['form'] ) ? '<p class="uf-ferr" role="alert">' . esc_html( $err['form'] ) . '</p>' : ( $err ? '<p class="uf-ferr" role="alert">Please fix the highlighted fields.</p>' : '' ) )
 		. '<form class="uf-aform" method="post" action="' . esc_url( add_query_arg( 'claim', '1', get_permalink( $id ) ) ) . '#uf-claim" novalidate>'
 		. '<input type="hidden" name="ukfd_claim" value="1"><input type="hidden" name="c_t" value="' . $t . '"><input type="hidden" name="c_s" value="' . esc_attr( ukfd_claim_sig( $t ) ) . '">'

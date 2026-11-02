@@ -46,11 +46,14 @@ add_filter( 'pre_wp_mail', function ( $r, $atts ) {
 }, 5, 2 );
 
 function ukfd_fv_url( $sub = '' ) { return home_url( '/for-venues/' . ( $sub ? $sub . '/' : '' ) ); }
-function ukfd_badge_img_url() { return get_stylesheet_directory_uri() . '/assets/badge/listed-on-everything-carp.svg'; }
+function ukfd_badge_img_url() { return set_url_scheme( home_url( '/wp-content/themes/ukfd-child/assets/badge/listed-on-everything-carp.svg' ), ukfd_badge_https() ? 'https' : null ); }
+/* Live always https; the http test copy keeps http so the preview loads. */
+function ukfd_badge_https() { return 0 === strpos( home_url(), 'https:' ) || false !== strpos( home_url(), 'everythingcarp.co.uk' ); }
+function ukfd_badge_venue_url( $id ) { $p = get_post( $id ); return home_url( '/places/' . $p->post_name . '/' ); }
 function ukfd_badge_snippet( $id ) {
-	$u = get_permalink( $id );
-	return '<a href="' . esc_url( $u ) . '" title="Find us on Everything Carp" target="_blank" rel="noopener">'
-		. '<img src="' . esc_url( ukfd_badge_img_url() ) . '" alt="' . esc_attr( html_entity_decode( get_the_title( $id ), ENT_QUOTES ) ) . ' is listed on Everything Carp" width="160" height="60"></a>';
+	$u = ukfd_badge_venue_url( $id );
+	return '<a href="' . esc_url( $u ) . '" title="Find us on Everything Carp">'
+		. '<img src="' . esc_url( ukfd_badge_img_url() ) . '" alt="' . esc_attr( html_entity_decode( get_the_title( $id ), ENT_QUOTES ) ) . ' is listed on Everything Carp" width="160" height="60" loading="lazy"></a>';
 }
 
 /* /for-venues/badge/ is served by the for-venues page (?fv=badge). */
@@ -59,7 +62,7 @@ add_action( 'init', function () {
 } );
 add_filter( 'query_vars', function ( $v ) { $v[] = 'fv'; return $v; } );
 
-const UKFD_VI_CONSENT = 'I agree that Everything Carp can store this answer and contact me at this email about online booking. I can ask for it to be deleted at any time.';
+const UKFD_VI_CONSENT = 'I agree that Everything Carp can store this answer and contact me at this email about the online booking pilot. Ask us to delete it any time at [CONTACT EMAIL TBC].';
 function ukfd_vi_interest_opts() {
 	return array( 'booking' => 'Taking bookings online', 'tickets' => 'Selling day tickets online', 'badge' => 'A badge for our website', 'update' => 'Keeping our listing up to date' );
 }
@@ -74,7 +77,6 @@ add_action( 'template_redirect', function () {
 	if ( $vid && 'gd_place' !== get_post_type( $vid ) ) $vid = 0;
 	if ( ! $vid && '' === $vtext ) $err['venue'] = 'Tell us which venue.';
 	$ints = array_values( array_intersect( array_keys( ukfd_vi_interest_opts() ), (array) ( $_POST['interests'] ?? array() ) ) );
-	if ( ! $ints ) $err['interests'] = 'Choose at least one.';
 	$role = in_array( $_POST['role'] ?? '', array( 'owner', 'manager', 'club' ), true ) ? $_POST['role'] : ''; // phpcs:ignore
 	if ( ! $role ) $err['role'] = 'Choose one.';
 	$em = sanitize_email( wp_unslash( $_POST['email'] ?? '' ) );
@@ -85,25 +87,27 @@ add_action( 'template_redirect', function () {
 	$now = current_time( 'mysql' );
 	$wpdb->insert( ukfd_vi_table(), array( 'created' => $now, 'venue_id' => $vid, 'venue_text' => $vtext, 'role' => $role, 'interests' => implode( ',', $ints ), 'email' => $em, 'consent_text' => UKFD_VI_CONSENT, 'consent_at' => $now ) );
 	if ( function_exists( 'ukfd_report_rate_ok' ) ) ukfd_report_rate_ok( true );
-	wp_safe_redirect( add_query_arg( 'thanks', 1, ukfd_fv_url() ) . '#uf-vi' );
+	wp_safe_redirect( add_query_arg( 'thanks', 1, ukfd_fv_url() ) . '#interest' );
 	exit;
 }, 9 );
 
 function ukfd_render_for_venues() {
-	$css = '<style>.uf-fv h2{margin-top:1.6em}.uf-fv-cards{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}.uf-fv-cards .uf-acard{margin:0}.uf-fv pre{white-space:pre-wrap;word-break:break-all;background:#f4f6f4;border:1px solid #cfd8d2;padding:10px;border-radius:6px;font-size:13px}.uf-fv textarea.uf-snip{width:100%;font:13px monospace;min-height:110px}.uf-fvshell .uf-rrad{flex-wrap:wrap}.uf-fv .uf-badgeprev{padding:12px;background:#fff;border:1px dashed #9ab;display:inline-block;border-radius:6px}</style>';
+	$css = '<style>.uf-fv h2{margin-top:1.6em}.uf-fv-cards{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}.uf-fv-cards .uf-acard{margin:0}.uf-fvlist{margin:.4em 0 1em 1.2em}.uf-fvlist li{margin:.25em 0}.uf-fvpill{display:inline-block;background:#fdf0c4;border-radius:999px;padding:3px 12px;margin:0 0 .5em}.uf-fvpriv{margin:.8em 0}.uf-fvpriv a{word-break:normal}.uf-fvnudge{margin-top:12px}.uf-fv pre{white-space:pre-wrap;word-break:break-all;background:#f4f6f4;border:1px solid #cfd8d2;padding:10px;border-radius:6px;font-size:13px}.uf-fv textarea.uf-snip{width:100%;font:13px monospace;min-height:110px}.uf-fvshell .uf-rrad{flex-wrap:wrap}.uf-fv .uf-badgeprev{padding:12px;background:#fff;border:1px dashed #9ab;display:inline-block;border-radius:6px}</style>';
 	$sh = function ( $t, $b ) { return function_exists( 'ukfd_acct_shell' ) ? ukfd_acct_shell( $t, $b, 'is-report uf-fvshell' ) : '<h1>' . esc_html( $t ) . '</h1>' . $b; };
 	if ( 'badge' === get_query_var( 'fv' ) ) return $sh( 'Make your free badge', $css . ukfd_render_badge_gen() );
 	$e = $GLOBALS['ukfd_vi_err'] ?? array();
 	$v = $GLOBALS['ukfd_vi_val'] ?? array();
-	$h = '<div class="uf-fv"><p class="uf-lead">Everything Carp is a free UK carp venue directory. Every listing is checked against the venue\'s own official website. Listings are free and always will be.</p>'
+	$h = '<div class="uf-fv"><p class="uf-lead">Everything Carp is a free UK carp venue directory. Every listing is checked against the venue\'s own official website. Your listing is free.</p>'
 		. '<div class="uf-fv-cards">'
 		. '<div class="uf-acard"><h3>Claim your listing</h3><p>Open your venue\'s page and use <b>Claim this listing</b>. We check each claim by hand before anything changes.</p><p><a class="uf-btn" href="' . esc_url( ukfd_places_url() ) . '">Find your venue</a></p></div>'
 		. '<div class="uf-acard"><h3>Get a free badge</h3><p>Add a small "Listed on Everything Carp" badge to your website. It links to your listing.</p><p><a class="uf-btn" href="' . esc_url( ukfd_fv_url( 'badge' ) ) . '">Make your badge</a></p></div>'
 		. '<div class="uf-acard"><h3>Something out of date?</h3><p>Use <b>Report a change</b> on your venue\'s page. We check it against your official website, then update it.</p></div>'
 		. '</div>';
-	$h .= '<h2 id="uf-vi">Interested in online booking?</h2>';
+	$h .= '<h2 id="interest"><span id="uf-vi"></span>Online booking pilot</h2>'
+		. '<p class="uf-fvpill"><b>Early pilot, date to be confirmed.</b></p>'
+		. '<ul class="uf-fvlist"><li><b>Free for venues during the pilot. No fees for anglers.</b></li><li>Payments go straight into your venue\'s own Stripe account. We never hold your money.</li><li>We do the setup for you.</li></ul>';
 	if ( ! empty( $_GET['thanks'] ) ) { // phpcs:ignore
-		return $sh( 'For venues', $css . $h . '<div class="uf-acard" role="status"><p><b>Thank you.</b> We\'ve saved your answer. We\'ll be in touch when online booking is ready. Nothing has been signed up or charged.</p></div></div>' );
+		return $sh( 'For venues', $css . $h . '<div class="uf-acard" role="status"><p><b>Thank you.</b> We\'ve saved your answer. We\'ll be in touch when the booking pilot is ready. Nothing has been signed up or charged.</p></div></div>' );
 	}
 	$fe = function ( $k ) use ( $e ) { return isset( $e[ $k ] ) ? '<span class="uf-ferr">' . esc_html( $e[ $k ] ) . '</span>' : ''; };
 	$cb = '';
@@ -116,18 +120,18 @@ function ukfd_render_for_venues() {
 	}
 	$pre = (int) ( $v['vid'] ?? ( $_GET['venue'] ?? 0 ) ); // phpcs:ignore
 	$pre = $pre && 'gd_place' === get_post_type( $pre ) ? $pre : 0;
-	$h  .= '<p>We\'re building simple online booking for venues. Tell us if you\'d like to hear about it. This only saves your answer: we won\'t send anything until it\'s ready.</p>'
+	$h  .= '<p>Want to hear when the pilot opens? This only saves your answer. We won\'t send anything until it\'s ready.</p>'
 		. ( $e ? '<div class="uf-note-box err" role="alert">Please check the form below.' . ( isset( $e['form'] ) ? ' ' . esc_html( $e['form'] ) : '' ) . '</div>' : '' )
-		. '<form class="uf-acard uf-aform" method="post" action="' . esc_url( ukfd_fv_url() ) . '#uf-vi" novalidate>'
+		. '<form class="uf-acard uf-aform" method="post" action="' . esc_url( ukfd_fv_url() ) . '#interest" novalidate>'
 		. '<input type="hidden" name="ukfd_form" value="vinterest">' . wp_nonce_field( 'ukfd_vinterest', '_ukfd', false, false ) . '<input type="hidden" name="venue" value="' . $pre . '">'
 		. '<p class="uf-fld"><label for="uf-vi-v">Venue name</label>' . $fe( 'venue' ) . '<input id="uf-vi-v" name="venue_text" maxlength="190" value="' . esc_attr( $pre ? html_entity_decode( get_the_title( $pre ), ENT_QUOTES ) : ( $v['vtext'] ?? '' ) ) . '"></p>'
-		. '<fieldset class="uf-rfs"><legend>You are the</legend>' . $fe( 'role' ) . '<div class="uf-rrad">' . $rb . '</div></fieldset>'
-		. '<fieldset class="uf-rfs"><legend>Interested in <span class="uf-req">(choose one or more)</span></legend>' . $fe( 'interests' ) . '<div class="uf-rgrid">' . $cb . '</div></fieldset>'
+		. '<fieldset class="uf-rfs"><legend>Your role</legend>' . $fe( 'role' ) . '<div class="uf-rrad">' . $rb . '</div></fieldset>'
+		. '<fieldset class="uf-rfs"><legend>Interested in <span class="uf-opt">(optional)</span></legend>' . $fe( 'interests' ) . '<div class="uf-rgrid">' . $cb . '</div></fieldset>'
 		. '<p class="uf-fld"><label for="uf-vi-em">Venue email</label><span class="uf-help">A venue or club address, please (not a personal one if you can).</span>' . $fe( 'email' ) . '<input id="uf-vi-em" name="email" type="email" autocomplete="email" maxlength="190" value="' . esc_attr( $v['em'] ?? '' ) . '"></p>'
 		. '<p class="uf-chk">' . $fe( 'consent' ) . '<input id="uf-vi-c" type="checkbox" name="consent" value="1"><label for="uf-vi-c">' . esc_html( UKFD_VI_CONSENT ) . '</label></p>'
 		. '<div class="uf-hp" aria-hidden="true"><label for="uf-vi-w">Leave this empty</label><input id="uf-vi-w" type="text" name="website" tabindex="-1" autocomplete="off"></div>'
-		. '<button type="submit" class="uf-btn green uf-abig">Save my interest</button></form>'
-		. '<p class="uf-meta">See our <a href="' . esc_url( home_url( '/privacy-policy/' ) ) . '">privacy policy</a>.</p></div>';
+		. '<p class="uf-meta uf-fvpriv">How we use this: see <a href="' . esc_url( home_url( '/privacy-policy/#booking-interest' ) ) . '">Booking interest in our privacy policy</a>.</p>'
+		. '<button type="submit" class="uf-btn green uf-abig">Save my interest</button></form></div>';
 	return $sh( 'For venues', $css . $h );
 }
 
@@ -147,11 +151,12 @@ function ukfd_render_badge_gen() {
 		return $h . '</div>';
 	}
 	$snip = ukfd_badge_snippet( $id );
-	$txt  = '<a href="' . esc_url( get_permalink( $id ) ) . '">Listed on Everything Carp</a>';
+	$txt  = '<a href="' . esc_url( ukfd_badge_venue_url( $id ) ) . '">' . esc_html( html_entity_decode( get_the_title( $id ), ENT_QUOTES ) ) . ' is listed on Everything Carp</a>';
 	return $h . '<p>For <b>' . esc_html( get_the_title( $id ) ) . '</b>. Copy the code below into your website. The badge links to <a href="' . esc_url( get_permalink( $id ) ) . '">your listing</a>.</p>'
 		. '<p class="uf-badgeprev">' . $snip . '</p>'
 		. '<p class="uf-fld"><label for="uf-snip">Badge code</label><textarea id="uf-snip" class="uf-snip" readonly onclick="this.select()">' . esc_textarea( $snip ) . '</textarea></p>'
-		. '<p><button type="button" class="uf-btn green" onclick="var t=document.getElementById(\'uf-snip\');t.select();navigator.clipboard&&navigator.clipboard.writeText(t.value);this.textContent=\'Copied\'">Copy code</button></p>'
+		. '<p><button type="button" class="uf-btn green" onclick="var t=document.getElementById(\'uf-snip\');t.select();navigator.clipboard&&navigator.clipboard.writeText(t.value);this.textContent=\'Copied\';document.getElementById(\'uf-fvnudge\').hidden=false">Copy code</button></p>'
+		. '<div class="uf-acard uf-fvnudge" id="uf-fvnudge" hidden role="status"><p><b>Copied.</b> Do you run ' . esc_html( get_the_title( $id ) ) . '? <a href="' . esc_url( function_exists( 'ukfd_claim_url' ) ? ukfd_claim_url( $id ) : get_permalink( $id ) ) . '">Claim your listing</a> so you can suggest updates and get the Verified by venue tick.</p></div>'
 		. '<p class="uf-fld"><label for="uf-snip2">Text-only version</label><textarea id="uf-snip2" class="uf-snip" readonly onclick="this.select()" style="min-height:50px">' . esc_textarea( $txt ) . '</textarea></p>'
 		. '<p class="uf-meta">Free, no sign-up. You can remove it any time.</p></div>';
 }
@@ -185,3 +190,28 @@ add_action( 'admin_notices', function () {
 	if ( 'ukfd-claims' !== ( $_GET['page'] ?? '' ) || ! current_user_can( 'manage_options' ) ) return; // phpcs:ignore
 	echo '<div class="notice notice-info"><form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '">' . wp_nonce_field( 'ukfd_tick_toggle', '_wpnonce', true, false ) . '<input type="hidden" name="action" value="ukfd_tick_toggle"><p><label><input type="checkbox" name="on" value="1"' . checked( (bool) get_option( 'ukfd_claim_tick_on', 0 ), true, false ) . '> Show the <b>Verified by venue</b> tick on venues with an approved claim</label> <button class="button">Save</button></p></form></div>';
 } );
+
+/* Round 1 (5): while the cookie banner is showing, pad the page bottom by its height so nothing (e.g. the
+   'Something out of date?' card or the claim Phone field) stays hidden under it; scroll-padding keeps focused fields clear. */
+add_action( 'wp_footer', function () {
+	echo '<script>(function(){function f(){var b=document.getElementById("ukfd-cc"),h=0;if(b&&!b.hidden&&getComputedStyle(b).display!=="none")h=b.getBoundingClientRect().height+12;document.body.style.paddingBottom=h?h+"px":"";document.documentElement.style.scrollPaddingBottom=h?h+"px":"";}'
+		. 'document.addEventListener("DOMContentLoaded",f);window.addEventListener("load",f);window.addEventListener("resize",f);document.addEventListener("click",function(){setTimeout(f,50)});document.addEventListener("focusin",function(e){var b=document.getElementById("ukfd-cc");if(!b||b.hidden||getComputedStyle(b).display==="none")return;var t=e.target.getBoundingClientRect(),y=b.getBoundingClientRect().top;if(t.bottom>y-8)window.scrollBy({top:t.bottom-y+24,behavior:"instant"});});})();</script>' . "\n";
+}, 100 );
+
+/* Round 1 idea B: on-page stats card, shown only to the approved owner of a venue (logged in, so never page-cached). No emails. */
+function ukfd_owner_stats_card( $id ) {
+	if ( ! function_exists( 'ukfd_is_owner_of' ) || ! is_user_logged_in() || ! ukfd_is_owner_of( $id ) || ! function_exists( 'ukfd_stats_table' ) ) return '';
+	global $wpdb;
+	$t    = ukfd_stats_table();
+	$from = gmdate( 'Y-m-d', strtotime( '-30 days', current_time( 'timestamp' ) ) );
+	$views = (int) $wpdb->get_var( $wpdb->prepare( "SELECT SUM(hits) FROM $t WHERE kind='venue' AND item=%s AND day >= %s", (string) $id, $from ) ); // phpcs:ignore
+	$rows  = $wpdb->get_results( $wpdb->prepare( "SELECT item, SUM(hits) h FROM $t WHERE kind='vclick' AND item LIKE %s AND day >= %s GROUP BY item", $wpdb->esc_like( $id . '|' ) . '%', $from ) ); // phpcs:ignore
+	$c = array( 'phone' => 0, 'email' => 0, 'website' => 0, 'booking' => 0 );
+	foreach ( $rows as $r ) { $k = explode( '|', $r->item )[1] ?? ''; if ( isset( $c[ $k ] ) ) $c[ $k ] = (int) $r->h; }
+	return '<section class="uf-acard uf-ownstats"><h2>Your listing: last 30 days</h2><p><b>' . $views . '</b> page views · <b>' . $c['phone'] . '</b> phone taps · <b>' . $c['email'] . '</b> email taps · <b>' . $c['website'] . '</b> website clicks · <b>' . $c['booking'] . '</b> booking-link clicks</p><p class="uf-meta">Only you can see this. Counts exclude visitors who opted out of stats.</p></section>';
+}
+add_filter( 'render_block', function ( $html, $block ) {
+	if ( 'ukfd/venue' !== ( $block['blockName'] ?? '' ) || ! is_singular( 'gd_place' ) ) return $html;
+	$c = ukfd_owner_stats_card( (int) get_queried_object_id() );
+	return $c ? $html . '<div class="uf-wrap">' . $c . '</div>' : $html;
+}, 21, 2 );
