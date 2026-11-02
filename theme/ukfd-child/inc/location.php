@@ -538,6 +538,9 @@ function ukfd_render_location() {
 	}
 
 	$h1 = 'Fishing in ' . $loc['label'];
+	if ( 'region' === $loc['type'] && function_exists( 'ukfd_ch_h1' ) ) {
+		$h1 = ukfd_ch_h1( $loc, $ids ); // 1.6.61 COUNTY-HUBS (Dan's Location Manager Meta Title still wins)
+	}
 	$nbm = ( 'city' === $loc['type'] && function_exists( 'ukfd_nb_count' ) ) ? ukfd_nb_count( $loc, $ids ) : null; // 1.6.27 TOWN-INTRO
 	$cn_ = 'England' !== $loc['country'] ? ', ' . esc_html( $loc['country'] ) : '';
 	if ( 'city' === $loc['type'] ) {
@@ -1033,7 +1036,7 @@ function ukfd_location_facts_line( $loc, $ids ) {
 	$v = function ( $c, $one, $many ) { return number_format_i18n( $c ) . ' ' . ( 1 === $c ? $one : $many ); };
 	$bits = array();
 	if ( $day ) {
-		$bits[] = $v( $day, 'lists', 'list' ) . ' day ticket prices' . ( null !== $cheap ? ' (cheapest listed ' . ukfd_gbp( $cheap ) . ')' : '' );
+		$bits[] = $v( $day, 'lists a day ticket price', 'list day ticket prices' ) . ( null !== $cheap ? ' from ' . ukfd_gbp( $cheap ) : '' ); // 1.6.61: plainer wording
 	}
 	if ( $night ) {
 		$bits[] = $v( $night, 'allows', 'allow' ) . ' night fishing';

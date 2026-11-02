@@ -70,6 +70,30 @@ function ukfd_ch_title( $loc, $ids ) {
 	return end( $cand );
 }
 
+/** H1: "Carp Fishing in Kent: Day Tickets & Prices" (only the parts the data backs). Dan's LM Meta Title wins. */
+function ukfd_ch_h1( $loc, $ids ) {
+	$lm = ukfd_location_lm_seo( $loc );
+	if ( '' !== $lm['title'] ) {
+		return trim( preg_replace( '/\s*\|\s*' . preg_quote( ukfd_site_name(), '/' ) . '\s*$/u', '', $lm['title'] ) );
+	}
+	$f = ukfd_ch_facts( $ids );
+	$p = array();
+	if ( $f['day'] ) { $p[] = 'Day Tickets'; }
+	if ( $f['price'] ) { $p[] = 'Prices'; }
+	if ( count( $p ) < 2 && $f['night'] ) { $p[] = 'Night Fishing'; }
+	return 'Carp Fishing in ' . $loc['label'] . ( $p ? ': ' . implode( ' & ', $p ) : '' );
+}
+
+/** Cheapest page URL for one county (?county=slug#c-slug), or '' when the page is not published or the county has no current price. */
+function ukfd_ch_cheap_url( $loc, $ids ) {
+	$pg = get_page_by_path( 'cheapest-carp-day-tickets' );
+	if ( ! $pg || 'publish' !== $pg->post_status || ! ukfd_ch_cheapest( $ids ) ) {
+		return '';
+	}
+	$sl = sanitize_title( $loc['region'] );
+	return add_query_arg( 'county', $sl, get_permalink( $pg ) ) . '#c-' . $sl;
+}
+
 /** Current, dated, official-source day-ticket prices for the hub's venues: commercial first, then price, then name. */
 function ukfd_ch_cheapest( $ids ) {
 	if ( ! function_exists( 'ukfd_cheap_data' ) || ! $ids ) {
@@ -104,8 +128,10 @@ function ukfd_ch_cheapest_html( $loc, $ids ) {
 			. ( $x['rod'] && '1 rod' !== $x['rod'] ? ' <span class="uf-chrod">(' . esc_html( $x['rod'] ) . ')</span>' : '' )
 			. ' <span class="uf-chmeta">checked ' . esc_html( ukfd_date( $x['chk'] ) ) . '</span></li>';
 	}
-	$pg = get_page_by_path( 'cheapest-carp-day-tickets' );
-	$more = $pg && 'publish' === $pg->post_status ? ' <a href="' . esc_url( get_permalink( $pg ) ) . '">Cheapest day tickets in every county</a>' : '';
+	$pg   = get_page_by_path( 'cheapest-carp-day-tickets' );
+	$cu   = ukfd_ch_cheap_url( $loc, $ids );
+	$more = $cu ? ' <a href="' . esc_url( $cu ) . '">Cheapest day tickets in ' . esc_html( $loc['label'] ) . '</a>' : '';
+	$more .= $pg && 'publish' === $pg->post_status ? ' · <a href="' . esc_url( get_permalink( $pg ) ) . '">Every county</a>' : '';
 	return '<section class="uf-chub" aria-labelledby="uf-chub-h"><h2 id="uf-chub-h">Day ticket prices in ' . esc_html( $loc['label'] ) . '</h2>'
 		. '<ol class="uf-chub-l">' . $li . '</ol><p class="uf-chub-n">Lowest adult day ticket from each venue&rsquo;s own website, commercial fisheries first. Prices change, so confirm with the venue.' . $more . '</p></section>';
 }
@@ -130,6 +156,6 @@ function ukfd_ch_lb( $pid ) {
 
 add_action( 'wp_head', function () {
 	if ( function_exists( 'ukfd_is_location_hub' ) && ukfd_is_location_hub() ) {
-		echo '<style>.uf-chub{margin:1rem 0;padding:.75rem 1rem;border:1px solid #d9e2d5;border-radius:8px;background:#f7faf5}.uf-chub h2{font-size:1.1rem;margin:0 0 .4rem}.uf-chub-l{margin:0 0 .4rem 1.2rem;padding:0}.uf-chub-l li{margin:.2rem 0}.uf-chub-l .uf-chmeta{color:#555;font-size:.9em}.uf-chub-n{font-size:.9em;color:#444;margin:0}</style>' . "\n";
+		echo '<style>.uf-chub{margin:1rem 0;padding:.75rem 1rem;border:1px solid #d9e2d5;border-radius:8px;background:#f7faf5}.uf-chub h2{font-size:1.1rem;margin:0 0 .4rem}.uf-chub-l{margin:0 0 .4rem 1.2rem;padding:0}.uf-chub-l li{margin:.2rem 0}.uf-chub-l .uf-chmeta{color:#555;font-size:.9em}.uf-chub-n{font-size:.9em;color:#444;margin:0}@media (max-width:600px){.uf-loc-page .uf-loc-map{height:180px}.uf-loc-mapwrap{padding:8px;margin-bottom:14px}.uf-loc-mapwrap .uf-loc-mapcap{font-size:14px;margin-bottom:4px}.uf-chub{padding:.5rem .75rem}}</style>' . "\n";
 	}
 }, 20 );
