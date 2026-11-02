@@ -1026,7 +1026,7 @@ function ukfd_location_facts_line( $loc, $ids ) {
 			$day++;
 			$cheap = null === $cheap ? $md : min( $cheap, $md );
 		}
-		if ( 'yes' === strtolower( trim( (string) $r['night_fishing'] ) ) ) {
+		if ( 'Yes' === $r['night_fishing_filter'] ) { // 1.6.61: same field as the night filter, FAQ and title
 			$night++;
 		}
 		if ( in_array( 'lodges', array_map( 'trim', explode( ',', strtolower( (string) $r['accommodation_types'] ) ) ), true ) && ! ukfd_os_is_nearby( (string) $r['accommodation'] ) ) {

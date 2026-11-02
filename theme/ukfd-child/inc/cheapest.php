@@ -123,9 +123,11 @@ add_shortcode( 'ukfd_cheapest_county', function () {
 		} );
 	};
 	$base = remove_query_arg( 'sort', get_permalink() );
+	$cq   = sanitize_title( wp_unslash( $_GET['county'] ?? '' ) );
+	$sb   = '' !== $cq ? add_query_arg( 'county', $cq, $base ) : $base; // 1.6.61: the order buttons keep ?county=
 	$tg   = '<nav class="uf-chsort" aria-label="Order of venues"><span class="uf-chsortl">Order:</span> '
-		. '<a href="' . esc_url( $base ) . '"' . ( $byp ? '' : ' aria-current="true"' ) . '>Commercial fisheries first</a> '
-		. '<a href="' . esc_url( add_query_arg( 'sort', 'price', $base ) ) . '"' . ( $byp ? ' aria-current="true"' : '' ) . '>Cheapest first</a></nav>';
+		. '<a href="' . esc_url( $sb ) . '"' . ( $byp ? '' : ' aria-current="true"' ) . '>Commercial fisheries first</a> '
+		. '<a href="' . esc_url( add_query_arg( 'sort', 'price', $sb ) ) . '"' . ( $byp ? ' aria-current="true"' : '' ) . '>Cheapest first</a></nav>';
 	$row = function ( $v ) {
 		return '<li><a href="' . esc_url( $v['url'] ) . '">' . esc_html( $v['name'] ) . '</a> <b>' . esc_html( ukfd_gbp( $v['price'] ) ) . '</b>' . ( $v['rod'] && '1 rod' !== $v['rod'] ? ' <span class="uf-chrod">(' . esc_html( $v['rod'] ) . ')</span>' : '' )
 			. '<span class="uf-chmeta">Checked ' . esc_html( ukfd_date( $v['chk'] ) ) . ' · <a href="' . esc_url( $v['src'] ) . '" rel="nofollow noopener" target="_blank">Official source (' . esc_html( ukfd_domain( $v['src'] ) ) . ')</a>'
