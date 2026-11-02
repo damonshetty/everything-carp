@@ -86,36 +86,95 @@ add_shortcode( 'ukfd_first_lake', function () {
 	$h  = '<div class="uf-first"><p class="uf-chintro">Carp fisheries where the adult day ticket on the venue&rsquo;s own website is £' . UKFD_FIRST_MAX . ' or less, with the date we checked it. ' . count( $rows ) . ' venues are listed, commercial fisheries first. Prices change, so confirm with the venue before you go.</p>';
 	$h .= '<h2>Rod licence</h2><p>Rod licence rules, who needs one and current prices are on GOV.UK: <a href="https://www.gov.uk/fishing-licences">Fishing licences (GOV.UK)</a> and <a href="https://www.gov.uk/fishing-licences/buy-a-fishing-licence">Buy a rod fishing licence (GOV.UK)</a>.</p>';
 	$h .= '<h2>First-session checklist</h2><ul class="uf-firstcl">' . implode( '', array_map( function ( $s ) { return '<li>' . esc_html( $s ) . '</li>'; }, $cl ) ) . '</ul>';
+	$h .= '<p class="uf-chmore"><a href="' . esc_url( home_url( '/learn/beginner/your-first-carp-rig/' ) ) . '">Your first carp rig</a> (free lesson)</p>';
 	$h .= '<h2>Carp lakes with a day ticket of £' . UKFD_FIRST_MAX . ' or less</h2>';
 	if ( ! $rows ) {
 		return $h . '<p>No venues have a checked price this low yet.</p></div>';
 	}
-	$h .= '<ol class="uf-chl">';
+	$cc = array_count_values( wp_list_pluck( $rows, 'county' ) );
+	ksort( $cc );
+	$op = '';
+	foreach ( $cc as $c => $n ) {
+		$op .= '<option value="' . esc_attr( sanitize_title( $c ) ) . '">' . esc_html( $c . ' (' . $n . ')' ) . '</option>';
+	}
+	$h .= '<form class="uf-chjump" onsubmit="return false"><label for="uf-fsel">Show one county</label> <select id="uf-fsel"><option value="">Every county</option>' . $op . '</select> <span id="uf-fn" aria-live="polite"></span></form>';
+	$h .= '<script>document.getElementById("uf-fsel").addEventListener("change",function(){var v=this.value,n=0;document.querySelectorAll("#uf-fl>li").forEach(function(l){l.hidden=!!v&&l.dataset.c!==v;if(!l.hidden)n++;});document.getElementById("uf-fn").textContent=v?n+" shown":"";});</script>';
+	$h .= '<ol class="uf-chl" id="uf-fl">';
 	foreach ( $rows as $v ) {
-		$h .= '<li><a href="' . esc_url( $v['url'] ) . '">' . esc_html( $v['name'] ) . '</a> <b>' . esc_html( ukfd_gbp( $v['price'] ) ) . '</b>'
+		$h .= '<li data-c="' . esc_attr( sanitize_title( $v['county'] ) ) . '"><a href="' . esc_url( $v['url'] ) . '">' . esc_html( $v['name'] ) . '</a> <b>' . esc_html( ukfd_gbp( $v['price'] ) ) . '</b>'
 			. ( $v['rod'] && '1 rod' !== $v['rod'] ? ' <span class="uf-chrod">(' . esc_html( $v['rod'] ) . ')</span>' : '' )
 			. '<span class="uf-chmeta">Adult day ticket · ' . esc_html( $v['county'] ) . ' · Checked ' . esc_html( ukfd_date( $v['chk'] ) ) . ' · ' . ukfd_g_src_link( $v['src'] ) . '</span></li>';
 	}
 	return $h . '</ol><p class="uf-chmore"><a href="' . esc_url( home_url( '/cheapest-carp-day-tickets/' ) ) . '">Cheapest day tickets in every county</a></p></div>';
 } );
 
-add_shortcode( 'ukfd_hot_tubs_lodges', function () {
-	$rows = ukfd_hl_rows();
-	$nh   = count( array_filter( wp_list_pluck( $rows, 'ht' ) ) );
-	$nl   = count( array_filter( wp_list_pluck( $rows, 'lg' ) ) );
-	$h    = '<div class="uf-hl"><p class="uf-chintro">Carp fisheries whose own website confirms a hot tub (' . $nh . ' venues) or lodges to stay in (' . $nl . ' venues), with the date we checked. Commercial fisheries are first. Hot tubs are usually only with some lodges, so check with the venue when you book.</p><ol class="uf-chl">';
-	foreach ( $rows as $v ) {
-		$t = array_filter( array( $v['ht'] ? 'Hot tub' : '', $v['lg'] ? 'Lodges' : '' ) );
-		$s = array_unique( array_filter( array( $v['ht'], $v['lg'] ) ) );
-		$h .= '<li><a href="' . esc_url( $v['url'] ) . '">' . esc_html( $v['name'] ) . '</a> <b>' . esc_html( implode( ' + ', $t ) ) . '</b>'
-			. '<span class="uf-chmeta">' . esc_html( $v['county'] ) . ' · Checked ' . esc_html( ukfd_date( $v['chk'] ) ) . ' · ' . implode( ' · ', array_map( 'ukfd_g_src_link', $s ) ) . '</span></li>';
+/** One list (hot tubs or lodges) from ukfd_hl_rows(): $k = 'ht' or 'lg'. Only that kind's own official source is linked. */
+function ukfd_hl_list_html( $k ) {
+	$h = '';
+	foreach ( ukfd_hl_rows() as $v ) {
+		if ( '' === $v[ $k ] ) { continue; }
+		$h .= '<li><a href="' . esc_url( $v['url'] ) . '">' . esc_html( $v['name'] ) . '</a>'
+			. '<span class="uf-chmeta">' . esc_html( $v['county'] ) . ' · Checked ' . esc_html( ukfd_date( $v['chk'] ) ) . ' · ' . ukfd_g_src_link( $v[ $k ] ) . '</span></li>';
 	}
-	return $h . '</ol></div>';
+	return $h;
+}
+function ukfd_hl_count( $k ) {
+	return count( array_filter( wp_list_pluck( ukfd_hl_rows(), $k ) ) );
+}
+/* Hot tubs: a section under the existing /guides/carp-fishing-hot-tubs/ list (the guide's own text and list are unchanged). */
+add_action( 'ukfd_guide_after_list', function ( $slug ) {
+	if ( 'carp-fishing-hot-tubs' !== $slug || ! ukfd_hl_count( 'ht' ) ) { return; }
+	$lp = get_page_by_path( 'carp-lakes-with-lodges' );
+	echo '<style>.uf-hl{margin-top:28px}.uf-hl li>a{color:#1d6b3a;font-weight:700;text-decoration:underline}.uf-hl .uf-chmeta a,.uf-hl .uf-chmore a{color:#1d6b3a;font-weight:600;text-decoration:underline}</style>';
+	echo '<section class="uf-cheap uf-hl" id="hot-tub-confirmed" aria-labelledby="uf-htc-h"><h2 id="uf-htc-h">Hot tub confirmed on the venue&rsquo;s own website (' . (int) ukfd_hl_count( 'ht' ) . ')</h2>'
+		. '<p class="uf-chintro">Each of these venues says on its own website that it has a hot tub, with the date we checked. Commercial fisheries first. Hot tubs are often with some lodges only, so check when you book.</p>'
+		. '<ol class="uf-chl">' . ukfd_hl_list_html( 'ht' ) . '</ol>' // phpcs:ignore
+		. ( $lp && 'publish' === $lp->post_status ? '<p class="uf-chmore"><a href="' . esc_url( get_permalink( $lp ) ) . '">Carp lakes with lodges</a></p>' : '' )
+		. '</section>';
 } );
+add_shortcode( 'ukfd_lodges', function () {
+	$n = ukfd_hl_count( 'lg' );
+	return '<div class="uf-cheap uf-hl"><p class="uf-chintro">' . (int) $n . ' carp fisheries whose own website confirms lodges to stay in, with the date we checked. Commercial fisheries first. Ask the venue which lodges are open for your dates and whether fishing is included.</p>'
+		. '<ol class="uf-chl">' . ukfd_hl_list_html( 'lg' ) . '</ol>'
+		. '<p class="uf-chmore"><a href="' . esc_url( home_url( '/guides/carp-fishing-hot-tubs/#hot-tub-confirmed' ) ) . '">Carp fishing with hot tubs</a></p></div>';
+} );
+/* Old combined test page -> the hot tub guide (301, before WordPress's own old-slug redirect). */
+add_action( 'template_redirect', function () {
+	$p = trim( (string) wp_parse_url( $_SERVER['REQUEST_URI'] ?? '', PHP_URL_PATH ), '/' ); // phpcs:ignore
+	if ( 'carp-lakes-hot-tubs-lodges' === $p ) {
+		wp_safe_redirect( home_url( '/guides/carp-fishing-hot-tubs/' ), 301 );
+		exit;
+	}
+}, 0 );
+/* /blog/ stays noindex and out of the sitemap until it has UKFD_BLOG_MIN published posts (pending Damon). */
+if ( ! defined( 'UKFD_BLOG_MIN' ) ) { define( 'UKFD_BLOG_MIN', 3 ); }
+function ukfd_is_blog_index() { // the real /blog/ page only (virtual routes such as /guides/ can also look like is_home())
+	$pf = (int) get_option( 'page_for_posts' );
+	return $pf && is_home() && ! is_front_page() && (int) get_queried_object_id() === $pf && ( ! function_exists( 'ukfd_guide_current' ) || ! ukfd_guide_current() );
+}
+function ukfd_blog_thin() {
+	$c = wp_count_posts( 'post' );
+	return (int) ( $c->publish ?? 0 ) < UKFD_BLOG_MIN;
+}
+add_filter( 'wp_robots', function ( $r ) {
+	if ( ukfd_is_blog_index() && ukfd_blog_thin() ) {
+		unset( $r['index'] );
+		$r['noindex'] = true;
+		$r['follow']  = true;
+	}
+	return $r;
+}, 120 );
+add_filter( 'wpseo_robots', function ( $s ) {
+	return ( ukfd_is_blog_index() && ukfd_blog_thin() ) ? 'noindex, follow' : $s;
+}, 120 );
+add_filter( 'wpseo_sitemap_entry', function ( $url ) {
+	$pf = (int) get_option( 'page_for_posts' );
+	return ( is_array( $url ) && $pf && ukfd_blog_thin() && ! empty( $url['loc'] ) && untrailingslashit( $url['loc'] ) === untrailingslashit( get_permalink( $pf ) ) ) ? false : $url;
+}, 999 );
 
 add_filter( 'wpseo_metadesc', function ( $d ) {
 	if ( '' !== trim( (string) $d ) ) { return $d; }
 	if ( is_page( 'first-carp-lake-under-10' ) ) { return 'Carp lakes with a day ticket of £10 or less, from venues\' own websites with checked dates, plus a first-session checklist and rod licence links.'; }
-	if ( is_page( 'carp-lakes-hot-tubs-lodges' ) ) { return 'UK carp fisheries whose own websites confirm hot tubs or lodges, with the date we checked each one.'; }
+	if ( is_page( 'carp-lakes-with-lodges' ) ) { return 'UK carp fisheries whose own websites confirm lodges to stay in, with the date we checked each one.'; }
 	return $d;
 }, 20 );

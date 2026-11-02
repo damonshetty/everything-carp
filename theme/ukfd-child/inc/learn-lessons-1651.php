@@ -51,6 +51,7 @@ function ukfd_learn_lessons_1651() {
 			array( 'Before using a rig at a new venue, you should…', array( 'Check the local rules on which rigs are allowed', 'Use the rig that caught on your last water', 'Copy the rig the angler next to you is using' ), 0, 'at' ),
 		),
 		'more' => array( 'Rigs and methods', '/rigs-methods/' ),
+		'also' => array( 'Cheap lakes to try it', '/first-carp-lake-under-10/' ), // 1.6.62
 	),
 	'carp-baits' => array(
 		'desc'  => 'Common carp baits, the bait rules you must follow in England and Wales, and how to keep birds and wildlife safe from your bait. Free interactive lesson.',

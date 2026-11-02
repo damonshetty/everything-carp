@@ -906,6 +906,7 @@ function ukfd_render_guide( $slug ) {
 			<?php if ( $bycounty ) : ?><?php echo $cards . ( $cards ? '</ol>' . $cmore( $cur ) : '' ); // phpcs:ignore ?><?php else : ?>
 			<ol class="uf-list" aria-labelledby="uf-guide-count"><?php echo $cards; // phpcs:ignore ?></ol>
 			<?php endif; ?>
+			<?php do_action( 'ukfd_guide_after_list', $slug, $g ); // 1.6.62: extra sections (e.g. hot tubs confirmed on the venue's own website) ?>
 		</div>
 		<?php if ( $related ) : ?>
 		<?php echo function_exists( 'ukfd_sv_nl_box' ) ? ukfd_sv_nl_box( 'guide', 'Get new guides and venues by email' ) : ''; // phpcs:ignore -- 1.6.37 ?>
