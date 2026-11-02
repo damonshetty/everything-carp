@@ -26,6 +26,11 @@ function ukfd_frr_dir() {
 }
 
 /** Check a batch of URLs in parallel (HEAD, then GET when HEAD is refused). Returns url => array( code, error ). */
+/** r3: answers that usually mean the site blocks automated checks (Cloudflare 52x, 403, 429, 999), not a dead page: check by hand. */
+function ukfd_frr_handcheck( $code ) {
+	$code = (int) $code;
+	return in_array( $code, array( 403, 429, 999 ), true ) || ( $code >= 520 && $code <= 530 );
+}
 function ukfd_frr_check_urls( $urls ) {
 	$out  = array();
 	$urls = array_values( array_unique( array_filter( $urls ) ) );
@@ -90,16 +95,23 @@ function ukfd_frr_run( $only_ids = array(), $urls = true ) {
 		} elseif ( $r['_d'] < $cut ) {
 			$why[] = 'last checked over ' . $days . ' days ago';
 		}
-		$bad = array();
+		$bad  = array();
+		$hand = array();
 		foreach ( $r['_urls'] as $u ) {
 			if ( ! ukfd_url_ok( $u ) ) {
 				$bad[] = $u . ' (not a valid URL)';
+			} elseif ( $urls && isset( $res[ $u ] ) && ukfd_frr_handcheck( $res[ $u ][0] ) ) {
+				$hand[] = $u . ' (' . $res[ $u ][0] . ')'; // not stale: likely a bot block
 			} elseif ( $urls && isset( $res[ $u ] ) && ( $res[ $u ][0] >= 400 || 0 === $res[ $u ][0] ) ) {
 				$bad[] = $u . ' (' . ( $res[ $u ][0] ?: $res[ $u ][1] ) . ')';
 			}
 		}
 		if ( $bad ) {
 			$why[] = 'source URL fails';
+		}
+		if ( $hand ) {
+			$why[] = 'check by hand (site may block automated checks)';
+			$bad   = array_merge( $bad, $hand );
 		}
 		if ( $why ) {
 			$out[] = array( (int) $r['post_id'], html_entity_decode( $r['post_title'], ENT_QUOTES ), $r['_d'], implode( '; ', $why ), implode( ' | ', $bad ), get_edit_post_link( (int) $r['post_id'], 'raw' ) ?: admin_url( 'post.php?post=' . (int) $r['post_id'] . '&action=edit' ) );
@@ -112,7 +124,7 @@ function ukfd_frr_run( $only_ids = array(), $urls = true ) {
 		fputcsv( $fh, $o );
 	}
 	fclose( $fh ); // phpcs:ignore
-	update_option( 'ukfd_frr_last', array( 'path' => basename( $path ), 'rows' => count( $out ), 'checked' => count( $chk_rows ), 'at' => time() ), false );
+	update_option( 'ukfd_frr_last', array( 'path' => basename( $path ), 'rows' => count( $out ), 'checked' => count( $chk_rows ), 'hand' => count( array_filter( $out, function ( $o ) { return false !== strpos( $o[3], 'check by hand' ); } ) ), 'at' => time() ), false );
 	return array( $path, $out );
 }
 
@@ -137,13 +149,14 @@ add_action( 'ukfd_settings_rows', function () {
 	$l = (array) get_option( 'ukfd_frr_last', array() );
 	echo '<tr><th scope="row"><label for="ukfd-fresh-days">Freshness report: days</label></th><td><input type="number" min="7" max="3650" id="ukfd-fresh-days" name="' . esc_attr( UKFD_FR_DAYS_OPTION ) . '" value="' . esc_attr( ukfd_frr_days() ) . '" class="small-text"> days';
 	echo '<p class="description">Placeholder (180) until Damon sets it. Each night a report lists venues not checked for this many days, or whose website / source link fails. It is a CSV in wp-content/ukfd-reports/ and never changes a listing.'
-		. ( ! empty( $l['path'] ) ? ' ' . esc_html( sprintf( 'Last report: %s, %d of %d venues flagged.', wp_date( 'j M Y H:i', (int) $l['at'] ), (int) $l['rows'], (int) $l['checked'] ) ) : '' ) . '</p></td></tr>';
+		. ( ! empty( $l['path'] ) ? ' ' . esc_html( sprintf( 'Last report: %s, %d of %d venues stale or failing, %d to check by hand.', wp_date( 'j M Y H:i', (int) $l['at'] ), (int) $l['rows'] - (int) ( $l['hand'] ?? 0 ), (int) $l['checked'], (int) ( $l['hand'] ?? 0 ) ) ) : '' ) . '</p></td></tr>';
 }, 20 );
 
 if ( defined( 'WP_CLI' ) && WP_CLI ) {
 	WP_CLI::add_command( 'ukfd freshness-report', function ( $args, $assoc ) {
 		$ids = ! empty( $assoc['ids'] ) ? array_map( 'intval', explode( ',', $assoc['ids'] ) ) : array();
 		list( $p, $rows ) = ukfd_frr_run( $ids, (bool) \WP_CLI\Utils\get_flag_value( $assoc, 'urls', true ) );
-		WP_CLI::success( count( $rows ) . ' flagged. ' . $p );
+		$h = count( array_filter( $rows, function ( $o ) { return 'check by hand (site may block automated checks)' === $o[3]; } ) );
+		WP_CLI::success( ( count( $rows ) - $h ) . ' stale or failing, ' . $h . ' check by hand only. ' . $p );
 	} );
 }

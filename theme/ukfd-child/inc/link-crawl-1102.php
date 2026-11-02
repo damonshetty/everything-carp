@@ -14,6 +14,7 @@ define( 'UKFD_LC_UA', 'Mozilla/5.0 (compatible; ukfd-linkcrawl-bot/1.0)' );
 
 function ukfd_lc_status( $code, $u, $final ) {
 	if ( 0 === $code ) { return 'error'; }
+	if ( ukfd_frr_handcheck( $code ) ) { return 'check_by_hand'; } // r3: likely bot block, not counted as broken
 	if ( $code >= 500 ) { return 'server_5xx'; }
 	if ( $code >= 400 ) { return 'dead_4xx'; }
 	if ( $final && untrailingslashit( $final ) !== untrailingslashit( $u ) ) {

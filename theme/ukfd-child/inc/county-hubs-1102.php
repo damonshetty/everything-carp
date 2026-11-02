@@ -115,6 +115,9 @@ function ukfd_ch_cheapest( $ids ) {
 }
 
 function ukfd_ch_cheapest_html( $loc, $ids ) {
+	if ( 'city' === ( $loc['type'] ?? '' ) ) {
+		return ukfd_ch_town_cheap_html( $loc, $ids );
+	}
 	if ( 'region' !== ( $loc['type'] ?? '' ) ) {
 		return '';
 	}
@@ -134,6 +137,40 @@ function ukfd_ch_cheapest_html( $loc, $ids ) {
 	$more .= $pg && 'publish' === $pg->post_status ? ' · <a href="' . esc_url( get_permalink( $pg ) ) . '">Every county</a>' : '';
 	return '<section class="uf-chub" aria-labelledby="uf-chub-h"><h2 id="uf-chub-h">Day ticket prices in ' . esc_html( $loc['label'] ) . '</h2>'
 		. '<ol class="uf-chub-l">' . $li . '</ol><p class="uf-chub-n">Lowest adult day ticket from each venue&rsquo;s own website, commercial fisheries first. Prices change, so confirm with the venue.' . $more . '</p></section>';
+}
+
+/**
+ * r3: town pages, "Cheap day tickets near {Town}": the same county price box, built from the town's own venues plus the
+ * venues within UKFD_NB_MILES that the "Near {Town}" list uses (same centre, same hidden-venue rules). Up to 3 venues,
+ * commercial first, then price, with the distance. Only current, dated, official prices above £0 (ukfd_ch_cheapest()).
+ */
+function ukfd_ch_town_cheap_html( $loc, $ids ) {
+	if ( ! function_exists( 'ukfd_nb_for_page' ) ) {
+		return '';
+	}
+	$d  = ukfd_nb_for_page( $loc, $ids );
+	$mi = array_fill_keys( array_map( 'intval', $ids ), 0 );
+	if ( $d && $d['c'] && function_exists( 'ukfd_nb_within' ) ) {
+		foreach ( ukfd_nb_within( $d['c'], strtolower( $loc['country'] . '|' . $loc['region'] . '|' . $loc['city'] ), array_flip( $ids ) ) as $w ) {
+			$mi[ $w[0] ] = $w[1];
+		}
+	}
+	$v = array_slice( ukfd_ch_cheapest( array_keys( $mi ) ), 0, 3 );
+	if ( ! $v ) {
+		return '';
+	}
+	$li = '';
+	foreach ( $v as $x ) {
+		$m   = $mi[ $x['id'] ];
+		$li .= '<li><a href="' . esc_url( $x['url'] ) . '">' . esc_html( html_entity_decode( $x['name'], ENT_QUOTES ) ) . '</a> <b>' . esc_html( ukfd_gbp( $x['price'] ) ) . '</b>'
+			. ( $x['rod'] && '1 rod' !== $x['rod'] ? ' <span class="uf-chrod">(' . esc_html( $x['rod'] ) . ')</span>' : '' )
+			. ' <span class="uf-chmeta">' . ( $m > 0 ? esc_html( number_format_i18n( $m, 1 ) ) . ' miles · ' : 'in ' . esc_html( $loc['label'] ) . ' · ' ) . 'checked ' . esc_html( ukfd_date( $x['chk'] ) ) . '</span></li>';
+	}
+	$pg = get_page_by_path( 'cheapest-carp-day-tickets' );
+	$cu = $pg && 'publish' === $pg->post_status ? add_query_arg( 'county', sanitize_title( $loc['region'] ), get_permalink( $pg ) ) . '#c-' . sanitize_title( $loc['region'] ) : '';
+	$more = $cu ? ' <a href="' . esc_url( $cu ) . '">Cheapest day tickets in ' . esc_html( $loc['region'] ) . '</a>' : '';
+	return '<section class="uf-chub" aria-labelledby="uf-chub-h"><h2 id="uf-chub-h">Day ticket prices near ' . esc_html( $loc['label'] ) . '</h2>'
+		. '<ol class="uf-chub-l">' . $li . '</ol><p class="uf-chub-n">Lowest adult day ticket from each venue&rsquo;s own website, within ' . (int) UKFD_NB_MILES . ' miles, commercial fisheries first. Prices change, so confirm with the venue.' . $more . '</p></section>';
 }
 
 /** LocalBusiness item for an ItemList entry (address and pin only from the listing's own fields). */

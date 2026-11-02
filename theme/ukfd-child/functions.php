@@ -88,6 +88,7 @@ require_once UKFD_DIR . '/inc/county-hubs-1102.php'; // 1.6.61 COUNTY-HUBS (test
 require_once UKFD_DIR . '/inc/fresh-report-1102.php'; // 1.6.61 FRESH-REPORT (report only)
 require_once UKFD_DIR . '/inc/sitemap-check-1102.php'; // 1.6.61 SITEMAP-CHECK (report only)
 require_once UKFD_DIR . '/inc/link-crawl-1102.php'; // 1.6.61 LINK-CRAWL (report only)
+require_once UKFD_DIR . '/inc/guides-1102.php'; // 1.6.62 GUIDES
 
 /** Icon helper: inline SVG from inc/icons.php */
 function ukfd_icon( $name ) {

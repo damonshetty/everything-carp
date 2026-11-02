@@ -104,6 +104,11 @@ if ( defined( 'WP_CLI' ) && WP_CLI ) {
 			}
 		}
 		delete_option( 'ukfd_ix_probe_secret' );
+		if ( \WP_CLI\Utils\get_flag_value( $assoc, 'trim', false ) ) { // r3 (test copy): keep the noindex URLs found here out of the sitemap
+			$ex = array_values( array_unique( array_merge( (array) get_option( 'ukfd_sm_exclude', array() ), array_map( function ( $b ) { return $b[1]; }, array_filter( $bad, function ( $b ) { return 'noindex' === $b[2]; } ) ) ) ) );
+			update_option( 'ukfd_sm_exclude', $ex, false );
+			WP_CLI::log( 'Sitemap exclusions stored: ' . count( $ex ) . ' (option ukfd_sm_exclude; delete it to undo)' );
+		}
 		$ok   = count( $sm ) - count( $bad );
 		$path = ukfd_frr_dir() . '/sitemap-check-' . wp_date( 'Ymd-His' ) . '.csv';
 		$fh   = fopen( $path, 'w' ); // phpcs:ignore
@@ -121,3 +126,18 @@ if ( defined( 'WP_CLI' ) && WP_CLI ) {
 		WP_CLI::success( $path );
 	} );
 }
+
+/* r3: URLs a sitemap check (--trim) found noindex are dropped from the Yoast sitemaps. Undo: wp option delete ukfd_sm_exclude. */
+function ukfd_sm_excluded( $u ) {
+	static $ex = null;
+	if ( null === $ex ) {
+		$ex = array_flip( array_map( 'untrailingslashit', (array) get_option( 'ukfd_sm_exclude', array() ) ) );
+	}
+	return is_string( $u ) && isset( $ex[ untrailingslashit( $u ) ] );
+}
+add_filter( 'wpseo_sitemap_entry', function ( $url ) {
+	return ( is_array( $url ) && ! empty( $url['loc'] ) && ukfd_sm_excluded( $url['loc'] ) ) ? false : $url;
+}, 999 );
+add_filter( 'wpseo_sitemap_post_type_archive_link', function ( $link ) {
+	return ukfd_sm_excluded( $link ) ? false : $link;
+}, 999 );
