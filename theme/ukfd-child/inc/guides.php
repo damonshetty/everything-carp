@@ -234,6 +234,7 @@ function ukfd_guide_defs() {
 		'group' => 'feature',
 		'title' => 'Carp fishing with hot tub accommodation',
 		'f'     => array( 'species' => 'carp', 'acc' => array( 'hottub' ) ),
+		'ids_fn' => 'ukfd_hl_ids_ht', // 1.6.62: the list is the venues whose own website confirms a hot tub (hot_tub + hot_tub_source); 'f' is only used for the "not confirmed" note
 		'what'  => 'carp venues with a hot tub at a place to stay on site',
 		'intro' => 'We list %s carp %s where at least one place to stay on site has a hot tub. Often not every lodge or pod has one, so check when you book.',
 		'sort'  => 'az',
@@ -296,7 +297,7 @@ function ukfd_guide_night_price( $r ) {
 function ukfd_guide_run( $def ) {
 	global $wpdb;
 	$t     = 'd';
-	$where = "p.post_status = 'publish'" . ukfd_filter_sql( $def['f'], $t );
+	$where = "p.post_status = 'publish'" . ( ! empty( $def['ids_fn'] ) && is_callable( $def['ids_fn'] ) ? ' AND d.post_id IN (' . implode( ',', array_map( 'intval', call_user_func( $def['ids_fn'] ) ) ?: array( 0 ) ) . ')' : ukfd_filter_sql( $def['f'], $t ) ); // 1.6.62 ids_fn
 	if ( ! empty( $def['counties'] ) ) {
 		$where .= ' AND d.county IN (' . implode( ',', array_map( function ( $c ) use ( $wpdb ) { return $wpdb->prepare( '%s', $c ); }, $def['counties'] ) ) . ')';
 	}

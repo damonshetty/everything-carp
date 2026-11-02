@@ -103,7 +103,7 @@ add_shortcode( 'ukfd_first_lake', function () {
 	foreach ( $rows as $v ) {
 		$h .= '<li data-c="' . esc_attr( sanitize_title( $v['county'] ) ) . '"><a href="' . esc_url( $v['url'] ) . '">' . esc_html( $v['name'] ) . '</a> <b>' . esc_html( ukfd_gbp( $v['price'] ) ) . '</b>'
 			. ( $v['rod'] && '1 rod' !== $v['rod'] ? ' <span class="uf-chrod">(' . esc_html( $v['rod'] ) . ')</span>' : '' )
-			. '<span class="uf-chmeta">Adult day ticket · ' . esc_html( $v['county'] ) . ' · Checked ' . esc_html( ukfd_date( $v['chk'] ) ) . ' · ' . ukfd_g_src_link( $v['src'] ) . '</span></li>';
+			. '<span class="uf-chmeta">Adult day ticket · ' . esc_html( $v['county'] ) . ' · Checked ' . esc_html( ukfd_date( $v['chk'] ) ) . '</span><span class="uf-chmeta">' . ukfd_g_src_link( $v['src'] ) . '</span></li>';
 	}
 	return $h . '</ol><p class="uf-chmore"><a href="' . esc_url( home_url( '/cheapest-carp-day-tickets/' ) ) . '">Cheapest day tickets in every county</a></p></div>';
 } );
@@ -114,24 +114,36 @@ function ukfd_hl_list_html( $k ) {
 	foreach ( ukfd_hl_rows() as $v ) {
 		if ( '' === $v[ $k ] ) { continue; }
 		$h .= '<li><a href="' . esc_url( $v['url'] ) . '">' . esc_html( $v['name'] ) . '</a>'
-			. '<span class="uf-chmeta">' . esc_html( $v['county'] ) . ' · Checked ' . esc_html( ukfd_date( $v['chk'] ) ) . ' · ' . ukfd_g_src_link( $v[ $k ] ) . '</span></li>';
+			. '<span class="uf-chmeta">' . esc_html( $v['county'] ) . ' · Checked ' . esc_html( ukfd_date( $v['chk'] ) ) . '</span><span class="uf-chmeta">' . ukfd_g_src_link( $v[ $k ] ) . '</span></li>';
 	}
 	return $h;
 }
 function ukfd_hl_count( $k ) {
 	return count( array_filter( wp_list_pluck( ukfd_hl_rows(), $k ) ) );
 }
-/* Hot tubs: a section under the existing /guides/carp-fishing-hot-tubs/ list (the guide's own text and list are unchanged). */
-add_action( 'ukfd_guide_after_list', function ( $slug ) {
-	if ( 'carp-fishing-hot-tubs' !== $slug || ! ukfd_hl_count( 'ht' ) ) { return; }
-	$lp = get_page_by_path( 'carp-lakes-with-lodges' );
-	echo '<style>.uf-hl{margin-top:28px}.uf-hl li>a{color:#1d6b3a;font-weight:700;text-decoration:underline}.uf-hl .uf-chmeta a,.uf-hl .uf-chmore a{color:#1d6b3a;font-weight:600;text-decoration:underline}</style>';
-	echo '<section class="uf-cheap uf-hl" id="hot-tub-confirmed" aria-labelledby="uf-htc-h"><h2 id="uf-htc-h">Hot tub confirmed on the venue&rsquo;s own website (' . (int) ukfd_hl_count( 'ht' ) . ')</h2>'
-		. '<p class="uf-chintro">Each of these venues says on its own website that it has a hot tub, with the date we checked. Commercial fisheries first. Hot tubs are often with some lodges only, so check when you book.</p>'
-		. '<ol class="uf-chl">' . ukfd_hl_list_html( 'ht' ) . '</ol>' // phpcs:ignore
-		. ( $lp && 'publish' === $lp->post_status ? '<p class="uf-chmore"><a href="' . esc_url( get_permalink( $lp ) ) . '">Carp lakes with lodges</a></p>' : '' )
-		. '</section>';
-} );
+function ukfd_hl_ids_ht() {
+	return array_map( 'intval', wp_list_pluck( array_filter( ukfd_hl_rows(), function ( $v ) { return '' !== $v['ht']; } ), 'id' ) );
+}
+/* Under the guide list: hot-tub guide = sources for its (sourced) list + note of filter venues not confirmed; lodges guide = the 54 sourced lodges. */
+add_action( 'ukfd_guide_after_list', function ( $slug, $g ) {
+	if ( ! in_array( $slug, array( 'carp-fishing-hot-tubs', 'carp-fishing-lodges-cabins-cottages' ), true ) ) { return; }
+	echo '<style>.uf-hl{margin-top:28px}.uf-hl li>a{color:#1d6b3a;font-weight:700;text-decoration:underline}.uf-hl .uf-chmeta a,.uf-hl .uf-chmore a,.uf-hl summary{color:#1d6b3a;font-weight:600;text-decoration:underline}.uf-hl summary{cursor:pointer;min-height:44px;display:flex;align-items:center}</style>';
+	if ( 'carp-fishing-hot-tubs' === $slug ) {
+		$in  = array_flip( ukfd_hl_ids_ht() );
+		$old = ukfd_guide_run( array_diff_key( $g, array( 'ids_fn' => 1, 'limit' => 1 ) ) + array( 'sort' => 'az' ) );
+		$nc  = array_values( array_filter( $old['ids'], function ( $id ) use ( $in ) { return ! isset( $in[ $id ] ); } ) );
+		echo '<section class="uf-cheap uf-hl" id="hot-tub-confirmed"><details><summary>Where each hot tub is confirmed (venue websites and checked dates)</summary><ol class="uf-chl">' . ukfd_hl_list_html( 'ht' ) . '</ol></details>'; // phpcs:ignore
+		if ( $nc ) {
+			echo '<p class="uf-gnote"><b>Accommodation listed, hot tub not confirmed by the venue:</b> ' . implode( ', ', array_map( function ( $id ) { return '<a href="' . esc_url( get_permalink( $id ) ) . '">' . esc_html( html_entity_decode( get_the_title( $id ), ENT_QUOTES ) ) . '</a>'; }, $nc ) ) . '. Our listing records a hot tub, but we have not found it on the venue&rsquo;s own website, so ask the venue.</p>';
+		}
+		echo '<p class="uf-chmore"><a href="' . esc_url( ukfd_guides_url( 'carp-fishing-lodges-cabins-cottages' ) . '#lodges-confirmed' ) . '">Carp lakes with lodges</a></p></section>';
+		return;
+	}
+	echo '<section class="uf-cheap uf-hl" id="lodges-confirmed" aria-labelledby="uf-lgc-h"><h2 id="uf-lgc-h">Lodges confirmed on the venue&rsquo;s own website (' . (int) ukfd_hl_count( 'lg' ) . ')</h2>'
+		. '<p class="uf-chintro">Each of these venues shows lodges to stay in on its own website, with the date we checked. Commercial fisheries first. Ask which lodges are open for your dates and whether fishing is included.</p>'
+		. '<ol class="uf-chl">' . ukfd_hl_list_html( 'lg' ) . '</ol>' // phpcs:ignore
+		. '<p class="uf-chmore"><a href="' . esc_url( ukfd_guides_url( 'carp-fishing-hot-tubs' ) ) . '">Carp fishing with hot tubs</a></p></section>';
+}, 10, 2 );
 add_shortcode( 'ukfd_lodges', function () {
 	$n = ukfd_hl_count( 'lg' );
 	return '<div class="uf-cheap uf-hl"><p class="uf-chintro">' . (int) $n . ' carp fisheries whose own website confirms lodges to stay in, with the date we checked. Commercial fisheries first. Ask the venue which lodges are open for your dates and whether fishing is included.</p>'
@@ -141,8 +153,9 @@ add_shortcode( 'ukfd_lodges', function () {
 /* Old combined test page -> the hot tub guide (301, before WordPress's own old-slug redirect). */
 add_action( 'template_redirect', function () {
 	$p = trim( (string) wp_parse_url( $_SERVER['REQUEST_URI'] ?? '', PHP_URL_PATH ), '/' ); // phpcs:ignore
-	if ( 'carp-lakes-hot-tubs-lodges' === $p ) {
-		wp_safe_redirect( home_url( '/guides/carp-fishing-hot-tubs/' ), 301 );
+	$to = array( 'carp-lakes-hot-tubs-lodges' => '/guides/carp-fishing-hot-tubs/', 'carp-lakes-with-lodges' => '/guides/carp-fishing-lodges-cabins-cottages/' );
+	if ( isset( $to[ $p ] ) ) {
+		wp_safe_redirect( home_url( $to[ $p ] ), 301 );
 		exit;
 	}
 }, 0 );
