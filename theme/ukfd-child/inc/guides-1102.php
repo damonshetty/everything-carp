@@ -190,9 +190,6 @@ add_filter( 'wpseo_metadesc', function ( $d ) {
 	if ( '' !== trim( (string) $d ) ) { return $d; }
 	if ( is_page( 'first-carp-lake-under-10' ) ) { return 'Carp lakes with a day ticket of £10 or less, from venues\' own websites with checked dates, plus a first-session checklist and rod licence links.'; }
 	if ( is_page( 'for-venues' ) ) { return 'For fishery owners: how Everything Carp listings are checked against official sources and how to report a change to your venue.'; }
-	if ( is_page( 'report-a-change' ) ) { return 'Tell us about a wrong price, rule or detail on an Everything Carp venue listing. We check every change against the venue\'s official source.'; }
-	if ( ukfd_is_blog_index() ) { return 'Carp fishing news, venue updates and how-to articles from Everything Carp.'; }
-	if ( is_page( 'for-venues' ) ) { return 'For fishery owners: how Everything Carp listings are checked against official sources and how to report a change to your venue.'; }
 	if ( is_page( 'report-a-change' ) ) { return 'Tell us about a wrong price, rule or detail on an Everything Carp venue listing. We check every change against official sources.'; }
 	if ( ukfd_is_blog_index() ) { return 'Carp fishing news, venue updates and how-to articles from Everything Carp.'; }
 	if ( is_page( 'carp-lakes-with-lodges' ) ) { return 'UK carp fisheries whose own websites confirm lodges to stay in, with the date we checked each one.'; }

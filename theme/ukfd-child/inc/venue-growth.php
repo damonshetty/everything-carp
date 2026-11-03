@@ -45,6 +45,24 @@ add_filter( 'pre_wp_mail', function ( $r, $atts ) {
 	return $r;
 }, 5, 2 );
 
+/* release 1.6.62 (REVIEW verdict: venue-growth not sound for a visible launch): /for-venues/ (and /badge/, the interest
+   form and every link to them) only exists when Damon sets option ukfd_for_venues_live = 1 AND the page is published.
+   Otherwise the URLs 404 and the links are not printed. */
+function ukfd_fv_live() {
+	$p = get_page_by_path( 'for-venues' );
+	return (bool) get_option( 'ukfd_for_venues_live', 0 ) && $p && 'publish' === $p->post_status;
+}
+add_action( 'template_redirect', function () {
+	if ( is_page( 'for-venues' ) && ! ukfd_fv_live() && ! current_user_can( 'edit_pages' ) ) {
+		global $wp_query;
+		$wp_query->set_404();
+		status_header( 404 );
+		nocache_headers();
+	}
+}, 1 );
+add_filter( 'wpseo_sitemap_entry', function ( $u ) {
+	return ( is_array( $u ) && ! empty( $u['loc'] ) && false !== strpos( $u['loc'], '/for-venues/' ) && ! ukfd_fv_live() ) ? false : $u;
+}, 999 );
 function ukfd_fv_url( $sub = '' ) { return home_url( '/for-venues/' . ( $sub ? $sub . '/' : '' ) ); }
 function ukfd_badge_img_url() { return set_url_scheme( home_url( '/wp-content/themes/ukfd-child/assets/badge/listed-on-everything-carp.svg' ), ukfd_badge_https() ? 'https' : null ); }
 /* Live always https; the http test copy keeps http so the preview loads. */
@@ -68,7 +86,7 @@ function ukfd_vi_interest_opts() {
 }
 
 add_action( 'template_redirect', function () {
-	if ( 'POST' !== ( $_SERVER['REQUEST_METHOD'] ?? '' ) || 'vinterest' !== ( $_POST['ukfd_form'] ?? '' ) ) return; // phpcs:ignore
+	if ( 'POST' !== ( $_SERVER['REQUEST_METHOD'] ?? '' ) || 'vinterest' !== ( $_POST['ukfd_form'] ?? '' ) || ! ukfd_fv_live() ) return; // phpcs:ignore
 	$err = array();
 	if ( ! wp_verify_nonce( $_POST['_ukfd'] ?? '', 'ukfd_vinterest' ) || '' !== (string) ( $_POST['website'] ?? '' ) ) $err['form'] = 'Sorry, please try again.'; // phpcs:ignore
 	if ( function_exists( 'ukfd_report_rate_ok' ) && ! ukfd_report_rate_ok() ) $err['form'] = 'Too many tries. Please try again later.';
@@ -92,7 +110,7 @@ add_action( 'template_redirect', function () {
 }, 9 );
 
 function ukfd_render_for_venues() {
-	$css = '<style>.uf-fv h2{margin-top:1.6em}.uf-fv-cards{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}.uf-fv-cards .uf-acard{margin:0}.uf-fvlist{margin:.4em 0 1em 1.2em}.uf-fvlist li{margin:.25em 0}.uf-fvpill{display:inline-block;background:#fdf0c4;border-radius:999px;padding:3px 12px;margin:0 0 .5em}.uf-fvpriv{margin:.8em 0}.uf-fvpriv a{word-break:normal}.uf-fvnudge{margin-top:12px}.uf-fv pre{white-space:pre-wrap;word-break:break-all;background:#f4f6f4;border:1px solid #cfd8d2;padding:10px;border-radius:6px;font-size:13px}.uf-fv textarea.uf-snip{width:100%;font:13px monospace;min-height:110px}.uf-fvshell .uf-rrad{flex-wrap:wrap}.uf-fv .uf-badgeprev{padding:12px;background:#fff;border:1px dashed #9ab;display:inline-block;border-radius:6px}</style>';
+	$css = '<style>.uf-fv .uf-chk{display:flex;align-items:center;min-height:44px}.uf-fv .uf-chk label{display:flex;align-items:center;min-height:44px;flex:1;cursor:pointer}.uf-fv h2{margin-top:1.6em}.uf-fv-cards{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}.uf-fv-cards .uf-acard{margin:0}.uf-fvlist{margin:.4em 0 1em 1.2em}.uf-fvlist li{margin:.25em 0}.uf-fvpill{display:inline-block;background:#fdf0c4;border-radius:999px;padding:3px 12px;margin:0 0 .5em}.uf-fvpriv{margin:.8em 0}.uf-fvpriv a{word-break:normal}.uf-fvnudge{margin-top:12px}.uf-fv pre{white-space:pre-wrap;word-break:break-all;background:#f4f6f4;border:1px solid #cfd8d2;padding:10px;border-radius:6px;font-size:13px}.uf-fv textarea.uf-snip{width:100%;font:13px monospace;min-height:110px}.uf-fvshell .uf-rrad{flex-wrap:wrap}.uf-fv .uf-badgeprev{padding:12px;background:#fff;border:1px dashed #9ab;display:inline-block;border-radius:6px}</style>';
 	$sh = function ( $t, $b ) { return function_exists( 'ukfd_acct_shell' ) ? ukfd_acct_shell( $t, $b, 'is-report uf-fvshell' ) : '<h1>' . esc_html( $t ) . '</h1>' . $b; };
 	if ( 'badge' === get_query_var( 'fv' ) ) return $sh( 'Make your free badge', $css . ukfd_render_badge_gen() );
 	$e = $GLOBALS['ukfd_vi_err'] ?? array();
@@ -156,7 +174,7 @@ function ukfd_render_badge_gen() {
 		. '<p class="uf-badgeprev">' . $snip . '</p>'
 		. '<p class="uf-fld"><label for="uf-snip">Badge code</label><textarea id="uf-snip" class="uf-snip" readonly onclick="this.select()">' . esc_textarea( $snip ) . '</textarea></p>'
 		. '<p><button type="button" class="uf-btn green" onclick="var t=document.getElementById(\'uf-snip\');t.select();navigator.clipboard&&navigator.clipboard.writeText(t.value);this.textContent=\'Copied\';document.getElementById(\'uf-fvnudge\').hidden=false">Copy code</button></p>'
-		. '<div class="uf-acard uf-fvnudge" id="uf-fvnudge" hidden role="status"><p><b>Copied.</b> Do you run ' . esc_html( get_the_title( $id ) ) . '? <a href="' . esc_url( function_exists( 'ukfd_claim_url' ) ? ukfd_claim_url( $id ) : get_permalink( $id ) ) . '">Claim your listing</a> so you can suggest updates and get the Verified by venue tick.</p></div>'
+		. '<div class="uf-acard uf-fvnudge" id="uf-fvnudge" hidden role="status"><p><b>Copied.</b> Do you run ' . esc_html( get_the_title( $id ) ) . '? <a href="' . esc_url( function_exists( 'ukfd_claim_url' ) ? ukfd_claim_url( $id ) : get_permalink( $id ) ) . '">Claim your listing</a> so you can suggest updates' . ( get_option( 'ukfd_claim_tick_on', 0 ) ? ' and get the Verified by venue tick' : '' ) . '.</p></div>'
 		. '<p class="uf-fld"><label for="uf-snip2">Text-only version</label><textarea id="uf-snip2" class="uf-snip" readonly onclick="this.select()" style="min-height:50px">' . esc_textarea( $txt ) . '</textarea></p>'
 		. '<p class="uf-meta">Free, no sign-up. You can remove it any time.</p></div>';
 }

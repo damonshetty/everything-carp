@@ -10,7 +10,7 @@
  */
 defined( 'ABSPATH' ) || exit;
 
-define( 'UKFD_VER', '1.6.60' );
+define( 'UKFD_VER', '1.6.62' );
 define( 'UKFD_DIR', get_stylesheet_directory() );
 define( 'UKFD_URI', get_stylesheet_directory_uri() );
 
@@ -90,6 +90,7 @@ require_once UKFD_DIR . '/inc/fresh-report-1102.php'; // 1.6.61 FRESH-REPORT (re
 require_once UKFD_DIR . '/inc/sitemap-check-1102.php'; // 1.6.61 SITEMAP-CHECK (report only)
 require_once UKFD_DIR . '/inc/link-crawl-1102.php'; // 1.6.61 LINK-CRAWL (report only)
 require_once UKFD_DIR . '/inc/guides-1102.php'; // 1.6.62 GUIDES
+require_once UKFD_DIR . '/inc/prelive-check.php'; // release 1.6.62: wp ukfd prelive-check (TBC placeholders)
 
 /** Icon helper: inline SVG from inc/icons.php */
 function ukfd_icon( $name ) {
