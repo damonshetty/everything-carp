@@ -396,7 +396,7 @@ function ukfd_render_report() {
 		$cb .= '<span class="uf-chk"><input id="uf-r-t-' . esc_attr( $k ) . '" type="checkbox" name="types[]" value="' . esc_attr( $k ) . '"' . checked( in_array( $k, $v['types'] ?? array(), true ), true, false ) . '><label for="uf-r-t-' . esc_attr( $k ) . '">' . esc_html( $lab ) . '</label></span>';
 	}
 	$own = $v['own'] ?? '';
-	$h  .= '<form class="uf-acard uf-aform uf-rform" method="post" action="' . esc_url( ukfd_report_url( $vid ) ) . '" novalidate>'
+	$h  .= '<style>.uf-rform .uf-chk{align-items:center;min-height:44px}.uf-rform .uf-chk label{display:flex;align-items:center;min-height:44px;flex:1;cursor:pointer}.uf-rform .uf-chk input{margin:0}</style>' . '<form class="uf-acard uf-aform uf-rform" method="post" action="' . esc_url( ukfd_report_url( $vid ) ) . '" novalidate>'
 		. '<input type="hidden" name="ukfd_form" value="report"><input type="hidden" name="venue" value="' . (int) $vid . '">'
 		. wp_nonce_field( 'ukfd_report_' . $vid, '_ukfd', false, false )
 		. '<input type="hidden" name="ukfd_t" value="' . esc_attr( ukfd_timetrap() ) . '">'
@@ -408,7 +408,7 @@ function ukfd_render_report() {
 		. '<input id="uf-r-source" name="source" type="url" inputmode="url" autocomplete="url" placeholder="https://" maxlength="500" value="' . esc_attr( $v['src'] ?? '' ) . '"' . ukfd_report_inv( 'source', 'uf-r-source-h' ) . '></p>'
 		. '<fieldset class="uf-rfs' . ( isset( $err['owner'] ) ? ' has-err' : '' ) . '"' . ( isset( $err['owner'] ) ? ' aria-describedby="uf-r-owner-e"' : '' ) . '><legend>Are you the owner, or do you run the club? <span class="uf-opt">(optional)</span></legend>' . ukfd_report_ferr( 'owner' )
 		. '<div class="uf-rrad"><span class="uf-chk"><input id="uf-r-own-yes" type="radio" name="owner" value="yes"' . checked( 'yes', $own, false ) . '><label for="uf-r-own-yes">Yes</label></span><span class="uf-chk"><input id="uf-r-own-no" type="radio" name="owner" value="no"' . checked( 'no', $own, false ) . '><label for="uf-r-own-no">No</label></span><span class="uf-chk"><input id="uf-r-own-unsure" type="radio" name="owner" value="unsure"' . checked( 'unsure', $own, false ) . '><label for="uf-r-own-unsure">Not sure / I fish here</label></span></div></fieldset>'
-		. '<p class="uf-fld' . ( isset( $err['email'] ) ? ' has-err' : '' ) . '"><label for="uf-r-email">Your email <span class="uf-opt">(optional)</span></label><span class="uf-help" id="uf-r-email-h">Only if you would like a reply. We don\'t use it for anything else.</span>' . ukfd_report_ferr( 'email' )
+		. '<p class="uf-fld' . ( isset( $err['email'] ) ? ' has-err' : '' ) . '"><label for="uf-r-email">Your email <span class="uf-opt">(optional)</span></label><span class="uf-help" id="uf-r-email-h">Only if you would like a reply. We don\'t use it for anything else. Only give an email if you\'re 18 or over.' . ( ( $ppu_r = ukfd_page_url_if_live( 'privacy-policy' ) ) ? ' See our <a href="' . esc_url( $ppu_r ) . '">privacy notice</a>.' : '' ) . '</span>' . ukfd_report_ferr( 'email' )
 		. '<input id="uf-r-email" name="email" type="email" inputmode="email" autocomplete="email" maxlength="190" value="' . esc_attr( $v['em'] ?? '' ) . '"' . ukfd_report_inv( 'email', 'uf-r-email-h' ) . '></p>'
 		// Honeypot: hidden from people and screen readers; bots tend to fill it in.
 		. '<div class="uf-hp" aria-hidden="true"><label for="uf-r-website">Leave this empty</label><input id="uf-r-website" type="text" name="website" value="" tabindex="-1" autocomplete="off"></div>'

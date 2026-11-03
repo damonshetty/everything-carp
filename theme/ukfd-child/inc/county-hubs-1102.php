@@ -147,7 +147,7 @@ function ukfd_ch_box_parts( $all, $mi, $in = '' ) {
 	$row = function ( $x ) use ( $mi, $in ) {
 		$m = null === $mi ? null : ( $mi[ $x['id'] ] ?? 0 );
 		return '<a href="' . esc_url( $x['url'] ) . '">' . esc_html( html_entity_decode( $x['name'], ENT_QUOTES ) ) . '</a> <b>' . esc_html( ukfd_gbp( $x['price'] ) ) . '</b>'
-			. ( $x['rod'] && '1 rod' !== $x['rod'] ? ' <span class="uf-chrod">(' . esc_html( $x['rod'] ) . ')</span>' : '' )
+			. ( $x['rod'] ? ' <span class="uf-chrod">(' . esc_html( $x['rod'] ) . ')</span>' : '' ) // r8: "(1 rod)" shown too
 			. ' <span class="uf-chmeta">' . ( null === $m ? '' : ( $m > 0 ? esc_html( number_format_i18n( $m, 1 ) ) . ' miles · ' : 'in ' . esc_html( $in ) . ' · ' ) ) . 'checked ' . esc_html( ukfd_date( $x['chk'] ) ) . '</span>';
 	};
 	$com = array_values( array_filter( $all, function ( $x ) { return ! $x['com']; } ) );

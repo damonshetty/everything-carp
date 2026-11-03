@@ -49,3 +49,8 @@ Do these after the theme is deployed with the zip-and-runner method. The live da
    - Replace [TURNAROUND TBC] in inc/claims.php.
    - Make the S9/S10 wording fixes.
    - prelive-check will fail while those features are on and the text still says TBC.
+
+## r8 live data steps (1.6.62)
+- Live /privacy-policy/ checked read-only on 3 Nov 2026: no TBC and no booking-interest section, so there is nothing to remove. Add the booking-interest section (docs/privacy-booking-interest-DRAFT.md) only when /for-venues/ launches, with a real contact email.
+- Venue 49 Orchid Lakes price_notes: if live still says "From TBC per day", set it to "Orchid Lake £40 per night; Old Nursery: price not published yet." (prelive-check now flags it).
+- `wp ukfd prelive-check` now scans published venue data fields as well as pages and code. It must exit 0 before going live.

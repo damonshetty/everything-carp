@@ -3,6 +3,7 @@
  * release 1.6.62 (REVIEW M2): pre-live placeholder check. `wp ukfd prelive-check [--no-fetch] [--max=N]`
  * Fails (exit 1) if "TBC" appears in:
  *  1. the content or title of any published post, page or venue (database);
+ *  1b. any field of a published venue (GeoDirectory detail table: price notes, rules, etc.);
  *  2. any theme template or template part (templates/*.html, parts/*.html);
  *  3. the rendered HTML of every published page, plus a sample venue with ?claim=1 when claims are on (unless --no-fetch);
  *  4. PHP strings in a feature that is switched on (claims.php while ukfd_claims_on(), venue-growth.php while ukfd_fv_live()).
@@ -18,6 +19,15 @@ if ( defined( 'WP_CLI' ) && WP_CLI ) {
 		$warn = array();
 		foreach ( $wpdb->get_results( "SELECT ID, post_type, post_title, post_content FROM {$wpdb->posts} WHERE post_status = 'publish' AND ( post_title REGEXP '[[:<:]]TBC[[:>:]]' OR post_content REGEXP '[[:<:]]TBC[[:>:]]' )" ) as $p ) {
 			$fail[] = array( 'db', $p->post_type . ' ' . $p->ID, get_permalink( $p->ID ) );
+		}
+		if ( function_exists( 'ukfd_table' ) ) {
+			foreach ( $wpdb->get_results( 'SELECT d.* FROM ' . ukfd_table() . " d WHERE d.post_status = 'publish'", ARRAY_A ) as $r ) {
+				foreach ( $r as $k => $v ) {
+					if ( is_string( $v ) && preg_match( $re, $v ) ) {
+						$fail[] = array( 'venue', $r['post_id'] . ' ' . $r['post_title'] . ' [' . $k . ']', mb_substr( $v, 0, 80 ) );
+					}
+				}
+			}
 		}
 		$dir = get_stylesheet_directory();
 		foreach ( array_merge( (array) glob( $dir . '/templates/*.html' ), (array) glob( $dir . '/parts/*.html' ) ) as $f ) {

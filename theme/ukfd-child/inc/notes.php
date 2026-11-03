@@ -171,6 +171,10 @@ function ukfd_clean_research( $text ) {
 		if ( '' === $c ) {
 			continue;
 		}
+		if ( preg_match( '/^[^:;.]{2,60}: price not published yet\.?$/iu', $c ) ) { // r8: deliberate reader-facing wording ("Old Nursery: price not published yet.") is kept
+			$out .= $c . $sep;
+			continue;
+		}
 		if ( preg_match( '/' . $rp . '|\bnot (?:stated|published|shown|captured)\b|\bnot on the\b/iu', $c ) ) {
 			if ( ! preg_match( $pw, $c ) || $seenp ) {
 				continue; // research-only clause (e.g. "exact location not stated on the club page")
