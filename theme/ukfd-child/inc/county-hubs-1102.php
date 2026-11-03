@@ -16,12 +16,15 @@ function ukfd_ch_facts( $ids ) {
 	static $m = array();
 	$k = md5( implode( ',', $ids ) );
 	if ( isset( $m[ $k ] ) || ! $ids ) {
-		return $m[ $k ] ?? array( 'day' => 0, 'night' => 0, 'price' => 0, 'other' => 0 );
+		return $m[ $k ] ?? array( 'day' => 0, 'night' => 0, 'price' => 0, 'other' => 0, 'carp' => 0 );
 	}
 	global $wpdb;
 	$rows = $wpdb->get_results( 'SELECT d.* FROM ' . ukfd_table() . " d JOIN {$wpdb->posts} p ON p.ID = d.post_id WHERE d.post_id IN (" . implode( ',', array_map( 'intval', $ids ) ) . ')', ARRAY_A );
-	$f = array( 'day' => 0, 'night' => 0, 'price' => 0, 'other' => 0 );
+	$f = array( 'day' => 0, 'night' => 0, 'price' => 0, 'other' => 0, 'carp' => 0 );
 	foreach ( (array) $rows as $r ) {
+		if ( false !== stripos( (string) $r['species'] . ' ' . (string) ( $r['species_tags'] ?? '' ), 'carp' ) ) {
+			$f['carp']++; // r7 (REVIEW S3): no venue lists carp -> species-safe wording ("Fishing in Aberdeenshire")
+		}
 		$daera = function_exists( 'ukfd_is_daera_pae' ) && ukfd_is_daera_pae( $r );
 		if ( in_array( $r['booking_type'], array( 'walk_up', 'prebook' ), true ) && ! $daera ) {
 			$f['day']++;
@@ -52,15 +55,16 @@ function ukfd_ch_title( $loc, $ids ) {
 	if ( $f['price'] ) { $tail[] = 'Prices'; }
 	if ( $f['night'] ) { $tail[] = 'Night Fishing'; }
 	$t2   = $tail ? ( 2 === count( $tail ) ? ', ' : ' & ' ) . implode( ' & ', $tail ) : '';
-	$pre  = $f['day'] ? 'Day Ticket Carp Fishing in ' : 'Carp Fishing in ';
+	$sp   = $f['carp'] ? 'Carp Fishing in ' : 'Fishing in ';
+	$pre  = $f['day'] ? 'Day Ticket ' . $sp : $sp;
 	$cand = array(
 		$pre . $c . ': ' . $lk . $t2 . ' | ' . $site,
 		$pre . $c . ': ' . $lk . $t2,
 		$pre . $c . ': ' . $lk . ( $f['price'] ? ' & Prices' : '' ),
 		$pre . $c . ': ' . $lk,
-		'Carp Fishing in ' . $c . ': ' . $lk . $t2,
-		'Carp Fishing in ' . $c . ': ' . $lk . ( $f['price'] ? ' & Prices' : '' ),
-		'Carp Fishing in ' . $c . ': ' . $lk,
+		$sp . $c . ': ' . $lk . $t2,
+		$sp . $c . ': ' . $lk . ( $f['price'] ? ' & Prices' : '' ),
+		$sp . $c . ': ' . $lk,
 	);
 	foreach ( $cand as $t ) {
 		if ( mb_strlen( $t ) <= 60 ) {
@@ -81,7 +85,7 @@ function ukfd_ch_h1( $loc, $ids ) {
 	if ( $f['day'] ) { $p[] = 'Day Tickets'; }
 	if ( $f['price'] ) { $p[] = 'Prices'; }
 	if ( count( $p ) < 2 && $f['night'] ) { $p[] = 'Night Fishing'; }
-	return 'Carp Fishing in ' . $loc['label'] . ( $p ? ': ' . implode( ' & ', $p ) : '' );
+	return ( $f['carp'] ? 'Carp Fishing in ' : 'Fishing in ' ) . $loc['label'] . ( $p ? ': ' . implode( ' & ', $p ) : '' );
 }
 
 /** Cheapest page URL for one county (?county=slug#c-slug), or '' when the page is not published or the county has no current price. */
@@ -121,22 +125,47 @@ function ukfd_ch_cheapest_html( $loc, $ids ) {
 	if ( 'region' !== ( $loc['type'] ?? '' ) ) {
 		return '';
 	}
-	$v = array_slice( ukfd_ch_cheapest( $ids ), 0, 3 );
-	if ( ! $v ) {
+	$all = ukfd_ch_cheapest( $ids );
+	if ( ! $all ) {
 		return '';
 	}
-	$li = '';
-	foreach ( $v as $x ) {
-		$li .= '<li><a href="' . esc_url( $x['url'] ) . '">' . esc_html( html_entity_decode( $x['name'], ENT_QUOTES ) ) . '</a> <b>' . esc_html( ukfd_gbp( $x['price'] ) ) . '</b>'
-			. ( $x['rod'] && '1 rod' !== $x['rod'] ? ' <span class="uf-chrod">(' . esc_html( $x['rod'] ) . ')</span>' : '' )
-			. ' <span class="uf-chmeta">checked ' . esc_html( ukfd_date( $x['chk'] ) ) . '</span></li>';
-	}
+	list( $h, $li, $note ) = ukfd_ch_box_parts( $all, null );
 	$pg   = get_page_by_path( 'cheapest-carp-day-tickets' );
 	$cu   = ukfd_ch_cheap_url( $loc, $ids );
 	$more = $cu ? ' <a href="' . esc_url( $cu ) . '">Cheapest day tickets in ' . esc_html( $loc['label'] ) . '</a>' : '';
-	$more .= $pg && 'publish' === $pg->post_status ? ' · <a href="' . esc_url( get_permalink( $pg ) ) . '">Every county</a>' : '';
-	return '<section class="uf-chub" aria-labelledby="uf-chub-h"><h2 id="uf-chub-h">Day ticket prices in ' . esc_html( $loc['label'] ) . '</h2>'
-		. '<ol class="uf-chub-l">' . $li . '</ol><p class="uf-chub-n">Lowest adult day ticket from each venue&rsquo;s own website, commercial fisheries first. Prices change, so confirm with the venue.' . $more . '</p></section>';
+	$more .= $pg && 'publish' === $pg->post_status ? ' <a href="' . esc_url( get_permalink( $pg ) ) . '">Every county</a>' : '';
+	return '<section class="uf-chub" aria-labelledby="uf-chub-h"><h2 id="uf-chub-h">' . esc_html( $h ) . ' in ' . esc_html( $loc['label'] ) . '</h2>'
+		. '<ol class="uf-chub-l">' . $li . '</ol>' . $note . '<p class="uf-chub-n">Lowest adult day ticket from each venue&rsquo;s own website or official source. Prices change, so confirm with the venue.</p>' . ( $more ? '<p class="uf-chub-more">' . $more . '</p>' : '' ) . '</section>';
+}
+
+/**
+ * r7 (REVIEW S1): the box lists up to 3 commercial fisheries (headed "Cheapest commercial fisheries"), then a separate
+ * line for the cheapest club, council and river waters, so a cheaper club water is never silently left out.
+ * A county with no commercial price lists its other waters under "Day ticket prices". $mi = miles by ID (town pages) or null.
+ */
+function ukfd_ch_box_parts( $all, $mi ) {
+	$row = function ( $x ) use ( $mi ) {
+		$m = null === $mi ? null : ( $mi[ $x['id'] ] ?? 0 );
+		return '<a href="' . esc_url( $x['url'] ) . '">' . esc_html( html_entity_decode( $x['name'], ENT_QUOTES ) ) . '</a> <b>' . esc_html( ukfd_gbp( $x['price'] ) ) . '</b>'
+			. ( $x['rod'] && '1 rod' !== $x['rod'] ? ' <span class="uf-chrod">(' . esc_html( $x['rod'] ) . ')</span>' : '' )
+			. ' <span class="uf-chmeta">' . ( null === $m ? '' : ( $m > 0 ? esc_html( number_format_i18n( $m, 1 ) ) . ' miles · ' : 'in area · ' ) ) . 'checked ' . esc_html( ukfd_date( $x['chk'] ) ) . '</span>';
+	};
+	$com = array_values( array_filter( $all, function ( $x ) { return ! $x['com']; } ) );
+	$oth = array_values( array_filter( $all, function ( $x ) { return (bool) $x['com']; } ) );
+	usort( $oth, function ( $x, $y ) { return array( $x['price'], $x['name'] ) <=> array( $y['price'], $y['name'] ); } );
+	$li = '';
+	if ( $com ) {
+		foreach ( array_slice( $com, 0, 3 ) as $x ) { $li .= '<li>' . $row( $x ) . '</li>'; }
+		$note = '';
+		if ( $oth ) {
+			$note = '<p class="uf-chub-o"><b>Club, council and river waters:</b></p><ul class="uf-chub-l uf-chub-ol">';
+			foreach ( array_slice( $oth, 0, 2 ) as $x ) { $note .= '<li>' . $row( $x ) . '</li>'; }
+			$note .= '</ul>';
+		}
+		return array( 'Cheapest commercial fisheries', $li, $note );
+	}
+	foreach ( array_slice( $oth, 0, 3 ) as $x ) { $li .= '<li>' . $row( $x ) . '</li>'; }
+	return array( 'Day ticket prices', $li, '' );
 }
 
 /**
@@ -155,22 +184,16 @@ function ukfd_ch_town_cheap_html( $loc, $ids ) {
 			$mi[ $w[0] ] = $w[1];
 		}
 	}
-	$v = array_slice( ukfd_ch_cheapest( array_keys( $mi ) ), 0, 3 );
-	if ( ! $v ) {
+	$all = ukfd_ch_cheapest( array_keys( $mi ) );
+	if ( ! $all ) {
 		return '';
 	}
-	$li = '';
-	foreach ( $v as $x ) {
-		$m   = $mi[ $x['id'] ];
-		$li .= '<li><a href="' . esc_url( $x['url'] ) . '">' . esc_html( html_entity_decode( $x['name'], ENT_QUOTES ) ) . '</a> <b>' . esc_html( ukfd_gbp( $x['price'] ) ) . '</b>'
-			. ( $x['rod'] && '1 rod' !== $x['rod'] ? ' <span class="uf-chrod">(' . esc_html( $x['rod'] ) . ')</span>' : '' )
-			. ' <span class="uf-chmeta">' . ( $m > 0 ? esc_html( number_format_i18n( $m, 1 ) ) . ' miles · ' : 'in ' . esc_html( $loc['label'] ) . ' · ' ) . 'checked ' . esc_html( ukfd_date( $x['chk'] ) ) . '</span></li>';
-	}
+	list( $h, $li, $note ) = ukfd_ch_box_parts( $all, $mi );
 	$pg = get_page_by_path( 'cheapest-carp-day-tickets' );
 	$cu = $pg && 'publish' === $pg->post_status ? add_query_arg( 'county', sanitize_title( $loc['region'] ), get_permalink( $pg ) ) . '#c-' . sanitize_title( $loc['region'] ) : '';
-	$more = $cu ? ' <a href="' . esc_url( $cu ) . '">Cheapest day tickets in ' . esc_html( $loc['region'] ) . '</a>' : '';
-	return '<section class="uf-chub" aria-labelledby="uf-chub-h"><h2 id="uf-chub-h">Day ticket prices near ' . esc_html( $loc['label'] ) . '</h2>'
-		. '<ol class="uf-chub-l">' . $li . '</ol><p class="uf-chub-n">Lowest adult day ticket from each venue&rsquo;s own website, within ' . (int) UKFD_NB_MILES . ' miles, commercial fisheries first. Prices change, so confirm with the venue.' . $more . '</p></section>';
+	$more = $cu ? '<p class="uf-chub-more"><a href="' . esc_url( $cu ) . '">Cheapest day tickets in ' . esc_html( $loc['region'] ) . '</a></p>' : '';
+	return '<section class="uf-chub" aria-labelledby="uf-chub-h"><h2 id="uf-chub-h">' . esc_html( $h ) . ' near ' . esc_html( $loc['label'] ) . '</h2>'
+		. '<ol class="uf-chub-l">' . $li . '</ol>' . $note . '<p class="uf-chub-n">Lowest adult day ticket from each venue&rsquo;s own website or official source, within ' . (int) UKFD_NB_MILES . ' miles. Prices change, so confirm with the venue.</p>' . $more . '</section>';
 }
 
 /** LocalBusiness item for an ItemList entry (address and pin only from the listing's own fields). */
@@ -193,6 +216,6 @@ function ukfd_ch_lb( $pid ) {
 
 add_action( 'wp_head', function () {
 	if ( function_exists( 'ukfd_is_location_hub' ) && ukfd_is_location_hub() ) {
-		echo '<style>.uf-chub{margin:1rem 0;padding:.75rem 1rem;border:1px solid #d9e2d5;border-radius:8px;background:#f7faf5}.uf-chub h2{font-size:1.1rem;margin:0 0 .4rem}.uf-chub-l{margin:0 0 .4rem 1.2rem;padding:0}.uf-chub-l li{margin:.2rem 0}.uf-chub-l .uf-chmeta{color:#555;font-size:.9em}.uf-chub-n{font-size:.9em;color:#444;margin:0}@media (max-width:600px){.uf-loc-page .uf-loc-map{height:180px}.uf-loc-mapwrap{padding:8px;margin-bottom:14px}.uf-loc-mapwrap .uf-loc-mapcap{font-size:14px;margin-bottom:4px}.uf-chub{padding:.5rem .75rem}}</style>' . "\n";
+		echo '<style>.uf-chub{margin:1rem 0;padding:.75rem 1rem;border:1px solid #d9e2d5;border-radius:8px;background:#f7faf5}.uf-chub h2{font-size:1.1rem;margin:0 0 .4rem}.uf-chub-l{margin:0 0 .4rem 1.2rem;padding:0}.uf-chub-l li{margin:0}.uf-chub-l li>a{display:inline-block;padding:11px 0;min-height:44px;box-sizing:border-box}.uf-chub-ol{list-style:disc}.uf-chub-o{margin:.4rem 0 0;font-size:.95em}.uf-chub-more a{display:inline-block;padding:11px 12px 11px 0;min-height:44px;box-sizing:border-box}.uf-chub-l .uf-chmeta{color:#555;font-size:.9em}.uf-chub-n{font-size:.9em;color:#444;margin:0}@media (max-width:600px){.uf-loc-page .uf-loc-map{height:180px}.uf-loc-mapwrap{padding:8px;margin-bottom:14px}.uf-loc-mapwrap .uf-loc-mapcap{font-size:14px;margin-bottom:4px}.uf-chub{padding:.5rem .75rem}}</style>' . "\n";
 	}
 }, 20 );

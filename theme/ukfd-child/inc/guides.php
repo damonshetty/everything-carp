@@ -549,12 +549,18 @@ function ukfd_guide_intro( $g ) {
 			foreach ( $cnt as $l => $k ) {
 				$parts[] = ( in_array( $l, array( 'Lodges' ), true ) ? 'lodges or cabins' : 'holiday cottages or lets' ) . ' ' . number_format_i18n( $k );
 			}
-			// 1.6.3 (REVIEW-162 S7): each figure labelled, so 61 (all) vs 43 (lodges, cabins or pods) is clear.
-			$parts = array();
-			foreach ( $cnt as $l => $k ) {
-				$parts[] = number_format_i18n( $k ) . ' with ' . ( in_array( $l, array( 'Lodges' ), true ) ? 'lodges or cabins' : 'holiday cottages or lets' );
+			// r7 (REVIEW S4): each venue counted once (lodges first, then cottages, then pods / huts / other), so the parts add up to the total.
+			$bk = array( 0, 0, 0 );
+			foreach ( $wpdb->get_results( 'SELECT post_id, accommodation_types FROM ' . ukfd_table() . ' WHERE post_id IN (' . implode( ',', array_map( 'intval', $g['ids'] ) ?: array( 0 ) ) . ')', ARRAY_A ) as $r ) {
+				$ls = ukfd_stay_type_labels( $r );
+				$bk[ in_array( 'Lodges', $ls, true ) ? 0 : ( in_array( 'Cottages', $ls, true ) ? 1 : 2 ) ]++;
 			}
-			return sprintf( 'We list %s carp %s where the venue says you can stay in a lodge, cabin or cottage on site: %s (some venues have both). We have not yet checked which venues let their lodges in winter, so ask the venue before booking a winter trip.', number_format_i18n( $n ), 1 === $n ? 'venue' : 'venues', implode( ', ', $parts ) );
+			$parts = array_values( array_filter( array(
+				$bk[0] ? number_format_i18n( $bk[0] ) . ' with lodges or cabins' : '',
+				$bk[1] ? number_format_i18n( $bk[1] ) . ' with holiday cottages or lets' : '',
+				$bk[2] ? number_format_i18n( $bk[2] ) . ' with pods, huts, rooms or static caravans only' : '',
+			) ) );
+			return sprintf( 'We list %s carp %s where the venue says you can stay in a lodge, cabin or cottage on site: %s. We have not yet checked which venues let their lodges in winter, so ask the venue before booking a winter trip.', number_format_i18n( $n ), 1 === $n ? 'venue' : 'venues', ukfd_ai_and( $parts ) );
 		}
 		return sprintf( 'We list %s carp %s where the venue says you can stay on site, for a carp fishing holiday or a night or two by the lake. By type: %s (some venues have more than one).', number_format_i18n( $n ), 1 === $n ? 'venue' : 'venues', implode( ', ', $parts ) );
 	}

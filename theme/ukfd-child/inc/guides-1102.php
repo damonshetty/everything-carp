@@ -84,6 +84,7 @@ add_shortcode( 'ukfd_first_lake', function () {
 		'Take all your litter and line home.',
 	);
 	$h  = '<div class="uf-first"><p class="uf-chintro">Carp fisheries where the adult day ticket on the venue&rsquo;s own website is £' . UKFD_FIRST_MAX . ' or less, with the date we checked it. ' . count( $rows ) . ' venues are listed, commercial fisheries first. Prices change, so confirm with the venue before you go.</p>';
+	$h .= '<p class="uf-rodline"><b>Prices are for one rod unless stated.</b></p>';
 	$h .= '<h2>Rod licence</h2><p>Rod licence rules, who needs one and current prices are on GOV.UK: <a href="https://www.gov.uk/fishing-licences">Fishing licences (GOV.UK)</a> and <a href="https://www.gov.uk/fishing-licences/buy-a-fishing-licence">Buy a rod fishing licence (GOV.UK)</a>.</p>';
 	$h .= '<h2>First-session checklist</h2><ul class="uf-firstcl">' . implode( '', array_map( function ( $s ) { return '<li>' . esc_html( $s ) . '</li>'; }, $cl ) ) . '</ul>';
 	$h .= '<p class="uf-chmore"><a href="' . esc_url( home_url( '/learn/beginner/your-first-carp-rig/' ) ) . '">Your first carp rig</a> (free lesson)</p>';
@@ -188,6 +189,30 @@ add_filter( 'wpseo_sitemap_entry', function ( $url ) {
 add_filter( 'wpseo_metadesc', function ( $d ) {
 	if ( '' !== trim( (string) $d ) ) { return $d; }
 	if ( is_page( 'first-carp-lake-under-10' ) ) { return 'Carp lakes with a day ticket of £10 or less, from venues\' own websites with checked dates, plus a first-session checklist and rod licence links.'; }
+	if ( is_page( 'for-venues' ) ) { return 'For fishery owners: how Everything Carp listings are checked against official sources and how to report a change to your venue.'; }
+	if ( is_page( 'report-a-change' ) ) { return 'Tell us about a wrong price, rule or detail on an Everything Carp venue listing. We check every change against the venue\'s official source.'; }
+	if ( ukfd_is_blog_index() ) { return 'Carp fishing news, venue updates and how-to articles from Everything Carp.'; }
+	if ( is_page( 'for-venues' ) ) { return 'For fishery owners: how Everything Carp listings are checked against official sources and how to report a change to your venue.'; }
+	if ( is_page( 'report-a-change' ) ) { return 'Tell us about a wrong price, rule or detail on an Everything Carp venue listing. We check every change against official sources.'; }
+	if ( ukfd_is_blog_index() ) { return 'Carp fishing news, venue updates and how-to articles from Everything Carp.'; }
 	if ( is_page( 'carp-lakes-with-lodges' ) ) { return 'UK carp fisheries whose own websites confirm lodges to stay in, with the date we checked each one.'; }
 	return $d;
 }, 20 );
+
+/* r7 (REVIEW S7): /blog/ canonical. Yoast drops the canonical on noindex pages, so print one when none is printed. */
+add_action( 'wp_head', function () {
+	if ( ukfd_is_blog_index() ) {
+		echo '<link rel="canonical" href="' . esc_url( get_permalink( (int) get_option( 'page_for_posts' ) ) ) . '" class="ukfd-canon">' . "\n";
+	}
+}, 2 );
+add_filter( 'wpseo_canonical', function ( $c ) { return ukfd_is_blog_index() ? false : $c; }, 120 ); // ours only, never two
+
+/* r7 (REVIEW S8): leave empty taxonomy sub-sitemaps out of the sitemap index (e.g. gd_placecategory once its noindex categories are trimmed). */
+add_filter( 'wpseo_sitemap_index_links', function ( $links ) {
+	if ( ! class_exists( 'WPSEO_Taxonomy_Sitemap_Provider' ) ) { return $links; }
+	$p = new WPSEO_Taxonomy_Sitemap_Provider();
+	return array_values( array_filter( (array) $links, function ( $l ) use ( $p ) {
+		if ( ! preg_match( '#/([a-z0-9_]+)-sitemap(\d*)\.xml$#', (string) ( $l['loc'] ?? '' ), $m ) || ! taxonomy_exists( $m[1] ) ) { return true; }
+		return (bool) $p->get_sitemap_links( $m[1], 1000, max( 1, (int) $m[2] ) );
+	} ) );
+} );
