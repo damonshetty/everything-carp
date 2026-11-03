@@ -28,3 +28,24 @@ Everything below has been tested on the test copy (127.0.0.1:8092) only. Nothing
 - Both branches still have UKFD_VER 1.6.60. Bump it once, for example to 1.6.62, after merging. That also busts the guides transient.
 - feat/venue-growth-1102 (6714b5c) and this branch overlap only in functions.php, where each adds require lines. `git merge-tree` shows a clean merge with no conflicts. Keep both sets of requires.
 - Merge both branches, bump the version, run the test copy again, then deploy using the zip-and-runner method.
+
+## Release 1.6.62 (release/1.6.62-1102): exact live data steps
+Do these after the theme is deployed with the zip-and-runner method. The live database is untouched until then.
+1. **Keep the venue-growth features hidden.**
+   - Leave the /for-venues/ page unpublished (draft).
+   - Do not set `ukfd_for_venues_live`. Without it, /for-venues/ and /for-venues/badge/ return 404, every link to them is hidden, and the interest form saves nothing.
+   - Leave `ukfd_claims_enabled` = 0 and `ukfd_claim_tick_on` = 0 (both default to 0).
+2. **Create the page** /first-carp-lake-under-10/ (title "Your First Carp Lake Under £10", content `[ukfd_first_lake]`) and publish it.
+3. **Do not create** /carp-lakes-with-lodges/ or /carp-lakes-hot-tubs-lodges/. The 301s are in code.
+4. **If you approve the sitemap trim:** run `wp ukfd sitemap-check --trim`, then check that sitemap_index.xml no longer lists gd_placecategory-sitemap.xml.
+5. **Clear caches:**
+   - `wp transient delete ukfd_guides_v1`
+   - `wp transient delete ukfd_hl_v1`
+   - WP Super Cache: delete the cache.
+6. **Load any page once** so the newsletter consent_version migration runs (UKFD_NL_DB 2).
+7. **Run `wp ukfd prelive-check`.** It must end in "Success". On the test copy it fails on the Privacy policy page (ID 897), which contains "[CONTACT EMAIL TBC]" from the booking-interest draft. Check whether live has the same wording, and fill it in or remove it first.
+8. **Before ever switching on /for-venues/ or claims:**
+   - Replace [CONTACT EMAIL TBC] in inc/venue-growth.php and bump its consent version.
+   - Replace [TURNAROUND TBC] in inc/claims.php.
+   - Make the S9/S10 wording fixes.
+   - prelive-check will fail while those features are on and the text still says TBC.

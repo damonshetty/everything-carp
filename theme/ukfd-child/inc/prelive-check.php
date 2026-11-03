@@ -37,7 +37,7 @@ if ( defined( 'WP_CLI' ) && WP_CLI ) {
 				if ( ! isset( $on[ $rel ] ) || $on[ $rel ] ) { $fail[] = $row; } else { $warn[] = $row; }
 			}
 		}
-		if ( empty( $assoc['no-fetch'] ) ) {
+		if ( \WP_CLI\Utils\get_flag_value( $assoc, 'fetch', true ) ) {
 			$urls = array_map( 'get_permalink', get_posts( array( 'post_type' => 'page', 'post_status' => 'publish', 'numberposts' => (int) ( $assoc['max'] ?? 500 ), 'fields' => 'ids' ) ) );
 			if ( function_exists( 'ukfd_guides' ) ) {
 				foreach ( array_keys( ukfd_guides() ) as $s ) { $urls[] = ukfd_guides_url( $s ); }

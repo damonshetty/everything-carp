@@ -550,11 +550,7 @@ function ukfd_guide_intro( $g ) {
 				$parts[] = ( in_array( $l, array( 'Lodges' ), true ) ? 'lodges or cabins' : 'holiday cottages or lets' ) . ' ' . number_format_i18n( $k );
 			}
 			// r7 (REVIEW S4): each venue counted once (lodges first, then cottages, then pods / huts / other), so the parts add up to the total.
-			$bk = array( 0, 0, 0 );
-			foreach ( $wpdb->get_results( 'SELECT post_id, accommodation_types FROM ' . ukfd_table() . ' WHERE post_id IN (' . implode( ',', array_map( 'intval', $g['ids'] ) ?: array( 0 ) ) . ')', ARRAY_A ) as $r ) {
-				$ls = ukfd_stay_type_labels( $r );
-				$bk[ in_array( 'Lodges', $ls, true ) ? 0 : ( in_array( 'Cottages', $ls, true ) ? 1 : 2 ) ]++;
-			}
+			$bk = ukfd_guide_roof_buckets( $g['ids'] );
 			$parts = array_values( array_filter( array(
 				$bk[0] ? number_format_i18n( $bk[0] ) . ' with lodges or cabins' : '',
 				$bk[1] ? number_format_i18n( $bk[1] ) . ' with holiday cottages or lets' : '',
@@ -589,8 +585,23 @@ function ukfd_guide_search_url( $g ) {
 	return add_query_arg( array_map( function ( $v ) { return is_array( $v ) ? $v : rawurlencode( (string) $v ); }, $a ), $base );
 }
 
+/** r7: lodges guide, each venue once: [ lodges or cabins, cottages (no lodges), pods / huts / rooms / statics only ]. */
+function ukfd_guide_roof_buckets( $ids ) {
+	global $wpdb;
+	$bk = array( 0, 0, 0 );
+	foreach ( $wpdb->get_results( 'SELECT post_id, accommodation_types FROM ' . ukfd_table() . ' WHERE post_id IN (' . implode( ',', array_map( 'intval', $ids ) ?: array( 0 ) ) . ')', ARRAY_A ) as $r ) {
+		$ls = ukfd_stay_type_labels( $r );
+		$bk[ in_array( 'Lodges', $ls, true ) ? 0 : ( in_array( 'Cottages', $ls, true ) ? 1 : 2 ) ]++;
+	}
+	return $bk;
+}
+
 function ukfd_guide_meta_description( $g ) {
 	$n = count( $g['ids'] );
+	if ( $n && 'roof' === ( $g['extra'] ?? '' ) && empty( $g['counties'] ) ) { // r7 (REVIEW S4): short enough not to be cut mid-list
+		$b = ukfd_guide_roof_buckets( $g['ids'] );
+		return sprintf( '%d UK carp venues with somewhere to stay on site: %d with lodges or cabins, %d with cottages, %d with pods, huts or statics. Dates checked.', $n, $b[0], $b[1], $b[2] );
+	}
 	$d = ukfd_guide_intro( $g ) . ' ' . ukfd_guide_order_text( $g ) . ' Each listing shows prices and the date we last checked it.';
 	return 1 > $n ? '' : $d;
 }

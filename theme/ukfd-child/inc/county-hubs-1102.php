@@ -143,12 +143,12 @@ function ukfd_ch_cheapest_html( $loc, $ids ) {
  * line for the cheapest club, council and river waters, so a cheaper club water is never silently left out.
  * A county with no commercial price lists its other waters under "Day ticket prices". $mi = miles by ID (town pages) or null.
  */
-function ukfd_ch_box_parts( $all, $mi ) {
-	$row = function ( $x ) use ( $mi ) {
+function ukfd_ch_box_parts( $all, $mi, $in = '' ) {
+	$row = function ( $x ) use ( $mi, $in ) {
 		$m = null === $mi ? null : ( $mi[ $x['id'] ] ?? 0 );
 		return '<a href="' . esc_url( $x['url'] ) . '">' . esc_html( html_entity_decode( $x['name'], ENT_QUOTES ) ) . '</a> <b>' . esc_html( ukfd_gbp( $x['price'] ) ) . '</b>'
 			. ( $x['rod'] && '1 rod' !== $x['rod'] ? ' <span class="uf-chrod">(' . esc_html( $x['rod'] ) . ')</span>' : '' )
-			. ' <span class="uf-chmeta">' . ( null === $m ? '' : ( $m > 0 ? esc_html( number_format_i18n( $m, 1 ) ) . ' miles · ' : 'in area · ' ) ) . 'checked ' . esc_html( ukfd_date( $x['chk'] ) ) . '</span>';
+			. ' <span class="uf-chmeta">' . ( null === $m ? '' : ( $m > 0 ? esc_html( number_format_i18n( $m, 1 ) ) . ' miles · ' : 'in ' . esc_html( $in ) . ' · ' ) ) . 'checked ' . esc_html( ukfd_date( $x['chk'] ) ) . '</span>';
 	};
 	$com = array_values( array_filter( $all, function ( $x ) { return ! $x['com']; } ) );
 	$oth = array_values( array_filter( $all, function ( $x ) { return (bool) $x['com']; } ) );
@@ -188,7 +188,7 @@ function ukfd_ch_town_cheap_html( $loc, $ids ) {
 	if ( ! $all ) {
 		return '';
 	}
-	list( $h, $li, $note ) = ukfd_ch_box_parts( $all, $mi );
+	list( $h, $li, $note ) = ukfd_ch_box_parts( $all, $mi, $loc['label'] );
 	$pg = get_page_by_path( 'cheapest-carp-day-tickets' );
 	$cu = $pg && 'publish' === $pg->post_status ? add_query_arg( 'county', sanitize_title( $loc['region'] ), get_permalink( $pg ) ) . '#c-' . sanitize_title( $loc['region'] ) : '';
 	$more = $cu ? '<p class="uf-chub-more"><a href="' . esc_url( $cu ) . '">Cheapest day tickets in ' . esc_html( $loc['region'] ) . '</a></p>' : '';
@@ -216,6 +216,6 @@ function ukfd_ch_lb( $pid ) {
 
 add_action( 'wp_head', function () {
 	if ( function_exists( 'ukfd_is_location_hub' ) && ukfd_is_location_hub() ) {
-		echo '<style>.uf-chub{margin:1rem 0;padding:.75rem 1rem;border:1px solid #d9e2d5;border-radius:8px;background:#f7faf5}.uf-chub h2{font-size:1.1rem;margin:0 0 .4rem}.uf-chub-l{margin:0 0 .4rem 1.2rem;padding:0}.uf-chub-l li{margin:0}.uf-chub-l li>a{display:inline-block;padding:11px 0;min-height:44px;box-sizing:border-box}.uf-chub-ol{list-style:disc}.uf-chub-o{margin:.4rem 0 0;font-size:.95em}.uf-chub-more a{display:inline-block;padding:11px 12px 11px 0;min-height:44px;box-sizing:border-box}.uf-chub-l .uf-chmeta{color:#555;font-size:.9em}.uf-chub-n{font-size:.9em;color:#444;margin:0}@media (max-width:600px){.uf-loc-page .uf-loc-map{height:180px}.uf-loc-mapwrap{padding:8px;margin-bottom:14px}.uf-loc-mapwrap .uf-loc-mapcap{font-size:14px;margin-bottom:4px}.uf-chub{padding:.5rem .75rem}}</style>' . "\n";
+		echo '<style>.uf-chub{margin:1rem 0;padding:.75rem 1rem;border:1px solid #d9e2d5;border-radius:8px;background:#f7faf5}.uf-chub h2{font-size:1.1rem;margin:0 0 .4rem}.uf-chub-l{margin:0 0 .4rem 1.2rem;padding:0}.uf-chub-l li{margin:0}.uf-chub-l li>a{display:inline-block;padding:11px 0;min-height:44px;box-sizing:border-box}.uf-chub-l.uf-chub-ol{list-style:none;margin-left:0}.uf-chub-o{margin:.4rem 0 0;font-size:.95em}.uf-chub-more a{display:inline-block;padding:11px 12px 11px 0;min-height:44px;box-sizing:border-box}.uf-chub-l .uf-chmeta{color:#555;font-size:.9em}.uf-chub-n{font-size:.9em;color:#444;margin:0}@media (max-width:600px){.uf-loc-page .uf-loc-map{height:180px}.uf-loc-mapwrap{padding:8px;margin-bottom:14px}.uf-loc-mapwrap .uf-loc-mapcap{font-size:14px;margin-bottom:4px}.uf-chub{padding:.5rem .75rem}}</style>' . "\n";
 	}
 }, 20 );
