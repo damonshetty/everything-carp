@@ -602,7 +602,7 @@ function ukfd_guide_meta_description( $g ) {
 	$n = count( $g['ids'] );
 	if ( $n && 'roof' === ( $g['extra'] ?? '' ) && empty( $g['counties'] ) ) { // r7 (REVIEW S4): short enough not to be cut mid-list
 		$b = ukfd_guide_roof_buckets( $g['ids'] );
-		return sprintf( '%d UK carp venues with somewhere to stay on site: %d with lodges or cabins, %d with cottages, %d with pods, huts or statics only.', $n, $b[0], $b[3], $b[2] );
+		return sprintf( '%d UK carp venues with somewhere to stay on site: %d with lodges or cabins, %d with cottages (%d also have lodges), %d with pods or statics only.', $n, $b[0], $b[3], $b[3] - $b[1], $b[2] );
 	}
 	$d = ukfd_guide_intro( $g ) . ' ' . ukfd_guide_order_text( $g ) . ' Each listing shows prices and the date we last checked it.';
 	return 1 > $n ? '' : $d;

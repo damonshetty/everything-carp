@@ -55,6 +55,9 @@ function ukfd_cheap_age( $notes, $price = null ) {
 /** S2: which ticket the price is for: "1 rod", "per rod" or "" (per angler / not stated). */
 function ukfd_cheap_rodlabel( $r, $p ) {
 	if ( is_numeric( $r['day_per_angler'] ?? '' ) && abs( (float) $r['day_per_angler'] - $p ) < 0.001 ) {
+		if ( function_exists( 'ukfd_rod_note' ) && ukfd_rod_note( $r ) ) {
+			return ukfd_rod_note( $r ); // 1.6.62
+		}
 		return preg_match( '/\bper rod\b/i', (string) ( $r['price_notes'] ?? '' ) ) ? 'per rod' : '';
 	}
 	if ( is_numeric( $r['day_1rod'] ?? '' ) && abs( (float) $r['day_1rod'] - $p ) < 0.001 ) {

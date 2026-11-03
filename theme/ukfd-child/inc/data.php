@@ -527,6 +527,7 @@ function ukfd_price_rows( $r ) {
 	}
 	foreach ( array( 'day_per_angler' => 'per angler', 'day_1rod' => '1 rod', 'day_2rod' => '2 rods', 'day_3rod' => '3 rods' ) as $k => $lab ) {
 		if ( ukfd_gbp( $r[ $k ] ?? '' ) && ( ! function_exists( 'ukfd_is_day_ticket_field' ) || ukfd_is_day_ticket_field( $r, $k ) ) ) { // 1.5.68
+			$lab   = ( 'day_per_angler' === $k && function_exists( 'ukfd_rod_note' ) && ukfd_rod_note( $r ) ) ? ukfd_rod_note( $r ) : $lab; // 1.6.62
 			$out[] = array( 'Day ticket', ( 'day_per_angler' === $k ? '' : 'from ' ) . ukfd_gbp( $r[ $k ] ) . ' <small>(' . $lab . ')</small>' );
 			break;
 		}

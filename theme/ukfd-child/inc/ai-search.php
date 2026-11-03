@@ -81,7 +81,8 @@ function ukfd_venue_summary( $r ) {
 		} elseif ( null !== ukfd_daera_permit( $r ) ) {
 			$facts[] = '3-day permit ' . ukfd_gbp( ukfd_daera_permit( $r ) ) . ( ukfd_gbp( $r['membership_adult'] ?? '' ) ? ', season permit ' . ukfd_gbp( $r['membership_adult'] ) : '' ) . ', plus an NI rod licence.';
 		} elseif ( $dp ) {
-			$facts[] = ( 1 === $dp[1] ? 'Day ticket ' : 'Day tickets from ' ) . ukfd_gbp( $dp[0] ) . '.';
+			$rn      = ( 1 === $dp[1] && function_exists( 'ukfd_rod_note' ) && ukfd_rod_note( $r ) ) ? ' (' . ukfd_rod_note( $r ) . ')' : ''; // 1.6.62
+			$facts[] = ( 1 === $dp[1] ? 'Day ticket ' : 'Day tickets from ' ) . ukfd_gbp( $dp[0] ) . $rn . '.';
 		} elseif ( 'members_only' === ( $r['booking_type'] ?? '' ) ) {
 			$facts[] = 'Members only' . ( ukfd_gbp( $r['membership_adult'] ?? '' ) ? ', adult membership ' . ukfd_gbp( $r['membership_adult'] ) : '' ) . '.';
 		} elseif ( 'group_only' === ( $r['booking_type'] ?? '' ) ) {

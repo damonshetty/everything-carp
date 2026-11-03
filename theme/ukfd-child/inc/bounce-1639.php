@@ -28,7 +28,8 @@ function ukfd_b39_price( $n ) {
 		return 'Members only';
 	}
 	$d = ukfd_min_day( $n ); // only prices > 0 (the £0 guard)
-	return ( null !== $d && $d > 0 ) ? 'Day ticket £' . ( floor( $d ) == $d ? (int) $d : number_format( $d, 2 ) ) : '';
+	$rn = ( function_exists( 'ukfd_rod_note' ) && ukfd_rod_note( $n ) && null !== $d && is_numeric( $n['day_per_angler'] ?? '' ) && abs( (float) $n['day_per_angler'] - $d ) < 0.001 ) ? ' (' . ukfd_rod_note( $n ) . ')' : ''; // 1.6.62
+	return ( null !== $d && $d > 0 ) ? 'Day ticket £' . ( floor( $d ) == $d ? (int) $d : number_format( $d, 2 ) ) . $rn : '';
 }
 function ukfd_b39_strip( $r, $near ) {
 	$county = function_exists( 'ukfd_b34_county' ) ? ukfd_b34_county( $r ) : (string) $r['region'];
