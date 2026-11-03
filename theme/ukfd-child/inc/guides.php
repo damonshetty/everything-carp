@@ -234,6 +234,7 @@ function ukfd_guide_defs() {
 		'group' => 'feature',
 		'title' => 'Carp fishing with hot tub accommodation',
 		'f'     => array( 'species' => 'carp', 'acc' => array( 'hottub' ) ),
+		'ids_fn' => 'ukfd_hl_ids_ht', // 1.6.62: the list is the venues whose own website confirms a hot tub (hot_tub + hot_tub_source); 'f' is only used for the "not confirmed" note
 		'what'  => 'carp venues with a hot tub at a place to stay on site',
 		'intro' => 'We list %s carp %s where at least one place to stay on site has a hot tub. Often not every lodge or pod has one, so check when you book.',
 		'sort'  => 'az',
@@ -296,7 +297,7 @@ function ukfd_guide_night_price( $r ) {
 function ukfd_guide_run( $def ) {
 	global $wpdb;
 	$t     = 'd';
-	$where = "p.post_status = 'publish'" . ukfd_filter_sql( $def['f'], $t );
+	$where = "p.post_status = 'publish'" . ( ! empty( $def['ids_fn'] ) && is_callable( $def['ids_fn'] ) ? ' AND d.post_id IN (' . implode( ',', array_map( 'intval', call_user_func( $def['ids_fn'] ) ) ?: array( 0 ) ) . ')' : ukfd_filter_sql( $def['f'], $t ) ); // 1.6.62 ids_fn
 	if ( ! empty( $def['counties'] ) ) {
 		$where .= ' AND d.county IN (' . implode( ',', array_map( function ( $c ) use ( $wpdb ) { return $wpdb->prepare( '%s', $c ); }, $def['counties'] ) ) . ')';
 	}
@@ -548,12 +549,15 @@ function ukfd_guide_intro( $g ) {
 			foreach ( $cnt as $l => $k ) {
 				$parts[] = ( in_array( $l, array( 'Lodges' ), true ) ? 'lodges or cabins' : 'holiday cottages or lets' ) . ' ' . number_format_i18n( $k );
 			}
-			// 1.6.3 (REVIEW-162 S7): each figure labelled, so 61 (all) vs 43 (lodges, cabins or pods) is clear.
-			$parts = array();
-			foreach ( $cnt as $l => $k ) {
-				$parts[] = number_format_i18n( $k ) . ' with ' . ( in_array( $l, array( 'Lodges' ), true ) ? 'lodges or cabins' : 'holiday cottages or lets' );
-			}
-			return sprintf( 'We list %s carp %s where the venue says you can stay in a lodge, cabin or cottage on site: %s (some venues have both). We have not yet checked which venues let their lodges in winter, so ask the venue before booking a winter trip.', number_format_i18n( $n ), 1 === $n ? 'venue' : 'venues', implode( ', ', $parts ) );
+			// r7 (REVIEW S4): each venue counted once (lodges first, then cottages, then pods / huts / other), so the parts add up to the total.
+			$bk = ukfd_guide_roof_buckets( $g['ids'] );
+			$both  = $bk[3] - $bk[1];
+			$parts = array_values( array_filter( array(
+				$bk[0] ? number_format_i18n( $bk[0] ) . ' with lodges or cabins' : '',
+				$bk[3] ? number_format_i18n( $bk[3] ) . ' with holiday cottages or lets' . ( $both ? ' (' . number_format_i18n( $both ) . ' of them also have lodges)' : '' ) : '',
+				$bk[2] ? number_format_i18n( $bk[2] ) . ' with pods, huts, rooms or static caravans only' : '',
+			) ) );
+			return sprintf( 'We list %s carp %s where the venue says you can stay in a lodge, cabin or cottage on site: %s. We have not yet checked which venues let their lodges in winter, so ask the venue before booking a winter trip.', number_format_i18n( $n ), 1 === $n ? 'venue' : 'venues', ukfd_ai_and( $parts ) );
 		}
 		return sprintf( 'We list %s carp %s where the venue says you can stay on site, for a carp fishing holiday or a night or two by the lake. By type: %s (some venues have more than one).', number_format_i18n( $n ), 1 === $n ? 'venue' : 'venues', implode( ', ', $parts ) );
 	}
@@ -582,8 +586,24 @@ function ukfd_guide_search_url( $g ) {
 	return add_query_arg( array_map( function ( $v ) { return is_array( $v ) ? $v : rawurlencode( (string) $v ); }, $a ), $base );
 }
 
+/** r7: lodges guide, each venue once: [ lodges or cabins, cottages (no lodges), pods / huts / rooms / statics only ]. */
+function ukfd_guide_roof_buckets( $ids ) {
+	global $wpdb;
+	$bk = array( 0, 0, 0, 0 ); // [3] = every venue with cottages (the Cottages chip), so [3] - [1] have both
+	foreach ( $wpdb->get_results( 'SELECT post_id, accommodation_types FROM ' . ukfd_table() . ' WHERE post_id IN (' . implode( ',', array_map( 'intval', $ids ) ?: array( 0 ) ) . ')', ARRAY_A ) as $r ) {
+		$ls = ukfd_stay_type_labels( $r );
+		$bk[ in_array( 'Lodges', $ls, true ) ? 0 : ( in_array( 'Cottages', $ls, true ) ? 1 : 2 ) ]++;
+		if ( in_array( 'Cottages', $ls, true ) ) { $bk[3]++; }
+	}
+	return $bk;
+}
+
 function ukfd_guide_meta_description( $g ) {
 	$n = count( $g['ids'] );
+	if ( $n && 'roof' === ( $g['extra'] ?? '' ) && empty( $g['counties'] ) ) { // r7 (REVIEW S4): short enough not to be cut mid-list
+		$b = ukfd_guide_roof_buckets( $g['ids'] );
+		return sprintf( '%d UK carp venues with somewhere to stay on site: %d with lodges or cabins, %d with cottages (%d also have lodges), %d with pods or statics only.', $n, $b[0], $b[3], $b[3] - $b[1], $b[2] );
+	}
 	$d = ukfd_guide_intro( $g ) . ' ' . ukfd_guide_order_text( $g ) . ' Each listing shows prices and the date we last checked it.';
 	return 1 > $n ? '' : $d;
 }
@@ -906,6 +926,7 @@ function ukfd_render_guide( $slug ) {
 			<?php if ( $bycounty ) : ?><?php echo $cards . ( $cards ? '</ol>' . $cmore( $cur ) : '' ); // phpcs:ignore ?><?php else : ?>
 			<ol class="uf-list" aria-labelledby="uf-guide-count"><?php echo $cards; // phpcs:ignore ?></ol>
 			<?php endif; ?>
+			<?php do_action( 'ukfd_guide_after_list', $slug, $g ); // 1.6.62: extra sections (e.g. hot tubs confirmed on the venue's own website) ?>
 		</div>
 		<?php if ( $related ) : ?>
 		<?php echo function_exists( 'ukfd_sv_nl_box' ) ? ukfd_sv_nl_box( 'guide', 'Get new guides and venues by email' ) : ''; // phpcs:ignore -- 1.6.37 ?>

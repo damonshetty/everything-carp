@@ -55,6 +55,9 @@ function ukfd_cheap_age( $notes, $price = null ) {
 /** S2: which ticket the price is for: "1 rod", "per rod" or "" (per angler / not stated). */
 function ukfd_cheap_rodlabel( $r, $p ) {
 	if ( is_numeric( $r['day_per_angler'] ?? '' ) && abs( (float) $r['day_per_angler'] - $p ) < 0.001 ) {
+		if ( function_exists( 'ukfd_rod_note' ) && ukfd_rod_note( $r ) ) {
+			return ukfd_rod_note( $r ); // 1.6.62
+		}
 		return preg_match( '/\bper rod\b/i', (string) ( $r['price_notes'] ?? '' ) ) ? 'per rod' : '';
 	}
 	if ( is_numeric( $r['day_1rod'] ?? '' ) && abs( (float) $r['day_1rod'] - $p ) < 0.001 ) {
@@ -123,9 +126,11 @@ add_shortcode( 'ukfd_cheapest_county', function () {
 		} );
 	};
 	$base = remove_query_arg( 'sort', get_permalink() );
+	$cq   = sanitize_title( wp_unslash( $_GET['county'] ?? '' ) );
+	$sb   = '' !== $cq ? add_query_arg( 'county', $cq, $base ) : $base; // 1.6.61: the order buttons keep ?county=
 	$tg   = '<nav class="uf-chsort" aria-label="Order of venues"><span class="uf-chsortl">Order:</span> '
-		. '<a href="' . esc_url( $base ) . '"' . ( $byp ? '' : ' aria-current="true"' ) . '>Commercial fisheries first</a> '
-		. '<a href="' . esc_url( add_query_arg( 'sort', 'price', $base ) ) . '"' . ( $byp ? ' aria-current="true"' : '' ) . '>Cheapest first</a></nav>';
+		. '<a href="' . esc_url( $sb ) . '"' . ( $byp ? '' : ' aria-current="true"' ) . '>Commercial fisheries first</a> '
+		. '<a href="' . esc_url( add_query_arg( 'sort', 'price', $sb ) ) . '"' . ( $byp ? ' aria-current="true"' : '' ) . '>Cheapest first</a></nav>';
 	$row = function ( $v ) {
 		return '<li><a href="' . esc_url( $v['url'] ) . '">' . esc_html( $v['name'] ) . '</a> <b>' . esc_html( ukfd_gbp( $v['price'] ) ) . '</b>' . ( $v['rod'] && '1 rod' !== $v['rod'] ? ' <span class="uf-chrod">(' . esc_html( $v['rod'] ) . ')</span>' : '' )
 			. '<span class="uf-chmeta">Checked ' . esc_html( ukfd_date( $v['chk'] ) ) . ' · <a href="' . esc_url( $v['src'] ) . '" rel="nofollow noopener" target="_blank">Official source (' . esc_html( ukfd_domain( $v['src'] ) ) . ')</a>'
@@ -134,10 +139,21 @@ add_shortcode( 'ukfd_cheapest_county', function () {
 	$h = '<p class="uf-chintro">The lowest adult day ticket at each venue, from its own website, with the date we checked it. Only venues where we have checked a price on the venue&rsquo;s own website are listed. Prices are for one rod unless stated. Prices change, so confirm with the venue before you go. Counties with fewer than three priced venues are not shown.</p>';
 	$toc = array();
 	$body = '';
-	foreach ( ukfd_cheap_data() as $cty => $vs ) {
+	$one = sanitize_title( wp_unslash( $_GET['county'] ?? '' ) ); // 1.6.61: ?county=kent shows that county only (from its county page)
+	$all = ukfd_cheap_data();
+	if ( '' !== $one ) {
+		$all = array_filter( $all, function ( $k ) use ( $one ) { return sanitize_title( $k ) === $one; }, ARRAY_FILTER_USE_KEY );
+		if ( $all ) {
+			$tg  = '<p class="uf-chone"><a href="' . esc_url( $base ) . '">Show every county</a></p>' . $tg;
+		} else {
+			$all = ukfd_cheap_data();
+			$one = '';
+		}
+	}
+	foreach ( $all as $cty => $vs ) {
 		$cur = array_values( array_filter( $vs, function ( $v ) { return ! $v['old'] && ! $v['ended']; } ) );
 		$old = array_values( array_filter( $vs, function ( $v ) { return $v['old'] || $v['ended']; } ) );
-		if ( count( $cur ) < 3 ) {
+		if ( count( $cur ) < ( '' !== $one ? 1 : 3 ) ) {
 			continue;
 		}
 		$sort( $cur );
@@ -172,7 +188,7 @@ add_action( 'wp_head', function () {
 }, 2 );
 /* r4: ?sort=price is the same list in another order: no separate indexing. */
 add_action( 'wp_head', function () {
-	if ( is_page( 'cheapest-carp-day-tickets' ) && isset( $_GET['sort'] ) && ! defined( 'WPSEO_VERSION' ) ) {
+	if ( is_page( 'cheapest-carp-day-tickets' ) && ( isset( $_GET['sort'] ) || isset( $_GET['county'] ) ) && ! defined( 'WPSEO_VERSION' ) ) {
 		echo '<link rel="canonical" href="' . esc_url( get_permalink() ) . '">' . "\n";
 	}
 }, 3 );

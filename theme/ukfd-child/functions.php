@@ -10,7 +10,7 @@
  */
 defined( 'ABSPATH' ) || exit;
 
-define( 'UKFD_VER', '1.6.60' );
+define( 'UKFD_VER', '1.6.62' );
 define( 'UKFD_DIR', get_stylesheet_directory() );
 define( 'UKFD_URI', get_stylesheet_directory_uri() );
 
@@ -46,6 +46,7 @@ require_once UKFD_DIR . '/inc/ai-search.php'; // 1.5.67 AI-SEARCH (summary, loca
 require_once UKFD_DIR . '/inc/guides.php'; // 1.5.68 GUIDES (factual /guides/ lists)
 require_once UKFD_DIR . '/inc/guide-filters.php'; // 1.6.1 GUIDE-FILTERS (filter panel + counted chips on the stay guides)
 require_once UKFD_DIR . '/inc/venue-list.php'; // 1.5.81 [venue_list] shortcode
+require_once UKFD_DIR . '/inc/venue-growth.php'; // feat/venue-growth-1102: badge generator, /for-venues/ + booking interest (DB only), report mail-off option, tick switch
 require_once UKFD_DIR . '/inc/claims.php'; // 1.5.85 CLAIMS (manual approval; 1.5.84 'Edit your listing' rewrite removed)
 require_once UKFD_DIR . '/inc/cheapest.php'; // ideas-1101 cheapest day tickets by county (test copy)
 require_once UKFD_DIR . '/inc/newsletter.php'; // 1.5.81 NEWSLETTER (double opt-in, SMTP settings)
@@ -84,6 +85,12 @@ require_once UKFD_DIR . '/inc/ia-vpages-1647.php'; // 1.6.47 IA: guides/quizzes/
 require_once UKFD_DIR . '/inc/privacy-1633.php'; // 1.6.33 PRIVACY (geodir/v2 + users REST locked for the public, no author enumeration, personal mobiles/emails replaced on public pages + REST)
 require_once UKFD_DIR . '/inc/quick-wins.php'; // quick-wins: one title separator (|) site-wide
 require_once UKFD_DIR . '/inc/forms-1657.php'; // 1.6.57 review moderation notice, styled password reset page, friendly names in emails, random usernames
+require_once UKFD_DIR . '/inc/county-hubs-1102.php'; // 1.6.61 COUNTY-HUBS (test copy)
+require_once UKFD_DIR . '/inc/fresh-report-1102.php'; // 1.6.61 FRESH-REPORT (report only)
+require_once UKFD_DIR . '/inc/sitemap-check-1102.php'; // 1.6.61 SITEMAP-CHECK (report only)
+require_once UKFD_DIR . '/inc/link-crawl-1102.php'; // 1.6.61 LINK-CRAWL (report only)
+require_once UKFD_DIR . '/inc/guides-1102.php'; // 1.6.62 GUIDES
+require_once UKFD_DIR . '/inc/prelive-check.php'; // release 1.6.62: wp ukfd prelive-check (TBC placeholders)
 
 /** Icon helper: inline SVG from inc/icons.php */
 function ukfd_icon( $name ) {

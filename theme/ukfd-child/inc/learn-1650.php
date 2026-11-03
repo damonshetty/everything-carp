@@ -269,6 +269,7 @@ function ukfd_learn_render_lesson( $lk, $ls ) {
 		$h .= '<div class="uf-ln-nav"><button type="button" class="uf-btn uf-ln-back">‹ Back</button><button type="button" class="uf-btn green uf-ln-next">Next ›</button></div>';
 		$h .= '<noscript><p>Turn on JavaScript to do the quick check and save progress. All lesson text is above.</p></noscript></div>';
 		if ( ! empty( $b['more'] ) ) { $h .= '<p class="uf-ln-more">Want more detail? <a href="' . esc_url( home_url( $b['more'][1] ) ) . '">' . esc_html( $b['more'][0] ) . ' ›</a></p>'; }
+		if ( ! empty( $b['also'] ) ) { $h .= '<p class="uf-ln-more"><a href="' . esc_url( home_url( $b['also'][1] ) ) . '">' . esc_html( $b['also'][0] ) . ' ›</a></p>'; } // 1.6.62
 	}
 	$h .= '<p class="uf-ln-pn">' . ( $next ? '<a class="uf-gm-link" href="' . esc_url( ukfd_learn_url( $lk, $next ) ) . '">Next lesson: ' . esc_html( $l['lessons'][ $next ][0] ) . ' ›</a> · ' : '' ) . '<a class="uf-gm-link" href="' . esc_url( ukfd_learn_url( $lk ) ) . '">All ' . esc_html( strtolower( $l['title'] ) ) . ' lessons</a></p>';
 	return $h . '</div></div>';

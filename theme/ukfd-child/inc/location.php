@@ -292,7 +292,13 @@ function ukfd_location_lm_seo( $loc ) {
 
 function ukfd_location_title( $loc, $total ) {
 	$lm = ukfd_location_lm_seo( $loc );
-	return '' !== $lm['title'] ? $lm['title'] : sprintf( 'Fishing in %s | %s', $loc['label'], ukfd_site_name() );
+	if ( '' !== $lm['title'] ) {
+		return $lm['title']; // Dan's Meta Title (Location Manager) always wins
+	}
+	if ( 'region' === $loc['type'] && function_exists( 'ukfd_ch_title' ) ) {
+		return ukfd_ch_title( $loc, ukfd_location_venue_ids( $loc ) ); // 1.6.61 COUNTY-HUBS
+	}
+	return sprintf( 'Fishing in %s | %s', $loc['label'], ukfd_site_name() );
 }
 
 function ukfd_location_meta_description( $loc, $total ) {
@@ -447,12 +453,14 @@ add_action( 'wp', function () {
 		$page = array_slice( $ids, $off, $per );
 		$items = array();
 		foreach ( $page as $i => $pid ) {
-			$items[] = array(
-				'@type'    => 'ListItem',
-				'position' => $off + $i + 1,
-				'url'      => get_permalink( $pid ),
-				'name'     => html_entity_decode( get_the_title( $pid ), ENT_QUOTES ),
-			);
+			$items[] = ( 'region' === $loc['type'] && function_exists( 'ukfd_ch_lb' ) )
+				? array( '@type' => 'ListItem', 'position' => $off + $i + 1, 'item' => ukfd_ch_lb( $pid ) ) // 1.6.61 COUNTY-HUBS
+				: array(
+					'@type'    => 'ListItem',
+					'position' => $off + $i + 1,
+					'url'      => get_permalink( $pid ),
+					'name'     => html_entity_decode( get_the_title( $pid ), ENT_QUOTES ),
+				);
 		}
 		if ( $items ) {
 			echo '<script type="application/ld+json">' . wp_json_encode( array(
@@ -530,6 +538,9 @@ function ukfd_render_location() {
 	}
 
 	$h1 = 'Fishing in ' . $loc['label'];
+	if ( 'region' === $loc['type'] && function_exists( 'ukfd_ch_h1' ) ) {
+		$h1 = ukfd_ch_h1( $loc, $ids ); // 1.6.61 COUNTY-HUBS (Dan's Location Manager Meta Title still wins)
+	}
 	$nbm = ( 'city' === $loc['type'] && function_exists( 'ukfd_nb_count' ) ) ? ukfd_nb_count( $loc, $ids ) : null; // 1.6.27 TOWN-INTRO
 	$cn_ = 'England' !== $loc['country'] ? ', ' . esc_html( $loc['country'] ) : '';
 	if ( 'city' === $loc['type'] ) {
@@ -646,6 +657,7 @@ function ukfd_render_location() {
 		<p class="uf-intro"><?php echo $intro; // phpcs:ignore ?></p>
 		<p class="uf-count" id="uf-loc-count"><b><?php echo esc_html( ukfd_venues( $total ) ); ?></b> in <?php echo esc_html( $loc['label'] ); ?><?php echo $nbm ? esc_html( ', plus ' . number_format_i18n( $nbm ) . ' more within ' . UKFD_NB_MILES . ' miles' ) : ''; // 1.6.27 ?></p>
 
+		<?php echo ( 1 === $pg && function_exists( 'ukfd_ch_cheapest_html' ) ) ? ukfd_ch_cheapest_html( $loc, $ids ) : ''; // 1.6.61 COUNTY-HUBS // phpcs:ignore ?>
 		<p class="uf-skipmap"><a href="#uf-loc-list">Skip map · venues list</a></p>
 		<aside class="uf-loc-mapwrap" aria-label="<?php echo esc_attr( $map_caption ); ?>">
 			<p class="uf-loc-mapcap"><?php echo esc_html( $map_caption ); ?></p>
@@ -1014,7 +1026,7 @@ function ukfd_location_facts_line( $loc, $ids ) {
 			$day++;
 			$cheap = null === $cheap ? $md : min( $cheap, $md );
 		}
-		if ( 'yes' === strtolower( trim( (string) $r['night_fishing'] ) ) ) {
+		if ( 'Yes' === $r['night_fishing_filter'] ) { // 1.6.61: same field as the night filter, FAQ and title
 			$night++;
 		}
 		if ( in_array( 'lodges', array_map( 'trim', explode( ',', strtolower( (string) $r['accommodation_types'] ) ) ), true ) && ! ukfd_os_is_nearby( (string) $r['accommodation'] ) ) {
@@ -1024,7 +1036,7 @@ function ukfd_location_facts_line( $loc, $ids ) {
 	$v = function ( $c, $one, $many ) { return number_format_i18n( $c ) . ' ' . ( 1 === $c ? $one : $many ); };
 	$bits = array();
 	if ( $day ) {
-		$bits[] = $v( $day, 'lists', 'list' ) . ' day ticket prices' . ( null !== $cheap ? ' (cheapest listed ' . ukfd_gbp( $cheap ) . ')' : '' );
+		$bits[] = $v( $day, 'lists a day ticket price', 'list day ticket prices' ) . ( null !== $cheap ? ' from ' . ukfd_gbp( $cheap ) : '' ); // 1.6.61: plainer wording
 	}
 	if ( $night ) {
 		$bits[] = $v( $night, 'allows', 'allow' ) . ' night fishing';

@@ -118,6 +118,12 @@ function ukfd_night_price( $r ) {
 	return null;
 }
 
+/** 1.6.62: rod wording for a per-angler day price, from the venue's own price page (Chiddingstone: "£10 per person, up to 2 rods"). '' = none. */
+function ukfd_rod_note( $r ) {
+	$m = array( 952 => 'up to 2 rods' );
+	return $m[ (int) ( $r['post_id'] ?? 0 ) ] ?? '';
+}
+
 /** Price table rows from the numeric price fields: array( label, £value, group ). */
 function ukfd_venue_prices( $r ) {
 	$f    = array(
@@ -145,6 +151,7 @@ function ukfd_venue_prices( $r ) {
 		1183 => array( 'concession_price' => 'Junior day ticket (12–16)' ),
 		1184 => array( 'concession_price' => 'Junior day ticket (12–16)' ),
 		// 1.5.46 (TROUT-RESERVOIRS): Sutton Bingham (Wessex Water page, read 6 Oct 2026) sells trout and coarse tickets side by side.
+		952  => array( 'day_per_angler' => 'Day ticket (up to 2 rods)' ), // 1.6.62
 		1215 => array( 'day_per_angler' => 'Trout day ticket (5 fish)', 'concession_price' => 'Trout concession day', 'day_1rod' => 'Coarse day ticket, 1 rod', 'day_2rod' => 'Coarse day ticket, 2 rods', 'season_ticket' => 'Trout season (100 fish)' ),
 		// 1.5.59 REVIEW-1557: Straid Fishery Facilities & Prices (straidfishery.com, read 7 Oct 2026).
 		1399 => array(
@@ -1367,7 +1374,7 @@ function ukfd_render_venue() {
 	if ( null !== ukfd_daera_permit( $r ) ) {
 		$strip[] = '3-day permit ' . ukfd_gbp( ukfd_daera_permit( $r ) ); // 1.5.55
 	} elseif ( null !== $md ) {
-		$strip[] = 'Day from ' . ukfd_gbp( $md );
+		$strip[] = ( ukfd_rod_note( $r ) && is_numeric( $r['day_per_angler'] ?? '' ) && abs( (float) $r['day_per_angler'] - $md ) < 0.001 ) ? 'Day ' . ukfd_gbp( $md ) . ' (' . ukfd_rod_note( $r ) . ')' : 'Day from ' . ukfd_gbp( $md );
 	} elseif ( $mstat ) {
 		$strip[] = $mstat['label'];
 	} elseif ( $members ) {

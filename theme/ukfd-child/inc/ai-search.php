@@ -81,7 +81,8 @@ function ukfd_venue_summary( $r ) {
 		} elseif ( null !== ukfd_daera_permit( $r ) ) {
 			$facts[] = '3-day permit ' . ukfd_gbp( ukfd_daera_permit( $r ) ) . ( ukfd_gbp( $r['membership_adult'] ?? '' ) ? ', season permit ' . ukfd_gbp( $r['membership_adult'] ) : '' ) . ', plus an NI rod licence.';
 		} elseif ( $dp ) {
-			$facts[] = ( 1 === $dp[1] ? 'Day ticket ' : 'Day tickets from ' ) . ukfd_gbp( $dp[0] ) . '.';
+			$rn      = ( 1 === $dp[1] && function_exists( 'ukfd_rod_note' ) && ukfd_rod_note( $r ) ) ? ' (' . ukfd_rod_note( $r ) . ')' : ''; // 1.6.62
+			$facts[] = ( 1 === $dp[1] ? 'Day ticket ' : 'Day tickets from ' ) . ukfd_gbp( $dp[0] ) . $rn . '.';
 		} elseif ( 'members_only' === ( $r['booking_type'] ?? '' ) ) {
 			$facts[] = 'Members only' . ( ukfd_gbp( $r['membership_adult'] ?? '' ) ? ', adult membership ' . ukfd_gbp( $r['membership_adult'] ) : '' ) . '.';
 		} elseif ( 'group_only' === ( $r['booking_type'] ?? '' ) ) {
@@ -172,8 +173,9 @@ function ukfd_location_faq( $loc, $ids ) {
 			$pae++;
 		}
 		$ci = ukfd_closure_info( $r );
-		if ( 'Yes' === $r['night_fishing_filter'] && ! array_intersect( array( 'Membership closed', 'Syndicate', 'Residents only' ), $tags ) ) {
-			$night[] = $r;
+		if ( 'Yes' === $r['night_fishing_filter'] ) { // r3: same count as the intro/filter; restricted waters counted in a clause
+			$r['_restr'] = array_intersect( array( 'Membership closed', 'Syndicate', 'Residents only' ), $tags ) || 'members_only' === $r['booking_type'];
+			$night[]     = $r;
 		}
 		if ( ( $ci && 'full' === $ci['scope'] ) || ukfd_membership_status( $r ) ) {
 			continue;
@@ -213,6 +215,8 @@ function ukfd_location_faq( $loc, $ids ) {
 
 	// 2. Night fishing (only when at least one venue says yes: "not stated" is not "no").
 	if ( $night ) {
+		$nr = count( array_filter( $night, function ( $r ) { return $r['_restr']; } ) );
+		usort( $night, function ( $a, $b ) { return (int) $a['_restr'] <=> (int) $b['_restr']; } ); // open waters named first
 		$names = array();
 		$plain = array();
 		foreach ( array_slice( $night, 0, 5 ) as $r ) {
@@ -226,10 +230,11 @@ function ukfd_location_faq( $loc, $ids ) {
 		if ( $n === $total ) {
 			$head = sprintf( 'All %s listed in %s allow night fishing', ukfd_venues( $total ), $in );
 		}
+		$rs = $nr ? sprintf( ' Of the %s, %s %s members-only, syndicate or residents-only.', number_format_i18n( $n ), number_format_i18n( $nr ), 1 === $nr ? 'is' : 'are' ) : ''; // r7 (REVIEW S2): separate sentence, so the named open waters are not read as members-only
 		$tail_h = $more > 0 ? ' and <a href="' . esc_url( add_query_arg( 'night', 'yes', $loc['places_url'] ) ) . '">' . number_format_i18n( $more ) . ' more</a>' : '';
 		$tail_t = $more > 0 ? ' and ' . number_format_i18n( $more ) . ' more' : '';
-		$ah = esc_html( $head ) . ': ' . implode( ', ', array_slice( $names, 0, -1 ) ) . ( count( $names ) > 1 ? ( $more > 0 ? ', ' : ' and ' ) : '' ) . end( $names ) . $tail_h . '. Rules differ by venue, so check each listing.';
-		$at = $head . ': ' . implode( ', ', array_slice( $plain, 0, -1 ) ) . ( count( $plain ) > 1 ? ( $more > 0 ? ', ' : ' and ' ) : '' ) . end( $plain ) . $tail_t . '. Rules differ by venue, so check each listing.';
+		$ah = esc_html( $head ) . ': ' . implode( ', ', array_slice( $names, 0, -1 ) ) . ( count( $names ) > 1 ? ( $more > 0 ? ', ' : ' and ' ) : '' ) . end( $names ) . $tail_h . '.' . esc_html( $rs ) . ' Rules differ by venue, so check each listing.';
+		$at = $head . ': ' . implode( ', ', array_slice( $plain, 0, -1 ) ) . ( count( $plain ) > 1 ? ( $more > 0 ? ', ' : ' and ' ) : '' ) . end( $plain ) . $tail_t . '.' . $rs . ' Rules differ by venue, so check each listing.';
 		$out[] = array( 'q' => sprintf( 'Where can I go night fishing in %s?', $label ), 'a' => $ah, 't' => $at );
 	}
 

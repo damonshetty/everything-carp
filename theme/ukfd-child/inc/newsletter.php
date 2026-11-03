@@ -13,7 +13,9 @@
  */
 defined( 'ABSPATH' ) || exit;
 
-define( 'UKFD_NL_DB', 1 );
+define( 'UKFD_NL_DB', 2 ); // 2 (1.6.61): consent_version column
+/* 1.6.61: bump UKFD_NL_CONSENT_VER whenever the wording below changes (v1 = wording used since 1.5.81, 13 Oct 2026). */
+define( 'UKFD_NL_CONSENT_VER', 'v1' );
 define( 'UKFD_NL_CONSENT', 'Yes, email me the Everything Carp newsletter: new venues, guides and news. I can unsubscribe at any time.' );
 
 function ukfd_nl_table() {
@@ -23,6 +25,7 @@ function ukfd_nl_table() {
 
 /** Create / upgrade the table (admin only, once per schema version). */
 add_action( 'admin_init', 'ukfd_nl_install' );
+add_action( 'init', 'ukfd_nl_install', 20 ); // 1.6.61: a sign-up before any admin visit still gets the new column
 function ukfd_nl_install() {
 	if ( (int) get_option( 'ukfd_nl_db' ) >= UKFD_NL_DB ) {
 		return;
@@ -36,6 +39,7 @@ function ukfd_nl_install() {
 		token char(40) NOT NULL,
 		source varchar(20) NOT NULL DEFAULT '',
 		consent_text varchar(255) NOT NULL DEFAULT '',
+		consent_version varchar(20) NOT NULL DEFAULT '',
 		created_at datetime NOT NULL,
 		confirm_sent_at datetime NULL DEFAULT NULL,
 		confirmed_at datetime NULL DEFAULT NULL,
@@ -44,6 +48,8 @@ function ukfd_nl_install() {
 		UNIQUE KEY email (email),
 		KEY status (status)
 	) " . $wpdb->get_charset_collate() . ';' );
+	// 1.6.61: rows signed up with the v1 wording get "v1"; any other wording stays blank (unknown version).
+	$wpdb->query( $wpdb->prepare( 'UPDATE ' . ukfd_nl_table() . " SET consent_version = 'v1' WHERE consent_version = '' AND consent_text = %s", UKFD_NL_CONSENT ) ); // phpcs:ignore
 	update_option( 'ukfd_nl_db', UKFD_NL_DB, false );
 }
 
@@ -187,7 +193,7 @@ function ukfd_nl_subscribe() {
 		ukfd_nl_back( 'ok', $where ); // same answer either way: don't reveal who is subscribed
 	}
 	$token = bin2hex( random_bytes( 20 ) );
-	$data  = array( 'email' => $email, 'status' => 'pending', 'token' => $token, 'source' => $where, 'consent_text' => UKFD_NL_CONSENT, 'created_at' => $now, 'unsubscribed_at' => null, 'confirmed_at' => null );
+	$data  = array( 'email' => $email, 'status' => 'pending', 'token' => $token, 'source' => $where, 'consent_text' => UKFD_NL_CONSENT, 'consent_version' => UKFD_NL_CONSENT_VER, 'created_at' => $now, 'unsubscribed_at' => null, 'confirmed_at' => null );
 	if ( $row ) {
 		// Re-sign-up: at most one confirmation email per address every 10 minutes.
 		if ( $row['confirm_sent_at'] && strtotime( $row['confirm_sent_at'] . ' UTC' ) > time() - 600 ) {
@@ -296,9 +302,9 @@ add_action( 'admin_post_ukfd_nl_admin', function () {
 		header( 'Content-Type: text/csv; charset=utf-8' );
 		header( 'Content-Disposition: attachment; filename="everything-carp-newsletter-' . $st . '-' . gmdate( 'Y-m-d' ) . '.csv"' );
 		$o = fopen( 'php://output', 'w' );
-		fputcsv( $o, array( 'email', 'status', 'signed_up_utc', 'confirmed_utc', 'unsubscribed_utc', 'source', 'consent' ) ); // "email" column: MailerLite and Brevo map it automatically
+		fputcsv( $o, array( 'email', 'status', 'signed_up_utc', 'confirmed_utc', 'unsubscribed_utc', 'source', 'consent', 'consent_version' ) ); // "email" column: MailerLite and Brevo map it automatically
 		foreach ( $rows as $r ) {
-			fputcsv( $o, array( $r['email'], $r['status'], $r['created_at'], $r['confirmed_at'], $r['unsubscribed_at'], $r['source'], $r['consent_text'] ) );
+			fputcsv( $o, array( $r['email'], $r['status'], $r['created_at'], $r['confirmed_at'], $r['unsubscribed_at'], $r['source'], $r['consent_text'], $r['consent_version'] ?? '' ) );
 		}
 		fclose( $o );
 		exit;
