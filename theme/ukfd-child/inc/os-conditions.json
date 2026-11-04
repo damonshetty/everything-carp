@@ -1084,6 +1084,15 @@
    "short": "on peg areas only"
   }
  },
+ "742": {
+  "dogs|Dogs|28eab544d5af": {
+   "h": "28eab544d5af",
+   "how": "manual",
+   "keep_note": true,
+   "label": "Dogs",
+   "short": "cabin guests only (up to 2, small charge); not for day anglers"
+  }
+ },
  "759": {
   "bivvies|Campfires|b7b68077caa7": {
    "h": "b7b68077caa7",

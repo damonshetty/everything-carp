@@ -1167,7 +1167,9 @@ function ukfd_onsite_rows( $r ) {
 	}
 	// Dogs
 	$dg = $yn( 'dogs' );
-	if ( 'text' === $dg ) {
+	if ( 'text' === $dg && 'conditional' === strtolower( $v( 'dogs' ) ) ) {
+		$add( 'dog', 'cond', 'Dogs', ukfd_os_dog_note( $v( 'dogs_notes' ) ), '', 'dogs' ); // 1.6.63: dogs allowed only on conditions (e.g. cabin guests only): never a bare "No dogs"; the condition comes from dogs_notes
+	} elseif ( 'text' === $dg ) {
 		$add( 'dog', 'cond', 'Dogs', ukfd_os_dog_note( $v( 'dogs' ) ), '', 'dogs' );
 	} elseif ( '' !== $dg ) {
 		$dn = ukfd_os_dog_note( $v( 'dogs_notes' ) );
