@@ -148,6 +148,7 @@ function ukfd_venue_prices( $r ) {
 	// its 65+/disabled concession is a season rate, not a £1 day ticket.
 	$lbl = array(
 		641  => array( 'concession_price' => 'Junior day ticket (12–16)' ),
+		742  => array( 'concession_price' => 'Father and son (under 16)' ), // 1.6.64: owner-reported 4 Nov 2026 (Damon approved)
 		1183 => array( 'concession_price' => 'Junior day ticket (12–16)' ),
 		1184 => array( 'concession_price' => 'Junior day ticket (12–16)' ),
 		// 1.5.46 (TROUT-RESERVOIRS): Sutton Bingham (Wessex Water page, read 6 Oct 2026) sells trout and coarse tickets side by side.
