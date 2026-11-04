@@ -2,7 +2,7 @@
 /**
  * Plugin Name: UKFD visitor stats (cookieless)
  * Description: Privacy-friendly page counter stored in this site's database. No cookies, no IP addresses, no user agents stored. Aggregated daily counts only: page views, entry visits (arrivals from outside the site), device type, top venues, counties and towns, filters used, search terms and which search box was used. Skips logged-in users, bots, and browsers sending Do Not Track / Global Privacy Control.
- * Version: 1.4.1 (31 Oct 2026, throttle default 30 -> 100 hits / 10 min per IP; 1.4.0 30 Oct 2026, STATS-INFLATION: headless 'ukfd-test' browsers count only where UKFD_STATS_COUNT_TEST_UA is true (test copy); per-IP throttle on /hit, IP only ever hashed)
+ * Version: 1.5.0 (4 Nov 2026, Damon: 30 Oct fake-visitor filter REMOVED - headless/automated-browser rule and per-IP cap gone; replaced by a narrow skip of our own check box's IPs (option ukfd_stats_skip_ips) and of requests carrying the X-UKFD-Check header or ukfd_check cookie; self-declared bots still skipped; option ukfd_stats_notes records it). Was 1.4.1 (31 Oct 2026, throttle default 30 -> 100 hits / 10 min per IP; 1.4.0 30 Oct 2026, STATS-INFLATION: headless 'ukfd-test' browsers count only where UKFD_STATS_COUNT_TEST_UA is true (test copy); per-IP throttle on /hit, IP only ever hashed)
  */
 defined( 'ABSPATH' ) || exit;
 
@@ -28,29 +28,46 @@ add_action( 'init', function () {
 	update_option( 'ukfd_stats_db', UKFD_STATS_DB, false );
 } );
 
-/* 1.4.0 (30 Oct 2026, Damon, STATS-INFLATION): 2,606 fake visits on 30 Oct came from automated headless browsers.
-   - Headless browsers that say "ukfd-test" are counted ONLY when wp-config.php defines UKFD_STATS_COUNT_TEST_UA as true
-     (the :8092 test copy). Off on live by default. Our own verify / screenshot tools send a UA with "bot" in it, so they never count.
-   - Throttle: at most UKFD_STATS_MAX_HITS beacons per 10 minutes from one IP. The IP is only used as a salted hash inside a
-     transient key (deleted after 10 minutes); the raw IP is never stored. Over the limit: silently ignored (204). */
-if ( ! defined( 'UKFD_STATS_COUNT_TEST_UA' ) ) define( 'UKFD_STATS_COUNT_TEST_UA', false );
-if ( ! defined( 'UKFD_STATS_MAX_HITS' ) ) define( 'UKFD_STATS_MAX_HITS', 100 ); // 1.4.1 (31 Oct 2026, Damon): was 30
+/* 1.5.0 (4 Nov 2026, Damon, theme 1.6.66): the 30 Oct 2026 fake-visitor filter (1.4.0 / 1.4.1, theme 1.6.55-1.6.56) is REMOVED.
+   Damon thought it might be dropping real visitors (Google referrals fell from 20-44 a day to 0-2 from 30 Oct).
+   Removed: the broad "headless" / automated-browser rule (phantomjs, puppeteer, playwright, selenium, webdriver), the ukfd-test
+   switch UKFD_STATS_COUNT_TEST_UA and the per-IP cap (UKFD_STATS_MAX_HITS, ukfd_hit_* transients).
+   Why it was there: our own site checks (headless browsers run from our work box) were logged as visits. Narrow replacement:
+   - requests from our box's public IP addresses are skipped (list in option ukfd_stats_skip_ips, set by the deploy runner;
+     also UKFD_STATS_SKIP_IPS in wp-config.php, comma separated). Checked against REMOTE_ADDR and Cloudflare's CF-Connecting-IP.
+   - requests with header "X-UKFD-Check: 1" or cookie "ukfd_check=1" (our check tools set these) are skipped.
+   Kept: the original (pre-1.4.0) skipping of browsers that say they are bots, exactly as it was before 30 Oct.
+   READ FIGURES WITH THIS IN MIND: 30 Oct - 4 Nov 2026 were counted with the filter; from the 1.6.66 deploy without it.
+   The date it went live is stored in option ukfd_stats_notes and shown on Dashboard > Visitor stats. */
 function ukfd_stats_ua_ok( $ua ) {
 	$ua = (string) $ua;
-	if ( '' === $ua || preg_match( '/bot|crawl|spider|slurp|facebookexternalhit|preview|lighthouse|curl|wget|python|monitor|phantomjs|puppeteer|playwright|selenium|webdriver/i', $ua ) ) return false;
-	if ( false !== stripos( $ua, 'ukfd-test' ) ) return (bool) UKFD_STATS_COUNT_TEST_UA; // our own test browsers: test copy only
-	return ! preg_match( '/headless/i', $ua );
+	return ! ( '' === $ua || preg_match( '/bot|crawl|spider|slurp|facebookexternalhit|preview|headlesschrome(?!.*ukfd-test)|lighthouse|curl|wget|python|monitor/i', $ua ) );
 }
-function ukfd_stats_throttle_ok() {
-	$ip = (string) ( $_SERVER['REMOTE_ADDR'] ?? '' ); // used only to build a hash below, never stored
-	if ( '' === $ip ) return true;
-	$k = 'ukfd_hit_' . substr( hash_hmac( 'sha256', $ip, wp_salt( 'nonce' ) ), 0, 24 );
-	$w = get_transient( $k ); $now = time();
-	if ( ! is_array( $w ) || ! isset( $w[0], $w[1] ) || $now - (int) $w[1] >= 10 * MINUTE_IN_SECONDS ) $w = array( 0, $now ); // [hits, window start]
-	if ( (int) $w[0] >= (int) UKFD_STATS_MAX_HITS ) return false;
-	set_transient( $k, array( (int) $w[0] + 1, (int) $w[1] ), max( 1, 10 * MINUTE_IN_SECONDS - ( $now - (int) $w[1] ) ) );
-	return true;
+/** False for our own site checks: our box's IPs, or the X-UKFD-Check header / ukfd_check cookie. Never stores anything. */
+function ukfd_stats_own_check() {
+	if ( '1' === (string) ( $_SERVER['HTTP_X_UKFD_CHECK'] ?? '' ) || '1' === (string) ( $_COOKIE['ukfd_check'] ?? '' ) ) return true;
+	$list = (array) get_option( 'ukfd_stats_skip_ips', array() );
+	if ( defined( 'UKFD_STATS_SKIP_IPS' ) ) $list = array_merge( $list, explode( ',', (string) UKFD_STATS_SKIP_IPS ) );
+	$list = array_filter( array_map( function ( $x ) { return strtolower( trim( (string) $x ) ); }, $list ) );
+	if ( ! $list ) return false;
+	foreach ( array( 'REMOTE_ADDR', 'HTTP_CF_CONNECTING_IP' ) as $h ) {
+		$ip = strtolower( trim( (string) ( $_SERVER[ $h ] ?? '' ) ) );
+		if ( '' !== $ip && in_array( $ip, $list, true ) ) return true;
+	}
+	return false;
 }
+function ukfd_stats_throttle_ok() { return ! ukfd_stats_own_check(); } // 1.5.0 (4 Nov 2026): per-IP cap removed; now only skips our own checks
+
+/* Note stored with the counter's data so later figures can be read with the change in mind (written once). */
+add_action( 'init', function () {
+	$n = get_option( 'ukfd_stats_notes' );
+	$n = is_array( $n ) ? $n : array();
+	if ( isset( $n['filter_removed'] ) ) return;
+	$n['filter_removed'] = array( 'date' => current_time( 'Y-m-d H:i' ), 'text' => '30 Oct 2026 fake-visitor filter (headless/automated browsers + per-connection cap) removed 4 Nov 2026 (theme 1.6.66, ukfd-stats 1.5.0). Replaced by a narrow skip of our own site checks only (our work box\'s IP addresses, X-UKFD-Check header, ukfd_check cookie). Self-declared bots still skipped. Figures from 30 Oct to this date were counted with the old filter on.' );
+	update_option( 'ukfd_stats_notes', $n, false );
+	global $wpdb;
+	foreach ( (array) $wpdb->get_col( "SELECT option_name FROM {$wpdb->options} WHERE option_name LIKE '\\_transient\\_ukfd\\_hit\\_%'" ) as $o ) delete_transient( substr( $o, 11 ) );
+}, 20 );
 
 function ukfd_stats_bump( $kind, $item = '' ) {
 	global $wpdb;
@@ -183,7 +200,7 @@ add_action( 'rest_api_init', function () {
 			}
 			$ua = (string) ( $_SERVER['HTTP_USER_AGENT'] ?? '' ); // checked here, never stored
 			if ( ! ukfd_stats_ua_ok( $ua ) || ! ukfd_stats_throttle_ok() ) {
-				return new WP_REST_Response( null, 204 ); // bots, test browsers and over-limit senders: silently ignored
+				return new WP_REST_Response( null, 204 ); // self-declared bots and our own site checks: silently ignored
 			}
 			$b = json_decode( $req->get_body(), true );
 			if ( ! is_array( $b ) ) return new WP_REST_Response( null, 204 );
@@ -248,6 +265,8 @@ function ukfd_stats_page() {
 		return $wpdb->get_results( $wpdb->prepare( "SELECT item, SUM(hits) h FROM $t WHERE kind=%s AND day >= %s GROUP BY item ORDER BY h DESC LIMIT %d", $kind, $from, $n ) );
 	};
 	echo '<div class="wrap"><h1>Visitor stats (last ' . (int) $days . ' days)</h1><p>Cookieless counts stored in this site\'s database. "Visits" counts page views that arrived from outside the site (or with no referrer); without cookies repeat visitors cannot be told apart. Logged-in users, bots, Do Not Track / GPC browsers and visitors who switched statistics off on the Privacy page are not counted. Everything here is a daily total: no visit-by-visit records, IP addresses or browser details are kept.</p>';
+	$notes = get_option( 'ukfd_stats_notes' ); // 1.5.0: counting-rule changes, so figures either side can be read correctly
+	if ( is_array( $notes ) ) foreach ( $notes as $nt ) if ( is_array( $nt ) ) echo '<div class="notice notice-info inline"><p><strong>Counting change (' . esc_html( $nt['date'] ?? '' ) . '):</strong> ' . esc_html( $nt['text'] ?? '' ) . '</p></div>';
 	echo '<h2>Daily</h2><table class="widefat striped" style="max-width:520px"><thead><tr><th>Day</th><th>Visits</th><th>Page views</th></tr></thead><tbody>';
 	foreach ( $daily as $r ) echo '<tr><td>' . esc_html( $r->day ) . '</td><td>' . (int) $r->e . '</td><td>' . (int) $r->v . '</td></tr>';
 	if ( ! $daily ) echo '<tr><td colspan="3">No data yet.</td></tr>';
