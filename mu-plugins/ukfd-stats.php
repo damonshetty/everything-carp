@@ -2,7 +2,7 @@
 /**
  * Plugin Name: UKFD visitor stats (cookieless)
  * Description: Privacy-friendly page counter stored in this site's database. No cookies, no IP addresses, no user agents stored. Aggregated daily counts only: page views, entry visits (arrivals from outside the site), device type, top venues, counties and towns, filters used, search terms and which search box was used. Skips logged-in users, bots, and browsers sending Do Not Track / Global Privacy Control.
- * Version: 1.5.0 (4 Nov 2026, Damon: 30 Oct fake-visitor filter REMOVED - headless/automated-browser rule and per-IP cap gone; replaced by a narrow skip of our own check box's IPs (option ukfd_stats_skip_ips) and of requests carrying the X-UKFD-Check header or ukfd_check cookie; self-declared bots still skipped; option ukfd_stats_notes records it). Was 1.4.1 (31 Oct 2026, throttle default 30 -> 100 hits / 10 min per IP; 1.4.0 30 Oct 2026, STATS-INFLATION: headless 'ukfd-test' browsers count only where UKFD_STATS_COUNT_TEST_UA is true (test copy); per-IP throttle on /hit, IP only ever hashed)
+ * Version: 1.5.0 (4 Nov 2026, Damon: 30 Oct fake-visitor filter REMOVED - headless/automated-browser rule and per-IP cap gone; replaced by a narrow skip of requests carrying the X-UKFD-Check header or ukfd_check cookie (our check tools); optional IP list ukfd_stats_skip_ips left empty; self-declared bots still skipped; option ukfd_stats_notes records it). Was 1.4.1 (31 Oct 2026, throttle default 30 -> 100 hits / 10 min per IP; 1.4.0 30 Oct 2026, STATS-INFLATION: headless 'ukfd-test' browsers count only where UKFD_STATS_COUNT_TEST_UA is true (test copy); per-IP throttle on /hit, IP only ever hashed)
  */
 defined( 'ABSPATH' ) || exit;
 
@@ -33,9 +33,10 @@ add_action( 'init', function () {
    Removed: the broad "headless" / automated-browser rule (phantomjs, puppeteer, playwright, selenium, webdriver), the ukfd-test
    switch UKFD_STATS_COUNT_TEST_UA and the per-IP cap (UKFD_STATS_MAX_HITS, ukfd_hit_* transients).
    Why it was there: our own site checks (headless browsers run from our work box) were logged as visits. Narrow replacement:
-   - requests from our box's public IP addresses are skipped (list in option ukfd_stats_skip_ips, set by the deploy runner;
-     also UKFD_STATS_SKIP_IPS in wp-config.php, comma separated). Checked against REMOTE_ADDR and Cloudflare's CF-Connecting-IP.
-   - requests with header "X-UKFD-Check: 1" or cookie "ukfd_check=1" (our check tools set these) are skipped.
+   - requests with header "X-UKFD-Check: 1" or cookie "ukfd_check=1" (our check tools send the header by default) are skipped.
+   - optional IP list (option ukfd_stats_skip_ips or UKFD_STATS_SKIP_IPS in wp-config.php, comma separated; REMOTE_ADDR and
+     CF-Connecting-IP) is supported but deliberately LEFT EMPTY (4 Nov 2026): the box's IPs look like a shared Cloudflare range
+     and its IPv6 changes, so an IP list could skip real visitors.
    Kept: the original (pre-1.4.0) skipping of browsers that say they are bots, exactly as it was before 30 Oct.
    READ FIGURES WITH THIS IN MIND: 30 Oct - 4 Nov 2026 were counted with the filter; from the 1.6.66 deploy without it.
    The date it went live is stored in option ukfd_stats_notes and shown on Dashboard > Visitor stats. */
@@ -63,7 +64,7 @@ add_action( 'init', function () {
 	$n = get_option( 'ukfd_stats_notes' );
 	$n = is_array( $n ) ? $n : array();
 	if ( isset( $n['filter_removed'] ) ) return;
-	$n['filter_removed'] = array( 'date' => current_time( 'Y-m-d H:i' ), 'text' => '30 Oct 2026 fake-visitor filter (headless/automated browsers + per-connection cap) removed 4 Nov 2026 (theme 1.6.66, ukfd-stats 1.5.0). Replaced by a narrow skip of our own site checks only (our work box\'s IP addresses, X-UKFD-Check header, ukfd_check cookie). Self-declared bots still skipped. Figures from 30 Oct to this date were counted with the old filter on.' );
+	$n['filter_removed'] = array( 'date' => current_time( 'Y-m-d H:i' ), 'text' => '30 Oct 2026 fake-visitor filter (headless/automated browsers + per-connection cap) removed 4 Nov 2026 (theme 1.6.66, ukfd-stats 1.5.0). Replaced by a narrow skip of our own site checks only (X-UKFD-Check header or ukfd_check cookie; no IP-based skip). Self-declared bots still skipped. Figures from 30 Oct to this date were counted with the old filter on.' );
 	update_option( 'ukfd_stats_notes', $n, false );
 	global $wpdb;
 	foreach ( (array) $wpdb->get_col( "SELECT option_name FROM {$wpdb->options} WHERE option_name LIKE '\\_transient\\_ukfd\\_hit\\_%'" ) as $o ) delete_transient( substr( $o, 11 ) );
