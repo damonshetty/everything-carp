@@ -1,11 +1,11 @@
 <?php
-/* Everything Carp: one-off update ukfd-child 1.6.60 -> 1.6.62 (county hubs, first carp lake under £10 page, lodges guide wording, Chiddingstone '(up to 2 rods)', report form 18+ note, prelive TBC check). Theme + mu-plugin ukfd-stats.php 1.4.1 -> contact-click stats + small data step (first-carp page, sitemap trim of 7 noindex URLs, Orchid Lakes note). /for-venues/ stays hidden, claims and tick stay OFF.
+/* Everything Carp: one-off update ukfd-child 1.6.60 -> 1.6.63 (1.6.62 release + 1.6.63 conditional dogs chip; county hubs, first carp lake under £10 page, lodges guide wording, Chiddingstone '(up to 2 rods)', report form 18+ note, prelive TBC check). Theme + mu-plugin ukfd-stats.php 1.4.1 -> contact-click stats + small data step (first-carp page, sitemap trim of 7 noindex URLs, Orchid Lakes note). /for-venues/ stays hidden, claims and tick stay OFF.
    Upload next to wp-config.php: this file + ukfd-child-1.6.62.zip (sha256 pinned below; contains ukfd-child/ + mu-plugins/ukfd-stats.php).
-   Steps (?t=TOKEN&step=...): check | backup | download | deploy | data (dry; &apply=1) | verify&part=1..4 | rollback (dry; &apply=1) | cleanup. 404 without token. Expires 6 h after first use (ec-db-backups/ec-1662b-first-use.txt), hard cap 24 h after build. Data step E: Spring Heath #742 (6 fields + tag, only if live equals the 4 Nov before-state). */
+   Steps (?t=TOKEN&step=...): check | backup | download | deploy | data (dry; &apply=1) | verify&part=1..4 | rollback (dry; &apply=1) | cleanup. 404 without token. Expires 6 h after first use (ec-db-backups/ec-1663-first-use.txt), hard cap 24 h after build. Data step E: Spring Heath #742 (6 fields + tag, only if live equals the 4 Nov before-state). */
 $EC_TOKEN_SHA = '__TOKEN__';
 const EC_THEME = '1.6.60';
-const EC_VER = '1.6.62';
-const EC_TZIP = 'ukfd-child-1.6.62.zip';
+const EC_VER = '1.6.63';
+const EC_TZIP = 'ukfd-child-1.6.63.zip';
 const EC_MUSHA = '__MUSHA__'; // new mu-plugins/ukfd-stats.php (1.4.1 + venue contact-click stats, 1.6.62)
 const EC_MUOLD = '231ccbd0da14b71e429dee855258232c2268a4edc3bb5c8f3f952e2892130c87'; // ukfd-stats.php 1.4.1 (live since 1.6.56)
 const EC_UA = 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/129.0 Safari/537.36 ukfd-verify-bot'; // counter + IA ignore it
@@ -70,7 +70,7 @@ function ec_aggids() { global $wpdb; return array_map( 'intval', $wpdb->get_col(
 function ec_srch( $q ) { list( $c, $h ) = ec_get( '/?s=' . rawurlencode( $q ) ); $i = strpos( $h, 'uf-ws-h' ); $b = false === $i ? '' : substr( $h, $i, ( false !== ( $e = strpos( $h, '</main', $i ) ) ? $e - $i : 200000 ) ); preg_match_all( '#/places/([^/"]+)/#', $b, $m ); return array( $c, preg_match( '#class="uf-ws-n">([^<]*)#', $b, $n ) ? $n[1] : '', array_slice( array_values( array_unique( $m[1] ) ), 0, 40 ), $b ); }
 function ec_cssnap() { $o = array(); foreach ( array( 'Kent', 'Witney', 'CW12' ) as $q ) { list( $c, $n, $ids ) = ec_srch( $q ); $o[ $q ] = array( $c, $n, $ids ); } return $o; }
 function ec_payload( $h ) { return preg_match( '#"payload":(\{[^}]*\})#', $h, $m ) ? (array) json_decode( $m[1], true ) : array(); }
-$ec_fu = $bdir . '/ec-1662b-first-use.txt'; if ( ! is_dir( $bdir ) ) { @mkdir( $bdir, 0755, true ); @file_put_contents( $bdir . '/.htaccess', "Require all denied\nDeny from all\n" ); } if ( ! is_file( $ec_fu ) ) { @file_put_contents( $ec_fu, (string) time() ); } $ec_first = (int) @file_get_contents( $ec_fu ); if ( ! $ec_first || time() - $ec_first > 6 * 3600 ) { echo "Expired (over 6 hours since first use).\n"; ec_gone(); exit; }
+$ec_fu = $bdir . '/ec-1663-first-use.txt'; if ( ! is_dir( $bdir ) ) { @mkdir( $bdir, 0755, true ); @file_put_contents( $bdir . '/.htaccess', "Require all denied\nDeny from all\n" ); } if ( ! is_file( $ec_fu ) ) { @file_put_contents( $ec_fu, (string) time() ); } $ec_first = (int) @file_get_contents( $ec_fu ); if ( ! $ec_first || time() - $ec_first > 6 * 3600 ) { echo "Expired (over 6 hours since first use).\n"; ec_gone(); exit; }
 if ( 'download' !== $step && 'cleanup' !== $step ) { require $dir . '/wp-load.php'; }
 const EC_FIRST = array( 'slug' => 'first-carp-lake-under-10', 'title' => 'First Carp Lake Under £10: Cheap Day Tickets for Beginners', 'content' => '<!-- wp:shortcode -->[ukfd_first_lake]<!-- /wp:shortcode -->' );
 const EC_SM_PATHS = array( '/places/', '/places/category/group-booking/', '/places/category/council-water/', '/places/category/canal-river-trust/', '/places/category/club-water/', '/places/category/day-ticket-carp/', '/places/category/coarse-fishery/' ); // 7 noindex URLs (reviewer-verified trim, approved by Damon 3 Nov)
@@ -81,7 +81,7 @@ function ec_flags_off() { foreach ( array( 'ukfd_for_venues_live', 'ukfd_claims_
 function ec_sm_urls() { return array_map( function ( $p ) { return home_url( $p ); }, EC_SM_PATHS ); }
 function ec_orchid_row() { global $wpdb; $pid = (int) $wpdb->get_var( $wpdb->prepare( "SELECT ID FROM {$wpdb->posts} WHERE post_type = 'gd_place' AND post_status = 'publish' AND post_name = %s", EC_ORCHID['slug'] ) ); return array( $pid, $pid ? (string) $wpdb->get_var( $wpdb->prepare( 'SELECT `' . EC_ORCHID['field'] . '` FROM ' . $wpdb->prefix . 'geodir_gd_place_detail WHERE post_id = %d', $pid ) ) : '' ); }
 $EC_742 = json_decode( <<<'EC742JSON'
-{"id": 742, "slug": "", "title": "Spring Heath Log Cabins & Fishery", "old": {"booking_type": "walk_up", "post_tags": "Walk-up", "price_notes": "Eccleston Pool: day ticket £10 (when day tickets are allowed), OAPs and under-16s £8, evening (5pm to dusk) £8, parent and child (two rods) £12; cabin residents free. Blurton Pool: day ticket £15 for up to two rods per adult (subject to availability); cabin residents £10; no under-16s.", "dogs_notes": "", "last_checked": "2026-09-30", "source_urls": "https://springheath.co.uk/eccleston-pool ; https://springheath.co.uk/blurton-pool ; https://springheath.co.uk/about-us/ ; https://springheath.co.uk/contact/"}, "new": {"booking_type": "prebook", "post_tags": "Pre-book", "price_notes": "Mainly a residential fishery for cabin and caravan guests. Day tickets by prior arrangement only, when the fishery is not busy; no walk-ups. Eccleston Pool: day ticket £10, OAPs and under-16s £8, evening (5pm to dusk) £8, parent and child (two rods) £12; cabin residents free. Blurton Pool: day ticket £15 for up to two rods per adult (subject to availability); cabin residents £10; no under-16s.", "dogs_notes": "Up to two dogs per cabin for cabin guests (small extra charge); no dogs for day ticket anglers.", "last_checked": "2026-11-04", "source_urls": "https://springheath.co.uk/eccleston-pool ; https://springheath.co.uk/blurton-pool ; https://springheath.co.uk/fishing-terms-conditions/ ; https://springheath.co.uk/dog-friendly/ ; https://springheath.co.uk/cabin-terms-conditions/ ; https://springheath.co.uk/about-us/ ; https://springheath.co.uk/contact/"}, "tag_old": "Walk-up", "tag_new": "Pre-book"}
+{"id": 742, "slug": "", "title": "Spring Heath Log Cabins & Fishery", "old": {"booking_type": "walk_up", "dogs": "no", "post_tags": "Walk-up", "price_notes": "Eccleston Pool: day ticket £10 (when day tickets are allowed), OAPs and under-16s £8, evening (5pm to dusk) £8, parent and child (two rods) £12; cabin residents free. Blurton Pool: day ticket £15 for up to two rods per adult (subject to availability); cabin residents £10; no under-16s.", "dogs_notes": "", "last_checked": "2026-09-30", "source_urls": "https://springheath.co.uk/eccleston-pool ; https://springheath.co.uk/blurton-pool ; https://springheath.co.uk/about-us/ ; https://springheath.co.uk/contact/"}, "new": {"booking_type": "prebook", "dogs": "conditional", "post_tags": "Pre-book", "price_notes": "Mainly a residential fishery for cabin and caravan guests. Day tickets by prior arrangement only, when the fishery is not busy; no walk-ups. Eccleston Pool: day ticket £10, OAPs and under-16s £8, evening (5pm to dusk) £8, parent and child (two rods) £12; cabin residents free. Blurton Pool: day ticket £15 for up to two rods per adult (subject to availability); cabin residents £10; no under-16s.", "dogs_notes": "Up to two dogs per cabin for cabin guests (small extra charge); no dogs for day ticket anglers.", "last_checked": "2026-11-04", "source_urls": "https://springheath.co.uk/eccleston-pool ; https://springheath.co.uk/blurton-pool ; https://springheath.co.uk/fishing-terms-conditions/ ; https://springheath.co.uk/dog-friendly/ ; https://springheath.co.uk/cabin-terms-conditions/ ; https://springheath.co.uk/about-us/ ; https://springheath.co.uk/contact/"}, "tag_old": "Walk-up", "tag_new": "Pre-book"}
 EC742JSON
 , true );
 
@@ -96,7 +96,7 @@ function ec_742_plan() { global $EC_742; $r = ec_742_row(); $pid = (int) $EC_742
 	if ( $same_new && $tags_new ) { return array( 'done', "Spring Heath (#{$pid}): already updated", array() ); }
 	if ( ! $same_old || ! $tags_old ) { return array( 'skip', "Spring Heath (#{$pid}): live values changed since 4 Nov before-state - SKIPPED, nothing written (report):", $lines ); }
 	if ( ! term_exists( $EC_742['tag_new'], 'gd_place_tags' ) ) { return array( 'skip', "Spring Heath (#{$pid}): tag '" . $EC_742['tag_new'] . "' missing on live - SKIPPED", $lines ); }
-	return array( 'go', "Spring Heath (#{$pid}): would update 6 fields + tag (concessions NOT changed):", $lines );
+	return array( 'go', "Spring Heath (#{$pid}): would update 7 fields + tag (concessions NOT changed):", $lines );
 }
 function ec_data_plan() {
 	$o = array(); $p = ec_first_page();
@@ -124,7 +124,7 @@ if ( 'backup' === $step ) {
 	@file_put_contents( $bdir . '/.htaccess', "Require all denied\nDeny from all\n" );
 	$st = gmdate( 'Ymd-His' ); $file = $bdir . '/live-' . $st . '.sql.gz';
 	$gz = gzopen( $file, 'wb6' ); $m = $wpdb->dbh;
-	gzwrite( $gz, '-- everythingcarp.co.uk live DB ' . gmdate( 'c' ) . " (UTC), before theme 1.6.62\nSET NAMES utf8mb4;\nSET FOREIGN_KEY_CHECKS=0;\n" );
+	gzwrite( $gz, '-- everythingcarp.co.uk live DB ' . gmdate( 'c' ) . " (UTC), before theme 1.6.63\nSET NAMES utf8mb4;\nSET FOREIGN_KEY_CHECKS=0;\n" );
 	$tables = $wpdb->get_col( 'SHOW TABLES' ); $rows = 0;
 	foreach ( $tables as $t ) {
 		$c = $wpdb->get_row( "SHOW CREATE TABLE `{$t}`", ARRAY_N );
@@ -171,14 +171,14 @@ if ( 'rollback' === $step ) {
 	echo ( $apply ? "== ROLLBACK ==\n" : "== ROLLBACK DRY RUN (nothing changed) ==\n" ) . '  theme ' . ec_ver( $cur ) . ' | mu-plugin backup: ' . ( ec_state( 'mu_bak' ) ? basename( ec_state( 'mu_bak' ) ) : 'none' ) . ' | old theme folder: ' . ( $bak && is_dir( $ec_themes . '/' . $bak ) ? $bak . ' (v' . ec_ver( $ec_themes . '/' . $bak ) . ')' : 'none recorded' ) . "\n";
 	if ( ! $apply ) { echo "To apply: &step=rollback&apply=1\n"; exit; }
 	if ( $bak && is_dir( $ec_themes . '/' . $bak ) ) { $gone = $ec_themes . '/ukfd-child-1662-rolledback-' . gmdate( 'Ymd-His' );
-		if ( @rename( $cur, $gone ) && @rename( $ec_themes . '/' . $bak, $cur ) ) { ec_state( 'theme_bak', '' ); echo '  theme: back to ' . ec_ver( $cur ) . ' (1.6.62 kept as ' . basename( $gone ) . ")\n"; } else { echo "  theme: swap FAILED, check wp-content/themes by hand\n"; }
+		if ( @rename( $cur, $gone ) && @rename( $ec_themes . '/' . $bak, $cur ) ) { ec_state( 'theme_bak', '' ); echo '  theme: back to ' . ec_ver( $cur ) . ' (1.6.63 kept as ' . basename( $gone ) . ")\n"; } else { echo "  theme: swap FAILED, check wp-content/themes by hand\n"; }
 	} else { echo "  no recorded bak folder: theme unchanged\n"; }
 	$mub = ec_state( 'mu_bak' ); if ( $mub && is_file( $mub ) ) { $mt = $muf . '.rb-' . gmdate( 'His' ); if ( @copy( $mub, $mt ) && @rename( $mt, $muf ) ) { ec_state( 'mu_bak', '' ); echo '  mu-plugin: restored from ' . basename( $mub ) . ' (sha ' . substr( ec_mush(), 0, 12 ) . ")\n"; } else { echo "  mu-plugin: restore FAILED, copy {$mub} to wp-content/mu-plugins/ukfd-stats.php by hand\n"; } } else { echo "  mu-plugin: no backup recorded, unchanged\n"; }
 	$fl = ec_flush_all(); list( $c, $h ) = ec_get( '/' ); echo "  {$fl} | homepage HTTP {$c} | GBP 0 " . ec_gbp0( $h ) . ' | PHP errors: ' . ec_phperr( $h ) . "\n"; exit;
 }
 if ( 'data' === $step ) {
 	echo $apply ? "== DATA APPLY ==\n" : "== DATA DRY RUN (nothing changed; add &apply=1) ==\n";
-	if ( $apply && EC_VER !== ec_ver( $cur ) ) { exit( 'ERROR: theme is ' . ec_ver( $cur ) . ', run step=deploy first (the page needs the 1.6.62 shortcode). Nothing changed.' . "\n" ); }
+	if ( $apply && EC_VER !== ec_ver( $cur ) ) { exit( 'ERROR: theme is ' . ec_ver( $cur ) . ', run step=deploy first (the page needs the 1.6.63 theme). Nothing changed.' . "\n" ); }
 	if ( $apply && ! ec_backup_fresh() ) { exit( "ERROR: no backup in the last 2 hours. Nothing changed.\n" ); }
 	$plan = ec_data_plan();
 	// A. first carp lake page (never overwritten if it exists)
@@ -237,7 +237,7 @@ if ( 'verify' === $step ) {
 		list( $c, $h ) = ec_get( '/location/england/kent/' ); $tx = preg_replace( '/\s+/', ' ', ec_txt( $h ) );
 		$t( 200 === $c && ec_clean( $h ) && false !== strpos( $tx, 'Chiddingstone Castle Lake £10 (up to 2 rods)' ) && (bool) preg_match( '/Shorne[^£]{0,60}£6 \(1 rod\)/u', $tx ), "Kent hub HTTP {$c}: Chiddingstone (up to 2 rods), Shorne (1 rod)" );
 		list( $c, $h ) = ec_get( '/cheapest-carp-day-tickets/' ); $t( 200 === $c && ec_clean( $h ) && false !== strpos( preg_replace( '/\s+/', ' ', ec_txt( $h ) ), 'Chiddingstone Castle Lake £10 (up to 2 rods)' ), "cheapest page HTTP {$c}: Chiddingstone (up to 2 rods)" );
-		$sh = get_permalink( (int) $EC_742['id'] ); list( $c, $h ) = $sh ? ec_get( wp_make_link_relative( $sh ) ) : array( 0, '' ); $t( 200 === $c && ec_clean( $h ) && false !== stripos( ec_txt( $h ), 'no walk-ups' ) && false !== stripos( ec_txt( $h ), 'up to two dogs' ), "Spring Heath #742 HTTP {$c}, no walk-ups + dogs note shown" );
+		$sh = get_permalink( (int) $EC_742['id'] ); list( $c, $h ) = $sh ? ec_get( wp_make_link_relative( $sh ) ) : array( 0, '' ); $t( 200 === $c && ec_clean( $h ) && false !== stripos( ec_txt( $h ), 'no walk-ups' ) && false !== stripos( ec_txt( $h ), 'up to two dogs' ) && false !== stripos( ec_txt( $h ), 'cabin guests only (up to 2, small charge)' ), "Spring Heath #742 HTTP {$c}, no walk-ups + conditional dogs chip shown" );
 		$ou = ec_vurl( EC_ORCHID['slug'] ); list( $c, $h ) = $ou ? ec_get( $ou ) : array( 0, '' ); $t( 200 === $c && ec_clean( $h ) && ! preg_match( '/\bTBC\b/', ec_txt( $h ) ), "Orchid Lakes HTTP {$c}, no TBC" );
 		list( $c, $h ) = ec_get( '/report-a-change/?venue=' . EC_ORCHID['id'] ); $t( 200 === $c && ec_clean( $h ) && false !== strpos( ec_txt( $h ), '18 or over. See our privacy notice' ), "report form HTTP {$c}: 18+ line" );
 		list( $c, $h ) = ec_get( '/privacy-policy/' ); $t( 200 === $c && ! preg_match( '/\bTBC\b/', ec_txt( $h ) ), "privacy HTTP {$c}, no TBC" );

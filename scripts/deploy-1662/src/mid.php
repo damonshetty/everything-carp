@@ -4,7 +4,7 @@ if ( 'backup' === $step ) {
 	@file_put_contents( $bdir . '/.htaccess', "Require all denied\nDeny from all\n" );
 	$st = gmdate( 'Ymd-His' ); $file = $bdir . '/live-' . $st . '.sql.gz';
 	$gz = gzopen( $file, 'wb6' ); $m = $wpdb->dbh;
-	gzwrite( $gz, '-- everythingcarp.co.uk live DB ' . gmdate( 'c' ) . " (UTC), before theme 1.6.62\nSET NAMES utf8mb4;\nSET FOREIGN_KEY_CHECKS=0;\n" );
+	gzwrite( $gz, '-- everythingcarp.co.uk live DB ' . gmdate( 'c' ) . " (UTC), before theme 1.6.63\nSET NAMES utf8mb4;\nSET FOREIGN_KEY_CHECKS=0;\n" );
 	$tables = $wpdb->get_col( 'SHOW TABLES' ); $rows = 0;
 	foreach ( $tables as $t ) {
 		$c = $wpdb->get_row( "SHOW CREATE TABLE `{$t}`", ARRAY_N );
@@ -51,7 +51,7 @@ if ( 'rollback' === $step ) {
 	echo ( $apply ? "== ROLLBACK ==\n" : "== ROLLBACK DRY RUN (nothing changed) ==\n" ) . '  theme ' . ec_ver( $cur ) . ' | mu-plugin backup: ' . ( ec_state( 'mu_bak' ) ? basename( ec_state( 'mu_bak' ) ) : 'none' ) . ' | old theme folder: ' . ( $bak && is_dir( $ec_themes . '/' . $bak ) ? $bak . ' (v' . ec_ver( $ec_themes . '/' . $bak ) . ')' : 'none recorded' ) . "\n";
 	if ( ! $apply ) { echo "To apply: &step=rollback&apply=1\n"; exit; }
 	if ( $bak && is_dir( $ec_themes . '/' . $bak ) ) { $gone = $ec_themes . '/ukfd-child-1662-rolledback-' . gmdate( 'Ymd-His' );
-		if ( @rename( $cur, $gone ) && @rename( $ec_themes . '/' . $bak, $cur ) ) { ec_state( 'theme_bak', '' ); echo '  theme: back to ' . ec_ver( $cur ) . ' (1.6.62 kept as ' . basename( $gone ) . ")\n"; } else { echo "  theme: swap FAILED, check wp-content/themes by hand\n"; }
+		if ( @rename( $cur, $gone ) && @rename( $ec_themes . '/' . $bak, $cur ) ) { ec_state( 'theme_bak', '' ); echo '  theme: back to ' . ec_ver( $cur ) . ' (1.6.63 kept as ' . basename( $gone ) . ")\n"; } else { echo "  theme: swap FAILED, check wp-content/themes by hand\n"; }
 	} else { echo "  no recorded bak folder: theme unchanged\n"; }
 	$mub = ec_state( 'mu_bak' ); if ( $mub && is_file( $mub ) ) { $mt = $muf . '.rb-' . gmdate( 'His' ); if ( @copy( $mub, $mt ) && @rename( $mt, $muf ) ) { ec_state( 'mu_bak', '' ); echo '  mu-plugin: restored from ' . basename( $mub ) . ' (sha ' . substr( ec_mush(), 0, 12 ) . ")\n"; } else { echo "  mu-plugin: restore FAILED, copy {$mub} to wp-content/mu-plugins/ukfd-stats.php by hand\n"; } } else { echo "  mu-plugin: no backup recorded, unchanged\n"; }
 	$fl = ec_flush_all(); list( $c, $h ) = ec_get( '/' ); echo "  {$fl} | homepage HTTP {$c} | GBP 0 " . ec_gbp0( $h ) . ' | PHP errors: ' . ec_phperr( $h ) . "\n"; exit;

@@ -1,11 +1,11 @@
 <?php
-/* Everything Carp: one-off update ukfd-child 1.6.60 -> 1.6.62 (county hubs, first carp lake under £10 page, lodges guide wording, Chiddingstone '(up to 2 rods)', report form 18+ note, prelive TBC check). Theme + mu-plugin ukfd-stats.php 1.4.1 -> contact-click stats + small data step (first-carp page, sitemap trim of 7 noindex URLs, Orchid Lakes note). /for-venues/ stays hidden, claims and tick stay OFF.
+/* Everything Carp: one-off update ukfd-child 1.6.60 -> 1.6.63 (1.6.62 release + 1.6.63 conditional dogs chip; county hubs, first carp lake under £10 page, lodges guide wording, Chiddingstone '(up to 2 rods)', report form 18+ note, prelive TBC check). Theme + mu-plugin ukfd-stats.php 1.4.1 -> contact-click stats + small data step (first-carp page, sitemap trim of 7 noindex URLs, Orchid Lakes note). /for-venues/ stays hidden, claims and tick stay OFF.
    Upload next to wp-config.php: this file + ukfd-child-1.6.62.zip (sha256 pinned below; contains ukfd-child/ + mu-plugins/ukfd-stats.php).
-   Steps (?t=TOKEN&step=...): check | backup | download | deploy | data (dry; &apply=1) | verify&part=1..4 | rollback (dry; &apply=1) | cleanup. 404 without token. Expires 6 h after first use (ec-db-backups/ec-1662b-first-use.txt), hard cap 24 h after build. Data step E: Spring Heath #742 (6 fields + tag, only if live equals the 4 Nov before-state). */
+   Steps (?t=TOKEN&step=...): check | backup | download | deploy | data (dry; &apply=1) | verify&part=1..4 | rollback (dry; &apply=1) | cleanup. 404 without token. Expires 6 h after first use (ec-db-backups/ec-1663-first-use.txt), hard cap 24 h after build. Data step E: Spring Heath #742 (6 fields + tag, only if live equals the 4 Nov before-state). */
 $EC_TOKEN_SHA = '__TOKEN__';
 const EC_THEME = '1.6.60';
-const EC_VER = '1.6.62';
-const EC_TZIP = 'ukfd-child-1.6.62.zip';
+const EC_VER = '1.6.63';
+const EC_TZIP = 'ukfd-child-1.6.63.zip';
 const EC_MUSHA = '__MUSHA__'; // new mu-plugins/ukfd-stats.php (1.4.1 + venue contact-click stats, 1.6.62)
 const EC_MUOLD = '231ccbd0da14b71e429dee855258232c2268a4edc3bb5c8f3f952e2892130c87'; // ukfd-stats.php 1.4.1 (live since 1.6.56)
 const EC_UA = 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/129.0 Safari/537.36 ukfd-verify-bot'; // counter + IA ignore it
@@ -70,5 +70,5 @@ function ec_aggids() { global $wpdb; return array_map( 'intval', $wpdb->get_col(
 function ec_srch( $q ) { list( $c, $h ) = ec_get( '/?s=' . rawurlencode( $q ) ); $i = strpos( $h, 'uf-ws-h' ); $b = false === $i ? '' : substr( $h, $i, ( false !== ( $e = strpos( $h, '</main', $i ) ) ? $e - $i : 200000 ) ); preg_match_all( '#/places/([^/"]+)/#', $b, $m ); return array( $c, preg_match( '#class="uf-ws-n">([^<]*)#', $b, $n ) ? $n[1] : '', array_slice( array_values( array_unique( $m[1] ) ), 0, 40 ), $b ); }
 function ec_cssnap() { $o = array(); foreach ( array( 'Kent', 'Witney', 'CW12' ) as $q ) { list( $c, $n, $ids ) = ec_srch( $q ); $o[ $q ] = array( $c, $n, $ids ); } return $o; }
 function ec_payload( $h ) { return preg_match( '#"payload":(\{[^}]*\})#', $h, $m ) ? (array) json_decode( $m[1], true ) : array(); }
-$ec_fu = $bdir . '/ec-1662b-first-use.txt'; if ( ! is_dir( $bdir ) ) { @mkdir( $bdir, 0755, true ); @file_put_contents( $bdir . '/.htaccess', "Require all denied\nDeny from all\n" ); } if ( ! is_file( $ec_fu ) ) { @file_put_contents( $ec_fu, (string) time() ); } $ec_first = (int) @file_get_contents( $ec_fu ); if ( ! $ec_first || time() - $ec_first > 6 * 3600 ) { echo "Expired (over 6 hours since first use).\n"; ec_gone(); exit; }
+$ec_fu = $bdir . '/ec-1663-first-use.txt'; if ( ! is_dir( $bdir ) ) { @mkdir( $bdir, 0755, true ); @file_put_contents( $bdir . '/.htaccess', "Require all denied\nDeny from all\n" ); } if ( ! is_file( $ec_fu ) ) { @file_put_contents( $ec_fu, (string) time() ); } $ec_first = (int) @file_get_contents( $ec_fu ); if ( ! $ec_first || time() - $ec_first > 6 * 3600 ) { echo "Expired (over 6 hours since first use).\n"; ec_gone(); exit; }
 if ( 'download' !== $step && 'cleanup' !== $step ) { require $dir . '/wp-load.php'; }

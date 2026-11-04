@@ -1,6 +1,6 @@
 if ( 'data' === $step ) {
 	echo $apply ? "== DATA APPLY ==\n" : "== DATA DRY RUN (nothing changed; add &apply=1) ==\n";
-	if ( $apply && EC_VER !== ec_ver( $cur ) ) { exit( 'ERROR: theme is ' . ec_ver( $cur ) . ', run step=deploy first (the page needs the 1.6.62 shortcode). Nothing changed.' . "\n" ); }
+	if ( $apply && EC_VER !== ec_ver( $cur ) ) { exit( 'ERROR: theme is ' . ec_ver( $cur ) . ', run step=deploy first (the page needs the 1.6.63 theme). Nothing changed.' . "\n" ); }
 	if ( $apply && ! ec_backup_fresh() ) { exit( "ERROR: no backup in the last 2 hours. Nothing changed.\n" ); }
 	$plan = ec_data_plan();
 	// A. first carp lake page (never overwritten if it exists)
@@ -59,7 +59,7 @@ if ( 'verify' === $step ) {
 		list( $c, $h ) = ec_get( '/location/england/kent/' ); $tx = preg_replace( '/\s+/', ' ', ec_txt( $h ) );
 		$t( 200 === $c && ec_clean( $h ) && false !== strpos( $tx, 'Chiddingstone Castle Lake £10 (up to 2 rods)' ) && (bool) preg_match( '/Shorne[^£]{0,60}£6 \(1 rod\)/u', $tx ), "Kent hub HTTP {$c}: Chiddingstone (up to 2 rods), Shorne (1 rod)" );
 		list( $c, $h ) = ec_get( '/cheapest-carp-day-tickets/' ); $t( 200 === $c && ec_clean( $h ) && false !== strpos( preg_replace( '/\s+/', ' ', ec_txt( $h ) ), 'Chiddingstone Castle Lake £10 (up to 2 rods)' ), "cheapest page HTTP {$c}: Chiddingstone (up to 2 rods)" );
-		$sh = get_permalink( (int) $EC_742['id'] ); list( $c, $h ) = $sh ? ec_get( wp_make_link_relative( $sh ) ) : array( 0, '' ); $t( 200 === $c && ec_clean( $h ) && false !== stripos( ec_txt( $h ), 'no walk-ups' ) && false !== stripos( ec_txt( $h ), 'up to two dogs' ), "Spring Heath #742 HTTP {$c}, no walk-ups + dogs note shown" );
+		$sh = get_permalink( (int) $EC_742['id'] ); list( $c, $h ) = $sh ? ec_get( wp_make_link_relative( $sh ) ) : array( 0, '' ); $t( 200 === $c && ec_clean( $h ) && false !== stripos( ec_txt( $h ), 'no walk-ups' ) && false !== stripos( ec_txt( $h ), 'up to two dogs' ) && false !== stripos( ec_txt( $h ), 'cabin guests only (up to 2, small charge)' ), "Spring Heath #742 HTTP {$c}, no walk-ups + conditional dogs chip shown" );
 		$ou = ec_vurl( EC_ORCHID['slug'] ); list( $c, $h ) = $ou ? ec_get( $ou ) : array( 0, '' ); $t( 200 === $c && ec_clean( $h ) && ! preg_match( '/\bTBC\b/', ec_txt( $h ) ), "Orchid Lakes HTTP {$c}, no TBC" );
 		list( $c, $h ) = ec_get( '/report-a-change/?venue=' . EC_ORCHID['id'] ); $t( 200 === $c && ec_clean( $h ) && false !== strpos( ec_txt( $h ), '18 or over. See our privacy notice' ), "report form HTTP {$c}: 18+ line" );
 		list( $c, $h ) = ec_get( '/privacy-policy/' ); $t( 200 === $c && ! preg_match( '/\bTBC\b/', ec_txt( $h ) ), "privacy HTTP {$c}, no TBC" );
