@@ -1,5 +1,5 @@
 <?php
-/* Everything Carp: one-off update ukfd-child 1.6.65 -> 1.6.66 (visitor counter ukfd-stats 1.5.0: 30 Oct 2026 fake-visitor filter REMOVED - headless rule + per-IP cap; narrow skip of our own checks: box IPs in option ukfd_stats_skip_ips, X-UKFD-Check header, ukfd_check cookie; self-declared bots still skipped; note in option ukfd_stats_notes). Theme + mu-plugin only, no DB replace, no data step needed (A-E are no-ops). /for-venues/ hidden, claims and tick stay OFF.
+/* Everything Carp: one-off update ukfd-child 1.6.65 -> 1.6.66 (visitor counter ukfd-stats 1.5.0: 30 Oct 2026 fake-visitor filter REMOVED - headless rule + per-IP cap; narrow skip of our own checks: X-UKFD-Check header, ukfd_check cookie (IP skip list ukfd_stats_skip_ips supported in code but left empty); self-declared bots still skipped; note in option ukfd_stats_notes). Theme + mu-plugin only, no DB replace, no data step needed (A-E are no-ops). /for-venues/ hidden, claims and tick stay OFF.
    Upload next to wp-config.php: this file + ukfd-child-1.6.66.zip (sha256 pinned below; contains ukfd-child/ + mu-plugins/ukfd-stats.php).
    Steps (?t=TOKEN&step=...): check | backup | download | deploy | data (dry; &apply=1) | verify&part=1..4 | rollback (dry; &apply=1) | cleanup. 404 without token. Expires 6 h after first use (ec-db-backups/ec-1666-first-use.txt), hard cap 24 h after build. Data step E: Spring Heath #742 (6 fields + tag, only if live equals the 4 Nov before-state). */
 $EC_TOKEN_SHA = '__TOKEN__';
@@ -7,7 +7,6 @@ const EC_THEME = '1.6.65';
 const EC_VER = '1.6.66';
 const EC_TZIP = 'ukfd-child-1.6.66.zip';
 const EC_MUSHA = '__MUSHA__'; // new mu-plugins/ukfd-stats.php 1.5.0 (30 Oct filter removed, own-check skip)
-const EC_SKIPIPS = array( '104.28.243.154', '2a09:bac5:382b:3296::50a:8c', '2a09:bac1:28c0:1b0::23c:68' ); // work box public IPs (own site checks are not counted)
 const EC_MUOLD = '9c70b603cb7ffec45810ff49e1feaf3fd20ce9635ca4d4cfa94230be3482ee5a'; // ukfd-stats.php 1.4.1 + contact clicks (live since 1.6.62/1.6.65)
 const EC_UA = 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/129.0 Safari/537.36 ukfd-verify-bot'; // counter + IA ignore it
 const EC_TSHA = '__TSHA__';
@@ -164,7 +163,6 @@ if ( 'deploy' === $step ) {
 	if ( EC_MUSHA !== ec_mush() ) { if ( ! @copy( $muf, $mub ) || hash_file( 'sha256', $mub ) !== ec_mush() ) { @rename( $cur, $tmp . '/ukfd-child-new' ); @rename( $bak, $cur ); ec_state( 'theme_bak', '' ); exit( "ERROR: could not back up the mu-plugin; theme put back. Nothing changed.\n" ); }
 		ec_state( 'mu_bak', $mub ); $mt = $muf . '.new-' . $stamp; if ( @copy( $tmp . '/mu-plugins/ukfd-stats.php', $mt ) && @rename( $mt, $muf ) && EC_MUSHA === ec_mush() ) { $mu = 'mu-plugin ukfd-stats.php (1.5.0) installed (old kept as ' . basename( $mub ) . ' in ec-db-backups)'; } else { @unlink( $mt ); $mu = 'mu-plugin install FAILED (old file still in place): run step=rollback'; } }
 	ec_rmtree( $tmp ); @rmdir( $tmp );
-	update_option( 'ukfd_stats_skip_ips', EC_SKIPIPS, false ); $mu .= ' | own-check IP skip list set (' . count( EC_SKIPIPS ) . ' addresses)';
 	@unlink( $tzip ); $fl = ec_flush_all(); list( $c, $h ) = ec_get( '/' ); $hp = strpos( $h, '</head>' ); $hb = false === $hp ? -1 : $hp; echo '1.6.66 head check: homepage head ' . $hb . ' bytes, inline <style> blocks ' . preg_match_all( '#<style#', false === $hp ? '' : substr( $h, 0, $hp ) ) . ', ukfd-head links ' . substr_count( (string) $h, "id='ukfd-head-" ) . ' (expect head under 15000 and links 2-3; uploads/ukfd-head ' . ( is_dir( wp_upload_dir( null, false )['basedir'] . '/ukfd-head' ) ? 'exists' : 'MISSING - check uploads writable' ) . ")\n";
 	echo 'OK live theme now ' . ec_ver( $cur ) . "\nold theme kept as wp-content/themes/" . basename( $bak ) . "\n{$mu}\nzip deleted | {$fl}\nhomepage HTTP {$c}, GBP 0: " . ec_gbp0( $h ) . ', PHP errors: ' . ec_phperr( $h ) . "\nNEXT: step=data (dry run), then step=data&apply=1\n"; exit;
 }
