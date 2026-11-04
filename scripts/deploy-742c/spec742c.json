@@ -1,0 +1,16 @@
+{
+ "id": 742,
+ "title": "Spring Heath Log Cabins & Fishery",
+ "old": {
+  "price_notes": "Mainly a residential fishery for cabin and caravan guests. Day tickets by prior arrangement only, when the fishery is not busy; no walk-ups. Eccleston Pool: day ticket £10, OAPs and under-16s £8, evening (5pm to dusk) £8, parent and child (two rods) £12; cabin residents free. Blurton Pool: day ticket £15 for up to two rods per adult (subject to availability); cabin residents £10; no under-16s.",
+  "concession_price": "8.00",
+  "concessions_notes": "OAPs and under-16s £8 (Eccleston); parent and child £12",
+  "research_notes": "Added 2026-09-28 (Group 5 Shropshire)"
+ },
+ "new": {
+  "price_notes": "Mainly a residential fishery for cabin and caravan guests. Day tickets by prior arrangement only, when the fishery is not busy; no walk-ups. Eccleston Pool: day ticket £10, father and son (under-16) £15, evening (5pm to dusk) £8; cabin residents free. Blurton Pool: day ticket £15 for up to two rods per adult (subject to availability); cabin residents £10; no under-16s.",
+  "concession_price": "15.00",
+  "concessions_notes": "Father and son (under-16) £15 (Eccleston Pool)",
+  "research_notes": "Added 2026-09-28 (Group 5 Shropshire); 2026-11-04 concessions owner-reported by email 4 Nov 2026 (springheath@btinternet.com), not yet on official site (Damon approved 4 Nov)"
+ }
+}

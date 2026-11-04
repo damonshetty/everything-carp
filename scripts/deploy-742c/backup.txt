@@ -1,0 +1,22 @@
+if ( 'backup' === $step ) {
+	global $wpdb;
+	if ( ! is_dir( $bdir ) && ! wp_mkdir_p( $bdir ) ) { echo "ERR cannot create {$bdir}\n"; exit; }
+	@file_put_contents( $bdir . '/.htaccess', "Require all denied\nDeny from all\n" );
+	$st = gmdate( 'Ymd-His' ); $file = $bdir . '/live-' . $st . '.sql.gz';
+	$gz = gzopen( $file, 'wb6' ); $m = $wpdb->dbh;
+	gzwrite( $gz, '-- everythingcarp.co.uk live DB ' . gmdate( 'c' ) . " (UTC), before Spring Heath #742 concessions update\nSET NAMES utf8mb4;\nSET FOREIGN_KEY_CHECKS=0;\n" );
+	$tables = $wpdb->get_col( 'SHOW TABLES' ); $rows = 0;
+	foreach ( $tables as $t ) {
+		$c = $wpdb->get_row( "SHOW CREATE TABLE `{$t}`", ARRAY_N );
+		gzwrite( $gz, "\nDROP TABLE IF EXISTS `{$t}`;\n" . $c[1] . ";\n" );
+		$res = mysqli_query( $m, "SELECT * FROM `{$t}`", MYSQLI_USE_RESULT );
+		while ( $row = mysqli_fetch_row( $res ) ) { $vals = array(); foreach ( $row as $x ) { $vals[] = null === $x ? 'NULL' : "'" . mysqli_real_escape_string( $m, $x ) . "'"; } gzwrite( $gz, "INSERT INTO `{$t}` VALUES (" . implode( ',', $vals ) . ");\n" ); $rows++; }
+		mysqli_free_result( $res );
+	}
+	gzwrite( $gz, "SET FOREIGN_KEY_CHECKS=1;\n-- end\n" ); gzclose( $gz );
+	echo 'OK backup ' . basename( $file ) . ' tables=' . count( $tables ) . " rows={$rows} bytes=" . filesize( $file ) . ' sha256=' . hash_file( 'sha256', $file ) . "\n"; exit;
+}
+if ( 'download' === $step ) {
+	$f = ec_latest_backup(); if ( ! $f ) { header( 'Content-Type: text/plain; charset=utf-8' ); echo "ERR no backup\n"; exit; }
+	header( 'Content-Type: application/gzip' ); header( 'Content-Disposition: attachment; filename="' . basename( $f ) . '"' ); header( 'Content-Length: ' . filesize( $f ) ); readfile( $f ); exit;
+}
