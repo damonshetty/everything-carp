@@ -1683,7 +1683,14 @@ function ukfd_render_venue() {
 		$gaps[] = 'phone';
 	}
 	// 1.5.13 (WAITLIST-LINE): an unknown waiting list is hidden, not listed as "waiting list (not stated by the club)".
-	$gaph = $gaps ? '<p class="uf-gapline"><b>Not yet listed:</b> ' . esc_html( implode( ', ', $gaps ) ) . '. Know these? <a class="uf-rlink2" href="' . esc_url( ukfd_report_url( $r['post_id'] ) ) . '" rel="nofollow">Report a change</a></p>' : '';
+	// 1.6.69 THIN-WORDING: long identical "Not yet listed" lists on thin venues look copy-pasted; keep the item list only when few gaps.
+	if ( count( $gaps ) >= 4 ) {
+		$gaph = '<p class="uf-gapline">Some details aren\'t listed yet. Know more? <a class="uf-rlink2" href="' . esc_url( ukfd_report_url( $r['post_id'] ) ) . '" rel="nofollow">Report a change</a></p>';
+	} elseif ( $gaps ) {
+		$gaph = '<p class="uf-gapline"><b>Not yet listed:</b> ' . esc_html( implode( ', ', $gaps ) ) . '. Know these? <a class="uf-rlink2" href="' . esc_url( ukfd_report_url( $r['post_id'] ) ) . '" rel="nofollow">Report a change</a></p>';
+	} else {
+		$gaph = '';
+	}
 
 	/* key facts: prices */
 	$prices = ukfd_venue_prices( $r );
@@ -1871,8 +1878,9 @@ function ukfd_render_venue() {
 	}
 
 	/* reviews (GeoDirectory's own reviews + form, printed once) */
+	/* 1.6.69 THIN-WORDING: hide the empty review form until a venue has at least one comment (comments_open alone always showed the form). */
 	$rev = '';
-	if ( comments_open( $id ) || get_comments_number( $id ) ) {
+	if ( (int) get_comments_number( $id ) > 0 ) {
 		$rv = do_shortcode( '[gd_single_reviews]' );
 		if ( trim( wp_strip_all_tags( $rv, true ) ) !== '' ) {
 			$rev = '<section class="uf-box uf-reviews" aria-labelledby="uf-rev-h"><h2 id="uf-rev-h">' . ukfd_icon( 'rules' ) . 'Reviews</h2>' . $rv . '</section>';
