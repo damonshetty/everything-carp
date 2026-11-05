@@ -319,6 +319,14 @@ add_action( 'wp', function () {
 		$name = ukfd_club_hub_display_name( $idx[ $slug ] );
 		return ukfd_club_hub_title( $name );
 	}, 2000 );
+	// 1.6.67 (5 Nov 2026): virtual page with no post, so Yoast fell back to /blog/ for canonical, og:url and schema.
+	// Ours only, never two (same as /learn/, /games/, /quizzes/).
+	$ukfd_club_self = home_url( user_trailingslashit( 'club/' . sanitize_title( get_query_var( 'ukfd_club' ) ) ) );
+	add_filter( 'wpseo_canonical', '__return_false', 200 );
+	add_filter( 'wpseo_metadesc', '__return_false', 100 );
+	add_filter( 'wpseo_json_ld_output', '__return_false', 100 );
+	add_filter( 'wpseo_opengraph_url', function () use ( $ukfd_club_self ) { return $ukfd_club_self; }, 200 );
+	add_filter( 'wpseo_opengraph_type', function () { return 'website'; }, 100 );
 	remove_action( 'wp_head', 'blockstrap_default_meta_description' );
 	add_action( 'wp_head', function () {
 		$slug = get_query_var( 'ukfd_club' );

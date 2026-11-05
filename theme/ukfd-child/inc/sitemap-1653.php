@@ -39,6 +39,13 @@ function ukfd_sm53_urls() {
 			}
 		}
 	}
+	// 1.6.67: club hubs (/club/{slug}/), same list the router serves.
+	if ( function_exists( 'ukfd_club_hub_index' ) ) {
+		$lm = ukfd_sm53_mtime( array( 'inc/clubs.php' ) );
+		foreach ( array_keys( ukfd_club_hub_index() ) as $cs ) {
+			$o[] = array( home_url( user_trailingslashit( 'club/' . $cs ) ), $lm );
+		}
+	}
 	return $o;
 }
 

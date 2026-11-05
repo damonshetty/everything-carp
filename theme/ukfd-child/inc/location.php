@@ -49,7 +49,8 @@ function ukfd_location_ctx() {
 			'region_slug'  => '',
 			'city_slug'    => '',
 			'label'        => $country,
-			'places_url'   => home_url( user_trailingslashit( 'places/' . ( $l->country_slug ?? sanitize_title( $country ) ) ) ),
+			'places_url'   => home_url( user_trailingslashit( 'location/' . ( $l->country_slug ?? sanitize_title( $country ) ) ) ), // 1.6.67: plain area links use the real /location/ page
+			'filter_url'   => home_url( user_trailingslashit( 'places/' . ( $l->country_slug ?? sanitize_title( $country ) ) ) ), // filtered lists stay on /places/
 			'type'         => 'country',
 		);
 		return $ctx;
@@ -60,8 +61,9 @@ function ukfd_location_ctx() {
 	$type   = '' !== $city ? 'city' : 'region';
 	$cslug  = (string) ( $l->country_slug ?? 'england' );
 	$places = '' !== $city
-		? home_url( user_trailingslashit( 'places/' . $cslug . '/' . $l->region_slug . '/' . $l->city_slug ) )
-		: home_url( user_trailingslashit( 'places/' . $cslug . '/' . $l->region_slug ) );
+		? home_url( user_trailingslashit( 'location/' . $cslug . '/' . $l->region_slug . '/' . $l->city_slug ) )
+		: home_url( user_trailingslashit( 'location/' . $cslug . '/' . $l->region_slug ) ); // 1.6.67: was places/ (duplicate town/county twin)
+	$filter = str_replace( '/location/', '/places/', $places ); // 1.6.67: filter links (?night= etc.) keep the /places/ list
 	$cname  = trim( (string) ( $l->country ?? '' ) );
 	if ( '' === $cname ) {
 		$cname = ukfd_countries()[ $cslug ] ?? 'England';
@@ -75,6 +77,7 @@ function ukfd_location_ctx() {
 		'city_slug'    => (string) ( $l->city_slug ?? '' ),
 		'label'        => $label,
 		'places_url'   => $places,
+		'filter_url'   => $filter,
 		'type'         => $type,
 	);
 	return $ctx;
@@ -243,7 +246,7 @@ function ukfd_location_filter_links( $loc, $btn = false ) {
 	);
 	$out = array();
 	foreach ( $f as $i => $x ) {
-		$out[] = sprintf( '<a class="%s" href="%s">%s</a>', ( $btn && 0 === $i ) ? 'uf-btn green' : 'uf-loc-filt', esc_url( add_query_arg( $x[1], $loc['places_url'] ) ), esc_html( $x[0] ) );
+		$out[] = sprintf( '<a class="%s" href="%s">%s</a>', ( $btn && 0 === $i ) ? 'uf-btn green' : 'uf-loc-filt', esc_url( add_query_arg( $x[1], $loc['filter_url'] ?? $loc['places_url'] ) ), esc_html( $x[0] ) );
 	}
 	return '<span class="uf-loc-fl">Filter: ' . implode( ' · ', $out ) . '</span>';
 }

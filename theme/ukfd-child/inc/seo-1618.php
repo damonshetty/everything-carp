@@ -111,3 +111,19 @@ function ukfd_s18_short_title( $t ) {
 	}
 	return $t; // the 60 cap in seo-caps.php still applies
 }
+
+/*
+ * 1.6.67 (5 Nov 2026): Learn, Games, Quizzes and Trip planner are virtual pages, so Yoast's og:url (share link)
+ * fell back to /blog/. Point it at the page itself, like guides. Trip planner plans all share /trip-planner/.
+ */
+add_action( 'wp', function () {
+	if ( is_admin() ) {
+		return;
+	}
+	$path = (string) wp_parse_url( isset( $_SERVER['REQUEST_URI'] ) ? wp_unslash( $_SERVER['REQUEST_URI'] ) : '', PHP_URL_PATH );
+	if ( ! preg_match( '#^/(learn|games|quizzes|trip-planner)(/|$)#', $path, $m ) ) {
+		return;
+	}
+	$self = 'trip-planner' === $m[1] ? home_url( '/trip-planner/' ) : home_url( user_trailingslashit( untrailingslashit( $path ) ) );
+	add_filter( 'wpseo_opengraph_url', function () use ( $self ) { return $self; }, 200 );
+} );
