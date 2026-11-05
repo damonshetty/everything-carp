@@ -233,3 +233,22 @@ add_filter( 'render_block', function ( $html, $block ) {
 	$c = ukfd_owner_stats_card( (int) get_queried_object_id() );
 	return $c ? $html . '<div class="uf-wrap">' . $c . '</div>' : $html;
 }, 21, 2 );
+
+/* 1.6.68: while for-venues is off, /for-venues/ and anything under it is a plain 404. Stops WordPress guessing a venue
+   (e.g. /for-venues/badge/ -> Badgers Wood 301) when the for-venues page is not published, as on live.
+   Badge feature is KEPT (rewrite rule + generator above). TODO before sign-ups go live: give the badge a URL that
+   cannot clash with a venue slug (e.g. /for-venues/?fv=badge or /venue-badge/) - see docs/BADGE-URL-TODO.md. */
+function ukfd_fv_path_req() {
+	$p = trim( (string) wp_parse_url( $_SERVER['REQUEST_URI'] ?? '', PHP_URL_PATH ), '/' ); // phpcs:ignore
+	return 'for-venues' === $p || 0 === strpos( $p, 'for-venues/' );
+}
+add_filter( 'redirect_canonical', function ( $to ) { return ( ukfd_fv_path_req() && ! ukfd_fv_live() ) ? false : $to; }, 1 );
+add_filter( 'do_redirect_guess_404_permalink', function ( $do ) { return ( ukfd_fv_path_req() && ! ukfd_fv_live() ) ? false : $do; } );
+add_action( 'template_redirect', function () {
+	if ( ukfd_fv_path_req() && ! ukfd_fv_live() && ! current_user_can( 'edit_pages' ) ) {
+		global $wp_query;
+		$wp_query->set_404();
+		status_header( 404 );
+		nocache_headers();
+	}
+}, 0 );
