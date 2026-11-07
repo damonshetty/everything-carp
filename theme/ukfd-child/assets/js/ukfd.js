@@ -325,8 +325,8 @@
 			var st = document.querySelector('#ukfd-cc .ukfd-cc-st');
 			if (!st || st.hidden) { return; }
 			var on = / are on\./.test(st.textContent), off = / are off\./.test(st.textContent);
-			if (on) { st.textContent = 'You currently allow analytics cookies (visitor stats and Google Analytics). Press Decline to turn them off.'; }
-			else if (off) { st.textContent = 'You currently decline analytics cookies (visitor stats and Google Analytics). Press Accept to turn them on.'; }
+			if (on) { st.textContent = 'Our visitor statistics are on. Decline turns those off. Google Analytics stays on.'; }
+			else if (off) { st.textContent = 'Our visitor statistics are off. Accept turns those on. Google Analytics stays on.'; }
 		});
 	});
 })();
