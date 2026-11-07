@@ -453,7 +453,8 @@ body.uf-venue-body{background:var(--uf-cream)}
 .uf-kf h2{background:#ffe7a3;margin:0!important;padding:12px 20px;border-bottom:3px solid var(--uf-line)}
 .uf-kfin{padding:12px 18px 14px}
 .uf-pt{width:100%;border-collapse:collapse;font-size:14.5px;margin:0}
-.uf-pricedate{margin:8px 0 0!important;font-size:14.5px;line-height:1.45;color:var(--uf-ink)}
+.uf-pricedate{margin:8px 0 0!important;font-size:14.5px;line-height:1.45;color:var(--uf-ink);text-transform:none;letter-spacing:0;font-weight:700;text-align:left;white-space:normal}
+.uf-vchips .uf-chip{white-space:normal;max-width:100%}
 .uf-pt th,.uf-pt td{border:0;border-bottom:2px solid #efe7cf;padding:6px 4px;vertical-align:top;background:none}
 .uf-pt tbody th{text-align:left;font-weight:700;color:#3d463a}
 .uf-pt td{text-align:right;font-weight:900;font-size:16px;white-space:nowrap;color:var(--uf-ink)}
