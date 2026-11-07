@@ -1,23 +1,23 @@
 <?php
 /**
- * 1.6.13 CONSENT-GTAG + CONSENT-V2 (draft, Damon 19 Oct 2026; one banner, one Accept for both): Google tag (Site Kit by Google, GT-KVFT86D4) waits for the analytics
- * banner's Accept, the same banner that gates Independent Analytics (mu-plugins/ukfd-iawp-privacy.php, cookie ukfd_consent).
+ * 1.6.69.2 (owner request 7 Nov 2026, review fix): Google Analytics page views are counted without waiting
+ * for Accept, except where this browser already stored ukfd_consent=no (an earlier Decline of both tools) or sends
+ * Do Not Track / Global Privacy Control. That stored "no" is not rewritten on load. Independent Analytics still waits
+ * for Accept (mu-plugins/ukfd-iawp-privacy.php). A new Decline is stored as ukfd_consent=ia-off so it is not confused
+ * with the earlier full refusal. This is a temporary measurement change, not a legal compliance sign-off.
  *
  * Two layers, both theme-side so Dan's Site Kit settings, connection and dashboard are untouched:
- *  1. Google Consent Mode v2 default, printed first in <head> (wp_head priority 0, before Site Kit's own snippets):
- *     analytics_storage, ad_storage, ad_user_data, ad_personalization, functionality_storage, personalization_storage
- *     = denied (security_storage granted: strictly necessary), wait_for_update 500. A visitor who already accepted
- *     (cookie ukfd_consent=yes) gets analytics_storage granted straight away. Ads stay denied always: the banner only asks
- *     about analytics ("No adverts").
- *  2. "Basic" consent mode: Site Kit's external gtag.js (script handle google_gtagjs) is printed inert
- *     (type="text/plain", src kept in data-ukfd-src), so nothing is requested from Google before Accept. Site Kit's inline
- *     gtag() calls still run but only queue into window.dataLayer. On Accept (or on load with ukfd_consent=yes) the
- *     theme sends gtag('consent','update',{analytics_storage:'granted'}) and then loads gtag.js, which replays the queue
- *     (default → update → config), so the first page view is counted with consent. Decline / no choice / DNT / GPC: gtag.js
- *     never loads.
- *  The page HTML is the same for everyone (cookie read in the browser), so it is safe behind a page cache.
- *  Site Kit's own dns-prefetch for googletagmanager.com is dropped too (no Google contact of any kind before Accept).
- *  Off switch: add_filter( 'ukfd_gtag_consent_gate', '__return_false' ).
+ *  1. Google Consent Mode v2 default, printed first in <head> (wp_head priority 0, before Site Kit's own snippets).
+ *     analytics_storage is granted unless Do Not Track, Global Privacy Control, or ukfd_consent=no is set.
+ *     The same four browser checks are used here, in the footer loader, in the banner, and around the Independent Analytics script.
+ *     ad_storage, ad_user_data, ad_personalization, functionality_storage and personalization_storage stay denied.
+ *     security_storage stays granted. ads_data_redaction stays on and url_passthrough stays off. No advertising features
+ *     and no extra user id are added here.
+ *  2. Site Kit's external gtag.js (script handle google_gtagjs) is still printed inert (type="text/plain", src kept in
+ *     data-ukfd-src) so the cached HTML is the same for everyone. The footer then loads that script once, unless blocked
+ *     as above. ukfd_consent=ia-off does not block it. ukfd_consent=yes does not load it a second time.
+ *  Off switch: add_filter( 'ukfd_gtag_consent_gate', '__return_false' ). Quiz, learn and game pages use that switch and
+ *  also remove the Google tag, so they still do not load Google Analytics.
  */
 defined( 'ABSPATH' ) || exit;
 
@@ -31,13 +31,13 @@ add_action( 'wp_head', function () {
 		return;
 	}
 	$js = 'window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}'
-		. '(function(){var y=/(?:^|;\s*)ukfd_consent=yes(?:;|$)/.test(document.cookie);'
-		. 'gtag("consent","default",{analytics_storage:y?"granted":"denied",ad_storage:"denied",ad_user_data:"denied",ad_personalization:"denied",functionality_storage:"denied",personalization_storage:"denied",security_storage:"granted",wait_for_update:500});'
+		. '(function(){var b=navigator.doNotTrack=="1"||window.doNotTrack=="1"||navigator.msDoNotTrack=="1"||navigator.globalPrivacyControl===true||/(?:^|;\s*)ukfd_consent=no(?:;|$)/.test(document.cookie);'
+		. 'gtag("consent","default",{analytics_storage:b?"denied":"granted",ad_storage:"denied",ad_user_data:"denied",ad_personalization:"denied",functionality_storage:"denied",personalization_storage:"denied",security_storage:"granted",wait_for_update:0});'
 		. 'gtag("set","ads_data_redaction",true);gtag("set","url_passthrough",false);})();';
 	wp_print_inline_script_tag( $js, array( 'id' => 'ukfd-consent-default' ) );
 }, 0 );
 
-/* 2. Site Kit's gtag.js inert until consent (only the external <script src>, not its inline gtag() calls). */
+/* 2. Site Kit's external gtag.js stays inert in the HTML. The footer loads it unless Do Not Track or Global Privacy Control is set. Inline gtag() calls still queue. */
 add_filter( 'script_loader_tag', function ( $tag, $handle ) {
 	if ( 'google_gtagjs' !== $handle || ! ukfd_gtag_gate_on() ) {
 		return $tag;
@@ -69,17 +69,14 @@ add_filter( 'ukfd_cc_banner_needed', function ( $need ) {
 	return $need || ( ukfd_gtag_gate_on() && ( wp_script_is( 'google_gtagjs', 'done' ) || wp_script_is( 'google_gtagjs', 'enqueued' ) ) );
 } );
 
-/* Accept / Decline wiring: listens to the existing banner buttons ([data-ukfd-cc]); the banner wording names Google Analytics from mu-plugin 2.1.0 (CONSENT-V2). */
+/* Load gtag.js once unless Do Not Track, Global Privacy Control, or a stored ukfd_consent=no blocks it.
+   ukfd_consent=ia-off is a new Decline of visitor statistics only, so it does not block Google Analytics. */
 add_action( 'wp_footer', function () {
 	if ( ! ukfd_gtag_gate_on() ) {
 		return;
 	}
-	$js = '(function(){function yes(){return /(?:^|;\s*)ukfd_consent=yes(?:;|$)/.test(document.cookie)}'
-		. 'function gt(){window.dataLayer=window.dataLayer||[];window.dataLayer.push(arguments)}'
-		. 'function load(){document.querySelectorAll("script[data-ukfd-consent=analytics][data-ukfd-src]").forEach(function(s){if(s.getAttribute("data-ran"))return;s.setAttribute("data-ran","1");var n=document.createElement("script");n.async=true;n.src=s.getAttribute("data-ukfd-src");if(s.id){n.id=s.id+"-live"}document.head.appendChild(n)})}'
-		. 'function grant(){gt("consent","update",{analytics_storage:"granted"});load()}'
-		. 'if(yes()){grant()}'
-		. 'document.addEventListener("click",function(e){var t=e.target&&e.target.closest&&e.target.closest("[data-ukfd-cc]");if(!t)return;'
-		. 'setTimeout(function(){if(yes()){grant()}else{gt("consent","update",{analytics_storage:"denied"})}},0)});})();';
+	$js = '(function(){function blocked(){return navigator.doNotTrack=="1"||window.doNotTrack=="1"||navigator.msDoNotTrack=="1"||navigator.globalPrivacyControl===true||/(?:^|;\s*)ukfd_consent=no(?:;|$)/.test(document.cookie)}'
+		. 'function load(){if(blocked())return;document.querySelectorAll("script[data-ukfd-consent=analytics][data-ukfd-src]").forEach(function(s){if(s.getAttribute("data-ran"))return;s.setAttribute("data-ran","1");var n=document.createElement("script");n.async=true;n.src=s.getAttribute("data-ukfd-src");if(s.id){n.id=s.id+"-live"}document.head.appendChild(n)})}'
+		. 'load();})();';
 	wp_print_inline_script_tag( $js, array( 'id' => 'ukfd-consent-gtag' ) );
 }, 30 );

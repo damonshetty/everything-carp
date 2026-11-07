@@ -15,13 +15,13 @@
 		document.addEventListener( 'click', function ( e ) { if ( ! panel.hidden && ! panel.contains( e.target ) && ! b.contains( e.target ) ) { set( false ); } } );
 	} );
 
-	/* 1.5.31 Privacy page: switch visitor statistics off/on in this browser (key read by mu-plugins/ukfd-iawp-privacy.php) */
+	/* 1.5.31 / 1.6.69.2: this button only writes localStorage "ukfd-stats-optout". mu-plugins/ukfd-stats.php reads it and skips the cookieless daily counter. The consent banner does not read it. It does not stop Independent Analytics or Google Analytics. */
 	document.querySelectorAll( '[data-uf-stats-optout]' ).forEach( function ( b ) {
 		var K = 'ukfd-stats-optout', out = document.getElementById( b.getAttribute( 'aria-describedby' ) );
 		function off() { try { return window.localStorage.getItem( K ) === '1'; } catch ( e ) { return false; } }
 		function show() {
-			b.textContent = off() ? 'Turn visitor statistics back on' : 'Turn off visitor statistics in this browser';
-			if ( out ) { out.textContent = off() ? 'Visitor statistics are off in this browser.' : 'Visitor statistics are on in this browser.'; }
+			b.textContent = off() ? 'Turn the daily page counter back on' : 'Turn off the daily page counter in this browser';
+			if ( out ) { out.textContent = off() ? 'The daily page counter is off in this browser. This does not stop Google Analytics or Independent Analytics.' : 'The daily page counter is on in this browser. This does not control Google Analytics or Independent Analytics.'; }
 		}
 		b.hidden = false;
 		b.addEventListener( 'click', function () {
@@ -316,17 +316,4 @@
 /* 1.5.90: main menu drop-down (Magazine). Opens on hover/focus via CSS; click toggles for touch and keyboard, Esc closes. */
 (function(){document.querySelectorAll('.ec-tabs .ec-dd>button').forEach(function(b){var li=b.parentNode;b.addEventListener('click',function(){var o=!li.classList.contains('is-open');li.classList.toggle('is-open',o);b.setAttribute('aria-expanded',o?'true':'false')});li.addEventListener('keydown',function(e){if(e.key==='Escape'){li.classList.remove('is-open');b.setAttribute('aria-expanded','false');b.focus()}});document.addEventListener('click',function(e){if(!li.contains(e.target)){li.classList.remove('is-open');b.setAttribute('aria-expanded','false')}})})})();
 
-/* 1.6.58: when the cookie box is reopened from the footer "Cookie settings" link, say the visitor's current choice
-   above Accept and Decline. Runs after the consent script's own click handler (mu-plugins/ukfd-iawp-privacy.php),
-   which fills .ukfd-cc-st only when a choice exists, so nothing shows on a first visit. */
-(function () {
-	document.querySelectorAll('[data-ukfd-cc-open]').forEach(function (l) {
-		l.addEventListener('click', function () {
-			var st = document.querySelector('#ukfd-cc .ukfd-cc-st');
-			if (!st || st.hidden) { return; }
-			var on = / are on\./.test(st.textContent), off = / are off\./.test(st.textContent);
-			if (on) { st.textContent = 'You currently allow analytics cookies (visitor stats and Google Analytics). Press Decline to turn them off.'; }
-			else if (off) { st.textContent = 'You currently decline analytics cookies (visitor stats and Google Analytics). Press Accept to turn them on.'; }
-		});
-	});
-})();
+/* 1.6.69.2: the banner script is the only writer of the cookie-choice sentence. An earlier Decline (ukfd_consent=no) has its own sentence, and this file must not replace it. */
