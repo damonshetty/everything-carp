@@ -488,13 +488,7 @@ function ukfd_card( $r ) {
 	}
 	$nf = $cfull ? '' : trim( (string) $r['night_fishing'] );
 	if ( '' !== $nf && 'unclear' !== strtolower( $nf ) ) {
-		if ( 'yes' === strtolower( $nf ) ) {
-			$chips .= '<span class="uf-chip n">' . ukfd_icon( 'night' ) . 'Night fishing allowed</span>';
-		} elseif ( 'no' === strtolower( $nf ) ) {
-			$chips .= '<span class="uf-chip">No night fishing</span>';
-		} else {
-			$chips .= '<span class="uf-chip n">' . ukfd_icon( 'night' ) . 'Night fishing: ' . esc_html( $nf ) . '</span>';
-		}
+		$chips .= ukfd_night_chip_html( $r ); // 1.6.70: same night label as the venue page
 	}
 	$place = ukfd_place_line( $r );
 	// 1.5.52: the recorded "info last checked" month, never post_modified; no date at all when none is recorded.

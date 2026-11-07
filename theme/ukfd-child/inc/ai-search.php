@@ -93,7 +93,12 @@ function ukfd_venue_summary( $r ) {
 			$np = ukfd_night_price( $r );
 			$nl = $np ? array( '24h' => '24 hours', 'night' => 'night session', '48h' => '48 hours' )[ $np[1] ] . ' ' . $np[0] : '';
 			if ( 'yes' === strtolower( $nf ) ) {
-				$facts[] = 'Night fishing allowed' . ( $nl ? ': ' . $nl : '' ) . '.';
+				$label = ukfd_night_chip_label( 'yes', function_exists( 'ukfd_night_public_notes' ) ? ukfd_night_public_notes( $r ) : '' ); // 1.6.70
+				if ( 'Night fishing allowed' === $label ) {
+					$facts[] = 'Night fishing allowed' . ( $nl ? ': ' . $nl : '' ) . '.';
+				} else {
+					$facts[] = rtrim( $label, '.' ) . ( $nl ? ' (' . $nl . ')' : '' ) . '.';
+				}
 			} elseif ( preg_match( '/^yes\s*(\(.+\))$/i', $nf, $m ) ) {
 				$facts[] = 'Night fishing allowed ' . $m[1] . ( $nl ? ': ' . $nl : '' ) . '.';
 			} elseif ( 'no' === strtolower( $nf ) ) {

@@ -6,6 +6,8 @@
  */
 defined( 'ABSPATH' ) || exit;
 
+require_once __DIR__ . '/venue-display.php';
+
 function ukfd_is_venue() {
 	return is_singular( 'gd_place' );
 }
@@ -116,6 +118,27 @@ function ukfd_night_price( $r ) {
 		}
 	}
 	return null;
+}
+
+/** 1.6.70: night notes with research tails removed. Stored data is not changed. */
+function ukfd_night_public_notes( $r ) {
+	return ukfd_clean_research( (string) ( $r['night_fishing_notes'] ?? '' ) );
+}
+
+/**
+ * 1.6.70: night chip. An exact yes with no eligibility note stays "Night fishing allowed".
+ * A published restriction (for example "Night-season ticket holders only") replaces that unconditional label.
+ * Blank and unclear stay hidden. A stored no stays "No night fishing".
+ */
+function ukfd_night_chip_html( $r ) {
+	$label = ukfd_night_chip_label( $r['night_fishing'] ?? '', ukfd_night_public_notes( $r ) );
+	if ( '' === $label ) {
+		return '';
+	}
+	if ( 'No night fishing' === $label ) {
+		return '<span class="uf-chip">' . esc_html( $label ) . '</span>';
+	}
+	return '<span class="uf-chip n">' . ukfd_icon( 'night' ) . esc_html( $label ) . '</span>';
 }
 
 /** 1.6.62: rod wording for a per-angler day price, from the venue's own price page (Chiddingstone: "£10 per person, up to 2 rods"). '' = none. */
@@ -579,10 +602,8 @@ function ukfd_venue_description( $r = null ) {
 		$s .= ' ' . (int) $r['lake_count'] . ( 1 === (int) $r['lake_count'] ? ' lake.' : ' lakes.' );
 	}
 	$nf = strtolower( trim( (string) $r['night_fishing'] ) );
-	if ( 'yes' === $nf ) {
-		$s .= ' Night fishing allowed.';
-	} elseif ( 'no' === $nf ) {
-		$s .= ' No night fishing.';
+	if ( 'yes' === $nf || 'no' === $nf ) {
+		$s .= ukfd_night_desc_sentence( $nf, 'yes' === $nf ? ukfd_night_public_notes( $r ) : '' );
 	}
 	$sp = ukfd_venue_species( $r );
 	if ( $sp ) {
@@ -1419,13 +1440,7 @@ function ukfd_render_venue() {
 	}
 	$nf = trim( (string) $r['night_fishing'] );
 	if ( '' !== $nf && 'unclear' !== strtolower( $nf ) && ! $cfull && ! $mstat ) {
-		if ( 'yes' === strtolower( $nf ) ) {
-			$chips .= '<span class="uf-chip n">' . ukfd_icon( 'night' ) . 'Night fishing allowed</span>';
-		} elseif ( 'no' === strtolower( $nf ) ) {
-			$chips .= '<span class="uf-chip">No night fishing</span>';
-		} else {
-			$chips .= '<span class="uf-chip n">' . ukfd_icon( 'night' ) . 'Night fishing: ' . esc_html( $nf ) . '</span>';
-		}
+		$chips .= ukfd_night_chip_html( $r ); // 1.6.70: conditional yes keeps the published eligibility
 	}
 
 	// 1.5.90 (REVIEW-1589 MUST-5): accommodation on site (accommodation_types from the venue's own source).
@@ -1543,14 +1558,10 @@ function ukfd_render_venue() {
 		$abouth .= '</div><button type="button" class="uf-amore" aria-expanded="false" aria-controls="uf-abody" hidden>Read more<span class="uf-sr"> about ' . esc_html( $name ) . '</span></button></section>';
 	}
 
-	$csbox  = ukfd_river_cs_box( $r, $running ); // 1.6.44: also drops 'close season' from Not yet listed
+	$csbox  = ukfd_river_cs_box( $r, $running ); // 1.6.44: statutory river close-season box when one applies
 	$abouth = $csbox . $abouth; // 1.6.40 RIVERS: close-season notice above About
 
 	/* facilities */
-	$gaps = array();
-	if ( ukfd_species_not_listed( $r ) ) {
-		$gaps[] = 'species';
-	}
 	/* On site: confirmed items only (yes / no exactly as the venue states). Blank fields are "not stated" and never shown. */
 	$fach = ukfd_onsite_html( $r );
 	// 1.6.12 WINTER: winter opening / closure from the official site, right after On site (Places to stay). Not when closed.
@@ -1562,7 +1573,14 @@ function ukfd_render_venue() {
 		/* Official sources conflict: no Allowed row, just the visible note. */
 		$nfh = ukfd_has( $r['night_fishing_notes'] ) ? '<section class="uf-box" aria-labelledby="uf-nf-h"><h2 id="uf-nf-h">' . ukfd_icon( 'night' ) . ukfd_h( $r, 'night' ) . '</h2><dl class="uf-rules"><dt>Notes</dt><dd>' . esc_html( ukfd_note_text( $r['night_fishing_notes'] ) ) . '</dd></dl></section>' : '';
 	} elseif ( '' !== $nf ) {
-		$rows = array( array( 'Allowed', 'yes' === strtolower( $nf ) ? 'Yes' : ( 'no' === strtolower( $nf ) ? 'No' : ucfirst( $nf ) ) ) );
+		$allowed = 'yes' === strtolower( $nf ) ? 'Yes' : ( 'no' === strtolower( $nf ) ? 'No' : ucfirst( $nf ) );
+		if ( 'yes' === strtolower( $nf ) ) {
+			$nel = ukfd_night_eligibility_text( ukfd_night_public_notes( $r ) ); // 1.6.70: keep the published condition next to Yes
+			if ( '' !== $nel ) {
+				$allowed = 'Yes – ' . $nel;
+			}
+		}
+		$rows = array( array( 'Allowed', $allowed ) );
 		foreach ( ( ukfd_night_ok( $r ) ? array( 'night_session' => 'Night session', 'night_24h' => '24 hours', 'night_48h' => '48 hours' ) : array() ) as $k => $lab ) { // 1.5.98
 			if ( ukfd_gbp( $r[ $k ] ) ) {
 				$rows[] = array( $lab, ukfd_gbp( $r[ $k ] ) );
@@ -1576,8 +1594,6 @@ function ukfd_render_venue() {
 		}
 		$nfh = '<section class="uf-box" aria-labelledby="uf-nf-h"><h2 id="uf-nf-h">' . ukfd_icon( 'night' ) . ukfd_h( $r, 'night' ) . '</h2><dl class="uf-rules">' .
 			implode( '', array_map( function ( $x ) { return '<dt>' . esc_html( $x[0] ) . '</dt><dd>' . esc_html( $x[1] ) . '</dd>'; }, $rows ) ) . '</dl></section>';
-	} else {
-		$gaps[] = 'night fishing policy';
 	}
 
 	/* rules (fish care lives here, not in On site; dog rules live in On site, not here; "no night fishing" lives in Night fishing) */
@@ -1613,8 +1629,6 @@ function ukfd_render_venue() {
 			} elseif ( $items ) {
 				$rules .= '<dt>' . esc_html( $lab ) . '</dt><dd>' . $bl( $items ) . '</dd>';
 			}
-		} elseif ( in_array( $k, array( 'bait_rules', 'tackle_rules', 'close_season' ), true ) && ! ( 'close_season' === $k && '' !== $csbox ) ) { // 1.6.44 (REVIEW-1643): the statutory box already covers it
-			$gaps[] = strtolower( 'Bait' === $lab ? 'bait rules' : ( 'Tackle' === $lab ? 'tackle rules' : $lab ) );
 		}
 	}
 	if ( ukfd_has( $r['fish_care_rules'] ?? '' ) ) {
@@ -1676,21 +1690,8 @@ function ukfd_render_venue() {
 	$tickh = ( $tn || $links || $alsoh ) ? '<section class="uf-box" aria-labelledby="uf-tk-h"><h2 id="uf-tk-h">' . ukfd_icon( 'ticket' ) . ukfd_h( $r, ( $members || $alsoh ) ? 'members' : 'tickets' ) . '</h2>' . ( $tn ? '<dl class="uf-rules">' . implode( '', $tn ) . '</dl>' : '' ) . $alsoh . ( $links ? '<div class="uf-vacts2">' . $links . '</div>' : '' ) . '</section>' : '';
 	$tickh .= $licl;
 
-	if ( ! ukfd_has( $r['email'] ) ) {
-		$gaps[] = 'email';
-	}
-	if ( ! ukfd_has( $r['phone'] ) ) {
-		$gaps[] = 'phone';
-	}
 	// 1.5.13 (WAITLIST-LINE): an unknown waiting list is hidden, not listed as "waiting list (not stated by the club)".
-	// 1.6.69 THIN-WORDING: long identical "Not yet listed" lists on thin venues look copy-pasted; keep the item list only when few gaps.
-	if ( count( $gaps ) >= 4 ) {
-		$gaph = '<p class="uf-gapline">Some details aren\'t listed yet. Know more? <a class="uf-rlink2" href="' . esc_url( ukfd_report_url( $r['post_id'] ) ) . '" rel="nofollow">Report a change</a></p>';
-	} elseif ( $gaps ) {
-		$gaph = '<p class="uf-gapline"><b>Not yet listed:</b> ' . esc_html( implode( ', ', $gaps ) ) . '. Know these? <a class="uf-rlink2" href="' . esc_url( ukfd_report_url( $r['post_id'] ) ) . '" rel="nofollow">Report a change</a></p>';
-	} else {
-		$gaph = '';
-	}
+	// 1.6.70: empty bait rules, tackle rules, close season, email, phone and night policy stay hidden. No "Not yet listed" line.
 
 	/* key facts: prices */
 	$prices = ukfd_venue_prices( $r );
@@ -1829,7 +1830,7 @@ function ukfd_render_venue() {
 		$nci = ukfd_closure_info( $n );
 		$ncf = $nci && 'full' === $nci['scope'];
 		$nch = '<span class="uf-chip">' . esc_html( number_format( (float) $n['mi'], 1 ) ) . ' miles</span>' . ukfd_closure_chip( $n ) . ukfd_membership_chip( $n ) . ( ukfd_vtype( $n ) ? '<span class="uf-chip g">' . esc_html( ukfd_vtype( $n ) ) . '</span>' : '' ) .
-			( ( $ncf || ukfd_membership_status( $n ) ) ? '' : ( 'yes' === $nnf ? '<span class="uf-chip n">' . ukfd_icon( 'night' ) . 'Night fishing allowed</span>' : ( 'no' === $nnf ? '<span class="uf-chip">No night fishing</span>' : '' ) ) );
+			( ( $ncf || ukfd_membership_status( $n ) ) ? '' : ( 'yes' === $nnf ? ukfd_night_chip_html( $n ) : ( 'no' === $nnf ? '<span class="uf-chip">No night fishing</span>' : '' ) ) );
 		$nurl = get_permalink( $n['post_id'] );
 		$nt   = html_entity_decode( $n['post_title'], ENT_QUOTES );
 		$nbh .= '<li class="uf-nbc"><span class="uf-nnum" aria-hidden="true">' . $num . '</span><div class="uf-rh"><span class="uf-ticon ' . $ncls . '" aria-hidden="true">' . ukfd_icon( $nic ) . '</span><div><h3><a class="uf-rlink" href="' . esc_url( $nurl ) . '"><span class="uf-sr">' . $num . '. </span>' . esc_html( $nt ) . '</a></h3><p class="uf-rloc">' . esc_html( implode( ', ', array_filter( array( $n['city'], $n['county'] ) ) ) ) . '</p></div></div><div class="uf-tags">' . $nch . '</div>' . ( $facts ? '<dl class="uf-facts">' . $facts . '</dl>' : '' ) . '<div class="uf-rf">' . ukfd_card_tools( $n['post_id'], $nt ) . '<span class="uf-vlink" aria-hidden="true">View venue ›</span></div></li>';
@@ -1927,7 +1928,7 @@ function ukfd_render_venue() {
 						<?php echo ukfd_venue_tools( $r ); // 1.5.51 Save / Compare / Share / Report a change // phpcs:ignore ?>
 					</header>
 					<div class="uf-banner" role="img" aria-label="Illustration of a fishing lake"><span class="uf-illus">Illustration – no photos of this venue yet</span></div>
-					<?php echo $abouth . ( function_exists( 'ukfd_b34_next' ) && ! function_exists( 'ukfd_b39_strip' ) ? ukfd_b34_next( $r, $near ) : '' ) . $fach . $winh . $nfh . $rulesh . $tickh . $gaph . $loch . ( function_exists( 'ukfd_b34_next' ) ? '' : $rev ); // phpcs:ignore -- 1.6.34 BOUNCE: next-step box; reviews move below Nearby ?>
+					<?php echo $abouth . ( function_exists( 'ukfd_b34_next' ) && ! function_exists( 'ukfd_b39_strip' ) ? ukfd_b34_next( $r, $near ) : '' ) . $fach . $winh . $nfh . $rulesh . $tickh . $loch . ( function_exists( 'ukfd_b34_next' ) ? '' : $rev ); // phpcs:ignore -- 1.6.34 BOUNCE: next-step box; reviews move below Nearby ?>
 				</div>
 				<aside class="uf-vside" aria-label="Key facts and contact"><?php echo $kfh . ( function_exists( 'ukfd_b39_strip' ) ? ukfd_b39_strip( $r, $near ) : '' ) . $cth . ( function_exists( 'ukfd_weather_box' ) ? ukfd_weather_box( $r ) : '' ); // phpcs:ignore ?></aside>
 			</div>

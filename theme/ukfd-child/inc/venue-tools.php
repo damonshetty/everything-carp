@@ -233,7 +233,8 @@ function ukfd_render_compare() {
 		$c['day']    = $day;
 		$c['night$'] = $ngt;
 		$nf          = strtolower( trim( (string) $r['night_fishing'] ) );
-		$c['nf']     = $cfull ? 'Closed at present' : ( 'yes' === $nf ? 'Allowed' : ( 'no' === $nf ? 'Not allowed' : ( '' !== $nf && 'unclear' !== $nf ? esc_html( ucfirst( $r['night_fishing'] ) ) : '' ) ) );
+		$nel         = ( 'yes' === $nf && function_exists( 'ukfd_night_eligibility_text' ) ) ? ukfd_night_eligibility_text( ukfd_night_public_notes( $r ) ) : ''; // 1.6.70
+		$c['nf']     = $cfull ? 'Closed at present' : ( 'yes' === $nf ? esc_html( '' !== $nel ? $nel : 'Allowed' ) : ( 'no' === $nf ? 'Not allowed' : ( '' !== $nf && 'unclear' !== $nf ? esc_html( ucfirst( $r['night_fishing'] ) ) : '' ) ) );
 		$c['book']   = esc_html( ukfd_book( $r ) );
 		$c['species'] = esc_html( ukfd_venue_species( $r ) );
 		if ( ukfd_is_running_water( $r ) ) {
