@@ -7,9 +7,9 @@
  *   on every venue page. The site never shows a "recently viewed" widget, so this storage served no purpose: removed.
  * - GeoDirectory sets a _gd_logged_out_post_author cookie on the Add a venue page for signed-out visitors (for guest
  *   submissions). Guests cannot submit here (inc/account.php asks them to sign in), so the cookie is not set.
- * - Visitor statistics (Independent Analytics, no cookies) can be switched off per browser with the button on the
- *   Privacy page ([data-uf-stats-optout], assets/js/ukfd.js). The choice is kept in localStorage "ukfd-stats-optout",
- *   which mu-plugins/ukfd-iawp-privacy.php checks before sending anything (the PECR "simple means of objecting").
+ * - The Privacy page button ([data-uf-stats-optout], assets/js/ukfd.js) stores localStorage "ukfd-stats-optout".
+ *   Only the cookieless daily counter in mu-plugins/ukfd-stats.php reads that key. The consent banner
+ *   (mu-plugins/ukfd-iawp-privacy.php) does not, and the button does not switch off Independent Analytics or Google Analytics.
  */
 defined( 'ABSPATH' ) || exit;
 

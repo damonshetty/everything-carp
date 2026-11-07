@@ -209,7 +209,7 @@ function ukfd_quiz_admin() {
 		foreach ( array_slice( $miss, 0, 15 ) as $m ) { printf( '<tr><td>%s</td><td>%s</td><td>%d</td><td>%d%%</td></tr>', esc_html( $m[2] ), esc_html( $m[3] ), (int) $m[1][0], round( 100 * $m[0] ) ); }
 		echo '</tbody></table>';
 	}
-	echo '<p style="margin-top:16px">Quiz pages do not load Google Analytics. On other pages Google Analytics counts page views without waiting for Accept. Independent Analytics still waits for Accept.</p></div>';
+	echo '<p style="margin-top:16px">Quiz pages do not load Google Analytics. On other pages Google Analytics counts page views without waiting for Accept, except where this browser already stored an earlier Decline or sends Do Not Track or Global Privacy Control. Independent Analytics still waits for Accept.</p></div>';
 }
 
 /* ---------- Sitemap + guides link ---------- */

@@ -1,19 +1,21 @@
 <?php
 /**
- * 1.6.69.1 (owner request 7 Nov 2026): Google Analytics page views are counted without waiting for the
- * banner's Accept. Independent Analytics is unchanged and still waits for Accept (mu-plugins/ukfd-iawp-privacy.php).
- * This is a temporary measurement change. It is not a legal compliance sign-off.
+ * 1.6.69.2 (owner request 7 Nov 2026, review fix): Google Analytics page views are counted without waiting
+ * for Accept, except where this browser already stored ukfd_consent=no (an earlier Decline of both tools) or sends
+ * Do Not Track / Global Privacy Control. That stored "no" is not rewritten on load. Independent Analytics still waits
+ * for Accept (mu-plugins/ukfd-iawp-privacy.php). A new Decline is stored as ukfd_consent=ia-off so it is not confused
+ * with the earlier full refusal. This is a temporary measurement change, not a legal compliance sign-off.
  *
  * Two layers, both theme-side so Dan's Site Kit settings, connection and dashboard are untouched:
  *  1. Google Consent Mode v2 default, printed first in <head> (wp_head priority 0, before Site Kit's own snippets).
- *     analytics_storage is granted unless the browser sends Do Not Track or Global Privacy Control.
+ *     analytics_storage is granted unless Do Not Track, Global Privacy Control, or ukfd_consent=no is set.
+ *     The same four browser checks are used here, in the footer loader, in the banner, and around the Independent Analytics script.
  *     ad_storage, ad_user_data, ad_personalization, functionality_storage and personalization_storage stay denied.
  *     security_storage stays granted. ads_data_redaction stays on and url_passthrough stays off. No advertising features
  *     and no extra user id are added here.
  *  2. Site Kit's external gtag.js (script handle google_gtagjs) is still printed inert (type="text/plain", src kept in
- *     data-ukfd-src) so the cached HTML is the same for everyone. The footer then loads that script once, without reading
- *     ukfd_consent. Do Not Track / Global Privacy Control: the script is not loaded. Decline does not unload it and does
- *     not set analytics_storage back to denied.
+ *     data-ukfd-src) so the cached HTML is the same for everyone. The footer then loads that script once, unless blocked
+ *     as above. ukfd_consent=ia-off does not block it. ukfd_consent=yes does not load it a second time.
  *  Off switch: add_filter( 'ukfd_gtag_consent_gate', '__return_false' ). Quiz, learn and game pages use that switch and
  *  also remove the Google tag, so they still do not load Google Analytics.
  */
@@ -29,7 +31,7 @@ add_action( 'wp_head', function () {
 		return;
 	}
 	$js = 'window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}'
-		. '(function(){var b=navigator.doNotTrack=="1"||window.doNotTrack=="1"||navigator.msDoNotTrack=="1"||navigator.globalPrivacyControl===true;'
+		. '(function(){var b=navigator.doNotTrack=="1"||window.doNotTrack=="1"||navigator.msDoNotTrack=="1"||navigator.globalPrivacyControl===true||/(?:^|;\s*)ukfd_consent=no(?:;|$)/.test(document.cookie);'
 		. 'gtag("consent","default",{analytics_storage:b?"denied":"granted",ad_storage:"denied",ad_user_data:"denied",ad_personalization:"denied",functionality_storage:"denied",personalization_storage:"denied",security_storage:"granted",wait_for_update:0});'
 		. 'gtag("set","ads_data_redaction",true);gtag("set","url_passthrough",false);})();';
 	wp_print_inline_script_tag( $js, array( 'id' => 'ukfd-consent-default' ) );
@@ -67,13 +69,13 @@ add_filter( 'ukfd_cc_banner_needed', function ( $need ) {
 	return $need || ( ukfd_gtag_gate_on() && ( wp_script_is( 'google_gtagjs', 'done' ) || wp_script_is( 'google_gtagjs', 'enqueued' ) ) );
 } );
 
-/* Load gtag.js once per page unless the browser sends Do Not Track or Global Privacy Control.
-   Accept and Decline are not read here: Independent Analytics still uses those buttons on its own. */
+/* Load gtag.js once unless Do Not Track, Global Privacy Control, or a stored ukfd_consent=no blocks it.
+   ukfd_consent=ia-off is a new Decline of visitor statistics only, so it does not block Google Analytics. */
 add_action( 'wp_footer', function () {
 	if ( ! ukfd_gtag_gate_on() ) {
 		return;
 	}
-	$js = '(function(){function blocked(){return navigator.doNotTrack=="1"||window.doNotTrack=="1"||navigator.msDoNotTrack=="1"||navigator.globalPrivacyControl===true}'
+	$js = '(function(){function blocked(){return navigator.doNotTrack=="1"||window.doNotTrack=="1"||navigator.msDoNotTrack=="1"||navigator.globalPrivacyControl===true||/(?:^|;\s*)ukfd_consent=no(?:;|$)/.test(document.cookie)}'
 		. 'function load(){if(blocked())return;document.querySelectorAll("script[data-ukfd-consent=analytics][data-ukfd-src]").forEach(function(s){if(s.getAttribute("data-ran"))return;s.setAttribute("data-ran","1");var n=document.createElement("script");n.async=true;n.src=s.getAttribute("data-ukfd-src");if(s.id){n.id=s.id+"-live"}document.head.appendChild(n)})}'
 		. 'load();})();';
 	wp_print_inline_script_tag( $js, array( 'id' => 'ukfd-consent-gtag' ) );
