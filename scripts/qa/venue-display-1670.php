@@ -86,8 +86,10 @@ $ok( false === strpos( $disp, 'Langold' ) && false === strpos( $disp, 'post_id' 
 
 $style = file_get_contents( $root . '/theme/ukfd-child/style.css' );
 $fn    = file_get_contents( $root . '/theme/ukfd-child/functions.php' );
-$ok( false !== strpos( $style, 'Version: 1.6.73' ), 'style.css version is 1.6.73' );
-$ok( false !== strpos( $fn, "define( 'UKFD_VER', '1.6.73' )" ), 'UKFD_VER is 1.6.73' );
+$ok( false !== strpos( $style, 'Version: 1.6.74' ), 'style.css version is 1.6.74' );
+$ok( false !== strpos( $fn, "define( 'UKFD_VER', '1.6.74' )" ), 'UKFD_VER is 1.6.74' );
+$mincss = file_get_contents( $root . '/theme/ukfd-child/assets/css/ukfd.min.css' );
+$ok( false !== strpos( $mincss, '.uf-pricedate{' ) && false !== strpos( $mincss, 'text-transform:none' ), 'minified CSS keeps the tariff sentence in its stored case' );
 
 foreach ( array( 'render.php', 'listings.php' ) as $f ) {
 	$src = file_get_contents( $root . '/theme/ukfd-child/inc/' . $f );
