@@ -178,9 +178,9 @@ function ukfd_location_faq( $loc, $ids ) {
 			$pae++;
 		}
 		$ci = ukfd_closure_info( $r );
-		if ( 'Yes' === $r['night_fishing_filter'] ) { // r3: same count as the intro/filter; restricted waters counted in a clause
-			$r['_restr'] = array_intersect( array( 'Membership closed', 'Syndicate', 'Residents only' ), $tags ) || 'members_only' === $r['booking_type'];
-			$night[]     = $r;
+		if ( 'Yes' === $r['night_fishing_filter'] ) { // 1.6.71: the public count matches ?night=yes; tagged closed/syndicate/residents stay in a separate sentence
+			$r['_open'] = function_exists( 'ukfd_row_in_night_filter' ) ? ukfd_row_in_night_filter( $r ) : ! array_intersect( array( 'Membership closed', 'Syndicate', 'Residents only' ), $tags );
+			$night[]    = $r;
 		}
 		if ( ( $ci && 'full' === $ci['scope'] ) || ukfd_membership_status( $r ) ) {
 			continue;
@@ -220,26 +220,31 @@ function ukfd_location_faq( $loc, $ids ) {
 
 	// 2. Night fishing (only when at least one venue says yes: "not stated" is not "no").
 	if ( $night ) {
-		$nr = count( array_filter( $night, function ( $r ) { return $r['_restr']; } ) );
-		usort( $night, function ( $a, $b ) { return (int) $a['_restr'] <=> (int) $b['_restr']; } ); // open waters named first
+		$open  = array_values( array_filter( $night, function ( $r ) { return ! empty( $r['_open'] ); } ) );
+		$nr    = count( $night ) - count( $open );
 		$names = array();
 		$plain = array();
-		foreach ( array_slice( $night, 0, 5 ) as $r ) {
+		foreach ( array_slice( $open, 0, 5 ) as $r ) {
 			list( $h, $p ) = $link( $r );
 			$names[] = $h;
 			$plain[] = $p;
 		}
-		$more = count( $night ) - count( $names );
-		$n    = count( $night );
-		$head = sprintf( '%s of the %s listed in %s %s night fishing', number_format_i18n( $n ), ukfd_venues( $total ), $in, 1 === $n ? 'allows' : 'allow' );
-		if ( $n === $total ) {
-			$head = sprintf( 'All %s listed in %s allow night fishing', ukfd_venues( $total ), $in );
+		$more = count( $open ) - count( $names );
+		$n    = count( $open );
+		$rs   = $nr ? sprintf( ' %s %s tagged membership closed, syndicate or residents only, and %s not in the night-fishing list.', number_format_i18n( $nr ), 1 === $nr ? 'is' : 'are', 1 === $nr ? 'is' : 'are' ) : '';
+		if ( $n > 0 ) {
+			$head = sprintf( '%s of the %s listed in %s %s night fishing', number_format_i18n( $n ), ukfd_venues( $total ), $in, 1 === $n ? 'allows' : 'allow' );
+			if ( $n === $total ) {
+				$head = sprintf( 'All %s listed in %s allow night fishing', ukfd_venues( $total ), $in );
+			}
+			$tail_h = $more > 0 ? ' and <a href="' . esc_url( add_query_arg( 'night', 'yes', $loc['filter_url'] ?? $loc['places_url'] ) ) . '">' . number_format_i18n( $more ) . ' more</a>' : '';
+			$tail_t = $more > 0 ? ' and ' . number_format_i18n( $more ) . ' more' : '';
+			$ah = esc_html( $head ) . ': ' . implode( ', ', array_slice( $names, 0, -1 ) ) . ( count( $names ) > 1 ? ( $more > 0 ? ', ' : ' and ' ) : '' ) . end( $names ) . $tail_h . '.' . esc_html( $rs ) . ' Rules differ by venue, so check each listing.';
+			$at = $head . ': ' . implode( ', ', array_slice( $plain, 0, -1 ) ) . ( count( $plain ) > 1 ? ( $more > 0 ? ', ' : ' and ' ) : '' ) . end( $plain ) . $tail_t . '.' . $rs . ' Rules differ by venue, so check each listing.';
+		} else {
+			$ah = esc_html( trim( $rs ) ) . ' Rules differ by venue, so check each listing.';
+			$at = trim( $rs ) . ' Rules differ by venue, so check each listing.';
 		}
-		$rs = $nr ? sprintf( ' Of the %s, %s %s members-only, syndicate or residents-only.', number_format_i18n( $n ), number_format_i18n( $nr ), 1 === $nr ? 'is' : 'are' ) : ''; // r7 (REVIEW S2): separate sentence, so the named open waters are not read as members-only
-		$tail_h = $more > 0 ? ' and <a href="' . esc_url( add_query_arg( 'night', 'yes', $loc['filter_url'] ?? $loc['places_url'] ) ) . '">' . number_format_i18n( $more ) . ' more</a>' : '';
-		$tail_t = $more > 0 ? ' and ' . number_format_i18n( $more ) . ' more' : '';
-		$ah = esc_html( $head ) . ': ' . implode( ', ', array_slice( $names, 0, -1 ) ) . ( count( $names ) > 1 ? ( $more > 0 ? ', ' : ' and ' ) : '' ) . end( $names ) . $tail_h . '.' . esc_html( $rs ) . ' Rules differ by venue, so check each listing.';
-		$at = $head . ': ' . implode( ', ', array_slice( $plain, 0, -1 ) ) . ( count( $plain ) > 1 ? ( $more > 0 ? ', ' : ' and ' ) : '' ) . end( $plain ) . $tail_t . '.' . $rs . ' Rules differ by venue, so check each listing.';
 		$out[] = array( 'q' => sprintf( 'Where can I go night fishing in %s?', $label ), 'a' => $ah, 't' => $at );
 	}
 

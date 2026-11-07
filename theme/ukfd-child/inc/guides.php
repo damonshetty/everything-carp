@@ -883,6 +883,9 @@ function ukfd_render_guide( $slug ) {
 		<?php echo ukfd_guide_crumbs( $g['title'] ); // phpcs:ignore ?>
 		<div class="uf-ttl"><span class="uf-ttl-ic" aria-hidden="true"><?php echo ukfd_icon( $geo ? 'pin' : ( 'county-night' === $g['group'] ? 'night' : 'carp' ) ); // phpcs:ignore ?></span><h1><?php echo esc_html( $g['title'] ); ?></h1></div>
 		<p class="uf-intro"><?php echo esc_html( ukfd_guide_intro( $g ) ); ?> <?php echo esc_html( ukfd_guide_order_text( $g ) ); ?></p>
+		<?php if ( 'county-day' === ( $g['group'] ?? '' ) && ! empty( $g['f']['county'] ) && function_exists( 'ukfd_county_url' ) ) : // 1.6.71: county page is the broader list, not this carp day-ticket count ?>
+		<p class="uf-gback"><a href="<?php echo esc_url( ukfd_county_url( $g['f']['county'] ) ); ?>"><?php echo esc_html( 'All fishing venues in ' . $g['f']['county'] ); ?></a>. <?php echo esc_html( ukfd_guide_county_scope( $g['f']['county'] ) ); ?></p>
+		<?php endif; ?>
 		<?php if ( ! empty( $g['note'] ) ) : // 1.6.45; 1.6.46: real River filter count ?><p class="uf-gnote"><?php echo esc_html( false !== strpos( $g['note'], '%s' ) ? sprintf( $g['note'], number_format_i18n( ukfd_s46_river_filter_count() ) ) : $g['note'] ); ?></p><?php endif; ?>
 		<?php if ( $surl ) : // 1.6.35 LINKS (Damon): clear filter button on every guide with a matching /places/ search ?><p class="uf-l35btn"><a class="uf-btn-gold" href="<?php echo esc_url( $surl ); ?>"><?php echo ukfd_icon( 'search' ); // phpcs:ignore ?>Filter these venues</a></p><?php endif; ?>
 		<?php if ( ! empty( $g['tips'] ) ) : ?><section class="uf-gtips" aria-labelledby="uf-gtips-h"><h2 id="uf-gtips-h">Tips</h2><ul><?php foreach ( $g['tips'] as $tip ) { echo '<li>' . esc_html( $tip ) . '</li>'; } ?></ul></section><?php endif; ?>

@@ -54,7 +54,7 @@ function ukfd_domain( $url ) {
 	$h = wp_parse_url( $url, PHP_URL_HOST );
 	return $h ? preg_replace( '/^www\./', '', $h ) : '';
 }
-/** Basic listing whose official source names no species (data_gaps "species not stated"): shown as "Species not yet listed". */
+/** Basic listing whose official source names no species (data_gaps "species not stated"). 1.6.71: the gap is hidden, not labelled. */
 function ukfd_species_not_listed( $r ) {
 	return '' === trim( (string) ( $r['species'] ?? '' ) ) && '' === trim( (string) ( $r['species_tags'] ?? '' ) ) && false !== stripos( (string) ( $r['data_gaps'] ?? '' ), 'species not stated' );
 }
@@ -586,6 +586,13 @@ function ukfd_venue_description( $r = null ) {
 	$ci    = ukfd_closure_info( $r );
 	if ( $ci ) {
 		$s = $name . ( $where ? ', ' . $where : '' ) . ': ' . ( ( 'full' === $ci['scope'] && false === stripos( $ci['chip'], 'closed' ) ) ? 'closed – ' : '' ) . ukfd_closure_lc( $ci['chip'] ) . '. Check the venue website before you travel.';
+	} else {
+		// 1.6.71: meta only. An explicit "Fishing is suspended" sentence already in the description is repeated here.
+		// Titles still use ukfd_closure_info(), so this does not change the title. Missing prices are not a closure.
+		$sus = ukfd_explicit_fishing_suspension( trim( wp_strip_all_tags( (string) ( $r['post_content'] ?? '' ) ) ) );
+		if ( '' !== $sus ) {
+			$s .= ' ' . $sus;
+		}
 	}
 	$md    = ukfd_min_day( $r );
 	$np    = ukfd_night_price( $r );
@@ -785,12 +792,7 @@ function ukfd_venue_jsonld( $r ) {
 	// 1.5.67 AI-SEARCH: ticket prices as offers, mirroring the visible price table (day, night and guest rows only;
 	// none while fully closed, for clubs not taking members, or for DAERA permits, which DAERA sells, not the venue).
 	if ( ! ( $ci && 'full' === $ci['scope'] ) && ! ukfd_membership_status( $r ) && ! ukfd_is_daera_pae( $r ) ) {
-		$offers = array();
-		foreach ( ukfd_venue_prices( $r ) as $row ) {
-			if ( in_array( $row[2], array( 'Day', 'Night', 'Guest' ), true ) && isset( $r[ $row[3] ] ) && is_numeric( $r[ $row[3] ] ) && (float) $r[ $row[3] ] > 0 ) {
-				$offers[] = array( '@type' => 'Offer', 'name' => $row[0], 'price' => number_format( (float) $r[ $row[3] ], 2, '.', '' ), 'priceCurrency' => 'GBP' );
-			}
-		}
+		$offers = ukfd_venue_public_offers( $r, ukfd_venue_prices( $r ), ukfd_night_public_notes( $r ) ); // 1.6.71: duration and access, no unqualified guest offer
 		if ( $offers ) {
 			$ld['makesOffer'] = $offers;
 		}
@@ -1166,6 +1168,9 @@ function ukfd_onsite_rows( $r ) {
 			$extra = ( 'cafe' === $k && 'yes' === $s && '' !== $v( 'onsite_notes' ) ) ? $v( 'onsite_notes' ) : '';
 			if ( 'text' === $s ) {
 				$add( $d[0], 'cond', $d[1], ukfd_clean_research( $v( $k ) ), '', $k );
+			} elseif ( 'parking' === $k && 'no' === $s ) {
+				$qual = ukfd_parking_no_wording( $v( 'facilities_notes' ) ); // 1.6.71: "no on site parking" is not a bare "No parking"
+				$add( $d[0], 'no', '' !== $qual ? ukfd_ucfirst( $qual ) : $d[2], '', '', $k );
 			} else {
 				$add( $d[0], $s, 'yes' === $s ? $d[1] : $d[2], $extra, '', $k );
 			}
@@ -1194,8 +1199,12 @@ function ukfd_onsite_rows( $r ) {
 	} elseif ( 'text' === $dg ) {
 		$add( 'dog', 'cond', 'Dogs', ukfd_os_dog_note( $v( 'dogs' ) ), '', 'dogs' );
 	} elseif ( '' !== $dg ) {
-		$dn = ukfd_os_dog_note( $v( 'dogs_notes' ) );
-		$dc = 'yes' === $dg && preg_match( '/\bonly\b|prior permission|with permission|by arrangement|ask first/i', $dn ); // "allowed only with prior permission" -> With conditions
+		$draw = $v( 'dogs_notes' );
+		$dn   = ukfd_os_dog_note( $draw );
+		if ( '' === $dn && '' !== $draw && ukfd_os_complete( $draw ) && ukfd_dog_note_is_condition( $draw ) ) {
+			$dn = ukfd_ucfirst( rtrim( $draw, '. ' ) ); // 1.6.71: a dogs_notes condition need not repeat the word "dog"
+		}
+		$dc = 'yes' === $dg && '' !== $dn && ukfd_dog_note_is_condition( $dn );
 		$dt = 'yes' === $dg ? 'Dogs allowed' : 'No dogs';
 		if ( 0 === strcasecmp( rtrim( trim( $dn ), '.! ' ), $dt ) || 0 === strcasecmp( rtrim( trim( $dn ), '.! ' ), 'Yes' === ucfirst( $dg ) ? 'Dogs welcome' : 'No dogs allowed' ) ) {
 			$dn = ''; // a note that only repeats the heading ("No dogs") adds nothing
@@ -1388,7 +1397,17 @@ function ukfd_render_venue() {
 	$lcd   = ukfd_checked_date( $r['post_id'] );
 	$lcm   = preg_match( '/^(\d{4})-(\d\d)-\d\d$/', $lcd, $lm ) ? date( 'F', mktime( 12, 0, 0, (int) $lm[2], 1, 2000 ) ) . ' ' . $lm[1] : '';
 	$lcw   = $lcm ? 'Details last checked: ' . $lcm . ( trim( (string) ( $r['website'] ?? '' ) ) ? " against the venue's official website" : '' ) : '';
-	$trust = implode( ' · ', array_filter( array( $lcw, ( $src && ! ( $lcm && trim( (string) ( $r['website'] ?? '' ) ) && in_array( wp_strip_all_tags( $src ), array( 'official website', 'club website', 'council website' ), true ) ) ) ? 'Source: ' . $src : '' /* ideas-1101 S4 */ ) ) );
+	$srcb  = ( $src && ! ( $lcm && trim( (string) ( $r['website'] ?? '' ) ) && in_array( wp_strip_all_tags( $src ), array( 'official website', 'club website', 'council website' ), true ) ) ) ? 'Source: ' . $src : ''; // ideas-1101 S4
+	$trust = implode( ' · ', array_filter( array( $lcw, $srcb ) ) );
+	$chk_u = ( $lcm && function_exists( 'ukfd_page_url_if_live' ) ) ? ukfd_page_url_if_live( 'how-we-check' ) : ''; // 1.6.71: link only when a real check date and the page are both present
+	$trust_html = '';
+	if ( $lcw ) {
+		$cp = ukfd_checked_link_parts( $lcw );
+		$trust_html = ( $cp && '' !== $chk_u ) ? '<a href="' . esc_url( $chk_u ) . '">' . esc_html( $cp[0] ) . '</a>' . esc_html( $cp[1] ) : esc_html( $lcw );
+	}
+	if ( '' !== $srcb ) {
+		$trust_html .= ( '' !== $trust_html ? ' · ' : '' ) . esc_html( $srcb );
+	}
 
 	/* summary strip */
 	$mstat = ukfd_membership_status( $r ); // club not taking new members (closed / suspended / full)
@@ -1666,10 +1685,7 @@ function ukfd_render_venue() {
 	$hjoin = $hjoin || '' !== $clubb; // 1.5.9: header shows "Join the club", so no second join button in Tickets
 	foreach ( array( 'membership_url' => 'Club membership page' ) as $k => $lab ) { // booking_url: see the checked "Book online" button in the header
 		if ( ! $hjoin && ukfd_has( $r[ $k ] ) && ukfd_url_ok( trim( $r[ $k ] ) ) ) {
-			// Same look as the header "Join the club online" button (item 11); a permits page is labelled as one.
-			if ( ! $mstat && ! $joinu && preg_match( '/permit/i', (string) wp_parse_url( trim( $r[ $k ] ), PHP_URL_PATH ) ) ) {
-				$lab = 'Club permits page';
-			}
+			$lab = ukfd_membership_page_label( trim( $r[ $k ] ) ); // 1.6.71: a permit URL is not a club-membership link
 			if ( $dayu && trim( $r[ $k ] ) === $dayu ) {
 				$lab = 'Day tickets and membership (club site)'; // 1.5.45 (REVIEW-1544 SHOULD-2)
 			}
@@ -1695,6 +1711,7 @@ function ukfd_render_venue() {
 
 	/* key facts: prices */
 	$prices = ukfd_venue_prices( $r );
+	$pscope = ukfd_has( $r['price_notes'] ) ? ukfd_price_scope_line( ukfd_clean_research( $r['price_notes'] ) ) : '';
 	$ph     = '';
 	if ( $prices ) {
 		$ph = '<table class="uf-pt"><caption class="uf-sr">Prices</caption><thead class="uf-pth"><tr><th scope="col">Ticket</th><th scope="col">Price</th></tr></thead><tbody>';
@@ -1702,7 +1719,11 @@ function ukfd_render_venue() {
 		foreach ( $prices as $p ) {
 			if ( $p[2] !== $g ) {
 				$gl = array( 'Day' => 'Day tickets', 'Guest' => 'Guest ticket (with a member)', 'Night' => 'Night fishing', 'Season' => 'Season', 'Club' => $mstat ? ( 'syndicate' === $mstat['kind'] ? 'Syndicate (latest listed)' : 'Club membership (latest listed)' ) : 'Club membership', 'Permit' => 'DAERA permit', 'SeasonPermit' => 'DAERA season permit (all DAERA waters)', 'NILicence' => 'loughs' === ukfd_ni_licence_area( $r ) ? 'Rod licence: Loughs Agency area' : 'Northern Ireland rod licence (DAERA area)' ); // 1.5.55
-				$ph .= '<tr class="uf-pg"><th colspan="2" scope="colgroup">' . esc_html( $gl[ $p[2] ] ) . '</th></tr>';
+				$ghead = esc_html( $gl[ $p[2] ] );
+				if ( 'Season' === $p[2] && '' !== $pscope ) { // 1.6.71: day-only / day-and-night and the tariff year sit on the season heading
+					$ghead .= '<p class="uf-pricedate">' . esc_html( $pscope ) . '</p>';
+				}
+				$ph .= '<tr class="uf-pg"><th colspan="2" scope="colgroup">' . $ghead . '</th></tr>';
 				$g   = $p[2];
 			}
 			// 1.5.4: under the "Guest ticket (with a member)" heading the row shows just the price; the label stays for screen readers.
@@ -1735,6 +1756,9 @@ function ukfd_render_venue() {
 			$pn = '' !== $pn && ! preg_match( '/[.!?]$/', $pn ) ? $pn . '.' : $pn;
 		}
 		$webl = $web ? '<a href="' . esc_url( $web ) . '" rel="noopener" target="_blank">see venue website<span class="uf-sr"> (opens in a new tab)</span></a>' : 'see venue website';
+		if ( '' !== $pscope && false === strpos( $ph, 'uf-pricedate' ) ) {
+			$ph .= '<p class="uf-pricedate">' . esc_html( $pscope ) . '</p>';
+		}
 		if ( '' === $pn || preg_match( '/^Prices: see venue website\.?$/', $pn ) ) {
 			$ph .= '<p class="uf-rawna">Full price details: ' . $webl . '</p>';
 		} else {
@@ -1746,8 +1770,6 @@ function ukfd_render_venue() {
 	$sp = ukfd_venue_species( $r );
 	if ( $sp ) {
 		$kl .= ukfd_kl_item( 'carp', 'Species', esc_html( $sp ) );
-	} elseif ( ukfd_species_not_listed( $r ) ) {
-		$kl .= ukfd_kl_item( 'carp', 'Species', 'Species not yet listed<br><a class="uf-rlink2" href="' . esc_url( ukfd_report_url( $r['post_id'] ) ) . '" rel="nofollow">Report a change</a>' );
 	}
 	if ( ukfd_has( $r['biggest_fish'] ?? '' ) ) { // top weights exactly as the venue states them (stored data only): first 3 on one line, the rest behind "more"
 		$bf  = array_values( array_filter( array_map( 'trim', explode( ';', (string) $r['biggest_fish'] ) ) ) );
@@ -1779,7 +1801,12 @@ function ukfd_render_venue() {
 		$kl .= ukfd_kl_item( 'club', 'Club or owner', esc_html( $r['club_or_owner'] ) );
 	}
 	if ( $trust ) {
-		$kl .= ukfd_kl_item( 'rules', $lcm ? 'Details last checked' : ( $lc ? 'Info last checked' : 'Source' ), esc_html( $trust ? preg_replace( array( '/^(?:Info|Details) last checked: /', "/ against the venue's official website/" ), array( '', " (venue's official website)" ), $trust ) : '' ) /* ideas-1101 S4 */ . '<br><a class="uf-rlink2" href="' . esc_url( ukfd_report_url( $r['post_id'] ) ) . '" rel="nofollow">Report a change</a>' );
+		$kdd = esc_html( preg_replace( array( '/^(?:Info|Details) last checked: /', "/ against the venue's official website/" ), array( '', " (venue's official website)" ), $trust ) ) . '<br><a class="uf-rlink2" href="' . esc_url( ukfd_report_url( $r['post_id'] ) ) . '" rel="nofollow">Report a change</a>'; // ideas-1101 S4
+		if ( $lcm && '' !== $chk_u ) {
+			$kl .= '<div class="uf-it"><dt>' . ukfd_icon( 'rules' ) . '<a href="' . esc_url( $chk_u ) . '">Details last checked</a></dt><dd>' . $kdd . '</dd></div>';
+		} else {
+			$kl .= ukfd_kl_item( 'rules', $lcm ? 'Details last checked' : ( $lc ? 'Info last checked' : 'Source' ), $kdd );
+		}
 	} else {
 		$kl .= ukfd_kl_item( 'rules', 'Something out of date?', '<a class="uf-rlink2" href="' . esc_url( ukfd_report_url( $r['post_id'] ) ) . '" rel="nofollow">Report a change</a>' );
 	}
@@ -1920,7 +1947,7 @@ function ukfd_render_venue() {
 						<?php if ( '' !== $addrline ) : ?><p class="uf-addr"><?php echo ukfd_icon( 'pin' ); // phpcs:ignore ?><span><?php echo esc_html( $addrline ); ?></span></p><?php endif; ?>
 						<?php echo function_exists( 'ukfd_nt_line' ) ? ukfd_nt_line( $r ) : ''; // phpcs:ignore -- 1.6.0 NEARBY-TOWNS ?>
 						<?php echo function_exists( 'ukfd_verified_tick' ) ? ukfd_verified_tick( $r['post_id'] ) : ''; // phpcs:ignore -- ideas-1101, off by default ?>
-						<?php if ( $trust ) : ?><p class="uf-trust"><?php echo esc_html( $trust ); ?></p><?php endif; // 1.5.51: "Report a change" is now a button in the row below ?>
+						<?php if ( $trust_html ) : ?><p class="uf-trust"><?php echo $trust_html; // phpcs:ignore -- phrase linked, date and source escaped ?></p><?php endif; // 1.5.51: "Report a change" is now a button in the row below ?>
 						<?php if ( $strip ) : ?><p class="uf-strip"><?php echo implode( '', array_map( function ( $x ) { return '<span>' . esc_html( $x ) . '</span>'; }, $strip ) ); // phpcs:ignore ?></p><?php endif; ?>
 						<?php if ( $chips ) : ?><div class="uf-tags uf-vchips"><?php echo $chips; // phpcs:ignore ?></div><?php endif; ?>
 						<?php if ( $acts ) : ?><div class="uf-vacts"><?php echo $acts; // phpcs:ignore ?></div><?php endif; ?>

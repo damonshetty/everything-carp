@@ -692,7 +692,7 @@ function ukfd_result_card( $r, $num, $c ) {
 		$mi   = ukfd_haversine( $c['lat'], $c['lon'], (float) $r['latitude'], (float) $r['longitude'] );
 		$dist = '<span class="uf-dist">' . esc_html( function_exists( 'ukfd_miles_away' ) ? ukfd_miles_away( $mi ) : number_format( $mi, 1 ) . ' mi' ) . '</span>'; // 1.5.48: "2.3 miles away"
 	}
-	$sp      = trim( (string) $r['species'] ) !== '' ? '<p class="uf-sp"><b>Species:</b> ' . esc_html( ukfd_species_list( $r['species'] ) ) . '</p>' : ( function_exists( 'ukfd_species_not_listed' ) && ukfd_species_not_listed( $r ) ? '<p class="uf-sp"><b>Species:</b> not yet listed</p>' : '' );
+	$sp      = trim( (string) $r['species'] ) !== '' ? '<p class="uf-sp"><b>Species:</b> ' . esc_html( ukfd_species_list( $r['species'] ) ) . '</p>' : ''; // 1.6.71: unknown species stay hidden
 	$summary = trim( wp_strip_all_tags( (string) $r['post_content'] ) );
 	$summary = '' !== $summary ? '<p class="uf-sum">' . esc_html( wp_trim_words( $summary, 45, '…' ) ) . '</p>' : '';
 	$place   = ukfd_place_line( $r );
