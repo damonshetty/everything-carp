@@ -257,19 +257,92 @@ function ukfd_price_scope_line( $text ) {
 	return implode( ' ', array_merge( $year, $dur ) );
 }
 
-/** True when the URL itself is a permit page (path or query). Not a membership page. */
+/** True when the URL text itself says permit (path or query). */
 function ukfd_url_is_permit( $url ) {
 	return (bool) preg_match( '/permit/i', (string) $url );
 }
 
-/** Header action for a join/membership URL. A permit URL is not "Join the club". */
-function ukfd_join_action_label( $url ) {
-	return ukfd_url_is_permit( $url ) ? 'Get a permit' : 'Join the club';
+/** Same address, ignoring scheme, www and a trailing slash. */
+function ukfd_urls_match( $a, $b ) {
+	$n = function ( $u ) {
+		$u = strtolower( trim( (string) $u ) );
+		$u = preg_replace( '#^https?://(?:www\.)?#', '', $u );
+		return rtrim( $u, '/' );
+	};
+	$a = $n( $a );
+	$b = $n( $b );
+	return '' !== $a && $a === $b;
+}
+
+/**
+ * A link is a permit when the URL says so, or when it is the venue's permit_online_url.
+ * The field wins even if the address has no word "permit" (a Clubmate home used for permits).
+ */
+function ukfd_link_is_permit( $url, $permit_url = '' ) {
+	return ukfd_url_is_permit( $url ) || ukfd_urls_match( $url, $permit_url );
+}
+
+/** Header action. Pass the permit_online_url so a permit field is not labelled as joining a club. */
+function ukfd_join_action_label( $url, $permit_url = '' ) {
+	return ukfd_link_is_permit( $url, $permit_url ) ? 'Get a permit' : 'Join the club';
 }
 
 /** Tickets-box label for membership_url. */
-function ukfd_membership_page_label( $url ) {
-	return ukfd_url_is_permit( $url ) ? 'Permits page' : 'Club membership page';
+function ukfd_membership_page_label( $url, $permit_url = '' ) {
+	return ukfd_link_is_permit( $url, $permit_url ) ? 'Permits page' : 'Club membership page';
+}
+
+/** Caption under the join/permit button. A permit field on Clubmate is not "Joins through Clubmate". */
+function ukfd_joinclub_note_text( $url, $permit_url = '' ) {
+	$permit = ukfd_link_is_permit( $url, $permit_url );
+	$h      = strtolower( (string) parse_url( (string) $url, PHP_URL_HOST ) );
+	$h      = preg_replace( '/^www\./', '', (string) $h );
+	if ( 'clubmate.co.uk' === $h || ( strlen( $h ) >= 15 && '.clubmate.co.uk' === substr( $h, -15 ) ) ) {
+		return $permit ? 'Permits through Clubmate' : 'Joins through Clubmate';
+	}
+	if ( 'swimbooker.com' === $h || ( strlen( $h ) >= 15 && '.swimbooker.com' === substr( $h, -15 ) ) ) {
+		return $permit ? 'Permits through Swimbooker' : 'Membership through Swimbooker';
+	}
+	return $permit ? 'Permit page linked from the venue' : 'Membership on the club’s site';
+}
+
+/**
+ * Which duration in $text is tied to this amount. '' when the notes do not single one out.
+ * Does not invent a price.
+ */
+function ukfd_season_amount_kind( $text, $amount ) {
+	if ( ! is_numeric( $amount ) || (float) $amount <= 0 ) {
+		return '';
+	}
+	$want = (float) $amount;
+	$only = false;
+	$both = false;
+	foreach ( preg_split( '/(?<=[.!?])\s+|\s*;\s*|\s*,\s*/u', trim( (string) $text ) ) as $c ) {
+		if ( ! preg_match_all( '/£?\s*(\d+(?:\.\d{1,2})?)/u', $c, $m ) ) {
+			continue;
+		}
+		$hit = false;
+		foreach ( $m[1] as $n ) {
+			if ( abs( (float) $n - $want ) < 0.001 && (float) $n > 31 ) { // a year or a day-of-month is not this price
+				$hit = true;
+			}
+		}
+		if ( ! $hit ) {
+			continue;
+		}
+		if ( preg_match( '/day\s*\+\s*night|day and night/iu', $c ) ) {
+			$both = true;
+		} elseif ( preg_match( '/day[-\s]?only/iu', $c ) ) {
+			$only = true;
+		}
+	}
+	if ( $only && ! $both ) {
+		return 'day only';
+	}
+	if ( $both && ! $only ) {
+		return 'day and night';
+	}
+	return '';
 }
 
 /**
@@ -277,13 +350,90 @@ function ukfd_membership_page_label( $url ) {
  * Only a sentence that starts that way. Night-only or one-lake wording is not treated as a closure.
  * Returns the sentence unchanged, or ''.
  */
-function ukfd_explicit_fishing_suspension( $text ) {
-	foreach ( preg_split( '/(?<=[.!])\s+/u', trim( (string) $text ) ) as $s ) {
+function ukfd_norm_apos( $s ) {
+	return str_replace( array( '’', '‘', '`' ), "'", (string) $s );
+}
+
+/** Words that can identify a water, ignoring "pond", "lake" and similar. */
+function ukfd_suspension_place_matches( $place, $venue_name ) {
+	$venue_name = trim( (string) $venue_name );
+	if ( '' === $venue_name ) {
+		return false;
+	}
+	$stop  = array( 'the', 'a', 'an', 'at', 'in', 'on', 'of', 'and', 'pond', 'lake', 'pool', 'water', 'waters', 'fishing', 'fishery' );
+	$words = function ( $s ) use ( $stop ) {
+		preg_match_all( "/[a-z][a-z']{2,}/", strtolower( ukfd_norm_apos( $s ) ), $m );
+		$out = array();
+		foreach ( $m[0] as $w ) {
+			$w = trim( $w, "'" );
+			if ( '' !== $w && ! in_array( $w, $stop, true ) ) {
+				$out[] = $w;
+			}
+		}
+		return $out;
+	};
+	$pw = $words( $place );
+	$vw = $words( $venue_name );
+	return $pw && $vw && (bool) array_intersect( $pw, $vw );
+}
+
+/**
+ * A named part of a water (Main, match, specimen) that is not the listing title.
+ * A sentence about that part is not a whole-venue suspension.
+ */
+function ukfd_suspension_names_other_part( $place, $venue_name ) {
+	return (bool) preg_match( '/\b(?:main|match|specimen)\b/iu', (string) $place )
+		&& ! preg_match( '/\b(?:main|match|specimen)\b/iu', (string) $venue_name );
+}
+
+/**
+ * 1.6.73: a whole-venue fishing suspension already written in the description, for the meta text only.
+ * The 1.6.71 start-of-sentence form is unchanged. Also kept: "Fishing at {this water} is currently suspended."
+ * Night fishing, a different water, and a named part (for example the Main lake) are not.
+ * This does not feed ukfd_closure_info(), so titles and the closure banner stay on the old matcher.
+ */
+function ukfd_explicit_fishing_suspension( $text, $venue_name = '' ) {
+	$text = ukfd_norm_apos( $text );
+	foreach ( preg_split( '/(?<=[.!])\s+/u', trim( $text ) ) as $s ) {
 		$s = trim( $s );
-		if ( '' === $s || ! preg_match( '/^(?:all\s+|the\s+)?fishing(?:\s+(?:is|has been))?\s+suspended\b/iu', $s ) ) {
+		if ( '' === $s ) {
+			continue;
+		}
+		if ( preg_match( '/^(?:all\s+|the\s+)?fishing(?:\s+(?:is|has been))?\s+suspended\b/iu', $s ) ) {
+			return preg_match( '/[.!?]$/u', $s ) ? $s : $s . '.';
+		}
+		if ( ! preg_match( '/^fishing at (?P<place>.+?) (?:is|has been) currently suspended\b/iu', $s, $m ) ) {
+			continue;
+		}
+		$place = trim( (string) $m['place'] );
+		if ( ! ukfd_suspension_place_matches( $place, $venue_name ) || ukfd_suspension_names_other_part( $place, $venue_name ) ) {
 			continue;
 		}
 		return preg_match( '/[.!?]$/u', $s ) ? $s : $s . '.';
 	}
 	return '';
+}
+
+/**
+ * Night sentence for the meta / social description. Same words as the night chip.
+ * A plain yes stays " Night fishing allowed." so a night price can still replace it.
+ */
+function ukfd_night_meta_clause( $night, $notes = '' ) {
+	$lab = ukfd_night_chip_label( $night, $notes );
+	if ( 'Night fishing allowed' === $lab || 'No night fishing' === $lab ) {
+		return ukfd_night_desc_sentence( $night, $notes );
+	}
+	return '' === $lab ? '' : ' ' . rtrim( $lab, '.' ) . '.';
+}
+
+/**
+ * Membership sentence after an opening that may already say "members only".
+ * $price_gbp is a formatted price or ''. Does not repeat the access fact.
+ */
+function ukfd_members_fee_sentence( $opening, $price_gbp ) {
+	$price = trim( (string) $price_gbp );
+	if ( false !== stripos( (string) $opening, 'members only' ) ) {
+		return '' !== $price ? ' Adult membership ' . $price . '.' : '';
+	}
+	return ' Members only' . ( '' !== $price ? ', adult membership ' . $price : '' ) . '.';
 }

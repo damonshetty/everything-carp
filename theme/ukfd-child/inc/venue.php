@@ -589,7 +589,7 @@ function ukfd_venue_description( $r = null ) {
 	} else {
 		// 1.6.71: meta only. An explicit "Fishing is suspended" sentence already in the description is repeated here.
 		// Titles still use ukfd_closure_info(), so this does not change the title. Missing prices are not a closure.
-		$sus = ukfd_explicit_fishing_suspension( trim( wp_strip_all_tags( (string) ( $r['post_content'] ?? '' ) ) ) );
+		$sus = ukfd_explicit_fishing_suspension( trim( wp_strip_all_tags( (string) ( $r['post_content'] ?? '' ) ) ), $name );
 		if ( '' !== $sus ) {
 			$s .= ' ' . $sus;
 		}
@@ -603,15 +603,12 @@ function ukfd_venue_description( $r = null ) {
 	} elseif ( ukfd_membership_status( $r ) ) {
 		$s .= 'syndicate' === ukfd_membership_status( $r )['kind'] ? ' Syndicate water: no day tickets.' : ( 'residents' === ukfd_membership_status( $r )['kind'] ? ' Residents only: no day tickets.' : ' ' . ukfd_membership_status( $r )['label'] . ': not open to new members.' . ( ukfd_gbp( $r['membership_adult'] ) ? ' Latest listed adult membership ' . ukfd_gbp( $r['membership_adult'] ) . '.' : '' ) );
 	} elseif ( 'members_only' === $r['booking_type'] ) {
-		$s .= ' Members only' . ( ukfd_gbp( $r['membership_adult'] ) ? ', adult membership ' . ukfd_gbp( $r['membership_adult'] ) : '' ) . '.';
+		$s .= ukfd_members_fee_sentence( $kind, ukfd_gbp( $r['membership_adult'] ) ); // 1.6.73: do not say members only twice
 	}
 	if ( ! ukfd_is_running_water( $r ) && is_numeric( $r['lake_count'] ) && (int) $r['lake_count'] > 0 ) {
 		$s .= ' ' . (int) $r['lake_count'] . ( 1 === (int) $r['lake_count'] ? ' lake.' : ' lakes.' );
 	}
-	$nf = strtolower( trim( (string) $r['night_fishing'] ) );
-	if ( 'yes' === $nf || 'no' === $nf ) {
-		$s .= ukfd_night_desc_sentence( $nf, 'yes' === $nf ? ukfd_night_public_notes( $r ) : '' );
-	}
+	$s .= ukfd_night_meta_clause( $r['night_fishing'] ?? '', ukfd_night_public_notes( $r ) ); // same night words as the chip
 	$sp = ukfd_venue_species( $r );
 	if ( $sp ) {
 		$s .= ' Species: ' . $sp . '.';
@@ -856,6 +853,11 @@ add_action( 'wp', function () {
 	add_filter( 'body_class', function ( $cl ) { $cl[] = 'uf-venue-body'; return $cl; } );
 	if ( ! $own_d ) {
 		add_filter( 'wpseo_metadesc', '__return_false', 20 ); // avoid a second description tag from Yoast
+		if ( defined( 'WPSEO_VERSION' ) ) {
+			$social_desc = function () { return ukfd_venue_meta_description(); };
+			add_filter( 'wpseo_opengraph_desc', $social_desc, 20 ); // one og:description, the same text as the meta description
+			add_filter( 'wpseo_twitter_description', $social_desc, 20 );
+		}
 	}
 	add_action( 'wp_head', function () use ( $own_d ) {
 		$r = ukfd_venue_row();
@@ -1685,7 +1687,7 @@ function ukfd_render_venue() {
 	$hjoin = $hjoin || '' !== $clubb; // 1.5.9: header shows "Join the club", so no second join button in Tickets
 	foreach ( array( 'membership_url' => 'Club membership page' ) as $k => $lab ) { // booking_url: see the checked "Book online" button in the header
 		if ( ! $hjoin && ukfd_has( $r[ $k ] ) && ukfd_url_ok( trim( $r[ $k ] ) ) ) {
-			$lab = ukfd_membership_page_label( trim( $r[ $k ] ) ); // 1.6.71: a permit URL is not a club-membership link
+			$lab = ukfd_membership_page_label( trim( $r[ $k ] ), $r['permit_online_url'] ?? '' ); // permit field or a permit URL, not a club join
 			if ( $dayu && trim( $r[ $k ] ) === $dayu ) {
 				$lab = 'Day tickets and membership (club site)'; // 1.5.45 (REVIEW-1544 SHOULD-2)
 			}
@@ -1727,9 +1729,16 @@ function ukfd_render_venue() {
 				$g   = $p[2];
 			}
 			// 1.5.4: under the "Guest ticket (with a member)" heading the row shows just the price; the label stays for screen readers.
+			$row_label = $p[0];
+			if ( 'season_ticket' === ( $p[3] ?? '' ) && '' !== $pscope ) {
+				$skind = ukfd_season_amount_kind( $pscope, $r['season_ticket'] ?? '' ); // 1.6.73: the row states day only when the notes tie this amount to that
+				if ( '' !== $skind ) {
+					$row_label .= ', ' . $skind;
+				}
+			}
 			$ph .= 'Guest' === $p[2]
-				? '<tr class="uf-ptg"><td colspan="2"><span class="uf-sr">' . esc_html( $p[0] ) . ': </span>' . esc_html( $p[1] ) . '</td></tr>'
-				: '<tr><th scope="row">' . esc_html( $p[0] ) . '</th><td>' . esc_html( $p[1] ) . '</td></tr>';
+				? '<tr class="uf-ptg"><td colspan="2"><span class="uf-sr">' . esc_html( $row_label ) . ': </span>' . esc_html( $p[1] ) . '</td></tr>'
+				: '<tr><th scope="row">' . esc_html( $row_label ) . '</th><td>' . esc_html( $p[1] ) . '</td></tr>';
 		}
 		$ph .= '</tbody></table>';
 	} elseif ( ! $members ) {
@@ -1853,11 +1862,10 @@ function ukfd_render_venue() {
 		if ( ! ukfd_is_running_water( $n ) && is_numeric( $n['lake_count'] ) && (int) $n['lake_count'] > 0 ) {
 			$facts .= '<div><dt>Lakes</dt><dd>' . (int) $n['lake_count'] . '</dd></div>';
 		}
-		$nnf = strtolower( trim( (string) $n['night_fishing'] ) );
 		$nci = ukfd_closure_info( $n );
 		$ncf = $nci && 'full' === $nci['scope'];
 		$nch = '<span class="uf-chip">' . esc_html( number_format( (float) $n['mi'], 1 ) ) . ' miles</span>' . ukfd_closure_chip( $n ) . ukfd_membership_chip( $n ) . ( ukfd_vtype( $n ) ? '<span class="uf-chip g">' . esc_html( ukfd_vtype( $n ) ) . '</span>' : '' ) .
-			( ( $ncf || ukfd_membership_status( $n ) ) ? '' : ( 'yes' === $nnf ? ukfd_night_chip_html( $n ) : ( 'no' === $nnf ? '<span class="uf-chip">No night fishing</span>' : '' ) ) );
+			( ( $ncf || ukfd_membership_status( $n ) ) ? '' : ukfd_night_chip_html( $n ) );
 		$nurl = get_permalink( $n['post_id'] );
 		$nt   = html_entity_decode( $n['post_title'], ENT_QUOTES );
 		$nbh .= '<li class="uf-nbc"><span class="uf-nnum" aria-hidden="true">' . $num . '</span><div class="uf-rh"><span class="uf-ticon ' . $ncls . '" aria-hidden="true">' . ukfd_icon( $nic ) . '</span><div><h3><a class="uf-rlink" href="' . esc_url( $nurl ) . '"><span class="uf-sr">' . $num . '. </span>' . esc_html( $nt ) . '</a></h3><p class="uf-rloc">' . esc_html( implode( ', ', array_filter( array( $n['city'], $n['county'] ) ) ) ) . '</p></div></div><div class="uf-tags">' . $nch . '</div>' . ( $facts ? '<dl class="uf-facts">' . $facts . '</dl>' : '' ) . '<div class="uf-rf">' . ukfd_card_tools( $n['post_id'], $nt ) . '<span class="uf-vlink" aria-hidden="true">View venue ›</span></div></li>';

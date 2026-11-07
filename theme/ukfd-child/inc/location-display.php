@@ -6,6 +6,18 @@
 defined( 'ABSPATH' ) || exit;
 
 /**
+ * How many names to print, and how many are "N more", from one eligible count.
+ * shown + more always equals $eligible. $eligible is the headline / filter set, not every stored Yes.
+ *
+ * @return array{0:int,1:int}
+ */
+function ukfd_night_breakdown( $eligible, $limit = 5 ) {
+	$eligible = max( 0, (int) $eligible );
+	$shown    = min( max( 0, (int) $limit ), $eligible );
+	return array( $shown, $eligible - $shown );
+}
+
+/**
  * Same venues as ukfd_night_where(): night_fishing_filter Yes, not Membership closed, Syndicate or Residents only.
  * A members-only booking type without those tags stays in, because the filter does too.
  */
@@ -15,6 +27,21 @@ function ukfd_row_in_night_filter( $r ) {
 	}
 	$tags = array_map( 'trim', explode( ',', (string) ( $r['post_tags'] ?? '' ) ) );
 	return ! array_intersect( array( 'Membership closed', 'Syndicate', 'Residents only' ), $tags );
+}
+
+/**
+ * Rows in the county night line and in the name list under it.
+ * Same rule as the night filter, and hidden trout are left out, as they are on /places/.
+ * Members-only nights stay in. A stored Yes that the filter already omits is not added back.
+ */
+function ukfd_night_hub_row( $r ) {
+	if ( ! ukfd_row_in_night_filter( $r ) ) {
+		return false;
+	}
+	if ( function_exists( 'ukfd_ix_trout_ids' ) && in_array( (int) ( $r['post_id'] ?? 0 ), array_map( 'intval', (array) ukfd_ix_trout_ids() ), true ) ) {
+		return false;
+	}
+	return true;
 }
 
 /**

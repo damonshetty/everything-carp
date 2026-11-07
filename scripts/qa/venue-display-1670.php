@@ -86,8 +86,8 @@ $ok( false === strpos( $disp, 'Langold' ) && false === strpos( $disp, 'post_id' 
 
 $style = file_get_contents( $root . '/theme/ukfd-child/style.css' );
 $fn    = file_get_contents( $root . '/theme/ukfd-child/functions.php' );
-$ok( false !== strpos( $style, 'Version: 1.6.72' ), 'style.css version is 1.6.72' );
-$ok( false !== strpos( $fn, "define( 'UKFD_VER', '1.6.72' )" ), 'UKFD_VER is 1.6.72' );
+$ok( false !== strpos( $style, 'Version: 1.6.73' ), 'style.css version is 1.6.73' );
+$ok( false !== strpos( $fn, "define( 'UKFD_VER', '1.6.73' )" ), 'UKFD_VER is 1.6.73' );
 
 foreach ( array( 'render.php', 'listings.php' ) as $f ) {
 	$src = file_get_contents( $root . '/theme/ukfd-child/inc/' . $f );

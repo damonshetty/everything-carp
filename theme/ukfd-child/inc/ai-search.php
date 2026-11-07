@@ -89,22 +89,16 @@ function ukfd_venue_summary( $r ) {
 			$facts[] = 'Group bookings only.';
 		}
 		if ( ! $ms ) {
-			$nf = trim( (string) ( $r['night_fishing'] ?? '' ) );
-			$np = ukfd_night_price( $r );
-			$nl = $np ? array( '24h' => '24 hours', 'night' => 'night session', '48h' => '48 hours' )[ $np[1] ] . ' ' . $np[0] : '';
-			if ( 'yes' === strtolower( $nf ) ) {
-				$label = ukfd_night_chip_label( 'yes', function_exists( 'ukfd_night_public_notes' ) ? ukfd_night_public_notes( $r ) : '' ); // 1.6.70
-				if ( 'Night fishing allowed' === $label ) {
-					$facts[] = 'Night fishing allowed' . ( $nl ? ': ' . $nl : '' ) . '.';
-				} else {
-					$facts[] = rtrim( $label, '.' ) . ( $nl ? ' (' . $nl . ')' : '' ) . '.';
-				}
-			} elseif ( preg_match( '/^yes\s*(\(.+\))$/i', $nf, $m ) ) {
-				$facts[] = 'Night fishing allowed ' . $m[1] . ( $nl ? ': ' . $nl : '' ) . '.';
-			} elseif ( 'no' === strtolower( $nf ) ) {
+			$nf    = trim( (string) ( $r['night_fishing'] ?? '' ) );
+			$np    = ukfd_night_price( $r );
+			$nl    = $np ? array( '24h' => '24 hours', 'night' => 'night session', '48h' => '48 hours' )[ $np[1] ] . ' ' . $np[0] : '';
+			$label = ukfd_night_chip_label( $nf, function_exists( 'ukfd_night_public_notes' ) ? ukfd_night_public_notes( $r ) : '' ); // same words as the night chip
+			if ( 'Night fishing allowed' === $label ) {
+				$facts[] = 'Night fishing allowed' . ( $nl ? ': ' . $nl : '' ) . '.';
+			} elseif ( 'No night fishing' === $label ) {
 				$facts[] = 'No night fishing.';
-			} elseif ( '' !== $nf && 'unclear' !== strtolower( $nf ) ) {
-				$facts[] = 'Night fishing: ' . rtrim( $nf, '.' ) . '.';
+			} elseif ( '' !== $label ) {
+				$facts[] = rtrim( $label, '.' ) . ( $nl ? ' (' . $nl . ')' : '' ) . '.';
 			}
 		}
 	}
@@ -178,8 +172,8 @@ function ukfd_location_faq( $loc, $ids ) {
 			$pae++;
 		}
 		$ci = ukfd_closure_info( $r );
-		if ( 'Yes' === $r['night_fishing_filter'] ) { // 1.6.71: the public count matches ?night=yes; tagged closed/syndicate/residents stay in a separate sentence
-			$r['_open'] = function_exists( 'ukfd_row_in_night_filter' ) ? ukfd_row_in_night_filter( $r ) : ! array_intersect( array( 'Membership closed', 'Syndicate', 'Residents only' ), $tags );
+		if ( 'Yes' === $r['night_fishing_filter'] ) { // stored Yes. The named list uses the same eligible rows as the county line.
+			$r['_open'] = function_exists( 'ukfd_night_hub_row' ) ? ukfd_night_hub_row( $r ) : ( function_exists( 'ukfd_row_in_night_filter' ) ? ukfd_row_in_night_filter( $r ) : ! array_intersect( array( 'Membership closed', 'Syndicate', 'Residents only' ), $tags ) );
 			$night[]    = $r;
 		}
 		if ( ( $ci && 'full' === $ci['scope'] ) || ukfd_membership_status( $r ) ) {
@@ -221,16 +215,16 @@ function ukfd_location_faq( $loc, $ids ) {
 	// 2. Night fishing (only when at least one venue says yes: "not stated" is not "no").
 	if ( $night ) {
 		$open  = array_values( array_filter( $night, function ( $r ) { return ! empty( $r['_open'] ); } ) );
-		$nr    = count( $night ) - count( $open );
+		$nr    = count( array_filter( $night, function ( $r ) { return ! ukfd_row_in_night_filter( $r ); } ) ); // tag exclusions only; a suspension is left out of the list, not described as tagged
+		list( $shown_n, $more ) = ukfd_night_breakdown( count( $open ), 5 ); // remainder is the rest of this set, not every stored Yes
 		$names = array();
 		$plain = array();
-		foreach ( array_slice( $open, 0, 5 ) as $r ) {
+		foreach ( array_slice( $open, 0, $shown_n ) as $r ) {
 			list( $h, $p ) = $link( $r );
 			$names[] = $h;
 			$plain[] = $p;
 		}
-		$more = count( $open ) - count( $names );
-		$n    = count( $open );
+		$n = count( $open );
 		$rs   = $nr ? sprintf( ' %s %s tagged membership closed, syndicate or residents only, and %s not in the night-fishing list.', number_format_i18n( $nr ), 1 === $nr ? 'is' : 'are', 1 === $nr ? 'is' : 'are' ) : '';
 		if ( $n > 0 ) {
 			$head = sprintf( '%s of the %s listed in %s %s night fishing', number_format_i18n( $n ), ukfd_venues( $total ), $in, 1 === $n ? 'allows' : 'allow' );
@@ -239,8 +233,15 @@ function ukfd_location_faq( $loc, $ids ) {
 			}
 			$tail_h = $more > 0 ? ' and <a href="' . esc_url( add_query_arg( 'night', 'yes', $loc['filter_url'] ?? $loc['places_url'] ) ) . '">' . number_format_i18n( $more ) . ' more</a>' : '';
 			$tail_t = $more > 0 ? ' and ' . number_format_i18n( $more ) . ' more' : '';
-			$ah = esc_html( $head ) . ': ' . implode( ', ', array_slice( $names, 0, -1 ) ) . ( count( $names ) > 1 ? ( $more > 0 ? ', ' : ' and ' ) : '' ) . end( $names ) . $tail_h . '.' . esc_html( $rs ) . ' Rules differ by venue, so check each listing.';
-			$at = $head . ': ' . implode( ', ', array_slice( $plain, 0, -1 ) ) . ( count( $plain ) > 1 ? ( $more > 0 ? ', ' : ' and ' ) : '' ) . end( $plain ) . $tail_t . '.' . $rs . ' Rules differ by venue, so check each listing.';
+			$join = function ( $items ) use ( $more ) {
+				if ( ! $items ) {
+					return '';
+				}
+				$lead = implode( ' · ', array_slice( $items, 0, -1 ) );
+				return ( count( $items ) > 1 ? $lead . ( $more > 0 ? ' · ' : ' and ' ) : '' ) . end( $items );
+			};
+			$ah = esc_html( $head ) . ': ' . $join( $names ) . $tail_h . '.' . esc_html( $rs ) . ' Rules differ by venue, so check each listing.';
+			$at = $head . ': ' . $join( $plain ) . $tail_t . '.' . $rs . ' Rules differ by venue, so check each listing.';
 		} else {
 			$ah = esc_html( trim( $rs ) ) . ' Rules differ by venue, so check each listing.';
 			$at = trim( $rs ) . ' Rules differ by venue, so check each listing.';
@@ -318,7 +319,7 @@ add_action( 'wp_head', function () {
 	} elseif ( function_exists( 'ukfd_is_venue' ) && ukfd_is_venue() && ukfd_venue_row() ) {
 		$r = ukfd_venue_row();
 		$t = ukfd_venue_titles_for( $r )['social']; // 1.6.23
-		$d = ukfd_venue_description();
+		$d = ukfd_venue_meta_description( $r ); // same text as <meta name="description">
 		$u = get_permalink( $r['post_id'] );
 		$type = 'article';
 	} elseif ( function_exists( 'ukfd_is_location_hub' ) && ukfd_is_location_hub() && ukfd_location_ctx() ) {
@@ -347,10 +348,12 @@ add_action( 'wp_head', function () {
 		'og:image:height' => '630',
 		'og:image:alt'   => 'Everything Carp',
 	);
+	$yoast_venue = defined( 'WPSEO_VERSION' ) && function_exists( 'ukfd_is_venue' ) && ukfd_is_venue();
 	foreach ( $m as $k => $v ) {
-		if ( '' !== (string) $v ) {
-			printf( '<meta property="%s" content="%s">' . "\n", esc_attr( $k ), esc_attr( $v ) );
+		if ( '' === (string) $v || ( $yoast_venue && 'og:description' === $k ) ) { // Yoast prints this one; the venue hook sets its text
+			continue;
 		}
+		printf( '<meta property="%s" content="%s">' . "\n", esc_attr( $k ), esc_attr( $v ) );
 	}
 	echo '<meta name="twitter:card" content="summary_large_image">' . "\n";
 }, 6 );

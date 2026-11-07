@@ -1031,7 +1031,7 @@ function ukfd_location_facts_line( $loc, $ids ) {
 			$day++;
 			$cheap = null === $cheap ? $md : min( $cheap, $md );
 		}
-		if ( ukfd_row_in_night_filter( $r ) ) { // 1.6.71: same venues as ?night=yes (ukfd_night_where)
+		if ( ukfd_night_hub_row( $r ) ) { // same rows as the night-name list and as ?night=yes
 			$night++;
 		}
 		if ( in_array( 'lodges', array_map( 'trim', explode( ',', strtolower( (string) $r['accommodation_types'] ) ) ), true ) && ! ukfd_os_is_nearby( (string) $r['accommodation'] ) ) {
