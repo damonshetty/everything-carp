@@ -210,9 +210,13 @@ function ukfd_join_url( $r, $field = 'join_online_url' ) {
  * and styling as Join online, own label; used only when there is no join_online_url.
  */
 function ukfd_join_button( $r, $cls = '' ) {
-	$url   = ukfd_join_url( $r );
-	$label = 'Join the club online';
-	if ( $url ) {
+	$url    = ukfd_join_url( $r );
+	$permit = (string) ( $r['permit_online_url'] ?? '' );
+	$label  = 'Join the club online';
+	if ( $url && ukfd_link_is_permit( $url, $permit ) ) {
+		$label = 'Get a permit online';
+		$note  = ukfd_joinclub_note_text( $url, $permit );
+	} elseif ( $url ) {
 		$note = false !== strpos( $url, 'swimbooker.com' ) ? 'Membership through Swimbooker, the venue’s booking partner' : 'Sign up through Clubmate, the club’s membership system';
 	} else {
 		$url   = ukfd_join_url( $r, 'permit_online_url' );
@@ -246,7 +250,7 @@ function ukfd_joinclub_url( $r ) {
 	// "Club permits page" button in the Tickets box.
 	if ( ( '' === $url || 'NULL' === $url ) && ( 'members_only' === ( $r['booking_type'] ?? '' ) || 'club_water' === ( $r['venue_type'] ?? '' ) ) ) {
 		$mu = trim( (string) ukfd_agg_url( $r['membership_url'] ?? '' ) );
-		if ( '' !== $mu && ! preg_match( '/permit|ticket|product|shop|basket|cart/i', (string) wp_parse_url( $mu, PHP_URL_PATH ) ) ) {
+		if ( '' !== $mu && ! ukfd_link_is_permit( $mu, $r['permit_online_url'] ?? '' ) && ! preg_match( '/ticket|product|shop|basket|cart/i', (string) wp_parse_url( $mu, PHP_URL_PATH ) ) ) {
 			$url = $mu;
 		}
 	}
@@ -266,15 +270,8 @@ function ukfd_joinclub_url( $r ) {
 }
 
 /** Caption under the button: who handles the membership. */
-function ukfd_joinclub_note( $url ) {
-	$h = preg_replace( '/^www\./', '', strtolower( (string) wp_parse_url( $url, PHP_URL_HOST ) ) );
-	if ( 'clubmate.co.uk' === $h || '.clubmate.co.uk' === substr( $h, -15 ) ) {
-		return 'Joins through Clubmate';
-	}
-	if ( 'swimbooker.com' === $h || '.swimbooker.com' === substr( $h, -15 ) ) {
-		return 'Membership through Swimbooker';
-	}
-	return 'Membership on the club’s site';
+function ukfd_joinclub_note( $url, $permit_url = '' ) {
+	return ukfd_joinclub_note_text( $url, $permit_url );
 }
 
 function ukfd_joinclub_button( $r, $cls = '' ) {
@@ -285,10 +282,11 @@ function ukfd_joinclub_button( $r, $cls = '' ) {
 	if ( ! $url ) {
 		return '';
 	}
-	$note = ukfd_joinclub_note( $url );
+	$permit = (string) ( $r['permit_online_url'] ?? '' );
+	$note   = ukfd_joinclub_note( $url, $permit );
 	static $n = 0;
 	$id = 'uf-clubn-' . ( ++$n );
-	return '<span class="uf-bookw uf-clubw ' . esc_attr( $cls ) . '"><a class="uf-btn uf-btn-club" href="' . esc_url( $url ) . '" rel="nofollow noopener" target="_blank" aria-describedby="' . $id . '">' . ukfd_icon( 'card' ) . 'Join the club<span class="uf-sr"> (opens in a new tab)</span></a><span class="uf-booknote" id="' . $id . '">' . esc_html( $note ) . '</span></span>';
+	return '<span class="uf-bookw uf-clubw ' . esc_attr( $cls ) . '"><a class="uf-btn uf-btn-club" href="' . esc_url( $url ) . '" rel="nofollow noopener" target="_blank" aria-describedby="' . $id . '">' . ukfd_icon( 'card' ) . esc_html( ukfd_join_action_label( $url, $permit ) ) . '<span class="uf-sr"> (opens in a new tab)</span></a><span class="uf-booknote" id="' . $id . '">' . esc_html( $note ) . '</span></span>';
 }
 
 /**

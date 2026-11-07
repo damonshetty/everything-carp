@@ -21,7 +21,7 @@ const UKFD_OC_OPTION = 'ukfd_outclicks_on';
 /* ---------- 1. venue strip ---------- */
 function ukfd_b39_county_night( $county ) {
 	global $wpdb;
-	return (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM ' . ukfd_join() . " WHERE (d.county = %s OR (d.county = '' AND d.region = %s)) AND d.night_fishing_filter = 'Yes' AND NOT " . ukfd_trout_only_sql( 'd' ), $county, $county ) );
+	return (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM ' . ukfd_join() . ' WHERE (d.county = %s OR (d.county = \'\' AND d.region = %s)) AND ' . ukfd_night_where( 'd' ) . ukfd_trout_and_not( 'd' ), $county, $county ) ); // 1.6.71: same set as ?night=yes
 }
 function ukfd_b39_price( $n ) {
 	if ( function_exists( 'ukfd_membership_status' ) && ukfd_membership_status( $n ) ) {
@@ -52,7 +52,7 @@ function ukfd_b39_strip( $r, $near ) {
 	}
 	$cu = '' !== $county ? ukfd_county_url( $county, $r['country'] ?? '' ) : '';
 	if ( $cu && false !== strpos( $cu, '/location/' ) && ukfd_b39_county_night( $county ) > 0 ) {
-		$row[] = '<a href="' . esc_url( add_query_arg( 'night', 'yes', $cu ) ) . '">' . ukfd_icon( 'night' ) . esc_html( 'Night fishing lakes in ' . $county ) . '</a>';
+		$row[] = '<a href="' . esc_url( add_query_arg( 'night', 'yes', str_replace( '/location/', '/places/', $cu ) ) ) . '">' . ukfd_icon( 'night' ) . esc_html( 'Night fishing lakes in ' . $county ) . '</a>'; // 1.6.71: /places/ applies ?night=; /location/ does not
 	}
 	if ( function_exists( 'ukfd_quiz_url' ) ) {
 		$row[] = '<a href="' . esc_url( ukfd_quiz_url() ) . '">' . ukfd_icon( 'carp' ) . 'Take the carp quiz</a>';
