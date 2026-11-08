@@ -1,0 +1,77 @@
+{
+ "purpose": "Sidecar provenance corrections. Does NOT modify frozen candidate/payload; values unaffected.",
+ "frozen_candidate_sha256": "4687a47a62950e69d8d578ffeb8ad049b0a6752290fd6ba0fc5dc17ddcb4140a",
+ "frozen_payload_sha256": "f1c973d080c1f819cf97823b1eea86bfd4915edd59903a40527dc94a7972a86e",
+ "corrections": [
+  {
+   "kind": "pointer_correction",
+   "id": 1332,
+   "field": "booking_type",
+   "value_unchanged": "prebook",
+   "old_saved_evidence": "sources/gweryd-prices.txt",
+   "old_quote": "Pre booked fishing only.",
+   "new_saved_evidence": "sources/next-1332.txt",
+   "new_quote": "Pre booked fishing only."
+  },
+  {
+   "kind": "pointer_correction",
+   "id": 1332,
+   "field": "last_checked",
+   "value_unchanged": "2026-11-07",
+   "old_saved_evidence": "sources/gweryd-prices.txt",
+   "old_quote": "Pre booked fishing only.",
+   "new_saved_evidence": "sources/next-1332.txt",
+   "new_quote": "Pre booked fishing only."
+  },
+  {
+   "kind": "pointer_correction",
+   "id": 1332,
+   "field": "source_urls",
+   "value_unchanged": "https://www.gwerydlakes.co.uk ; https://www.gwerydlakes.co.uk/contact-us ; https://www.gwerydlakes.co.uk/about ; https://www.gwerydlakes.co.uk/book-now ; https://www.gwerydlakes.co.uk/events/ ; https://www.gwerydlakes.co.uk/about/the-office/ ; https://www.gwerydlakes.co.uk/about/family-fishing/",
+   "old_saved_evidence": "sources/gweryd-prices.txt",
+   "old_quote": "Pre booked fishing only.",
+   "new_saved_evidence": "sources/next-1332.txt",
+   "new_quote": "Pre booked fishing only."
+  },
+  {
+   "kind": "pointer_correction",
+   "id": 520,
+   "field": "booking_type",
+   "value_unchanged": "",
+   "old_saved_evidence": "sources/520.txt",
+   "old_quote": "fishing (licence required)",
+   "new_saved_evidence": "sources/520.txt",
+   "new_quote": "licence required"
+  },
+  {
+   "kind": "supplementary_evidence",
+   "id": 539,
+   "field": "night_fishing_notes",
+   "value_unchanged": "A separate £195 all-season Tiddenfoot night pass is required in addition to membership; only 100 passes. The currently linked 2025/26 rules require anglers to be at least 18, allow four nights in any seven-day period and then require angler and tackle to leave for at least 72 hours.",
+   "old_saved_evidence": "sources/tidden-night.txt",
+   "old_quote": "Current night pass price - £195",
+   "new_saved_evidence": "sources/lbac-rules-pdf.txt",
+   "new_quote": "Anglers under 18 may not night fish at Tiddenfoot."
+  },
+  {
+   "kind": "supplementary_evidence",
+   "id": 539,
+   "field": "key_rules",
+   "value_unchanged": "Currently linked 2025/26 rules: night fishing requires a Tiddenfoot night permit and age 18+. Maximum four nights in any seven days, followed by at least 72 hours away with all tackle. Maximum three rods and one shelter per swim, including shared swims. Carp/catfish anglers need minimum 20lb line, 3lb test-curve rods, minimum 50-inch landing net and a large unhooking mat. No dogs, bait boats or camping tents.",
+   "old_saved_evidence": "sources/lbac-rules-pdf.txt",
+   "old_quote": "Only 3 rods and one bivvy, or angling shelter, will be allowed per swim at Tiddenfoot.",
+   "new_saved_evidence": "sources/lbac-rules-pdf.txt",
+   "new_quote": "fish for a maximum of four nights in any seven-day period, then they must leave the water, with their tackle, for 72 hours"
+  },
+  {
+   "kind": "supplementary_evidence",
+   "id": 1506,
+   "field": "close_season",
+   "value_unchanged": "Coarse fishing closed 15 March–15 June inclusive (Environment Agency Thames byelaw area).",
+   "old_saved_evidence": "sources/ea-southeast-byelaws.txt",
+   "old_quote": "the national coarse fish close season, from 15 March to 15 June, applies to rivers, streams and drains",
+   "new_saved_evidence": "sources/ea-southeast-byelaws.txt",
+   "new_quote": "the national coarse fish close season, from 15 March to 15 June"
+  }
+ ]
+}

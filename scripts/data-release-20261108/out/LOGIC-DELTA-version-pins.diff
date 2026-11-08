@@ -1,0 +1,3 @@
+Only these additions sit on the reviewed template. CAS, allowlist, protected IDs, backup checks and apply refusal are otherwise the template text.
+EXPECTED_ABSPATH, EXPECTED_DOCROOT, EXPECTED_INSTALL_SHA256 and EXTERNAL_PRIVATE_BASE stay the template placeholders and fail closed.
+TOKEN_SHA is the literal TOKEN_NOT_PROVISIONED. No token was generated.

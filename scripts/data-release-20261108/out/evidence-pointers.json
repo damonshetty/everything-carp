@@ -1,0 +1,38 @@
+{
+  "evidence_path_root": "sources/",
+  "saved_file_bytes": "not in this handoff or repository; SHA256 not computed and not invented",
+  "replacement_1154": {
+    "official_url_already_on_candidate": "https://www.wantageandgroveac.co.uk/_files/ugd/28a837_5173767b11db4f29b1ee6f46d2d5e609.pdf",
+    "saved_evidence": "sources/grove-rules-pdf.txt",
+    "saved_file_sha256": null,
+    "source_quote_already_on_candidate": "        3     Pegs 11, 12 & 13 are pole only. Poles must not be pushed back through the railway",
+    "written_clause": "Pegs 11–13 are pole-only; poles must not be pushed back through the railway fence.",
+    "electrification_note": "Parent review of grove-water.txt lines 14-15, which is not in this cloud, says that file mentions electrification and a Network Rail instruction. The word hazard was inferred. This package does not claim electrification is absent from every official source. The written clause does not include that why."
+  },
+  "hold_555": {
+    "label": "unconfirmed_not_fully_verified",
+    "not_proven_false": true,
+    "note": "Parent review says the Hayes location may already be supported by CRT text at review-venue-delta lines 95-97. That file is not in this cloud. The whole post_content write stays omitted. Live text is not deleted."
+  },
+  "clarify_1332": {
+    "values_unchanged": true,
+    "frozen_source_url": "https://www.gwerydlakes.co.uk/events/",
+    "events_url_is_also_inside_source_urls_value": true,
+    "old_saved_evidence": "sources/gweryd-prices.txt",
+    "sidecar_saved_evidence": "sources/next-1332.txt",
+    "quote_unchanged": "Pre booked fishing only.",
+    "saved_file_sha256": null,
+    "note": "The events URL is the frozen source_url. The sidecar only moves the saved-file pointer. This package does not decide whether the quote is the events page or a homepage title, and it adds no URL."
+  },
+  "clarify_539": {
+    "values_unchanged": true,
+    "night_pass_url_already_on_candidate": "https://lbac.co.uk/tiddenfoot-night-pass",
+    "night_pass_saved_evidence": "sources/tidden-night.txt",
+    "night_pass_quote": "Current night pass price - £195",
+    "rules_pdf_url_already_on_key_rules": "https://img1.wsimg.com/blobby/go/75e478da-004e-48dd-a02d-e05abbc73ff6/LBAC%20-%202025-26%20club%20rules-903ae18.pdf",
+    "supplementary_saved_evidence": "sources/lbac-rules-pdf.txt",
+    "supplementary_quote": "Anglers under 18 may not night fish at Tiddenfoot.",
+    "saved_file_sha256": null,
+    "note": "The night-pass price stays on the night-pass page evidence. The age and nights rules are the sidecar supplementary pointer to the rules PDF already named. No URL was added."
+  }
+}

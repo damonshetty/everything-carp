@@ -1,0 +1,45 @@
+{
+  "status": "DERIVATIVE BYTES FOR INDEPENDENT REVIEW. NOT APPROVED. NOT DEPLOYED. NO BACKUP DONE.",
+  "input_handoff_zip_sha256": "134c02da0e29583c11877593526c7bb0519cb7d3ade6e6b95bf6d7fa05bca89a",
+  "frozen_candidate_sha256": "4687a47a62950e69d8d578ffeb8ad049b0a6752290fd6ba0fc5dc17ddcb4140a",
+  "frozen_payload_sha256": "f1c973d080c1f819cf97823b1eea86bfd4915edd59903a40527dc94a7972a86e",
+  "reviewed_template_sha256": "9ff9fd4dea77cb5a5459980d80b9f06a1271dce3c7a3b792fc9765a62f2c4bd4",
+  "backup_library_sha256": "1410ac48fa6c4658e8a21f67e1145620846b786e6074ac8c6c7e269873784333",
+  "derivative_candidate_sha256": "c1c9b6290e1df89f503ad6b8b8a0a18e7d3a9e3b219cb097949167ccbbc33e64",
+  "derivative_payload_sha256": "d5785b789a743ca78bd45092385538166e9e637855ac971989f140316feb0bbd",
+  "venues": 80,
+  "fields": 511,
+  "old_guards": {
+    "EMPTY": 144,
+    "NULL": 96,
+    "NONEMPTY": 271
+  },
+  "key_rules_1154_old": "",
+  "apply_enabled": false,
+  "release_enabled": false,
+  "token": "TOKEN_NOT_PROVISIONED",
+  "expires_unix": 1794333600,
+  "expires_utc": "2026-11-10T18:00:00Z",
+  "expiry_is_not_execution_authority": true,
+  "host_layout_pins": "left as template placeholders; fail closed",
+  "expected_theme_version": "1.6.69.2",
+  "expected_mu_plugin_sha256": "f66eed88d70574d2d77462c7f9b8365070f8f77cbee43ab5db7121e726d8d882",
+  "expected_privacy_897_sha256": "4dfcc9dbae18583243656c2039bb2fe7ddd7d9fafb213901136fe8ec354c949b",
+  "stale_backup_sha256_do_not_reuse": [
+    "246f8108cd693b5532a322f507b98b33f85a945bc7af526dfbfd6d17877cc3d6",
+    "700f2c6ddd94b72ce37aee77cffaa381371004f8fddf67ee6eb69a95b328b1d0"
+  ],
+  "stale_backup_prefix_do_not_reuse": "dcd46701",
+  "native_phpmyadmin_export": {
+    "form_database_name_reported": "dbs16213252",
+    "form_label_reported": "Everything Carp",
+    "status_1228_utc": "Worker stopped before Go. No export was attempted. No file and no backup exist from this step.",
+    "form_message_reported": "Some error occurred while getting SQL debug info.",
+    "diagnosis": "Read-only diagnosis is still open. This package does not decide whether that message is a JavaScript debug warning or an export failure.",
+    "export_file_exists": false,
+    "satisfies_verified_backup": false,
+    "guarded_backup_only_prestep_still_required": true,
+    "reason": "There is no native file to hash. Even a later phpMyAdmin download would not satisfy verified_backup(), which requires a private server .sql.gz with the EC backup header and the EC_FULL_BACKUP_COMPLETE trailer, plus a PC hash of that same server file younger than two hours. Those checks were not changed."
+  },
+  "logic_delta": "version_pins() plus three expected constants. No CAS, allowlist, protected-ID, or backup-algorithm change."
+}
