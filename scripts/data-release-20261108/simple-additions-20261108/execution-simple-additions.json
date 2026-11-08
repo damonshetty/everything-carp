@@ -1,5 +1,5 @@
 {
-  "candidate_manifest_sha256": "09f2a8385c5d6dc6a7b2904a613199e0bcdb0965a9935979be22be9871a02ad0",
+  "candidate_manifest_sha256": "e8684a1532ff7e33316548ed91c14aa7bf509151843892d9ad3595907697fae7",
   "excluded_ids": [
     742,
     342,
@@ -115,7 +115,7 @@
     },
     {
       "id": 1346,
-      "title": "Lower Lliw Reservoir – South Wales Fishing Society",
+      "title": "Lower Lliw Reservoir - South Wales Fishing Society",
       "slug": "lower-lliw-reservoir-south-wales-fishing-society",
       "post_type": "gd_place",
       "post_status": "publish",

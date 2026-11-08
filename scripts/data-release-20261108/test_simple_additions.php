@@ -28,6 +28,25 @@ $fail=0;
 foreach ($cases as $i=>$c) {
     if (gate($c[0], $payload) !== $c[1]) { fwrite(STDERR, "FAIL case $i\n"); $fail++; }
 }
+$exe = json_decode(file_get_contents(__DIR__ . '/simple-additions-20261108/execution-simple-additions.json'), true);
+$nulls = 0; $empties = 0;
+foreach ($exe['venues'] as $v) {
+    foreach ($v['fields'] as $f) {
+        if ($f['old'] === null) $nulls++;
+        elseif ($f['old'] === '') $empties++;
+        else { fwrite(STDERR, "nonblank old\n"); $fail++; }
+    }
+    if ((int)$v['id'] === 1346) {
+        if ($v['title'] !== 'Lower Lliw Reservoir - South Wales Fishing Society' || $v['slug'] !== 'lower-lliw-reservoir-south-wales-fishing-society' || str_contains($v['title'], "\u{2013}")) {
+            fwrite(STDERR, "1346 title not the snapshot hyphen\n");
+            $fail++;
+        }
+    }
+}
+if ($nulls !== 14 || $empties !== 7 || count($exe['venues']) !== 9) {
+    fwrite(STDERR, "counts $nulls $empties\n");
+    $fail++;
+}
 $runner = file_get_contents(__DIR__ . '/simple-additions-20261108/ec-simple-additions-DISABLED.php');
 $src = file_get_contents(__DIR__ . '/owner-simple-additions.php');
 if (!str_contains($runner, substr($src, strpos($src, 'function ec_simple_additions_gate')))) {

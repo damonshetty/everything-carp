@@ -26,6 +26,18 @@ def main():
         titles[row['id']] = row['h1']
         urls[row['id']] = row['canonical']
         slugs[row['id']] = row['canonical'].rstrip('/').split('/')[-1]
+    # 1346 public H1 uses U+2013. The 13:38 snapshot name, and the proposal venue string, use ASCII " - ".
+    batch = json.loads((UPLOADS / 'first-batch10_041f.json').read_text())
+    assert batch['snapshot_time_GMT'] == '2026-11-08T13:38:13+00:00'
+    snap = {c['id']: c for c in batch['candidates']}
+    row1346 = snap[1346]
+    assert row1346['slug'] == slugs[1346] == 'lower-lliw-reservoir-south-wales-fishing-society'
+    assert row1346['status'] == 'publish'
+    assert row1346['name'] == 'Lower Lliw Reservoir - South Wales Fishing Society'
+    assert titles[1346] == 'Lower Lliw Reservoir \u2013 South Wales Fishing Society'
+    assert all(p['venue'] == row1346['name'] for p in proposals if p['venue_id'] == 1346)
+    public_h1_1346 = titles[1346]
+    titles[1346] = row1346['name']
     held = []
     by = {}
     for p in proposals:
@@ -48,6 +60,16 @@ def main():
     fields = sum(len(v['fields']) for v in venues)
     assert fields == 21 and len(venues) == 9 and len(held) == 5
     assert not any(v['id'] in PROTECTED for v in venues)
+    nulls = sum(1 for v in venues for f in v['fields'].values() if f['old'] is None)
+    empties = sum(1 for v in venues for f in v['fields'].values() if f['old'] == '')
+    assert nulls == 14 and empties == 7
+    v1346 = by[1346]
+    assert v1346['title'] == row1346['name'] and v1346['slug'] == row1346['slug']
+    assert set(v1346['fields']) == {'parking', 'location_notes'}
+    assert v1346['fields']['parking']['old'] is None and v1346['fields']['location_notes']['old'] is None
+    for vid, venue in by.items():
+        if vid in snap and vid != 1346:
+            assert venue['title'] == snap[vid]['name'] and venue['slug'] == snap[vid]['slug']
     payload = {
         'candidate_manifest_sha256': '',
         'excluded_ids': PROTECTED,
@@ -134,7 +156,22 @@ def main():
         'expires_unix': 0,
         'theme_QA_released': False,
         'backup_job_dirname': 'full-backup-only-20261108-t2527',
-        'do_not_reuse_job': 'Any backup helper already invoked for the 13:38 backup. That backup is stale after 15:38 GMT.',
+        'backup_already_created_do_not_rerun': {
+            'created_GMT': '2026-11-08T15:36:39Z',
+            'path': '/home/www/ec-private-recovery-20261107/full-backup-only-20261108-t2527/full-live-20261108-153639-94a600b3389d.sql.gz',
+            'sha256': 'f242394844aa4cb92ceb93531575893354bd9f57e9c5c371e6e568a54d99c20f',
+            'bytes': 2062931,
+            'tables': 61,
+            'rows': 24729,
+        },
+        'identity_1346': {
+            'changed': 'expected post_title only',
+            'previous_payload_title': public_h1_1346,
+            'title': row1346['name'],
+            'slug': row1346['slug'],
+            'source': 'first-batch10 snapshot_time_GMT 2026-11-08T13:38:13+00:00 name, same id and slug; proposal venue string matches. Public H1 en dash is not the database title.',
+            'field_olds_unchanged': True,
+        },
         'backup_library_sha256': '1410ac48fa6c4658e8a21f67e1145620846b786e6074ac8c6c7e269873784333',
         'simple_additions_receipt': {
             'reference': 't2527u',
@@ -147,7 +184,32 @@ def main():
         'still_required': ['RELEASE_ENABLED set only in a privately configured copy', 'fresh token', 'short expiry', 'fresh full backup and PC hash', 'CAS on these snapshot old values', 'protected and noindex hashes', 'journal and verify'],
     }
     (OUT / 'MANIFEST.json').write_text(json.dumps(manifest, indent=2) + '\n')
-    print(json.dumps({'venues': len(venues), 'fields': fields, 'held': len(held), 'payload': exe_sha}, indent=2))
+    migration = {
+        'change': '1346 expected post_title only. Identity guards stay exact. Field old and new values are unchanged.',
+        'previous_payload_sha256': 'e87b91704dafc990bcd5171f529e05e352c982791a5b5c48245d127d45f5f537',
+        'payload_sha256': exe_sha,
+        'candidate_sha256': payload['candidate_manifest_sha256'],
+        'title_before': public_h1_1346,
+        'title_after': row1346['name'],
+        'title_before_codepoints': [ord(ch) for ch in public_h1_1346],
+        'title_after_codepoints': [ord(ch) for ch in row1346['name']],
+        'id': 1346,
+        'slug': row1346['slug'],
+        'counts': {'venues': 9, 'fields': 21, 'null_olds': 14, 'empty_olds': 7, 'held': 5},
+        'repo_artifact_constants': {
+            'RELEASE_ENABLED': False,
+            'TOKEN_SHA': 'TOKEN_NOT_PROVISIONED',
+            'EXPIRES': 0,
+            'PAYLOAD_SHA': exe_sha,
+        },
+        'private_reconfigure_from_existing_17:00_files': [
+            'Copy TOKEN_SHA, EXPIRES, EXPECTED_ABSPATH, EXPECTED_DOCROOT, EXPECTED_INSTALL_SHA256, and EXTERNAL_PRIVATE_BASE from the existing private configured disabled helper. Do not put those values in the repository.',
+            'Replace PAYLOAD_SHA and PAYLOAD_B64 with the values from the new disabled helper. The owner receipt payload_sha256 must equal the new PAYLOAD_SHA.',
+            'Leave RELEASE_ENABLED false for capture. Do not rerun the 15:36:39 backup.',
+        ],
+    }
+    (OUT / 'CONFIG-MIGRATION-1346.json').write_text(json.dumps(migration, indent=2) + '\n')
+    print(json.dumps({'venues': len(venues), 'fields': fields, 'held': len(held), 'nulls': nulls, 'empties': empties, 'payload': exe_sha}, indent=2))
 
 if __name__ == '__main__':
     main()
