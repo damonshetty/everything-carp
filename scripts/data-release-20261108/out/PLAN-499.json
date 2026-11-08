@@ -1,0 +1,76 @@
+{
+  "status": "499-FIELD DERIVATIVE FOR REVIEW. NOT APPROVED. NOT DEPLOYED. THEME_QA_RELEASED FALSE.",
+  "venues": 80,
+  "fields": 499,
+  "old_guards": {
+    "EMPTY": 133,
+    "NULL": 95,
+    "NONEMPTY": 271
+  },
+  "candidate_sha256": "f52f3671c55e89898070907df3d334a06a36f292f42263f4ec98ac4527cd6e69",
+  "payload_sha256": "8b2c5fd097b840790423a3bc08be3a8adee36a6bb1778ea128ecfd6626aecb21",
+  "runner": "ec-data-review-499-DISABLED.php",
+  "runner_sha256": "a5a7de9c57caa1d48c1607bcdedb72359610ce2837c810d8ddc6225e2ce9f8d6",
+  "release_enabled": false,
+  "token": "TOKEN_NOT_PROVISIONED",
+  "expires_unix": 0,
+  "theme_QA_released": false,
+  "parent_reported_backup": {
+    "tables": 61,
+    "rows": 23233,
+    "clock_note": "13:38",
+    "sha256_prefix_reported": "150a1b3b",
+    "full_sha256_not_supplied": true,
+    "verified_by_this_agent": false,
+    "apply_authority": false,
+    "sha256_recorded_in_fixture_sanitization_manifest": "150a1b3b83d05afa091739bb4af9e139bac3528ff62165f5585114c0f3969f30"
+  },
+  "renderer_qa": {
+    "theme_QA_released": false,
+    "complete_wordpress_request": false,
+    "ukfd_render_venue_calls": 240,
+    "venues": 80,
+    "views": [
+      "before",
+      "candidate_prospective499",
+      "candidate_original511"
+    ],
+    "fatals": 0,
+    "theme_zip_sha256": "5891c43700004ff94f3aee7ae0bc48c6fbfdd74c0eae0f09a933b9d5e28e1ec5",
+    "functions_php_sha256": "6b7f05456f59c35f4e6e7a79a68808c2cf9cde4f43bd3d416f7a0b8ab84114bd",
+    "holds_left_at_before": 12,
+    "post_content_values_differ_from_before": 19,
+    "parking_filter_sql_treats_nonempty_not_exact_no_as_match": true,
+    "observed": {
+      "203_511_html_contains_No_on-site": true,
+      "203_499_html_contains_No_on-site": false,
+      "1154_511_rendered_rules_omit_braided_mainline_sentence": true,
+      "344_511_rendered_rules_omit_no_dogs_fires_boats_bait_boats": true
+    },
+    "screenshots_inspected": [
+      "/opt/cursor/artifacts/render-16692/v203-511-1280.png",
+      "/opt/cursor/artifacts/render-16692/v203-511-390.png",
+      "/opt/cursor/artifacts/render-16692/v203-499-1280.png",
+      "/opt/cursor/artifacts/render-16692/v1154-499-1280.png"
+    ],
+    "screenshot_limit": "Viewport shots show the title and oversized icons. They do not show the facilities or rules text. That text is in the HTML files.",
+    "html_artifacts": [
+      "/opt/cursor/artifacts/render-16692/203-499.html",
+      "/opt/cursor/artifacts/render-16692/203-511.html",
+      "/opt/cursor/artifacts/render-16692/1154-499.html",
+      "/opt/cursor/artifacts/render-16692/1154-511.html",
+      "/opt/cursor/artifacts/render-16692/344-511.html"
+    ],
+    "stubs": [
+      "WordPress core not booted",
+      "GeoDirectory plugin not loaded",
+      "$wpdb->get_row returns the fixture row and does not run the SELECT",
+      "get_permalink returns empty",
+      "is_singular forced true",
+      "header and footer blocks not rendered",
+      "contacts and coordinates masked in the fixture"
+    ],
+    "unproved_fullcontext_not_failed": 260,
+    "no_extra_omissions": true
+  }
+}

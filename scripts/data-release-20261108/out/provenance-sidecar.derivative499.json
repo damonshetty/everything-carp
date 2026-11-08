@@ -1,0 +1,112 @@
+{
+  "purpose": "Derivative provenance for 499 fields. Does not approve runtime, backup, review, or theme QA.",
+  "derivative_of_511_candidate_sha256": "66bbf1b2b8c062a3b0c7e539d54de115b5c66475a5d926798b0b6fe94c4f063b",
+  "derivative_of_511_payload_sha256": "4b62ba882031584405d3879897775eb267b86ac23d87bf96d0510a56c8795c5c",
+  "derivative_of_511_sidecar_sha256": "c8a359ee63e810761b93957117217745290ffc0c8a7eec6644b13039fb0b7324",
+  "frozen_522_candidate_sha256": "4687a47a62950e69d8d578ffeb8ad049b0a6752290fd6ba0fc5dc17ddcb4140a",
+  "frozen_522_payload_sha256": "f1c973d080c1f819cf97823b1eea86bfd4915edd59903a40527dc94a7972a86e",
+  "derivative_candidate_sha256": "f52f3671c55e89898070907df3d334a06a36f292f42263f4ec98ac4527cd6e69",
+  "derivative_payload_sha256": "8b2c5fd097b840790423a3bc08be3a8adee36a6bb1778ea128ecfd6626aecb21",
+  "venues": 80,
+  "fields": 499,
+  "old_guards": {
+    "EMPTY": 133,
+    "NULL": 95,
+    "NONEMPTY": 271
+  },
+  "renderer_compatibility_holds": [
+    {
+      "id": 203,
+      "field": "parking",
+      "old_kind": "EMPTY",
+      "live_text_deleted": false,
+      "reason": "Renderer marks nonempty parking other than exact no as a positive filter. Live value is not deleted."
+    },
+    {
+      "id": 141,
+      "field": "facilities_notes",
+      "old_kind": "EMPTY",
+      "live_text_deleted": false,
+      "reason": "Whole-clause facilities dedup can drop confirmed safety or access text. Live value is not deleted."
+    },
+    {
+      "id": 203,
+      "field": "facilities_notes",
+      "old_kind": "EMPTY",
+      "live_text_deleted": false,
+      "reason": "Whole-clause facilities dedup can drop confirmed safety or access text. Live value is not deleted."
+    },
+    {
+      "id": 356,
+      "field": "facilities_notes",
+      "old_kind": "EMPTY",
+      "live_text_deleted": false,
+      "reason": "Whole-clause facilities dedup can drop confirmed safety or access text. Live value is not deleted."
+    },
+    {
+      "id": 376,
+      "field": "facilities_notes",
+      "old_kind": "EMPTY",
+      "live_text_deleted": false,
+      "reason": "Whole-clause facilities dedup can drop confirmed safety or access text. Live value is not deleted."
+    },
+    {
+      "id": 434,
+      "field": "facilities_notes",
+      "old_kind": "EMPTY",
+      "live_text_deleted": false,
+      "reason": "Whole-clause facilities dedup can drop confirmed safety or access text. Live value is not deleted."
+    },
+    {
+      "id": 449,
+      "field": "facilities_notes",
+      "old_kind": "EMPTY",
+      "live_text_deleted": false,
+      "reason": "Whole-clause facilities dedup can drop confirmed safety or access text. Live value is not deleted."
+    },
+    {
+      "id": 520,
+      "field": "facilities_notes",
+      "old_kind": "EMPTY",
+      "live_text_deleted": false,
+      "reason": "Whole-clause facilities dedup can drop confirmed safety or access text. Live value is not deleted."
+    },
+    {
+      "id": 911,
+      "field": "facilities_notes",
+      "old_kind": "EMPTY",
+      "live_text_deleted": false,
+      "reason": "Whole-clause facilities dedup can drop confirmed safety or access text. Live value is not deleted."
+    },
+    {
+      "id": 1403,
+      "field": "facilities_notes",
+      "old_kind": "NULL",
+      "live_text_deleted": false,
+      "reason": "Whole-clause facilities dedup can drop confirmed safety or access text. Live value is not deleted."
+    },
+    {
+      "id": 344,
+      "field": "key_rules",
+      "old_kind": "EMPTY",
+      "live_text_deleted": false,
+      "reason": "Dog-word dedup also removes other prohibitions in the same bullet. Live value is not deleted."
+    },
+    {
+      "id": 1154,
+      "field": "key_rules",
+      "old_kind": "EMPTY",
+      "live_text_deleted": false,
+      "reason": "The sourced pole and fence rule was not found false. The current 1.6.69.2 renderer drops the whole mixed pet and braid bullet, so this field write is held for software compatibility."
+    }
+  ],
+  "hold_1154": "Sourced pole and fence rule remains in the frozen 511 file. It is omitted here because venue.php drops the whole mixed pet and braid bullet. That is a software hold, not a finding that the rule is false. Live text is not deleted.",
+  "theme_QA_released": false,
+  "approval": {
+    "runtime": false,
+    "backup": false,
+    "review": false,
+    "theme_QA_released": false,
+    "reason": "Renderer QA for the complete 1.6.69.2 page was not run."
+  }
+}

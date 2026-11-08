@@ -1,0 +1,2960 @@
+{
+  "candidate_manifest_sha256": "f52f3671c55e89898070907df3d334a06a36f292f42263f4ec98ac4527cd6e69",
+  "excluded_ids": [
+    184,
+    274,
+    342,
+    355,
+    361,
+    426,
+    448,
+    557,
+    742,
+    961,
+    1050,
+    1177,
+    1312,
+    1331,
+    1372,
+    1721
+  ],
+  "held_whole_field_exclusions": [
+    {
+      "ID": 433,
+      "field": "post_content"
+    },
+    {
+      "ID": 523,
+      "field": "post_content"
+    },
+    {
+      "ID": 477,
+      "field": "post_content"
+    },
+    {
+      "ID": 512,
+      "field": "post_content"
+    },
+    {
+      "ID": 478,
+      "field": "post_content"
+    },
+    {
+      "ID": 479,
+      "field": "post_content"
+    },
+    {
+      "ID": 476,
+      "field": "post_content"
+    }
+  ],
+  "venues": [
+    {
+      "id": 543,
+      "title": "Block Fen A, Mepal (CFPAS)",
+      "slug": "block-fen-a-mepal-cfpas",
+      "post_type": "gd_place",
+      "post_status": "publish",
+      "url": "https://everythingcarp.co.uk/places/block-fen-a-mepal-cfpas/",
+      "fields": {
+        "booking_type": {
+          "old": "walk_up",
+          "new": "members_only"
+        },
+        "membership_adult": {
+          "old": null,
+          "new": "55"
+        },
+        "membership_concession": {
+          "old": null,
+          "new": "40"
+        },
+        "membership_junior": {
+          "old": null,
+          "new": "20"
+        },
+        "price_notes": {
+          "old": "CFPAS members (membership year 15 March-14 March; fee on the application form, not published on the pages read)",
+          "new": "CFPAS 2026/27 Lakes and Rivers membership: adult £55; retired (60+) or disabled £40; junior under 16 £20. Membership runs 15 March–14 March. Public day tickets are offered for river fisheries only, not Block Fen A."
+        },
+        "membership_notes": {
+          "old": "",
+          "new": "2026/27 Lakes and Rivers membership is required; the cheaper rivers-only membership does not cover this lake. Join by postal application or through a listed club agent. Carry your current membership book when fishing."
+        },
+        "membership_url": {
+          "old": "",
+          "new": "https://cambridge-fpas.co.uk/about-us/membership/"
+        },
+        "last_checked": {
+          "old": "2026-09-30",
+          "new": "2026-11-07"
+        }
+      }
+    },
+    {
+      "id": 1506,
+      "title": "River Thames, Newbridge (Plough Angling)",
+      "slug": "river-thames-newbridge-plough-angling",
+      "post_type": "gd_place",
+      "post_status": "publish",
+      "url": "https://everythingcarp.co.uk/places/river-thames-newbridge-plough-angling/",
+      "fields": {
+        "post_content": {
+          "old": "",
+          "new": "Plough Angling’s River Thames water at Newbridge covers three fields upstream of the Maybush pub. The club lists chub, bream, barbel, carp, roach, dace and perch. Day tickets are available on the bank to anglers holding a valid Environment Agency rod licence. Reach the river on foot from the designated parking areas; do not drive through Newbridge Farm or park in Field 1. Coarse fishing is closed from 15 March to 15 June inclusive under Environment Agency Thames byelaws. The club lists pegs 1, 8, 14, 30, 32 and 38 as unfishable."
+        },
+        "parking": {
+          "old": null,
+          "new": "yes"
+        },
+        "stretch_description": {
+          "old": "Three fields upstream of the Maybush pub.",
+          "new": "Three fields upstream of the Maybush pub at Newbridge."
+        },
+        "key_rules": {
+          "old": "Access on foot only from the designated parking",
+          "new": "Valid EA rod licence required for a bank-issued day ticket. River access is on foot only from the designated parking areas. Do not drive through Newbridge Farm or park in Field 1. The club identifies pegs 1, 8, 14, 30, 32 and 38 as unfishable."
+        },
+        "last_checked": {
+          "old": "2026-10-20",
+          "new": "2026-11-07"
+        },
+        "price_notes": {
+          "old": "Day tickets on the bank all year (EA licence needed).",
+          "new": "Day tickets are sold on the bank to anglers with a valid EA rod licence. Although the club describes ticket availability as year-round, coarse fishing on this River Thames stretch must observe the statutory close season: 15 March–15 June inclusive."
+        },
+        "close_season": {
+          "old": "",
+          "new": "Coarse fishing closed 15 March–15 June inclusive (Environment Agency Thames byelaw area)."
+        },
+        "source_urls": {
+          "old": "https://www.ploughangling.org.uk/venues/",
+          "new": "https://www.ploughangling.org.uk/venues/ ; https://www.gov.uk/guidance/regional-rod-fishing-byelaws-south-east-region"
+        }
+      }
+    },
+    {
+      "id": 449,
+      "title": "Bradley Green (Astwood Bank AC)",
+      "slug": "bradley-green-astwood-bank-ac",
+      "post_type": "gd_place",
+      "post_status": "publish",
+      "url": "https://everythingcarp.co.uk/places/bradley-green-astwood-bank-ac/",
+      "fields": {
+        "max_rods": {
+          "old": null,
+          "new": "2"
+        },
+        "max_rods_notes": {
+          "old": "",
+          "new": "Maximum two rods, both in the same peg."
+        },
+        "parking": {
+          "old": "",
+          "new": "yes"
+        },
+        "key_rules": {
+          "old": "Max two rods; no night fishing.",
+          "new": "Maximum two rods in the same peg; barbless hooks up to size 8; minimum 20-inch landing net and an unhooking mat when needed. No keepnets, night fishing or floating baits."
+        },
+        "night_fishing_notes": {
+          "old": "",
+          "new": "Night fishing is prohibited at Bradley Green. The club-wide night supplement does not override this water-specific rule."
+        },
+        "price_notes": {
+          "old": "Astwood Bank AC membership 2026/27: adult (16-64) £69, senior/disabled/student £54, junior £10, child £5, family £136, joining fee £10; night permit £54 extra (after 12 months' membership). Guest tickets via Clubmate, only with the named member",
+          "new": "Astwood Bank AC 2026/27 full-year membership: adult 16–64 £69; senior 65+, disabled Blue Badge holder or student £54; junior 12–15 £10; under-12 £5; family £136. Joining fee £10 except juniors and children. Half-year membership runs 1 August–31 March (adult £34.50). These are club membership fees, not public day tickets. Bradley Green prohibits night fishing, irrespective of the separate club night supplement."
+        },
+        "last_checked": {
+          "old": "2026-09-30",
+          "new": "2026-11-07"
+        },
+        "post_content": {
+          "old": "Bradley Green is a 22-peg Astwood Bank AC pool heavily stocked with carp.",
+          "new": "Bradley Green is a 22-peg Astwood Bank AC pool heavily stocked with carp. Fishery-specific rules permit up to two rods in the same peg, barbless hooks to size 8 and no keepnets, night fishing or floating baits. Use a minimum 20-inch landing net and an unhooking mat when needed. In wet conditions, park in the farm yard. The club lists disabled access at this pool."
+        },
+        "night_fishing": {
+          "old": "",
+          "new": "no"
+        },
+        "night_fishing_filter": {
+          "old": "",
+          "new": "No"
+        }
+      }
+    },
+    {
+      "id": 520,
+      "title": "Babbs Mill Park (Solihull Council)",
+      "slug": "babbs-mill-park-solihull-council",
+      "post_type": "gd_place",
+      "post_status": "publish",
+      "url": "https://everythingcarp.co.uk/places/babbs-mill-park-solihull-council/",
+      "fields": {
+        "location_notes": {
+          "old": "Babbs Mill Park, Kingshurst B37 6LN.",
+          "new": "Babbs Mill Local Nature Reserve, Fordbridge Road, Kingshurst B37 6LN. Free car parking is off Fordbridge Road."
+        },
+        "last_checked": {
+          "old": "2026-09-30",
+          "new": "2026-11-07"
+        },
+        "post_content": {
+          "old": "Babbs Mill Park and Local Nature Reserve in Kingshurst has a lake and river; Solihull Council lists fishing (licence required) among the park's facilities, with free car parking.",
+          "new": "Babbs Mill Park and Local Nature Reserve in Kingshurst has a lake and river; Solihull Council lists fishing (licence required) among the park's facilities, with free car parking. Free parking is off Fordbridge Road. Pedestrians have 24-hour park access, but this does not establish overnight fishing permission. The lakeside car park opens by 8am; gates close at 9pm April–October and 5pm November–March. The car park is closed on 25 December and 1 January; vehicles left after closing cannot be removed until the next morning."
+        },
+        "booking_type": {
+          "old": "walk_up",
+          "new": ""
+        }
+      }
+    },
+    {
+      "id": 249,
+      "title": "Lancaster Canal (Pike Anglers' Club)",
+      "slug": "lancaster-canal-pike-anglers-club",
+      "post_type": "gd_place",
+      "post_status": "publish",
+      "url": "https://everythingcarp.co.uk/places/lancaster-canal-pike-anglers-club/",
+      "fields": {
+        "membership_notes": {
+          "old": "PAC / Lancaster Canal memberships sold on Clubmate (no paper permits); prices are in a PDF not read",
+          "new": "PAC/Lancaster Canal memberships are purchased through Clubmate. Paper permits are no longer supplied; the Clubmate app can be used as proof of membership. An optional membership card can be purchased through the account."
+        },
+        "last_checked": {
+          "old": "2026-09-30",
+          "new": "2026-11-07"
+        }
+      }
+    },
+    {
+      "id": 1140,
+      "title": "Heath Pond, Petersfield (Petersfield Town Council)",
+      "slug": "heath-pond-petersfield-petersfield-town-council",
+      "post_type": "gd_place",
+      "post_status": "publish",
+      "url": "https://everythingcarp.co.uk/places/heath-pond-petersfield-petersfield-town-council/",
+      "fields": {
+        "price_notes": {
+          "old": "Day tickets and annual memberships via Swimbooker (council page); a bailiff will ask you to buy a day ticket. Price not stated on the council page.",
+          "new": "Day tickets and annual memberships are sold through Swimbooker, linked by Petersfield Town Council. Contact the council fishing email for further information."
+        },
+        "post_content": {
+          "old": "Fishing on Petersfield's Heath Pond is run by town council volunteers. Day tickets and annual memberships are sold online, and a bailiff will ask you to buy a day ticket.",
+          "new": "Fishing on Petersfield Heath Pond is coordinated by town council volunteers. Day tickets and annual memberships are available through the Swimbooker page linked by the council. The council provides fishing@petersfield-tc.gov.uk for fishing enquiries."
+        },
+        "last_checked": {
+          "old": "2026-10-03",
+          "new": "2026-11-07"
+        },
+        "booking_type": {
+          "old": "walk_up",
+          "new": ""
+        }
+      }
+    },
+    {
+      "id": 1332,
+      "title": "Gweryd Lakes",
+      "slug": "gweryd-lakes",
+      "post_type": "gd_place",
+      "post_status": "publish",
+      "url": "https://everythingcarp.co.uk/places/gweryd-lakes/",
+      "fields": {
+        "booking_type": {
+          "old": "walk_up",
+          "new": "prebook"
+        },
+        "day_per_angler": {
+          "old": null,
+          "new": "20"
+        },
+        "night_24h": {
+          "old": null,
+          "new": "45"
+        },
+        "night_48h": {
+          "old": null,
+          "new": "85"
+        },
+        "max_rods": {
+          "old": null,
+          "new": "3"
+        },
+        "max_rods_notes": {
+          "old": null,
+          "new": "Up to three rods per angler when fishing alone; two rods each when sharing a peg. Appropriate EA licence required."
+        },
+        "night_fishing": {
+          "old": null,
+          "new": "yes"
+        },
+        "night_fishing_filter": {
+          "old": "No",
+          "new": "Yes"
+        },
+        "open_hours": {
+          "old": null,
+          "new": "Fishing season: 1 March–1 December, Wednesday–Sunday and all bank holidays. Day sessions 8am–6pm; longer booked sessions available."
+        },
+        "price_notes": {
+          "old": null,
+          "new": "2026 fishing tariff per angler: Wednesday, Thursday or Sunday day 8am–6pm £20; Friday/Saturday day £25; 24 hours (noon–noon) £45; 30 hours £53; 34 hours £60; 48 hours £85; 58 hours £103; 72 hours £127; 82 hours £145; 96 hours £169. Pre-book and pay in full; payment is non-refundable. Up to three rods, reduced to two each when sharing a peg. Arrive 30 minutes before the booked start. Check in at the fishery office and show your valid EA rod licence."
+        },
+        "parking": {
+          "old": null,
+          "new": "yes"
+        },
+        "dogs_notes": {
+          "old": null,
+          "new": "Dogs are not permitted."
+        },
+        "key_rules": {
+          "old": null,
+          "new": "No under-14s on site; anglers aged 14–18 must share a peg with a paid adult. Check in at the office. Dip nets and unhooking mats on arrival and departure. Use an unhooking mat/cradle and fish-care antiseptic; no keepnets, braided mainline or fixed lead rigs. Minimum 12lb mainline; barbless hooks sizes 10–6. No bread, nuts or artificial baits. Keep rods attended and remain on your chosen peg. No dogs. The fishery may request a club or character reference."
+        },
+        "lake_count": {
+          "old": null,
+          "new": "1"
+        },
+        "toilets": {
+          "old": null,
+          "new": "yes"
+        },
+        "showers": {
+          "old": null,
+          "new": "yes"
+        },
+        "species": {
+          "old": "Bream, Brown trout, Carp, Roach, Rudd, Tench",
+          "new": "Carp; Tench; Bream; Roach; Crucian carp"
+        },
+        "post_content": {
+          "old": "Gweryd Lakes is a fishery in Ruthin, Denbighshire, Wales. Species include Bream, Brown trout, Carp, Roach, Rudd, Tench. Details from the official source, re-read 7 Oct 2026.",
+          "new": "Gweryd Lakes is a 12-acre carp and coarse fishery near Ruthin with 22 gravel pegs. The official fishery information lists carp, tench, bream, roach and crucian carp. Fishing is pre-booked, with day and multi-night sessions; up to three rods are allowed when fishing alone, or two each when sharing a peg. Anglers under 14 are not admitted, and those aged 14–18 must share a peg with a paid adult. Car parks, toilets and showers are provided. Read the fishery rules before booking."
+        },
+        "last_checked": {
+          "old": "2026-10-07",
+          "new": "2026-11-07"
+        },
+        "source_urls": {
+          "old": "https://www.gwerydlakes.co.uk ; https://www.gwerydlakes.co.uk/contact-us ; https://www.gwerydlakes.co.uk/about ; https://www.gwerydlakes.co.uk/book-now",
+          "new": "https://www.gwerydlakes.co.uk ; https://www.gwerydlakes.co.uk/contact-us ; https://www.gwerydlakes.co.uk/about ; https://www.gwerydlakes.co.uk/book-now ; https://www.gwerydlakes.co.uk/events/ ; https://www.gwerydlakes.co.uk/about/the-office/ ; https://www.gwerydlakes.co.uk/about/family-fishing/"
+        }
+      }
+    },
+    {
+      "id": 1357,
+      "title": "Pant y Llyn",
+      "slug": "pant-y-llyn",
+      "post_type": "gd_place",
+      "post_status": "publish",
+      "url": "https://everythingcarp.co.uk/places/pant-y-llyn/",
+      "fields": {
+        "post_content": {
+          "old": "Pant y Llyn is a fishery in Builth Wells, Powys, Wales. Details from the official source, re-read 7 Oct 2026.",
+          "new": "Pant y Llyn is an eight-acre upland lake a few miles south of Builth Wells, with wild carp. It is prone to heavy weed growth; the official venue page identifies the northern corner as usually clearer and permits weed raking. Book through the Fishing Passport; up to five tickets are available per day. Access on foot involves about half a mile from the parking spot, while vehicles with four-wheel drive can reach the lake. No night fishing or overnight camping; bank fishing only, with all fish released. Dogs must remain under control."
+        },
+        "lake_count": {
+          "old": null,
+          "new": "1"
+        },
+        "species": {
+          "old": null,
+          "new": "Carp"
+        },
+        "parking": {
+          "old": null,
+          "new": "yes"
+        },
+        "price_notes": {
+          "old": "Book via Fishing Passport. Ticket price info in the booking widget. No night fishing or overnight camping. Catch & release for all species.",
+          "new": "Fishing Passport full-day coarse ticket range £13.50–£15; block-booking range £67.50–£75. Maximum five tickets per day. Choose the fishing date through the official booking page for the applicable rate."
+        },
+        "location_notes": {
+          "old": null,
+          "new": "Upland lake a few miles south of Builth Wells. Approximately half a mile on foot from the parking spot; four-wheel-drive vehicles can drive to the lake."
+        },
+        "dogs_notes": {
+          "old": null,
+          "new": "Dogs allowed under control at all times."
+        },
+        "key_rules": {
+          "old": null,
+          "new": "No night fishing or overnight camping; bank fishing only; catch and release for all species. No groundbait or maggots. American signal crayfish are present: follow booking biosecurity instructions."
+        },
+        "max_rods": {
+          "old": null,
+          "new": "1"
+        },
+        "last_checked": {
+          "old": "2026-10-07",
+          "new": "2026-11-07"
+        },
+        "source_urls": {
+          "old": "https://www.fishingpassport.co.uk/fishing/hidden-lakes/pant-y-llyn ; https://www.fishingpassport.co.uk/contact-us ; https://www.fishingpassport.co.uk/fishing ; https://www.fishingpassport.co.uk/fishing/wye",
+          "new": "https://www.fishingpassport.co.uk/fishing/hidden-lakes/pant-y-llyn ; https://www.fishingpassport.co.uk/contact-us ; https://www.fishingpassport.co.uk/fishing ; https://www.fishingpassport.co.uk/fishing/wye ; https://www.fishingpassport.co.uk/download/coarse-fishing-rules-v1.pdf"
+        }
+      }
+    },
+    {
+      "id": 357,
+      "title": "Owls Castle Lakes (PWAACS)",
+      "slug": "owls-castle-lakes-pwaacs",
+      "post_type": "gd_place",
+      "post_status": "publish",
+      "url": "https://everythingcarp.co.uk/places/owls-castle-lakes-pwaacs/",
+      "fields": {
+        "lake_count": {
+          "old": "3",
+          "new": "4"
+        },
+        "post_content": {
+          "old": "Owls Castle Lakes at Owls Castle Farm, Hogs Hole Lane, Lamberhurst, are three PWAACS leased members' lakes holding only carp (to high doubles, a reputed 29lb) and tench to 6lb.",
+          "new": "Owls Castle Lakes at Owls Castle Farm, Hogs Hole Lane, Lamberhurst, are four lakes leased by Paddock Wood Angling and Conservation Society. The club lists carp and tench, and warns that the lakes are shallow, particularly Lake 2. Fishing is dawn to dusk only, with no night fishing. Use the official car park and display the club vehicle disc; gates must be kept closed and locked where appropriate. Overhead power cables and crayfish are present."
+        },
+        "open_hours": {
+          "old": "",
+          "new": "Dawn to dusk only."
+        },
+        "night_fishing": {
+          "old": "",
+          "new": "no"
+        },
+        "night_fishing_filter": {
+          "old": "",
+          "new": "No"
+        },
+        "night_fishing_notes": {
+          "old": "",
+          "new": "Night fishing is prohibited at Owls Castle; fishing is dawn to dusk only."
+        },
+        "parking": {
+          "old": "",
+          "new": "yes"
+        },
+        "key_rules": {
+          "old": "",
+          "new": "Barbless hooks only; each angler needs their own unhooking mat and suitable landing net. No keepnets, litter or open fires. Display the club vehicle disc; use the official car park. Close and lock gates where appropriate. Beware overhead power cables."
+        },
+        "membership_adult": {
+          "old": null,
+          "new": "80"
+        },
+        "membership_junior": {
+          "old": null,
+          "new": "30"
+        },
+        "membership_concession": {
+          "old": null,
+          "new": "45"
+        },
+        "price_notes": {
+          "old": "New membership: contact the membership secretary to confirm availability; senior and concession rates on the membership page. Strictly members only (no guest tickets on Gedges)",
+          "new": "PWAACS 2026/27 annual membership: senior £80; senior citizen over 65 £45; junior under 16 on 1 April 2026 £30. Senior partner £90; senior-citizen partner £50. New applicants must first confirm availability and the joining process with the club; an initial joining fee applies. Senior subscriptions include the £10 work-party fee. These are membership fees, not public day tickets."
+        },
+        "membership_url": {
+          "old": "",
+          "new": "https://www.pwaacs.uk/membership.html"
+        },
+        "max_rods": {
+          "old": null,
+          "new": "2"
+        },
+        "dogs": {
+          "old": "",
+          "new": "no"
+        },
+        "last_checked": {
+          "old": "2026-09-30",
+          "new": "2026-11-07"
+        },
+        "source_urls": {
+          "old": "https://www.pwaacs.uk/owlscastle.html ; https://www.pwaacs.uk/membership.html",
+          "new": "https://www.pwaacs.uk/owlscastle.html ; https://www.pwaacs.uk/membership.html ; https://www.pwaacs.uk/rules.html"
+        }
+      }
+    },
+    {
+      "id": 356,
+      "title": "Gedges Lakes (PWAACS)",
+      "slug": "gedges-lakes-pwaacs",
+      "post_type": "gd_place",
+      "post_status": "publish",
+      "url": "https://everythingcarp.co.uk/places/gedges-lakes-pwaacs/",
+      "fields": {
+        "membership_adult": {
+          "old": null,
+          "new": "80"
+        },
+        "membership_junior": {
+          "old": null,
+          "new": "30"
+        },
+        "membership_concession": {
+          "old": null,
+          "new": "45"
+        },
+        "price_notes": {
+          "old": "New membership: contact the membership secretary to confirm availability; senior and concession rates on the membership page. Strictly members only (no guest tickets on Gedges)",
+          "new": "PWAACS 2026/27 annual membership: senior £80; senior citizen over 65 £45; junior under 16 on 1 April 2026 £30. Senior partner £90; senior-citizen partner £50. New applicants must first confirm availability and the joining process with the club; an initial joining fee applies. Senior subscriptions include the £10 work-party fee. These are membership fees, not public day tickets."
+        },
+        "membership_url": {
+          "old": "",
+          "new": "https://www.pwaacs.uk/membership.html"
+        },
+        "max_rods": {
+          "old": null,
+          "new": "2"
+        },
+        "dogs": {
+          "old": "",
+          "new": "no"
+        },
+        "last_checked": {
+          "old": "2026-11-06",
+          "new": "2026-11-07"
+        },
+        "source_urls": {
+          "old": "https://www.pwaacs.uk/gedgeslakes.html ; https://www.pwaacs.uk/",
+          "new": "https://www.pwaacs.uk/gedgeslakes.html ; https://www.pwaacs.uk/ ; https://www.pwaacs.uk/membership.html ; https://www.pwaacs.uk/rules.html"
+        }
+      }
+    },
+    {
+      "id": 911,
+      "title": "Oakside Fishery",
+      "slug": "oakside-fishery",
+      "post_type": "gd_place",
+      "post_status": "publish",
+      "url": "https://everythingcarp.co.uk/places/oakside-fishery/",
+      "fields": {
+        "day_per_angler": {
+          "old": null,
+          "new": "10"
+        },
+        "night_session": {
+          "old": null,
+          "new": "10"
+        },
+        "night_24h": {
+          "old": null,
+          "new": "15"
+        },
+        "season_ticket": {
+          "old": null,
+          "new": "85"
+        },
+        "concession_price": {
+          "old": null,
+          "new": "6"
+        },
+        "max_rods": {
+          "old": null,
+          "new": "2"
+        },
+        "night_fishing": {
+          "old": "",
+          "new": "yes"
+        },
+        "night_fishing_filter": {
+          "old": "",
+          "new": "Yes"
+        },
+        "price_notes": {
+          "old": "Prices not stated on the official site (pricing page says prices unchanged since April 2021 with an increase planned from April 2026). Cash only, paid before fishing; no booking needed.",
+          "new": "Published tariff, unchanged since 1 April 2021: SEASON DAY-ONLY adult £85 (OAP/junior/disabled £75); SEASON DAY-AND-NIGHT adult £150 (concession £95). Adult day dawn–dusk £10; night dusk–dawn £10; 24 hours £15. Concession day/night £6; 24 hours £11. Two rods maximum. Cash before fishing; no booking required. The page also mentions a planned April 2026 increase: confirm the payable rate before travelling."
+        },
+        "payment_methods": {
+          "old": "",
+          "new": "Cash only."
+        },
+        "key_rules": {
+          "old": "",
+          "new": "Two rods maximum, attended at all times. Barbless hooks only; no leadcore, tiger nuts or peanuts; no carp in keepnets. Pay in cash before fishing."
+        },
+        "parking": {
+          "old": "",
+          "new": "yes"
+        },
+        "toilets": {
+          "old": "",
+          "new": "yes"
+        },
+        "last_checked": {
+          "old": "2026-09-30",
+          "new": "2026-11-07"
+        },
+        "source_urls": {
+          "old": "https://oaksidefishery.co.uk/ ; https://oaksidefishery.co.uk/pricing/ ; https://oaksidefishery.co.uk/about/ ; https://oaksidefishery.co.uk/contact/",
+          "new": "https://oaksidefishery.co.uk/ ; https://oaksidefishery.co.uk/pricing/ ; https://oaksidefishery.co.uk/about/ ; https://oaksidefishery.co.uk/contact/ ; https://oaksidefishery.co.uk/f-a-q/"
+        }
+      }
+    },
+    {
+      "id": 1106,
+      "title": "Higham's Park Lake (Epping Forest)",
+      "slug": "highams-park-lake-epping-forest",
+      "post_type": "gd_place",
+      "post_status": "publish",
+      "url": "https://everythingcarp.co.uk/places/highams-park-lake-epping-forest/",
+      "fields": {
+        "max_rods": {
+          "old": null,
+          "new": "2"
+        },
+        "location_notes": {
+          "old": "Higham's Park Lake, Highams Park (London Borough of Waltham Forest)",
+          "new": "Higham's Park Lake, Highams Park (London Borough of Waltham Forest); City of London pond location: ///slimy.tuned.lung."
+        },
+        "key_rules": {
+          "old": "Daylight only (no night fishing); max two rods; everything returned; no keepnets or carp sacks, barbed hooks, braid, lures or floating baits; no fishing where signed.",
+          "new": "No fishing from 15 March to 15 June; no night fishing or fishing where prohibited by signs. Maximum two rods; return all fish. No keepnets, carp sacks, live vertebrate or nut baits, lures, spoons, floating baits, barbed hooks, braided lines or spinners. Handle fish with wet hands and use an unhooking mat for large fish."
+        },
+        "bait_rules": {
+          "old": "",
+          "new": "No live vertebrate animals or nuts as bait; no floating baits."
+        },
+        "last_checked": {
+          "old": "2026-10-03",
+          "new": "2026-11-07"
+        }
+      }
+    },
+    {
+      "id": 1105,
+      "title": "Connaught Water (Epping Forest)",
+      "slug": "connaught-water-epping-forest",
+      "post_type": "gd_place",
+      "post_status": "publish",
+      "url": "https://everythingcarp.co.uk/places/connaught-water-epping-forest/",
+      "fields": {
+        "max_rods": {
+          "old": null,
+          "new": "2"
+        },
+        "key_rules": {
+          "old": "Daylight only (no night fishing); max two rods; everything returned; no keepnets or carp sacks, barbed hooks, braid, lures or floating baits; no fishing where signed.",
+          "new": "No fishing from 15 March to 15 June; no night fishing or fishing where prohibited by signs. Maximum two rods; return all fish. No keepnets, carp sacks, live vertebrate or nut baits, lures, spoons, floating baits, barbed hooks, braided lines or spinners. Handle fish with wet hands and use an unhooking mat for large fish."
+        },
+        "bait_rules": {
+          "old": "",
+          "new": "No live vertebrate animals or nuts as bait; no floating baits."
+        },
+        "last_checked": {
+          "old": "2026-10-03",
+          "new": "2026-11-07"
+        }
+      }
+    },
+    {
+      "id": 552,
+      "title": "Hollow Ponds (Epping Forest)",
+      "slug": "hollow-ponds-epping-forest",
+      "post_type": "gd_place",
+      "post_status": "publish",
+      "url": "https://everythingcarp.co.uk/places/hollow-ponds-epping-forest/",
+      "fields": {
+        "max_rods": {
+          "old": null,
+          "new": "2"
+        },
+        "key_rules": {
+          "old": "Daylight only (no night fishing); max two rods; everything returned; no keepnets or carp sacks, barbed hooks, braid, lures or floating baits; no fishing where signed.",
+          "new": "No fishing from 15 March to 15 June; no night fishing or fishing where prohibited by signs. Maximum two rods; return all fish. No keepnets, carp sacks, live vertebrate or nut baits, lures, spoons, floating baits, barbed hooks, braided lines or spinners. Handle fish with wet hands and use an unhooking mat for large fish."
+        },
+        "bait_rules": {
+          "old": "",
+          "new": "No live vertebrate animals or nuts as bait; no floating baits."
+        },
+        "last_checked": {
+          "old": "2026-09-30",
+          "new": "2026-11-07"
+        }
+      }
+    },
+    {
+      "id": 1139,
+      "title": "Wake Valley Pond (Epping Forest)",
+      "slug": "wake-valley-pond-epping-forest",
+      "post_type": "gd_place",
+      "post_status": "publish",
+      "url": "https://everythingcarp.co.uk/places/wake-valley-pond-epping-forest/",
+      "fields": {
+        "location_notes": {
+          "old": "what3words ///visual.crib.landed (City of London pond list).",
+          "new": "what3words ///visual.crib.landed (City of London pond list).; City of London pond location: ///visual.crib.landed."
+        },
+        "key_rules": {
+          "old": "No night fishing; put back everything you catch; no keepnets or carp sacks; no barbed hooks, floating baits, lures, braid or live vertebrate/nut baits; two rods max.",
+          "new": "No fishing from 15 March to 15 June; no night fishing or fishing where prohibited by signs. Maximum two rods; return all fish. No keepnets, carp sacks, live vertebrate or nut baits, lures, spoons, floating baits, barbed hooks, braided lines or spinners. Handle fish with wet hands and use an unhooking mat for large fish."
+        },
+        "bait_rules": {
+          "old": "",
+          "new": "No live vertebrate animals or nuts as bait; no floating baits."
+        },
+        "last_checked": {
+          "old": "2026-10-03",
+          "new": "2026-11-07"
+        }
+      }
+    },
+    {
+      "id": 473,
+      "title": "Milking Brook Pool (Mill Green & Hawks Green LNR)",
+      "slug": "milking-brook-pool-mill-green-hawks-green-lnr",
+      "post_type": "gd_place",
+      "post_status": "publish",
+      "url": "https://everythingcarp.co.uk/places/milking-brook-pool-mill-green-hawks-green-lnr/",
+      "fields": {
+        "open_hours": {
+          "old": "",
+          "new": "Fishing: dawn to dusk, all year, by council permit."
+        },
+        "location_notes": {
+          "old": "Mill Green & Hawks Green LNR, Cannock.",
+          "new": "Mill Green and Hawks Green Valleys LNR, Cannock. Reserve parking includes Mill Green off Lichfield Road opposite the railway station (free for up to three hours), and Deavalls Way."
+        },
+        "post_content": {
+          "old": "Milking Brook pool in the Mill Green and Hawks Green Valleys Local Nature Reserve, Cannock, is a Cannock Chase Council water fished by permit all year. Contact Cannock Chase Council for species details.",
+          "new": "Milking Brook Pool in Cannock’s Mill Green and Hawks Green Valleys Local Nature Reserve offers coarse fishing by council permit throughout the year. Fishing is catch and release from dawn to dusk. Obtain permits from Cannock Chase Council. The reserve has parking off Lichfield Road at Mill Green, limited to three hours free, and another car park off Deavalls Way."
+        },
+        "last_checked": {
+          "old": "2026-09-30",
+          "new": "2026-11-07"
+        }
+      }
+    },
+    {
+      "id": 141,
+      "title": "Compstall Reservoir (Stockport & DAF)",
+      "slug": "compstall-reservoir-stockport-daf",
+      "post_type": "gd_place",
+      "post_status": "publish",
+      "url": "https://everythingcarp.co.uk/places/compstall-reservoir-stockport-daf/",
+      "fields": {
+        "night_fishing": {
+          "old": "",
+          "new": "no"
+        },
+        "night_fishing_filter": {
+          "old": "",
+          "new": "No"
+        },
+        "max_rods": {
+          "old": null,
+          "new": "2"
+        },
+        "max_rods_notes": {
+          "old": "",
+          "new": "One rod with the one-rod Federation card; two only with the stamped two-rod card. Multiple rods must be in the same peg."
+        },
+        "parking": {
+          "old": "",
+          "new": "yes"
+        },
+        "disabled_pegs": {
+          "old": null,
+          "new": "4"
+        },
+        "key_rules": {
+          "old": "No spinning; model boats on Tue/Thu 11am-4pm up to the first buoys",
+          "new": "No night fishing or spinning. Fish designated pegs, one angler per peg. Only pole fishing is allowed on the first two backwater pegs nearest the car park. Two rods require a stamped two-rod Federation card and must share the same peg. No leadcore, floating baits or bait boats. Carry your Federation handbook and EA licence."
+        },
+        "location_notes": {
+          "old": "Etherow Country Park.",
+          "new": "Compstall Reservoir, Etherow Country Park, George Street, Compstall, Stockport SK6 5JD."
+        },
+        "last_checked": {
+          "old": "2026-09-30",
+          "new": "2026-11-07"
+        },
+        "source_urls": {
+          "old": "https://stockportanddistrictanglersfederation.com/still-waters; https://stockportanddistrictanglersfederation.com/membership; https://www.stockport.gov.uk/fishing/compstall-lodge",
+          "new": "https://stockportanddistrictanglersfederation.com/still-waters ; https://stockportanddistrictanglersfederation.com/membership ; https://www.stockport.gov.uk/fishing/compstall-lodge ; https://stockportanddistrictanglersfederation.com/rules"
+        }
+      }
+    },
+    {
+      "id": 203,
+      "title": "Shawfields Lakes (Farnborough & District AS)",
+      "slug": "shawfields-lakes-farnborough-district-as",
+      "post_type": "gd_place",
+      "post_status": "publish",
+      "url": "https://everythingcarp.co.uk/places/shawfields-lakes-farnborough-district-as/",
+      "fields": {
+        "max_rods": {
+          "old": null,
+          "new": "2"
+        },
+        "night_fishing": {
+          "old": "",
+          "new": "yes"
+        },
+        "night_fishing_filter": {
+          "old": "",
+          "new": "Yes"
+        },
+        "night_fishing_notes": {
+          "old": "",
+          "new": "Society-wide rule: night fishing is permitted on all pits and the River Blackwater. Maximum continuous stay 48 hours, with no return within 48 hours. Under-18s must be accompanied by an adult member in the same or adjacent swim."
+        },
+        "dogs": {
+          "old": "",
+          "new": "conditional"
+        },
+        "dogs_notes": {
+          "old": "",
+          "new": "Society-wide rule: dogs are permitted only when under the owner’s full control."
+        },
+        "key_rules": {
+          "old": "Members only; gate codes via the Clubmate app",
+          "new": "Carry society membership proof and an EA licence; maximum two rods, never unattended. Return all fish. Carp and pike anglers must use an unhooking mat. No boats or bait boats. Night sessions are limited to 48 hours, with a 48-hour no-return period. Under-18 night anglers must be accompanied by an adult member."
+        },
+        "last_checked": {
+          "old": "2026-09-30",
+          "new": "2026-11-07"
+        },
+        "source_urls": {
+          "old": "https://fadas.co.uk/our-waters ; https://fadas.co.uk/membership",
+          "new": "https://fadas.co.uk/our-waters ; https://fadas.co.uk/membership ; https://fadas.co.uk/coarse-fishing-rules"
+        },
+        "membership_adult": {
+          "old": null,
+          "new": "90"
+        },
+        "membership_concession": {
+          "old": null,
+          "new": "55"
+        },
+        "membership_junior": {
+          "old": null,
+          "new": "35"
+        },
+        "membership_notes": {
+          "old": "2026/27 membership online via Clubmate/Stripe; new-member joining fee £25; membership prices not shown in the page text",
+          "new": "2026/27 published starting subscriptions: adult £90; OAP/disabled £55; intermediate £68; junior £35; family £130 (up to two adults and three children; extras charged). New-member joining fee £25, or £15 for juniors. Apply through the official Clubmate route and pay through Stripe; gate codes and handbook are supplied in the app. The page has inconsistent season-start text, so confirm the membership period at checkout."
+        }
+      }
+    },
+    {
+      "id": 985,
+      "title": "Riverside Fishery, Bawtry",
+      "slug": "riverside-fishery-bawtry",
+      "post_type": "gd_place",
+      "post_status": "publish",
+      "url": "https://everythingcarp.co.uk/places/riverside-fishery-bawtry/",
+      "fields": {
+        "price_notes": {
+          "old": "Day ticket £6 one rod or £10 two rods; OAP, child or disabled £5. Pleasure fishing only.",
+          "new": "Published day tariff: £6 for one rod or £10 for two rods; OAPs, children and disabled anglers £5."
+        },
+        "key_rules": {
+          "old": "",
+          "new": "Use an unhooking mat and dip all nets. No braided mainline, surface baits or keepnets. Take all rubbish home. Maximum hook size 8."
+        },
+        "open_hours": {
+          "old": "Tuesday to Sunday 7.30am-9pm; closed Mondays",
+          "new": "Published summer hours: Tuesday–Sunday 7:30am–9pm; gates locked at 9pm. Closed Monday."
+        },
+        "last_checked": {
+          "old": "2026-09-30",
+          "new": "2026-11-07"
+        }
+      }
+    },
+    {
+      "id": 83,
+      "title": "Houghton's Lodge (Wigan & District AA)",
+      "slug": "houghtons-lodge-wigan-district-aa",
+      "post_type": "gd_place",
+      "post_status": "publish",
+      "url": "https://everythingcarp.co.uk/places/houghtons-lodge-wigan-district-aa/",
+      "fields": {
+        "open_hours": {
+          "old": "",
+          "new": "Monday–Sunday, sunrise to sunset."
+        },
+        "max_rods": {
+          "old": null,
+          "new": "2"
+        },
+        "key_rules": {
+          "old": "",
+          "new": "Wigan AA general member rules: maximum two rods, never unattended; no nuts, fires, braided hooklengths or leadcore. Take rubbish home and do not remove fish. Any night-card permission is limited to waters named on the card; do not assume it includes Houghton’s Lodge."
+        },
+        "membership_notes": {
+          "old": "Membership card valid 1 January to 31 December; prices are not shown on the club's pages. Join through the club's website. The club says day tickets are only sold on its Hindley and Scot Lane waters.",
+          "new": "The official Wigan AA membership page currently states that new memberships are paused. Existing membership cards run 1 January–31 December regardless of purchase date. Check the club’s current access arrangements before travelling."
+        },
+        "last_checked": {
+          "old": "2026-09-30",
+          "new": "2026-11-07"
+        },
+        "source_urls": {
+          "old": "https://wigandistrictangling.co.uk/waters/houghtons-lodge/; https://wigandistrictangling.co.uk/",
+          "new": "https://wigandistrictangling.co.uk/waters/houghtons-lodge/ ; https://wigandistrictangling.co.uk/ ; https://wigandistrictangling.co.uk/general-rules/ ; https://wigandistrictangling.co.uk/membership/"
+        }
+      }
+    },
+    {
+      "id": 350,
+      "title": "Stonar Lake (CDAA)",
+      "slug": "stonar-lake-cdaa",
+      "post_type": "gd_place",
+      "post_status": "publish",
+      "url": "https://everythingcarp.co.uk/places/stonar-lake-cdaa/",
+      "fields": {
+        "max_rods": {
+          "old": null,
+          "new": "3"
+        },
+        "max_rods_notes": {
+          "old": "",
+          "new": "For carp fishing: maximum three rods, or two per angler when sharing a swim. Hold the appropriate club rod entitlement."
+        },
+        "location_notes": {
+          "old": "Ramsgate Road, Sandwich (official page gives what3words only)",
+          "new": "Lake entrance from Ramsgate Road just beyond the Monk’s Way roundabout; what3words ///eternity.argue.howler. Vehicle access extends along the factory and river banks and the road bank as far as The Chalks."
+        },
+        "key_rules": {
+          "old": "",
+          "new": "Dip nets, slings and mats and wait 15 minutes before moving to a swim. Stonar carp rules effective 1 April2026: barbless hooks; no braided mainlines, leaders, plastic baits, trout or halibut pellets; minimum mainline diameter 0.35mm; maximum lead 3oz; no OMC Magic Twig/Wand. Carp maximum three rods, or two each when doubled up. Swims1,40 and the Float Arm are float-only; swim31 permits float or light ledger. The Pfizer bank and section between it and the sub-station are out of bounds."
+        },
+        "membership_adult": {
+          "old": null,
+          "new": "184"
+        },
+        "membership_concession": {
+          "old": null,
+          "new": "135"
+        },
+        "membership_junior": {
+          "old": null,
+          "new": "50"
+        },
+        "joining_fee": {
+          "old": null,
+          "new": "75"
+        },
+        "membership_notes": {
+          "old": "",
+          "new": "2026/27 CDAA annual subscriptions for two rods: adult £184; state-pensioner/disabled adult £135; junior £50 (concession £40). First-year entrance fee adult £75, junior £10; key £20; adult third-rod supplement £70. First year is probationary. Join or renew through the official Clubmate route; partner/child joining-fee exemptions are described on the membership page. These are club membership fees, not public day tickets."
+        },
+        "last_checked": {
+          "old": "2026-09-30",
+          "new": "2026-11-07"
+        }
+      }
+    },
+    {
+      "id": 383,
+      "title": "The Doctor's Pond, Great Dunmow",
+      "slug": "the-doctors-pond-great-dunmow",
+      "post_type": "gd_place",
+      "post_status": "publish",
+      "url": "https://everythingcarp.co.uk/places/the-doctors-pond-great-dunmow/",
+      "fields": {
+        "post_content": {
+          "old": "The Doctor's Pond in Great Dunmow, beside North Street, is a Great Dunmow Town Council pond that is free to fish: shallow and relatively safe, with a good head of common and mirror carp and roach, ideal for first-time and young anglers.",
+          "new": "Fishing at the Doctor’s Pond in Great Dunmow is currently suspended. Great Dunmow Town Council states that all fish were removed in 2024 following Environment Agency advice. The council page still contains historical fishing information below its suspension notice; that is not a current invitation to fish."
+        },
+        "booking_type": {
+          "old": "walk_up",
+          "new": null
+        },
+        "price_notes": {
+          "old": "Free fishing (EA rod licence needed over 13); the council asks anglers to use no more than two rods",
+          "new": "Fishing is currently suspended: the council says all fish were removed in 2024 following Environment Agency advice."
+        },
+        "key_rules": {
+          "old": "Free; max two rods requested",
+          "new": "Fishing currently suspended."
+        },
+        "species": {
+          "old": "Common carp; Mirror carp; Roach",
+          "new": ""
+        },
+        "species_tags": {
+          "old": "Carp,Common Carp,Mirror Carp,Roach",
+          "new": ""
+        },
+        "open_hours": {
+          "old": "",
+          "new": "Fishing currently suspended."
+        },
+        "last_checked": {
+          "old": "2026-09-30",
+          "new": "2026-11-07"
+        }
+      }
+    },
+    {
+      "id": 433,
+      "title": "Abbots Salford Lake (Astwood Bank AC)",
+      "slug": "abbots-salford-lake-astwood-bank-ac",
+      "post_type": "gd_place",
+      "post_status": "publish",
+      "url": "https://everythingcarp.co.uk/places/abbots-salford-lake-astwood-bank-ac/",
+      "fields": {
+        "open_hours": {
+          "old": "",
+          "new": "Fishing from 2 February to 1 July only."
+        },
+        "close_season": {
+          "old": "",
+          "new": "Water-specific access: fishing permitted 2 February–1 July only."
+        },
+        "max_rods": {
+          "old": null,
+          "new": "3"
+        },
+        "max_rods_notes": {
+          "old": "",
+          "new": "Maximum three rods, all in the same peg, with a valid rod licence."
+        },
+        "disabled_access": {
+          "old": "",
+          "new": "no"
+        },
+        "key_rules": {
+          "old": "Max 3 rods in one peg; listed baits only; no fishing the private lake.",
+          "new": "Fishing 2 February–1 July only. Maximum three rods, all in the same peg. Barbless hooks, maximum size 6; minimum 42-inch landing net and unhooking mat. No keepnets; do not fish the private lake or shallows at the far end. Tackle may be dropped off on the river side of the pool; then park in the designated places."
+        },
+        "last_checked": {
+          "old": "2026-09-30",
+          "new": "2026-11-07"
+        }
+      }
+    },
+    {
+      "id": 463,
+      "title": "Hopton Pools (Izaak Walton Stafford AA)",
+      "slug": "hopton-pools-izaak-walton-stafford-aa",
+      "post_type": "gd_place",
+      "post_status": "publish",
+      "url": "https://everythingcarp.co.uk/places/hopton-pools-izaak-walton-stafford-aa/",
+      "fields": {
+        "post_content": {
+          "old": "Hopton Pools (Lower and Upper Pool) at Hopton near Stafford are Izaak Walton Stafford AA waters holding carp to 20lb+, roach, perch and bream. Parking is opposite the County Showground. Closed 1-30 June.",
+          "new": "Hopton Pools near Stafford are Izaak Walton Stafford Anglers Association’s two-pool carp water. Lower Pool has higher stocking levels; Upper Pool is slightly larger and shallower, with fewer pegs, lower stock density and submerged snags. Carp exceed 20lb, with roach, perch and bream also present. The association’s notice makes vehicle access unavailable until further notice. Night fishing on either pool requires valid Hopton Night Syndicate membership."
+        },
+        "location_notes": {
+          "old": "Hopton, near Stafford; parking opposite the County Showground.",
+          "new": "Vehicle access to Hopton Pools is closed until further notice."
+        },
+        "close_season": {
+          "old": "Closed 1-30 June.",
+          "new": ""
+        },
+        "night_fishing": {
+          "old": "",
+          "new": "members only"
+        },
+        "night_fishing_filter": {
+          "old": "",
+          "new": "Yes"
+        },
+        "night_fishing_notes": {
+          "old": "Night fishing only via the Hopton Night Syndicate.",
+          "new": "Both pools: night fishing requires valid Hopton Night Syndicate membership, suitable night-fishing gear and compliance with the site rules."
+        },
+        "last_checked": {
+          "old": "2026-09-30",
+          "new": "2026-11-07"
+        }
+      }
+    },
+    {
+      "id": 546,
+      "title": "Hampstead Heath fishing ponds (City of London)",
+      "slug": "hampstead-heath-fishing-ponds-city-of-london",
+      "post_type": "gd_place",
+      "post_status": "publish",
+      "url": "https://everythingcarp.co.uk/places/hampstead-heath-fishing-ponds-city-of-london/",
+      "fields": {
+        "season_ticket": {
+          "old": "30.00",
+          "new": null
+        },
+        "booking_type": {
+          "old": "members_only",
+          "new": ""
+        },
+        "price_notes": {
+          "old": "City of London annual Hampstead Heath fishing permit (age 13+), applied for online: adult £30, concession £18. EA rod licence also required",
+          "new": "City of London fishing permit: adult £30; concession £18. Permit required from age 13, with an Environment Agency rod licence. Apply using the City’s linked online permit route. Fishing is prohibited 15 March–15 June. These are permit fees, not public day-ticket prices."
+        },
+        "max_rods": {
+          "old": null,
+          "new": "3"
+        },
+        "night_fishing_notes": {
+          "old": "",
+          "new": "Under-16s may not night fish unless accompanied by an adult."
+        },
+        "close_season": {
+          "old": "15 March to 15 June",
+          "new": "No fishing from 15 March to 15 June."
+        },
+        "last_checked": {
+          "old": "2026-09-30",
+          "new": "2026-11-07"
+        }
+      }
+    },
+    {
+      "id": 957,
+      "title": "Hintlesham Fisheries",
+      "slug": "hintlesham-fisheries",
+      "post_type": "gd_place",
+      "post_status": "publish",
+      "url": "https://everythingcarp.co.uk/places/hintlesham-fisheries/",
+      "fields": {
+        "post_content": {
+          "old": "Hintlesham Fisheries is a commercial fishery at Fenn Farm on Hadleigh Road, Burstall, near Ipswich, with four lakes. Specimen 1 has over 80 carp over 20lb and a record of 35lb 8oz, Specimen 2 a record of 32lb 8oz, and the Predator Lake catfish to 80lb and carp to 29lb. The Match Lake holds carp, tench, perch, roach, rudd, crucians and skimmers. Prices are not published; contact the fishery by email.",
+          "new": "Hintlesham Fisheries has four lakes. Specimen 1 holds more than 80 carp over 20lb and its official page lists a 35.8lb lake record. Specimen 2’s listed record is 32.8lb. Predator Lake holds catfish reaching 80lb and carp to 29lb. Match Lake contains carp, tench, perch, roach, rudd, crucians and skimmers."
+        },
+        "price_notes": {
+          "old": "No prices published on the official site; contact the fishery.",
+          "new": ""
+        },
+        "last_checked": {
+          "old": "2026-09-30",
+          "new": "2026-11-07"
+        }
+      }
+    },
+    {
+      "id": 346,
+      "title": "Horton Kirby Lakes (DDAPS)",
+      "slug": "horton-kirby-lakes-ddaps",
+      "post_type": "gd_place",
+      "post_status": "publish",
+      "url": "https://everythingcarp.co.uk/places/horton-kirby-lakes-ddaps/",
+      "fields": {
+        "post_content": {
+          "old": "The DDAPS Horton Kirby complex is members only: Westminster (carp to 30lb, tench, bream, pike), Viaduct (carp to 37lb, tench, bream), Western (tench, carp, perch, rudd, roach) and the Silt Pond (tench, roach, crucians, perch).",
+          "new": "The members-only DDAPS Horton Kirby complex has four lakes and a section of the River Darent. Viaduct Lake holds carp over 30lb, tench over 7lb, bream over 6lb and pike over 20lb. Westminster Lake holds carp over 37lb, tench approaching double figures and double-figure bream. West Lake has carp, tench, perch, rudd and roach; Silt Pond has tench, roach to 2lb, crucian carp and perch."
+        },
+        "lake_names": {
+          "old": "Westminster Lake; Viaduct Lake; Western Lake; Silt Pond",
+          "new": "Westminster Lake; Viaduct Lake; West Lake; Silt Pond"
+        },
+        "last_checked": {
+          "old": "2026-09-30",
+          "new": "2026-11-07"
+        }
+      }
+    },
+    {
+      "id": 347,
+      "title": "Sutton at Hone Lakes (DDAPS)",
+      "slug": "sutton-at-hone-lakes-ddaps",
+      "post_type": "gd_place",
+      "post_status": "publish",
+      "url": "https://everythingcarp.co.uk/places/sutton-at-hone-lakes-ddaps/",
+      "fields": {
+        "post_content": {
+          "old": "DDAPS's members-only Sutton at Hone lakes: Big Lake (carp to 34lb, tench, bream, pike, eels, roach, perch) and Little Lake (carp to 40lb).",
+          "new": "DDAPS’s members-only Sutton at Hone fishery includes Big Lake, Car Park/Small Lake and a section of the River Darent. Big Lake holds carp over 34lb, tench over 9lb, bream over 8lb, pike over 20lb, eels, roach and perch. The official page distinguishes Small Lake’s historical carp over 40lb from its stated current stock to the mid-thirties. The Banjo area of Small Lake has smaller carp, tench, perch and bream. Dip nets on arrival, lock the gates and do not use peanuts."
+        },
+        "lake_names": {
+          "old": "Big Lake; Little Lake",
+          "new": "Big Lake; Car Park/Small Lake"
+        },
+        "last_checked": {
+          "old": "2026-09-30",
+          "new": "2026-11-07"
+        }
+      }
+    },
+    {
+      "id": 376,
+      "title": "Prestons Lake (Colchester APS)",
+      "slug": "prestons-lake-colchester-aps",
+      "post_type": "gd_place",
+      "post_status": "publish",
+      "url": "https://everythingcarp.co.uk/places/prestons-lake-colchester-aps/",
+      "fields": {
+        "max_rods": {
+          "old": null,
+          "new": "3"
+        },
+        "max_rods_notes": {
+          "old": "",
+          "new": "Prestons-specific rule: up to three rods throughout the year."
+        },
+        "toilets": {
+          "old": "",
+          "new": "yes"
+        },
+        "disabled_access": {
+          "old": "",
+          "new": "no"
+        },
+        "key_rules": {
+          "old": "",
+          "new": "Use permanent pegs only. The top end beyond pegs 1 and 60 is out of bounds. No fishing from the dam wall except in society-controlled matches; no nuts, including tiger nuts. Three rods permitted all year."
+        },
+        "parking": {
+          "old": "",
+          "new": "yes"
+        },
+        "membership_notes": {
+          "old": "Membership currently closed (2026-27; checked 27 Sep 2026). Limit reached after the 1 April random draw for new members.",
+          "new": "2026/27 membership is closed. The club states that the waiting list for potential new members closed on 31 March 2026 and will not reopen for 2027/28. Season 1 April–31 March; membership and night-ticket fees are not public day tickets."
+        },
+        "price_notes": {
+          "old": "Membership 2026–27 (now closed): adult £105, senior citizen £75, husband and wife £170, under-19 (aged 16–18) £60, junior (aged 13–15) £40, junior (aged 10–12) £20, under-10s free. Season night ticket: check with the club before you go. Single night tickets and member-accompanied day guest tickets are sold to members.",
+          "new": "2026/27 membership (closed): adult £105; over-65 £75; husband and wife £170; ages 16–18 £60; ages 13–15 £40; ages 10–12 £20; under-10s free. Adult, senior and 16–18 night-ticket option £85, available only with existing membership. Under-16s need an adult member present when night fishing. Member-accompanied guest tickets are separate from membership."
+        },
+        "last_checked": {
+          "old": "2026-09-30",
+          "new": "2026-11-07"
+        },
+        "guest_notes": {
+          "old": "Guest tickets available when accompanied by a member",
+          "new": "£10 member-accompanied day guest ticket, 06:00–22:00, maximum two rods. The guest must remain with a fully paid intermediate or adult member; one guest ticket per fully paid member per day. This is not a public day ticket or a night-fishing ticket."
+        },
+        "source_urls": {
+          "old": "https://www.colchesteraps.org/waters/prestons-lake ; https://www.colchesteraps.org/join-caps ; https://www.colchesteraps.org/caps-night-ticket-upgrade",
+          "new": "https://www.colchesteraps.org/waters/prestons-lake ; https://www.colchesteraps.org/join-caps ; https://www.colchesteraps.org/caps-night-ticket-upgrade ; https://www.colchesteraps.org/caps-guest-tickets"
+        }
+      }
+    },
+    {
+      "id": 1363,
+      "title": "Swiss Valley Angling Association - Lower Swiss Valley Reservoir (Lower Lliedi Reservoir)",
+      "slug": "swiss-valley-angling-association-lower-swiss-valley-reservoir-lower-lliedi-reservoir",
+      "post_type": "gd_place",
+      "post_status": "publish",
+      "url": "https://everythingcarp.co.uk/places/swiss-valley-angling-association-lower-swiss-valley-reservoir-lower-lliedi-reservoir/",
+      "fields": {
+        "dogs_notes": {
+          "old": null,
+          "new": "Dogs must be kept under control; remove their waste."
+        },
+        "key_rules": {
+          "old": null,
+          "new": "Valid permit and rod licence required. Suitable landing net and unhooking mat for all species; return fish promptly. No fires or swimming. Barbless/crimped hooks for pike and perch; wire trace for pike. Do not target pike in extreme warm conditions; the association requests no pike targeting from mid-March to mid-April. Carp fishing pauses for two weeks when spawning is confirmed. Fishing afloat requires paid SWKA membership and designated launching areas."
+        },
+        "bivvies_bbq": {
+          "old": null,
+          "new": "Camping is permitted only for paid Swiss Valley Angling Association members, for a maximum of 72 hours. No fires."
+        },
+        "booking_type": {
+          "old": "walk_up",
+          "new": ""
+        },
+        "last_checked": {
+          "old": "2026-10-07",
+          "new": "2026-11-07"
+        },
+        "venue_type": {
+          "old": "commercial_fishery",
+          "new": null
+        },
+        "price_notes": {
+          "old": "Annual permit £70 (£55 for association members); day ticket £10. Buy either from the Llanelli Rural Council website. Permit money is spent on improving the reservoir.",
+          "new": "Published tariff checked 7 November 2026 (tariff year not stated): annual permit £70, or £55 for association members; day ticket £10. Permits are sold through Llanelli Rural Council. Joining Swiss Valley Angling Association costs a separate £10 and is not itself a reservoir fishing permit."
+        },
+        "source_urls": {
+          "old": "https://swissvalleyanglers.org ; https://swissvalleyanglers.org/rules ; https://swissvalleyanglers.org/rules-and-conduct ; https://swissvalleyanglers.org/about",
+          "new": "https://swissvalleyanglers.org ; https://swissvalleyanglers.org/rules ; https://swissvalleyanglers.org/rules-and-conduct ; https://swissvalleyanglers.org/about ; https://swissvalleyanglers.org/"
+        }
+      }
+    },
+    {
+      "id": 1039,
+      "title": "Eastville Park Lake (Bristol City Council)",
+      "slug": "eastville-park-lake-bristol-city-council",
+      "post_type": "gd_place",
+      "post_status": "publish",
+      "url": "https://everythingcarp.co.uk/places/eastville-park-lake-bristol-city-council/",
+      "fields": {
+        "booking_type": {
+          "old": "walk_up",
+          "new": ""
+        },
+        "last_checked": {
+          "old": "2026-10-02",
+          "new": "2026-11-07"
+        },
+        "price_notes": {
+          "old": "No council permit or fee stated - an EA rod licence is needed. Bristol City Council allows fishing in lakes in and next to its parks (except St George Park). Eastville Park rules: day fishing only in the open season (16 June-14 March), marked areas only, max 2 rods/poles, no tents/shelters, no floating bait. All fish returned.",
+          "new": "Environment Agency rod licence required. Fishing in the open season, 16 June–14 March, during the day and from marked areas only. Maximum two rods or poles; no tents, shelters or floating bait. Return all fish."
+        }
+      }
+    },
+    {
+      "id": 362,
+      "title": "Kemsley Lakes (KCAPS)",
+      "slug": "kemsley-lakes-kcaps",
+      "post_type": "gd_place",
+      "post_status": "publish",
+      "url": "https://everythingcarp.co.uk/places/kemsley-lakes-kcaps/",
+      "fields": {
+        "booking_type": {
+          "old": "walk_up",
+          "new": ""
+        },
+        "last_checked": {
+          "old": "2026-09-30",
+          "new": "2026-11-07"
+        },
+        "price_notes": {
+          "old": "Community club for members and the public; EA licence required; prices not shown on the page",
+          "new": "Community club water for members and the public; an Environment Agency licence is required."
+        }
+      }
+    },
+    {
+      "id": 1155,
+      "title": "Beechdale Pool (Walsall Council)",
+      "slug": "beechdale-pool-walsall-council",
+      "post_type": "gd_place",
+      "post_status": "publish",
+      "url": "https://everythingcarp.co.uk/places/beechdale-pool-walsall-council/",
+      "fields": {
+        "booking_type": {
+          "old": "walk_up",
+          "new": ""
+        },
+        "last_checked": {
+          "old": "2026-10-06",
+          "new": "2026-11-07"
+        }
+      }
+    },
+    {
+      "id": 1128,
+      "title": "Barns Lane Pool (Walsall Council)",
+      "slug": "barns-lane-pool-walsall-council",
+      "post_type": "gd_place",
+      "post_status": "publish",
+      "url": "https://everythingcarp.co.uk/places/barns-lane-pool-walsall-council/",
+      "fields": {
+        "booking_type": {
+          "old": "walk_up",
+          "new": ""
+        },
+        "last_checked": {
+          "old": "2026-10-03",
+          "new": "2026-11-07"
+        }
+      }
+    },
+    {
+      "id": 771,
+      "title": "Felton Fence Fisheries",
+      "slug": "felton-fence-fisheries",
+      "post_type": "gd_place",
+      "post_status": "publish",
+      "url": "https://everythingcarp.co.uk/places/felton-fence-fisheries/",
+      "fields": {
+        "booking_type": {
+          "old": "walk_up",
+          "new": ""
+        },
+        "last_checked": {
+          "old": "2026-09-30",
+          "new": "2026-11-07"
+        },
+        "price_notes": {
+          "old": "Prices are not shown on the official site; contact the fishery (01665 570205).",
+          "new": ""
+        }
+      }
+    },
+    {
+      "id": 539,
+      "title": "Tiddenfoot Lake (Leighton Buzzard AC)",
+      "slug": "tiddenfoot-lake-leighton-buzzard-ac",
+      "post_type": "gd_place",
+      "post_status": "publish",
+      "url": "https://everythingcarp.co.uk/places/tiddenfoot-lake-leighton-buzzard-ac/",
+      "fields": {
+        "post_content": {
+          "old": "Tiddenfoot Lake is Leighton Buzzard Angling Club's predominant specimen water, with three carp over 40lb and numerous back-up fish, catfish touching 100lb, and double-figure tench and bream.",
+          "new": "Tiddenfoot Lake, Leighton Buzzard Angling Club’s specimen water, has carp to 46lb and at least three other carp over 40lb. The official lake page lists catfish caught to 96lb, tench to 13lb and bream to 16lb; reaching 100lb is a prediction, not a recorded catfish catch. Members use the park car park, whose barrier restricts tall vehicles. Night fishing requires a separate Tiddenfoot night pass."
+        },
+        "website": {
+          "old": "https://lbac.co.uk/the-lakes",
+          "new": "https://lbac.co.uk/tiddenfoot-lake"
+        },
+        "parking": {
+          "old": "",
+          "new": "yes"
+        },
+        "location_notes": {
+          "old": "Tiddenfoot, Leighton Buzzard.",
+          "new": "The park car park has a barrier that restricts tall vehicles."
+        },
+        "membership_adult": {
+          "old": null,
+          "new": "70"
+        },
+        "membership_concession": {
+          "old": null,
+          "new": "30"
+        },
+        "membership_junior": {
+          "old": null,
+          "new": "30"
+        },
+        "price_notes": {
+          "old": "Leighton Buzzard Angling Club members only; the club sells no day tickets. Membership (1 June to 31 May) is bought through ClubMate; fees are not shown in the page text. Tiddenfoot night passes are limited: first offered to last season's night-ticket holders.",
+          "new": "Club membership, not public day tickets: adult £70; senior citizen aged 65+ £30; registered disabled £30; junior £30; juvenile free. Club season 1 June–31 May. The separate Tiddenfoot all-season night pass costs £195, is limited to 100 passes and is additional to club membership. Existing night-pass holders have renewal priority; remaining passes are released only if available."
+        },
+        "membership_notes": {
+          "old": "",
+          "new": "Open club: membership may be purchased regardless of where you live, through the club’s linked ClubMate route. Carry digital proof of membership when fishing. Night passes are additional, limited and subject to the club’s renewal/release arrangements."
+        },
+        "night_fishing_notes": {
+          "old": "",
+          "new": "A separate £195 all-season Tiddenfoot night pass is required in addition to membership; only 100 passes. The currently linked 2025/26 rules require anglers to be at least 18, allow four nights in any seven-day period and then require angler and tackle to leave for at least 72 hours."
+        },
+        "max_rods": {
+          "old": null,
+          "new": "3"
+        },
+        "max_rods_notes": {
+          "old": "",
+          "new": "Currently linked 2025/26 rules: maximum three rods per swim in total, including when two anglers share."
+        },
+        "key_rules": {
+          "old": "",
+          "new": "Currently linked 2025/26 rules: night fishing requires a Tiddenfoot night permit and age 18+. Maximum four nights in any seven days, followed by at least 72 hours away with all tackle. Maximum three rods and one shelter per swim, including shared swims. Carp/catfish anglers need minimum 20lb line, 3lb test-curve rods, minimum 50-inch landing net and a large unhooking mat. No dogs, bait boats or camping tents."
+        },
+        "last_checked": {
+          "old": "2026-09-30",
+          "new": "2026-11-07"
+        }
+      }
+    },
+    {
+      "id": 1085,
+      "title": "River Blyth (Bedlington & Blagdon AA)",
+      "slug": "river-blyth-bedlington-blagdon-aa",
+      "post_type": "gd_place",
+      "post_status": "publish",
+      "url": "https://everythingcarp.co.uk/places/river-blyth-bedlington-blagdon-aa/",
+      "fields": {
+        "price_notes": {
+          "old": "Members only; apply for membership via the contact page (price not on the official site).",
+          "new": "Club membership applications are made through the association’s official contact page."
+        },
+        "last_checked": {
+          "old": "2026-10-03",
+          "new": "2026-11-07"
+        }
+      }
+    },
+    {
+      "id": 518,
+      "title": "Swan Pool, Sandwell Valley (Sandwell Council)",
+      "slug": "swan-pool-sandwell-valley-sandwell-council",
+      "post_type": "gd_place",
+      "post_status": "publish",
+      "url": "https://everythingcarp.co.uk/places/swan-pool-sandwell-valley-sandwell-council/",
+      "fields": {
+        "booking_type": {
+          "old": "walk_up",
+          "new": ""
+        },
+        "price_notes": {
+          "old": "Sandwell Council permitted angling site: Environment Agency rod licence required; follow the council's Fishing Requirements & Best Practices (no permit price stated)",
+          "new": "Sandwell Council permits angling here. An up-to-date Environment Agency rod fishing licence is required; follow the council’s rules for SMBC-managed waters."
+        },
+        "key_rules": {
+          "old": "No fish removed; no night fishing (daylight hours only); no fires/BBQs; barbless hooks, unhooking mats and knotless nets.",
+          "new": "Council-wide rules for SMBC-managed waters: no night fishing; fish only during designated daylight hours. Do not remove fish; no fires or barbecues. Use barbless hooks, soft padded unhooking mats and soft knotless nets. Take litter and discarded line away or use provided bins. Do not fish during extreme heat or low oxygen."
+        },
+        "last_checked": {
+          "old": "2026-09-30",
+          "new": "2026-11-07"
+        }
+      }
+    },
+    {
+      "id": 1125,
+      "title": "Hydes Road Pool (Sandwell Council)",
+      "slug": "hydes-road-pool-sandwell-council",
+      "post_type": "gd_place",
+      "post_status": "publish",
+      "url": "https://everythingcarp.co.uk/places/hydes-road-pool-sandwell-council/",
+      "fields": {
+        "booking_type": {
+          "old": "walk_up",
+          "new": ""
+        },
+        "price_notes": {
+          "old": "Sandwell Council permitted angling site: Environment Agency rod licence required; follow the council's Fishing Requirements & Best Practices (no permit price stated)",
+          "new": "Sandwell Council permits angling here. An up-to-date Environment Agency rod fishing licence is required; follow the council’s rules for SMBC-managed waters."
+        },
+        "key_rules": {
+          "old": "No fish removed; no night fishing (daylight hours only); no fires/BBQs; barbless hooks, unhooking mats and knotless nets.",
+          "new": "Council-wide rules for SMBC-managed waters: no night fishing; fish only during designated daylight hours. Do not remove fish; no fires or barbecues. Use barbless hooks, soft padded unhooking mats and soft knotless nets. Take litter and discarded line away or use provided bins. Do not fish during extreme heat or low oxygen."
+        },
+        "last_checked": {
+          "old": "2026-10-03",
+          "new": "2026-11-07"
+        }
+      }
+    },
+    {
+      "id": 1126,
+      "title": "West Smethwick Park (Sandwell Council)",
+      "slug": "west-smethwick-park-sandwell-council",
+      "post_type": "gd_place",
+      "post_status": "publish",
+      "url": "https://everythingcarp.co.uk/places/west-smethwick-park-sandwell-council/",
+      "fields": {
+        "booking_type": {
+          "old": "walk_up",
+          "new": ""
+        },
+        "price_notes": {
+          "old": "Sandwell Council permitted angling site: Environment Agency rod licence required; follow the council's Fishing Requirements & Best Practices (no permit price stated)",
+          "new": "Sandwell Council permits angling here. An up-to-date Environment Agency rod fishing licence is required; follow the council’s rules for SMBC-managed waters."
+        },
+        "key_rules": {
+          "old": "No fish removed; no night fishing (daylight hours only); no fires/BBQs; barbless hooks, unhooking mats and knotless nets.",
+          "new": "Council-wide rules for SMBC-managed waters: no night fishing; fish only during designated daylight hours. Do not remove fish; no fires or barbecues. Use barbless hooks, soft padded unhooking mats and soft knotless nets. Take litter and discarded line away or use provided bins. Do not fish during extreme heat or low oxygen."
+        },
+        "last_checked": {
+          "old": "2026-10-03",
+          "new": "2026-11-07"
+        }
+      }
+    },
+    {
+      "id": 519,
+      "title": "Victoria Park Tipton (Sandwell Council)",
+      "slug": "victoria-park-tipton-sandwell-council",
+      "post_type": "gd_place",
+      "post_status": "publish",
+      "url": "https://everythingcarp.co.uk/places/victoria-park-tipton-sandwell-council/",
+      "fields": {
+        "booking_type": {
+          "old": "walk_up",
+          "new": ""
+        },
+        "price_notes": {
+          "old": "Sandwell Council permitted angling site: Environment Agency rod licence required; follow the council's Fishing Requirements & Best Practices (no permit price stated)",
+          "new": "Sandwell Council permits angling here. An up-to-date Environment Agency rod fishing licence is required; follow the council’s rules for SMBC-managed waters."
+        },
+        "key_rules": {
+          "old": "No fish removed; no night fishing (daylight hours only); no fires/BBQs; barbless hooks, unhooking mats and knotless nets.",
+          "new": "Council-wide rules for SMBC-managed waters: no night fishing; fish only during designated daylight hours. Do not remove fish; no fires or barbecues. Use barbless hooks, soft padded unhooking mats and soft knotless nets. Take litter and discarded line away or use provided bins. Do not fish during extreme heat or low oxygen."
+        },
+        "last_checked": {
+          "old": "2026-09-30",
+          "new": "2026-11-07"
+        }
+      }
+    },
+    {
+      "id": 480,
+      "title": "Macclesfield Canal, Kidsgrove (CRT Waterway Wanderers)",
+      "slug": "macclesfield-canal-kidsgrove-crt-waterway-wanderers",
+      "post_type": "gd_place",
+      "post_status": "publish",
+      "url": "https://everythingcarp.co.uk/places/macclesfield-canal-kidsgrove-crt-waterway-wanderers/",
+      "fields": {
+        "booking_type": {
+          "old": "walk_up",
+          "new": null
+        },
+        "max_rods": {
+          "old": null,
+          "new": "2"
+        },
+        "max_rods_notes": {
+          "old": "",
+          "new": "Two rods per permit; any exception must be stated on the front of the permit."
+        },
+        "key_rules": {
+          "old": "Max two rods per permit; never remove native fish; never return zander.",
+          "new": "Buy the Waterway Wanderers permit before fishing. Carry the Waterway Wanderers permit and a valid rod licence. Maximum two rods unless the permit states otherwise. No fishing within 25 metres of a lock approach, swing bridge or water point, or near overhead power lines. Do not fish between boats on permanent moorings or where visitor-mooring signs prohibit it; boats have priority at busy unsigned visitor moorings. Follow CRT native/non-native fish rules and applicable close seasons. No day permits are sold under this scheme."
+        },
+        "concessions_notes": {
+          "old": "",
+          "new": "12-month Waterway Wanderers permits bought from 1 April 2026: concession £18 for concessionary rod-licence holders, over-65s or Angling Trust members; junior £7 for those aged 16 or under when purchased. These are annual permit rates, not day-ticket concessions."
+        },
+        "last_checked": {
+          "old": "2026-09-30",
+          "new": "2026-11-07"
+        },
+        "source_urls": {
+          "old": "https://canalrivertrust.org.uk/things-to-do/fishing/where-to-fish/waterway-wanderers-scheme",
+          "new": "https://canalrivertrust.org.uk/things-to-do/fishing/where-to-fish/waterway-wanderers-scheme ; https://canalrivertrust.org.uk/media/document/-O-fGi2_gDIw1S9QkROvHg/XxA281SqJZRsXP7sUcJ7W8m06qcjNrqC20xCk34ELgc/aHR0cHM6Ly9jcnRwcm9kY21zdWtzMDEuYmxvYi5jb3JlLndpbmRvd3MubmV0L2RvY3VtZW50Lw/01899cb3-ffcf-73b0-b8c2-fef1f946ce20.pdf ; https://canalrivertrust.org.uk/media/document/1sQBn5M10xfk0FKf5J3chA/Wi3Cn7NmAsdwcqM-WhY8Re_2CQOY8iWX299_3PMIxMI/aHR0cHM6Ly9jcnRwcm9kY21zdWtzMDEuYmxvYi5jb3JlLndpbmRvd3MubmV0L2RvY3VtZW50Lw/01899cb4-012b-7bb4-89c3-4b1f2ebe5ef4.pdf"
+        }
+      }
+    },
+    {
+      "id": 554,
+      "title": "Paddington Arm (Grand Union Canal) (CRT Waterway Wanderers)",
+      "slug": "paddington-arm-grand-union-canal-crt-waterway-wanderers",
+      "post_type": "gd_place",
+      "post_status": "publish",
+      "url": "https://everythingcarp.co.uk/places/paddington-arm-grand-union-canal-crt-waterway-wanderers/",
+      "fields": {
+        "booking_type": {
+          "old": "walk_up",
+          "new": null
+        },
+        "max_rods": {
+          "old": null,
+          "new": "2"
+        },
+        "max_rods_notes": {
+          "old": "",
+          "new": "Two rods per permit; any exception must be stated on the front of the permit."
+        },
+        "key_rules": {
+          "old": "Max two rods per permit; never remove native fish; never return zander.",
+          "new": "Buy the Waterway Wanderers permit before fishing. Carry the Waterway Wanderers permit and a valid rod licence. Maximum two rods unless the permit states otherwise. No fishing within 25 metres of a lock approach, swing bridge or water point, or near overhead power lines. Do not fish between boats on permanent moorings or where visitor-mooring signs prohibit it; boats have priority at busy unsigned visitor moorings. Follow CRT native/non-native fish rules and applicable close seasons. No day permits are sold under this scheme."
+        },
+        "concessions_notes": {
+          "old": "",
+          "new": "12-month Waterway Wanderers permits bought from 1 April 2026: concession £18 for concessionary rod-licence holders, over-65s or Angling Trust members; junior £7 for those aged 16 or under when purchased. These are annual permit rates, not day-ticket concessions."
+        },
+        "last_checked": {
+          "old": "2026-09-30",
+          "new": "2026-11-07"
+        },
+        "source_urls": {
+          "old": "https://canalrivertrust.org.uk/things-to-do/fishing/where-to-fish/waterway-wanderers-scheme",
+          "new": "https://canalrivertrust.org.uk/things-to-do/fishing/where-to-fish/waterway-wanderers-scheme ; https://canalrivertrust.org.uk/media/document/-O-fGi2_gDIw1S9QkROvHg/XxA281SqJZRsXP7sUcJ7W8m06qcjNrqC20xCk34ELgc/aHR0cHM6Ly9jcnRwcm9kY21zdWtzMDEuYmxvYi5jb3JlLndpbmRvd3MubmV0L2RvY3VtZW50Lw/01899cb3-ffcf-73b0-b8c2-fef1f946ce20.pdf ; https://canalrivertrust.org.uk/media/document/1sQBn5M10xfk0FKf5J3chA/Wi3Cn7NmAsdwcqM-WhY8Re_2CQOY8iWX299_3PMIxMI/aHR0cHM6Ly9jcnRwcm9kY21zdWtzMDEuYmxvYi5jb3JlLndpbmRvd3MubmV0L2RvY3VtZW50Lw/01899cb4-012b-7bb4-89c3-4b1f2ebe5ef4.pdf"
+        }
+      }
+    },
+    {
+      "id": 523,
+      "title": "Coventry Canal, Atherstone (CRT Waterway Wanderers)",
+      "slug": "coventry-canal-atherstone-crt-waterway-wanderers",
+      "post_type": "gd_place",
+      "post_status": "publish",
+      "url": "https://everythingcarp.co.uk/places/coventry-canal-atherstone-crt-waterway-wanderers/",
+      "fields": {
+        "booking_type": {
+          "old": "walk_up",
+          "new": null
+        },
+        "max_rods": {
+          "old": null,
+          "new": "2"
+        },
+        "max_rods_notes": {
+          "old": "",
+          "new": "Two rods per permit; any exception must be stated on the front of the permit."
+        },
+        "key_rules": {
+          "old": "Max two rods per permit; never remove native fish; never return zander.",
+          "new": "Buy the Waterway Wanderers permit before fishing. Carry the Waterway Wanderers permit and a valid rod licence. Maximum two rods unless the permit states otherwise. No fishing within 25 metres of a lock approach, swing bridge or water point, or near overhead power lines. Do not fish between boats on permanent moorings or where visitor-mooring signs prohibit it; boats have priority at busy unsigned visitor moorings. Follow CRT native/non-native fish rules and applicable close seasons. No day permits are sold under this scheme."
+        },
+        "concessions_notes": {
+          "old": "",
+          "new": "12-month Waterway Wanderers permits bought from 1 April 2026: concession £18 for concessionary rod-licence holders, over-65s or Angling Trust members; junior £7 for those aged 16 or under when purchased. These are annual permit rates, not day-ticket concessions."
+        },
+        "last_checked": {
+          "old": "2026-09-30",
+          "new": "2026-11-07"
+        },
+        "source_urls": {
+          "old": "https://canalrivertrust.org.uk/things-to-do/fishing/where-to-fish/waterway-wanderers-scheme",
+          "new": "https://canalrivertrust.org.uk/things-to-do/fishing/where-to-fish/waterway-wanderers-scheme ; https://canalrivertrust.org.uk/media/document/-O-fGi2_gDIw1S9QkROvHg/XxA281SqJZRsXP7sUcJ7W8m06qcjNrqC20xCk34ELgc/aHR0cHM6Ly9jcnRwcm9kY21zdWtzMDEuYmxvYi5jb3JlLndpbmRvd3MubmV0L2RvY3VtZW50Lw/01899cb3-ffcf-73b0-b8c2-fef1f946ce20.pdf ; https://canalrivertrust.org.uk/media/document/1sQBn5M10xfk0FKf5J3chA/Wi3Cn7NmAsdwcqM-WhY8Re_2CQOY8iWX299_3PMIxMI/aHR0cHM6Ly9jcnRwcm9kY21zdWtzMDEuYmxvYi5jb3JlLndpbmRvd3MubmV0L2RvY3VtZW50Lw/01899cb4-012b-7bb4-89c3-4b1f2ebe5ef4.pdf"
+        }
+      }
+    },
+    {
+      "id": 475,
+      "title": "Caldon Canal (CRT Waterway Wanderers)",
+      "slug": "caldon-canal-crt-waterway-wanderers",
+      "post_type": "gd_place",
+      "post_status": "publish",
+      "url": "https://everythingcarp.co.uk/places/caldon-canal-crt-waterway-wanderers/",
+      "fields": {
+        "booking_type": {
+          "old": "walk_up",
+          "new": null
+        },
+        "max_rods": {
+          "old": null,
+          "new": "2"
+        },
+        "max_rods_notes": {
+          "old": "",
+          "new": "Two rods per permit; any exception must be stated on the front of the permit."
+        },
+        "key_rules": {
+          "old": "Max two rods per permit; never remove native fish; never return zander.",
+          "new": "Buy the Waterway Wanderers permit before fishing. Carry the Waterway Wanderers permit and a valid rod licence. Maximum two rods unless the permit states otherwise. No fishing within 25 metres of a lock approach, swing bridge or water point, or near overhead power lines. Do not fish between boats on permanent moorings or where visitor-mooring signs prohibit it; boats have priority at busy unsigned visitor moorings. Follow CRT native/non-native fish rules and applicable close seasons. No day permits are sold under this scheme."
+        },
+        "concessions_notes": {
+          "old": "",
+          "new": "12-month Waterway Wanderers permits bought from 1 April 2026: concession £18 for concessionary rod-licence holders, over-65s or Angling Trust members; junior £7 for those aged 16 or under when purchased. These are annual permit rates, not day-ticket concessions."
+        },
+        "last_checked": {
+          "old": "2026-09-30",
+          "new": "2026-11-07"
+        },
+        "source_urls": {
+          "old": "https://canalrivertrust.org.uk/things-to-do/fishing/where-to-fish/waterway-wanderers-scheme",
+          "new": "https://canalrivertrust.org.uk/things-to-do/fishing/where-to-fish/waterway-wanderers-scheme ; https://canalrivertrust.org.uk/media/document/-O-fGi2_gDIw1S9QkROvHg/XxA281SqJZRsXP7sUcJ7W8m06qcjNrqC20xCk34ELgc/aHR0cHM6Ly9jcnRwcm9kY21zdWtzMDEuYmxvYi5jb3JlLndpbmRvd3MubmV0L2RvY3VtZW50Lw/01899cb3-ffcf-73b0-b8c2-fef1f946ce20.pdf ; https://canalrivertrust.org.uk/media/document/1sQBn5M10xfk0FKf5J3chA/Wi3Cn7NmAsdwcqM-WhY8Re_2CQOY8iWX299_3PMIxMI/aHR0cHM6Ly9jcnRwcm9kY21zdWtzMDEuYmxvYi5jb3JlLndpbmRvd3MubmV0L2RvY3VtZW50Lw/01899cb4-012b-7bb4-89c3-4b1f2ebe5ef4.pdf"
+        }
+      }
+    },
+    {
+      "id": 477,
+      "title": "Coventry Canal, Staffordshire (CRT Waterway Wanderers)",
+      "slug": "coventry-canal-staffordshire-crt-waterway-wanderers",
+      "post_type": "gd_place",
+      "post_status": "publish",
+      "url": "https://everythingcarp.co.uk/places/coventry-canal-staffordshire-crt-waterway-wanderers/",
+      "fields": {
+        "booking_type": {
+          "old": "walk_up",
+          "new": null
+        },
+        "max_rods": {
+          "old": null,
+          "new": "2"
+        },
+        "max_rods_notes": {
+          "old": "",
+          "new": "Two rods per permit; any exception must be stated on the front of the permit."
+        },
+        "key_rules": {
+          "old": "Max two rods per permit; never remove native fish; never return zander.",
+          "new": "Buy the Waterway Wanderers permit before fishing. Carry the Waterway Wanderers permit and a valid rod licence. Maximum two rods unless the permit states otherwise. No fishing within 25 metres of a lock approach, swing bridge or water point, or near overhead power lines. Do not fish between boats on permanent moorings or where visitor-mooring signs prohibit it; boats have priority at busy unsigned visitor moorings. Follow CRT native/non-native fish rules and applicable close seasons. No day permits are sold under this scheme."
+        },
+        "concessions_notes": {
+          "old": "",
+          "new": "12-month Waterway Wanderers permits bought from 1 April 2026: concession £18 for concessionary rod-licence holders, over-65s or Angling Trust members; junior £7 for those aged 16 or under when purchased. These are annual permit rates, not day-ticket concessions."
+        },
+        "last_checked": {
+          "old": "2026-09-30",
+          "new": "2026-11-07"
+        },
+        "source_urls": {
+          "old": "https://canalrivertrust.org.uk/things-to-do/fishing/where-to-fish/waterway-wanderers-scheme",
+          "new": "https://canalrivertrust.org.uk/things-to-do/fishing/where-to-fish/waterway-wanderers-scheme ; https://canalrivertrust.org.uk/media/document/-O-fGi2_gDIw1S9QkROvHg/XxA281SqJZRsXP7sUcJ7W8m06qcjNrqC20xCk34ELgc/aHR0cHM6Ly9jcnRwcm9kY21zdWtzMDEuYmxvYi5jb3JlLndpbmRvd3MubmV0L2RvY3VtZW50Lw/01899cb3-ffcf-73b0-b8c2-fef1f946ce20.pdf ; https://canalrivertrust.org.uk/media/document/1sQBn5M10xfk0FKf5J3chA/Wi3Cn7NmAsdwcqM-WhY8Re_2CQOY8iWX299_3PMIxMI/aHR0cHM6Ly9jcnRwcm9kY21zdWtzMDEuYmxvYi5jb3JlLndpbmRvd3MubmV0L2RvY3VtZW50Lw/01899cb4-012b-7bb4-89c3-4b1f2ebe5ef4.pdf"
+        }
+      }
+    },
+    {
+      "id": 1118,
+      "title": "Dudley Canal No 1 (CRT Waterway Wanderers)",
+      "slug": "dudley-canal-no-1-crt-waterway-wanderers",
+      "post_type": "gd_place",
+      "post_status": "publish",
+      "url": "https://everythingcarp.co.uk/places/dudley-canal-no-1-crt-waterway-wanderers/",
+      "fields": {
+        "booking_type": {
+          "old": "walk_up",
+          "new": null
+        },
+        "max_rods": {
+          "old": null,
+          "new": "2"
+        },
+        "max_rods_notes": {
+          "old": "",
+          "new": "Two rods per permit; any exception must be stated on the front of the permit."
+        },
+        "key_rules": {
+          "old": "Max two rods per permit; never remove native fish; never return zander.",
+          "new": "Buy the Waterway Wanderers permit before fishing. Carry the Waterway Wanderers permit and a valid rod licence. Maximum two rods unless the permit states otherwise. No fishing within 25 metres of a lock approach, swing bridge or water point, or near overhead power lines. Do not fish between boats on permanent moorings or where visitor-mooring signs prohibit it; boats have priority at busy unsigned visitor moorings. Follow CRT native/non-native fish rules and applicable close seasons. No day permits are sold under this scheme."
+        },
+        "concessions_notes": {
+          "old": "",
+          "new": "12-month Waterway Wanderers permits bought from 1 April 2026: concession £18 for concessionary rod-licence holders, over-65s or Angling Trust members; junior £7 for those aged 16 or under when purchased. These are annual permit rates, not day-ticket concessions."
+        },
+        "price_notes": {
+          "old": "Canal & River Trust Waterway Wanderers permit (12 months, from 1 April 2026): adult 28, concession 18, junior 7. Max two rods. Buy online, by phone (0303 040 4040) or by post",
+          "new": "Waterway Wanderers permit valid for 12 months from purchase: adult £28, concession £18, junior £7 (rates from 1 April 2026). Buy before fishing through the official online, telephone or postal routes. No day permits under the scheme."
+        },
+        "last_checked": {
+          "old": "2026-10-03",
+          "new": "2026-11-07"
+        },
+        "source_urls": {
+          "old": "https://canalrivertrust.org.uk/things-to-do/fishing/where-to-fish/waterway-wanderers-scheme",
+          "new": "https://canalrivertrust.org.uk/things-to-do/fishing/where-to-fish/waterway-wanderers-scheme ; https://canalrivertrust.org.uk/media/document/-O-fGi2_gDIw1S9QkROvHg/XxA281SqJZRsXP7sUcJ7W8m06qcjNrqC20xCk34ELgc/aHR0cHM6Ly9jcnRwcm9kY21zdWtzMDEuYmxvYi5jb3JlLndpbmRvd3MubmV0L2RvY3VtZW50Lw/01899cb3-ffcf-73b0-b8c2-fef1f946ce20.pdf ; https://canalrivertrust.org.uk/media/document/1sQBn5M10xfk0FKf5J3chA/Wi3Cn7NmAsdwcqM-WhY8Re_2CQOY8iWX299_3PMIxMI/aHR0cHM6Ly9jcnRwcm9kY21zdWtzMDEuYmxvYi5jb3JlLndpbmRvd3MubmV0L2RvY3VtZW50Lw/01899cb4-012b-7bb4-89c3-4b1f2ebe5ef4.pdf"
+        }
+      }
+    },
+    {
+      "id": 494,
+      "title": "Grand Union Canal Leicester Line (CRT Waterway Wanderers)",
+      "slug": "grand-union-canal-leicester-line-crt-waterway-wanderers",
+      "post_type": "gd_place",
+      "post_status": "publish",
+      "url": "https://everythingcarp.co.uk/places/grand-union-canal-leicester-line-crt-waterway-wanderers/",
+      "fields": {
+        "post_content": {
+          "old": "Canal & River Trust Waterway Wanderers lengths on the Grand Union Canal (Leicester Line) (lengths list updated 7 January 2026): Bridge 28 Elkington Road to the south portal of Husbands Bosworth Tunnel; and the Welford Arm.",
+          "new": "Canal & River Trust Waterway Wanderers lengths on the Grand Union Canal (Leicester Line) (lengths list updated 28 August 2026): Bridge 28 Elkington Road to the south portal of Husbands Bosworth Tunnel; and the Welford Arm."
+        },
+        "booking_type": {
+          "old": "walk_up",
+          "new": null
+        },
+        "max_rods": {
+          "old": null,
+          "new": "2"
+        },
+        "max_rods_notes": {
+          "old": "",
+          "new": "Two rods per permit; any exception must be stated on the front of the permit."
+        },
+        "key_rules": {
+          "old": "Max two rods per permit; never remove native fish; never return zander.",
+          "new": "Buy the Waterway Wanderers permit before fishing. Carry the Waterway Wanderers permit and a valid rod licence. Maximum two rods unless the permit states otherwise. No fishing within 25 metres of a lock approach, swing bridge or water point, or near overhead power lines. Do not fish between boats on permanent moorings or where visitor-mooring signs prohibit it; boats have priority at busy unsigned visitor moorings. Follow CRT native/non-native fish rules and applicable close seasons. No day permits are sold under this scheme."
+        },
+        "concessions_notes": {
+          "old": "",
+          "new": "12-month Waterway Wanderers permits bought from 1 April 2026: concession £18 for concessionary rod-licence holders, over-65s or Angling Trust members; junior £7 for those aged 16 or under when purchased. These are annual permit rates, not day-ticket concessions."
+        },
+        "last_checked": {
+          "old": "2026-09-30",
+          "new": "2026-11-07"
+        },
+        "source_urls": {
+          "old": "https://canalrivertrust.org.uk/things-to-do/fishing/where-to-fish/waterway-wanderers-scheme",
+          "new": "https://canalrivertrust.org.uk/things-to-do/fishing/where-to-fish/waterway-wanderers-scheme ; https://canalrivertrust.org.uk/media/document/-O-fGi2_gDIw1S9QkROvHg/XxA281SqJZRsXP7sUcJ7W8m06qcjNrqC20xCk34ELgc/aHR0cHM6Ly9jcnRwcm9kY21zdWtzMDEuYmxvYi5jb3JlLndpbmRvd3MubmV0L2RvY3VtZW50Lw/01899cb3-ffcf-73b0-b8c2-fef1f946ce20.pdf ; https://canalrivertrust.org.uk/media/document/1sQBn5M10xfk0FKf5J3chA/Wi3Cn7NmAsdwcqM-WhY8Re_2CQOY8iWX299_3PMIxMI/aHR0cHM6Ly9jcnRwcm9kY21zdWtzMDEuYmxvYi5jb3JlLndpbmRvd3MubmV0L2RvY3VtZW50Lw/01899cb4-012b-7bb4-89c3-4b1f2ebe5ef4.pdf"
+        }
+      }
+    },
+    {
+      "id": 555,
+      "title": "Grand Union Canal, Brentford to Hayes (CRT Waterway Wanderers)",
+      "slug": "grand-union-canal-brentford-to-hayes-crt-waterway-wanderers",
+      "post_type": "gd_place",
+      "post_status": "publish",
+      "url": "https://everythingcarp.co.uk/places/grand-union-canal-brentford-to-hayes-crt-waterway-wanderers/",
+      "fields": {
+        "booking_type": {
+          "old": "walk_up",
+          "new": null
+        },
+        "max_rods": {
+          "old": null,
+          "new": "2"
+        },
+        "max_rods_notes": {
+          "old": "",
+          "new": "Two rods per permit; any exception must be stated on the front of the permit."
+        },
+        "key_rules": {
+          "old": "Max two rods per permit; never remove native fish; never return zander.",
+          "new": "Buy the Waterway Wanderers permit before fishing. Carry the Waterway Wanderers permit and a valid rod licence. Maximum two rods unless the permit states otherwise. No fishing within 25 metres of a lock approach, swing bridge or water point, or near overhead power lines. Do not fish between boats on permanent moorings or where visitor-mooring signs prohibit it; boats have priority at busy unsigned visitor moorings. Follow CRT native/non-native fish rules and applicable close seasons. No day permits are sold under this scheme."
+        },
+        "concessions_notes": {
+          "old": "",
+          "new": "12-month Waterway Wanderers permits bought from 1 April 2026: concession £18 for concessionary rod-licence holders, over-65s or Angling Trust members; junior £7 for those aged 16 or under when purchased. These are annual permit rates, not day-ticket concessions."
+        },
+        "last_checked": {
+          "old": "2026-09-30",
+          "new": "2026-11-07"
+        },
+        "source_urls": {
+          "old": "https://canalrivertrust.org.uk/things-to-do/fishing/where-to-fish/waterway-wanderers-scheme",
+          "new": "https://canalrivertrust.org.uk/things-to-do/fishing/where-to-fish/waterway-wanderers-scheme ; https://canalrivertrust.org.uk/media/document/-O-fGi2_gDIw1S9QkROvHg/XxA281SqJZRsXP7sUcJ7W8m06qcjNrqC20xCk34ELgc/aHR0cHM6Ly9jcnRwcm9kY21zdWtzMDEuYmxvYi5jb3JlLndpbmRvd3MubmV0L2RvY3VtZW50Lw/01899cb3-ffcf-73b0-b8c2-fef1f946ce20.pdf ; https://canalrivertrust.org.uk/media/document/1sQBn5M10xfk0FKf5J3chA/Wi3Cn7NmAsdwcqM-WhY8Re_2CQOY8iWX299_3PMIxMI/aHR0cHM6Ly9jcnRwcm9kY21zdWtzMDEuYmxvYi5jb3JlLndpbmRvd3MubmV0L2RvY3VtZW50Lw/01899cb4-012b-7bb4-89c3-4b1f2ebe5ef4.pdf"
+        }
+      }
+    },
+    {
+      "id": 556,
+      "title": "Grand Union Canal, Yiewsley to Denham (CRT Waterway Wanderers)",
+      "slug": "grand-union-canal-yiewsley-to-denham-crt-waterway-wanderers",
+      "post_type": "gd_place",
+      "post_status": "publish",
+      "url": "https://everythingcarp.co.uk/places/grand-union-canal-yiewsley-to-denham-crt-waterway-wanderers/",
+      "fields": {
+        "booking_type": {
+          "old": "walk_up",
+          "new": null
+        },
+        "max_rods": {
+          "old": null,
+          "new": "2"
+        },
+        "max_rods_notes": {
+          "old": "",
+          "new": "Two rods per permit; any exception must be stated on the front of the permit."
+        },
+        "key_rules": {
+          "old": "Max two rods per permit; never remove native fish; never return zander.",
+          "new": "Buy the Waterway Wanderers permit before fishing. Carry the Waterway Wanderers permit and a valid rod licence. Maximum two rods unless the permit states otherwise. No fishing within 25 metres of a lock approach, swing bridge or water point, or near overhead power lines. Do not fish between boats on permanent moorings or where visitor-mooring signs prohibit it; boats have priority at busy unsigned visitor moorings. Follow CRT native/non-native fish rules and applicable close seasons. No day permits are sold under this scheme."
+        },
+        "concessions_notes": {
+          "old": "",
+          "new": "12-month Waterway Wanderers permits bought from 1 April 2026: concession £18 for concessionary rod-licence holders, over-65s or Angling Trust members; junior £7 for those aged 16 or under when purchased. These are annual permit rates, not day-ticket concessions."
+        },
+        "last_checked": {
+          "old": "2026-09-30",
+          "new": "2026-11-07"
+        },
+        "source_urls": {
+          "old": "https://canalrivertrust.org.uk/things-to-do/fishing/where-to-fish/waterway-wanderers-scheme",
+          "new": "https://canalrivertrust.org.uk/things-to-do/fishing/where-to-fish/waterway-wanderers-scheme ; https://canalrivertrust.org.uk/media/document/-O-fGi2_gDIw1S9QkROvHg/XxA281SqJZRsXP7sUcJ7W8m06qcjNrqC20xCk34ELgc/aHR0cHM6Ly9jcnRwcm9kY21zdWtzMDEuYmxvYi5jb3JlLndpbmRvd3MubmV0L2RvY3VtZW50Lw/01899cb3-ffcf-73b0-b8c2-fef1f946ce20.pdf ; https://canalrivertrust.org.uk/media/document/1sQBn5M10xfk0FKf5J3chA/Wi3Cn7NmAsdwcqM-WhY8Re_2CQOY8iWX299_3PMIxMI/aHR0cHM6Ly9jcnRwcm9kY21zdWtzMDEuYmxvYi5jb3JlLndpbmRvd3MubmV0L2RvY3VtZW50Lw/01899cb4-012b-7bb4-89c3-4b1f2ebe5ef4.pdf"
+        }
+      }
+    },
+    {
+      "id": 512,
+      "title": "Grantham Canal, Owthorpe (CRT Waterway Wanderers)",
+      "slug": "grantham-canal-owthorpe-crt-waterway-wanderers",
+      "post_type": "gd_place",
+      "post_status": "publish",
+      "url": "https://everythingcarp.co.uk/places/grantham-canal-owthorpe-crt-waterway-wanderers/",
+      "fields": {
+        "booking_type": {
+          "old": "walk_up",
+          "new": null
+        },
+        "max_rods": {
+          "old": null,
+          "new": "2"
+        },
+        "max_rods_notes": {
+          "old": "",
+          "new": "Two rods per permit; any exception must be stated on the front of the permit."
+        },
+        "key_rules": {
+          "old": "Max two rods per permit; never remove native fish; never return zander.",
+          "new": "Buy the Waterway Wanderers permit before fishing. Carry the Waterway Wanderers permit and a valid rod licence. Maximum two rods unless the permit states otherwise. No fishing within 25 metres of a lock approach, swing bridge or water point, or near overhead power lines. Do not fish between boats on permanent moorings or where visitor-mooring signs prohibit it; boats have priority at busy unsigned visitor moorings. Follow CRT native/non-native fish rules and applicable close seasons. No day permits are sold under this scheme."
+        },
+        "concessions_notes": {
+          "old": "",
+          "new": "12-month Waterway Wanderers permits bought from 1 April 2026: concession £18 for concessionary rod-licence holders, over-65s or Angling Trust members; junior £7 for those aged 16 or under when purchased. These are annual permit rates, not day-ticket concessions."
+        },
+        "last_checked": {
+          "old": "2026-09-30",
+          "new": "2026-11-07"
+        },
+        "source_urls": {
+          "old": "https://canalrivertrust.org.uk/things-to-do/fishing/where-to-fish/waterway-wanderers-scheme",
+          "new": "https://canalrivertrust.org.uk/things-to-do/fishing/where-to-fish/waterway-wanderers-scheme ; https://canalrivertrust.org.uk/media/document/-O-fGi2_gDIw1S9QkROvHg/XxA281SqJZRsXP7sUcJ7W8m06qcjNrqC20xCk34ELgc/aHR0cHM6Ly9jcnRwcm9kY21zdWtzMDEuYmxvYi5jb3JlLndpbmRvd3MubmV0L2RvY3VtZW50Lw/01899cb3-ffcf-73b0-b8c2-fef1f946ce20.pdf ; https://canalrivertrust.org.uk/media/document/1sQBn5M10xfk0FKf5J3chA/Wi3Cn7NmAsdwcqM-WhY8Re_2CQOY8iWX299_3PMIxMI/aHR0cHM6Ly9jcnRwcm9kY21zdWtzMDEuYmxvYi5jb3JlLndpbmRvd3MubmV0L2RvY3VtZW50Lw/01899cb4-012b-7bb4-89c3-4b1f2ebe5ef4.pdf"
+        }
+      }
+    },
+    {
+      "id": 553,
+      "title": "Hertford Union Canal (CRT Waterway Wanderers)",
+      "slug": "hertford-union-canal-crt-waterway-wanderers",
+      "post_type": "gd_place",
+      "post_status": "publish",
+      "url": "https://everythingcarp.co.uk/places/hertford-union-canal-crt-waterway-wanderers/",
+      "fields": {
+        "booking_type": {
+          "old": "walk_up",
+          "new": null
+        },
+        "max_rods": {
+          "old": null,
+          "new": "2"
+        },
+        "max_rods_notes": {
+          "old": "",
+          "new": "Two rods per permit; any exception must be stated on the front of the permit."
+        },
+        "key_rules": {
+          "old": "Max two rods per permit; never remove native fish; never return zander.",
+          "new": "Buy the Waterway Wanderers permit before fishing. Carry the Waterway Wanderers permit and a valid rod licence. Maximum two rods unless the permit states otherwise. No fishing within 25 metres of a lock approach, swing bridge or water point, or near overhead power lines. Do not fish between boats on permanent moorings or where visitor-mooring signs prohibit it; boats have priority at busy unsigned visitor moorings. Follow CRT native/non-native fish rules and applicable close seasons. No day permits are sold under this scheme."
+        },
+        "concessions_notes": {
+          "old": "",
+          "new": "12-month Waterway Wanderers permits bought from 1 April 2026: concession £18 for concessionary rod-licence holders, over-65s or Angling Trust members; junior £7 for those aged 16 or under when purchased. These are annual permit rates, not day-ticket concessions."
+        },
+        "last_checked": {
+          "old": "2026-09-30",
+          "new": "2026-11-07"
+        },
+        "source_urls": {
+          "old": "https://canalrivertrust.org.uk/things-to-do/fishing/where-to-fish/waterway-wanderers-scheme",
+          "new": "https://canalrivertrust.org.uk/things-to-do/fishing/where-to-fish/waterway-wanderers-scheme ; https://canalrivertrust.org.uk/media/document/-O-fGi2_gDIw1S9QkROvHg/XxA281SqJZRsXP7sUcJ7W8m06qcjNrqC20xCk34ELgc/aHR0cHM6Ly9jcnRwcm9kY21zdWtzMDEuYmxvYi5jb3JlLndpbmRvd3MubmV0L2RvY3VtZW50Lw/01899cb3-ffcf-73b0-b8c2-fef1f946ce20.pdf ; https://canalrivertrust.org.uk/media/document/1sQBn5M10xfk0FKf5J3chA/Wi3Cn7NmAsdwcqM-WhY8Re_2CQOY8iWX299_3PMIxMI/aHR0cHM6Ly9jcnRwcm9kY21zdWtzMDEuYmxvYi5jb3JlLndpbmRvd3MubmV0L2RvY3VtZW50Lw/01899cb4-012b-7bb4-89c3-4b1f2ebe5ef4.pdf"
+        }
+      }
+    },
+    {
+      "id": 1108,
+      "title": "Limehouse Cut (CRT Waterway Wanderers)",
+      "slug": "limehouse-cut-crt-waterway-wanderers",
+      "post_type": "gd_place",
+      "post_status": "publish",
+      "url": "https://everythingcarp.co.uk/places/limehouse-cut-crt-waterway-wanderers/",
+      "fields": {
+        "booking_type": {
+          "old": "walk_up",
+          "new": null
+        },
+        "max_rods": {
+          "old": null,
+          "new": "2"
+        },
+        "max_rods_notes": {
+          "old": "",
+          "new": "Two rods per permit; any exception must be stated on the front of the permit."
+        },
+        "key_rules": {
+          "old": "Max two rods per permit; never remove native fish; never return zander.",
+          "new": "Buy the Waterway Wanderers permit before fishing. Carry the Waterway Wanderers permit and a valid rod licence. Maximum two rods unless the permit states otherwise. No fishing within 25 metres of a lock approach, swing bridge or water point, or near overhead power lines. Do not fish between boats on permanent moorings or where visitor-mooring signs prohibit it; boats have priority at busy unsigned visitor moorings. Follow CRT native/non-native fish rules and applicable close seasons. No day permits are sold under this scheme."
+        },
+        "concessions_notes": {
+          "old": "",
+          "new": "12-month Waterway Wanderers permits bought from 1 April 2026: concession £18 for concessionary rod-licence holders, over-65s or Angling Trust members; junior £7 for those aged 16 or under when purchased. These are annual permit rates, not day-ticket concessions."
+        },
+        "price_notes": {
+          "old": "Canal & River Trust Waterway Wanderers permit (12 months, from 1 April 2026): adult 28, concession 18, junior 7. Max two rods. Buy online, by phone (0303 040 4040) or by post",
+          "new": "Waterway Wanderers permit valid for 12 months from purchase: adult £28, concession £18, junior £7 (rates from 1 April 2026). Buy before fishing through the official online, telephone or postal routes. No day permits under the scheme."
+        },
+        "last_checked": {
+          "old": "2026-10-03",
+          "new": "2026-11-07"
+        },
+        "source_urls": {
+          "old": "https://canalrivertrust.org.uk/things-to-do/fishing/where-to-fish/waterway-wanderers-scheme",
+          "new": "https://canalrivertrust.org.uk/things-to-do/fishing/where-to-fish/waterway-wanderers-scheme ; https://canalrivertrust.org.uk/media/document/-O-fGi2_gDIw1S9QkROvHg/XxA281SqJZRsXP7sUcJ7W8m06qcjNrqC20xCk34ELgc/aHR0cHM6Ly9jcnRwcm9kY21zdWtzMDEuYmxvYi5jb3JlLndpbmRvd3MubmV0L2RvY3VtZW50Lw/01899cb3-ffcf-73b0-b8c2-fef1f946ce20.pdf ; https://canalrivertrust.org.uk/media/document/1sQBn5M10xfk0FKf5J3chA/Wi3Cn7NmAsdwcqM-WhY8Re_2CQOY8iWX299_3PMIxMI/aHR0cHM6Ly9jcnRwcm9kY21zdWtzMDEuYmxvYi5jb3JlLndpbmRvd3MubmV0L2RvY3VtZW50Lw/01899cb4-012b-7bb4-89c3-4b1f2ebe5ef4.pdf"
+        }
+      }
+    },
+    {
+      "id": 1109,
+      "title": "Regent's Canal (CRT Waterway Wanderers)",
+      "slug": "regents-canal-crt-waterway-wanderers",
+      "post_type": "gd_place",
+      "post_status": "publish",
+      "url": "https://everythingcarp.co.uk/places/regents-canal-crt-waterway-wanderers/",
+      "fields": {
+        "booking_type": {
+          "old": "walk_up",
+          "new": null
+        },
+        "max_rods": {
+          "old": null,
+          "new": "2"
+        },
+        "max_rods_notes": {
+          "old": "",
+          "new": "Two rods per permit; any exception must be stated on the front of the permit."
+        },
+        "key_rules": {
+          "old": "Max two rods per permit; never remove native fish; never return zander.",
+          "new": "Buy the Waterway Wanderers permit before fishing. Carry the Waterway Wanderers permit and a valid rod licence. Maximum two rods unless the permit states otherwise. No fishing within 25 metres of a lock approach, swing bridge or water point, or near overhead power lines. Do not fish between boats on permanent moorings or where visitor-mooring signs prohibit it; boats have priority at busy unsigned visitor moorings. Follow CRT native/non-native fish rules and applicable close seasons. No day permits are sold under this scheme."
+        },
+        "concessions_notes": {
+          "old": "",
+          "new": "12-month Waterway Wanderers permits bought from 1 April 2026: concession £18 for concessionary rod-licence holders, over-65s or Angling Trust members; junior £7 for those aged 16 or under when purchased. These are annual permit rates, not day-ticket concessions."
+        },
+        "price_notes": {
+          "old": "Canal & River Trust Waterway Wanderers permit (12 months, from 1 April 2026): adult 28, concession 18, junior 7. Max two rods. Buy online, by phone (0303 040 4040) or by post",
+          "new": "Waterway Wanderers permit valid for 12 months from purchase: adult £28, concession £18, junior £7 (rates from 1 April 2026). Buy before fishing through the official online, telephone or postal routes. No day permits under the scheme."
+        },
+        "last_checked": {
+          "old": "2026-10-03",
+          "new": "2026-11-07"
+        },
+        "source_urls": {
+          "old": "https://canalrivertrust.org.uk/things-to-do/fishing/where-to-fish/waterway-wanderers-scheme",
+          "new": "https://canalrivertrust.org.uk/things-to-do/fishing/where-to-fish/waterway-wanderers-scheme ; https://canalrivertrust.org.uk/media/document/-O-fGi2_gDIw1S9QkROvHg/XxA281SqJZRsXP7sUcJ7W8m06qcjNrqC20xCk34ELgc/aHR0cHM6Ly9jcnRwcm9kY21zdWtzMDEuYmxvYi5jb3JlLndpbmRvd3MubmV0L2RvY3VtZW50Lw/01899cb3-ffcf-73b0-b8c2-fef1f946ce20.pdf ; https://canalrivertrust.org.uk/media/document/1sQBn5M10xfk0FKf5J3chA/Wi3Cn7NmAsdwcqM-WhY8Re_2CQOY8iWX299_3PMIxMI/aHR0cHM6Ly9jcnRwcm9kY21zdWtzMDEuYmxvYi5jb3JlLndpbmRvd3MubmV0L2RvY3VtZW50Lw/01899cb4-012b-7bb4-89c3-4b1f2ebe5ef4.pdf"
+        }
+      }
+    },
+    {
+      "id": 478,
+      "title": "Shropshire Union Canal, Staffordshire (CRT Waterway Wanderers)",
+      "slug": "shropshire-union-canal-staffordshire-crt-waterway-wanderers",
+      "post_type": "gd_place",
+      "post_status": "publish",
+      "url": "https://everythingcarp.co.uk/places/shropshire-union-canal-staffordshire-crt-waterway-wanderers/",
+      "fields": {
+        "booking_type": {
+          "old": "walk_up",
+          "new": null
+        },
+        "max_rods": {
+          "old": null,
+          "new": "2"
+        },
+        "max_rods_notes": {
+          "old": "",
+          "new": "Two rods per permit; any exception must be stated on the front of the permit."
+        },
+        "key_rules": {
+          "old": "Max two rods per permit; never remove native fish; never return zander.",
+          "new": "Buy the Waterway Wanderers permit before fishing. Carry the Waterway Wanderers permit and a valid rod licence. Maximum two rods unless the permit states otherwise. No fishing within 25 metres of a lock approach, swing bridge or water point, or near overhead power lines. Do not fish between boats on permanent moorings or where visitor-mooring signs prohibit it; boats have priority at busy unsigned visitor moorings. Follow CRT native/non-native fish rules and applicable close seasons. No day permits are sold under this scheme."
+        },
+        "concessions_notes": {
+          "old": "",
+          "new": "12-month Waterway Wanderers permits bought from 1 April 2026: concession £18 for concessionary rod-licence holders, over-65s or Angling Trust members; junior £7 for those aged 16 or under when purchased. These are annual permit rates, not day-ticket concessions."
+        },
+        "last_checked": {
+          "old": "2026-09-30",
+          "new": "2026-11-07"
+        },
+        "source_urls": {
+          "old": "https://canalrivertrust.org.uk/things-to-do/fishing/where-to-fish/waterway-wanderers-scheme",
+          "new": "https://canalrivertrust.org.uk/things-to-do/fishing/where-to-fish/waterway-wanderers-scheme ; https://canalrivertrust.org.uk/media/document/-O-fGi2_gDIw1S9QkROvHg/XxA281SqJZRsXP7sUcJ7W8m06qcjNrqC20xCk34ELgc/aHR0cHM6Ly9jcnRwcm9kY21zdWtzMDEuYmxvYi5jb3JlLndpbmRvd3MubmV0L2RvY3VtZW50Lw/01899cb3-ffcf-73b0-b8c2-fef1f946ce20.pdf ; https://canalrivertrust.org.uk/media/document/1sQBn5M10xfk0FKf5J3chA/Wi3Cn7NmAsdwcqM-WhY8Re_2CQOY8iWX299_3PMIxMI/aHR0cHM6Ly9jcnRwcm9kY21zdWtzMDEuYmxvYi5jb3JlLndpbmRvd3MubmV0L2RvY3VtZW50Lw/01899cb4-012b-7bb4-89c3-4b1f2ebe5ef4.pdf"
+        }
+      }
+    },
+    {
+      "id": 479,
+      "title": "Staffordshire & Worcestershire Canal, Acton Trussell (CRT Waterway Wanderers)",
+      "slug": "staffordshire-worcestershire-canal-acton-trussell-crt-waterway-wanderers",
+      "post_type": "gd_place",
+      "post_status": "publish",
+      "url": "https://everythingcarp.co.uk/places/staffordshire-worcestershire-canal-acton-trussell-crt-waterway-wanderers/",
+      "fields": {
+        "booking_type": {
+          "old": "walk_up",
+          "new": null
+        },
+        "max_rods": {
+          "old": null,
+          "new": "2"
+        },
+        "max_rods_notes": {
+          "old": "",
+          "new": "Two rods per permit; any exception must be stated on the front of the permit."
+        },
+        "key_rules": {
+          "old": "Max two rods per permit; never remove native fish; never return zander.",
+          "new": "Buy the Waterway Wanderers permit before fishing. Carry the Waterway Wanderers permit and a valid rod licence. Maximum two rods unless the permit states otherwise. No fishing within 25 metres of a lock approach, swing bridge or water point, or near overhead power lines. Do not fish between boats on permanent moorings or where visitor-mooring signs prohibit it; boats have priority at busy unsigned visitor moorings. Follow CRT native/non-native fish rules and applicable close seasons. No day permits are sold under this scheme."
+        },
+        "concessions_notes": {
+          "old": "",
+          "new": "12-month Waterway Wanderers permits bought from 1 April 2026: concession £18 for concessionary rod-licence holders, over-65s or Angling Trust members; junior £7 for those aged 16 or under when purchased. These are annual permit rates, not day-ticket concessions."
+        },
+        "last_checked": {
+          "old": "2026-09-30",
+          "new": "2026-11-07"
+        },
+        "source_urls": {
+          "old": "https://canalrivertrust.org.uk/things-to-do/fishing/where-to-fish/waterway-wanderers-scheme",
+          "new": "https://canalrivertrust.org.uk/things-to-do/fishing/where-to-fish/waterway-wanderers-scheme ; https://canalrivertrust.org.uk/media/document/-O-fGi2_gDIw1S9QkROvHg/XxA281SqJZRsXP7sUcJ7W8m06qcjNrqC20xCk34ELgc/aHR0cHM6Ly9jcnRwcm9kY21zdWtzMDEuYmxvYi5jb3JlLndpbmRvd3MubmV0L2RvY3VtZW50Lw/01899cb3-ffcf-73b0-b8c2-fef1f946ce20.pdf ; https://canalrivertrust.org.uk/media/document/1sQBn5M10xfk0FKf5J3chA/Wi3Cn7NmAsdwcqM-WhY8Re_2CQOY8iWX299_3PMIxMI/aHR0cHM6Ly9jcnRwcm9kY21zdWtzMDEuYmxvYi5jb3JlLndpbmRvd3MubmV0L2RvY3VtZW50Lw/01899cb4-012b-7bb4-89c3-4b1f2ebe5ef4.pdf"
+        }
+      }
+    },
+    {
+      "id": 521,
+      "title": "Stourbridge Canal (CRT Waterway Wanderers)",
+      "slug": "stourbridge-canal-crt-waterway-wanderers",
+      "post_type": "gd_place",
+      "post_status": "publish",
+      "url": "https://everythingcarp.co.uk/places/stourbridge-canal-crt-waterway-wanderers/",
+      "fields": {
+        "post_content": {
+          "old": "Canal & River Trust Waterway Wanderers lengths (list updated 7 January 2026) include the Stourbridge Town Arm and Fens Lower Pool at the end of the Fens Branch (Fens Middle Pool is temporarily not available on the permit).",
+          "new": "Canal & River Trust’s Waterway Wanderers list, updated 28 August 2026, includes the Stourbridge Canal from Stourton Junction to Leys Junction, the Fens Branch from Leys Junction to Fens Pools, Stourbridge Town Arm and Fens Lower Pool. Fens Middle Pool is temporarily unavailable under the Waterway Wanderers permit."
+        },
+        "booking_type": {
+          "old": "walk_up",
+          "new": null
+        },
+        "max_rods": {
+          "old": null,
+          "new": "2"
+        },
+        "max_rods_notes": {
+          "old": "",
+          "new": "Two rods per permit; any exception must be stated on the front of the permit."
+        },
+        "key_rules": {
+          "old": "Max two rods per permit; never remove native fish; never return zander.",
+          "new": "Buy the Waterway Wanderers permit before fishing. Carry the Waterway Wanderers permit and a valid rod licence. Maximum two rods unless the permit states otherwise. No fishing within 25 metres of a lock approach, swing bridge or water point, or near overhead power lines. Do not fish between boats on permanent moorings or where visitor-mooring signs prohibit it; boats have priority at busy unsigned visitor moorings. Follow CRT native/non-native fish rules and applicable close seasons. No day permits are sold under this scheme."
+        },
+        "concessions_notes": {
+          "old": "",
+          "new": "12-month Waterway Wanderers permits bought from 1 April 2026: concession £18 for concessionary rod-licence holders, over-65s or Angling Trust members; junior £7 for those aged 16 or under when purchased. These are annual permit rates, not day-ticket concessions."
+        },
+        "last_checked": {
+          "old": "2026-09-30",
+          "new": "2026-11-07"
+        },
+        "source_urls": {
+          "old": "https://canalrivertrust.org.uk/things-to-do/fishing/where-to-fish/waterway-wanderers-scheme",
+          "new": "https://canalrivertrust.org.uk/things-to-do/fishing/where-to-fish/waterway-wanderers-scheme ; https://canalrivertrust.org.uk/media/document/-O-fGi2_gDIw1S9QkROvHg/XxA281SqJZRsXP7sUcJ7W8m06qcjNrqC20xCk34ELgc/aHR0cHM6Ly9jcnRwcm9kY21zdWtzMDEuYmxvYi5jb3JlLndpbmRvd3MubmV0L2RvY3VtZW50Lw/01899cb3-ffcf-73b0-b8c2-fef1f946ce20.pdf ; https://canalrivertrust.org.uk/media/document/1sQBn5M10xfk0FKf5J3chA/Wi3Cn7NmAsdwcqM-WhY8Re_2CQOY8iWX299_3PMIxMI/aHR0cHM6Ly9jcnRwcm9kY21zdWtzMDEuYmxvYi5jb3JlLndpbmRvd3MubmV0L2RvY3VtZW50Lw/01899cb4-012b-7bb4-89c3-4b1f2ebe5ef4.pdf"
+        }
+      }
+    },
+    {
+      "id": 476,
+      "title": "Trent & Mersey Canal, Staffordshire (CRT Waterway Wanderers)",
+      "slug": "trent-mersey-canal-staffordshire-crt-waterway-wanderers",
+      "post_type": "gd_place",
+      "post_status": "publish",
+      "url": "https://everythingcarp.co.uk/places/trent-mersey-canal-staffordshire-crt-waterway-wanderers/",
+      "fields": {
+        "booking_type": {
+          "old": "walk_up",
+          "new": null
+        },
+        "max_rods": {
+          "old": null,
+          "new": "2"
+        },
+        "max_rods_notes": {
+          "old": "",
+          "new": "Two rods per permit; any exception must be stated on the front of the permit."
+        },
+        "key_rules": {
+          "old": "Max two rods per permit; never remove native fish; never return zander.",
+          "new": "Buy the Waterway Wanderers permit before fishing. Carry the Waterway Wanderers permit and a valid rod licence. Maximum two rods unless the permit states otherwise. No fishing within 25 metres of a lock approach, swing bridge or water point, or near overhead power lines. Do not fish between boats on permanent moorings or where visitor-mooring signs prohibit it; boats have priority at busy unsigned visitor moorings. Follow CRT native/non-native fish rules and applicable close seasons. No day permits are sold under this scheme."
+        },
+        "concessions_notes": {
+          "old": "",
+          "new": "12-month Waterway Wanderers permits bought from 1 April 2026: concession £18 for concessionary rod-licence holders, over-65s or Angling Trust members; junior £7 for those aged 16 or under when purchased. These are annual permit rates, not day-ticket concessions."
+        },
+        "last_checked": {
+          "old": "2026-09-30",
+          "new": "2026-11-07"
+        },
+        "source_urls": {
+          "old": "https://canalrivertrust.org.uk/things-to-do/fishing/where-to-fish/waterway-wanderers-scheme",
+          "new": "https://canalrivertrust.org.uk/things-to-do/fishing/where-to-fish/waterway-wanderers-scheme ; https://canalrivertrust.org.uk/media/document/-O-fGi2_gDIw1S9QkROvHg/XxA281SqJZRsXP7sUcJ7W8m06qcjNrqC20xCk34ELgc/aHR0cHM6Ly9jcnRwcm9kY21zdWtzMDEuYmxvYi5jb3JlLndpbmRvd3MubmV0L2RvY3VtZW50Lw/01899cb3-ffcf-73b0-b8c2-fef1f946ce20.pdf ; https://canalrivertrust.org.uk/media/document/1sQBn5M10xfk0FKf5J3chA/Wi3Cn7NmAsdwcqM-WhY8Re_2CQOY8iWX299_3PMIxMI/aHR0cHM6Ly9jcnRwcm9kY21zdWtzMDEuYmxvYi5jb3JlLndpbmRvd3MubmV0L2RvY3VtZW50Lw/01899cb4-012b-7bb4-89c3-4b1f2ebe5ef4.pdf"
+        }
+      }
+    },
+    {
+      "id": 522,
+      "title": "Sneyd Pool (Wyrley & Essington Canal) (CRT Waterway Wanderers)",
+      "slug": "sneyd-pool-wyrley-essington-canal-crt-waterway-wanderers",
+      "post_type": "gd_place",
+      "post_status": "publish",
+      "url": "https://everythingcarp.co.uk/places/sneyd-pool-wyrley-essington-canal-crt-waterway-wanderers/",
+      "fields": {
+        "post_content": {
+          "old": "Sneyd Pool, the Wyrley & Essington Canal feeder reservoir at Sneyd, Bloxwich, is on the Canal & River Trust Waterway Wanderers list (updated 7 January 2026). Walsall Council calls it Sneyd Reservoir Local Nature Reserve.",
+          "new": "Sneyd Pool, the Wyrley & Essington Canal feeder reservoir at Sneyd, Bloxwich, is on the Canal & River Trust Waterway Wanderers list (updated 28 August 2026). Walsall Council calls it Sneyd Reservoir Local Nature Reserve."
+        },
+        "booking_type": {
+          "old": "walk_up",
+          "new": null
+        },
+        "max_rods": {
+          "old": null,
+          "new": "2"
+        },
+        "max_rods_notes": {
+          "old": "",
+          "new": "Two rods per permit; any exception must be stated on the front of the permit."
+        },
+        "key_rules": {
+          "old": "Max two rods per permit; never remove native fish; never return zander.",
+          "new": "Buy the Waterway Wanderers permit before fishing. Carry the Waterway Wanderers permit and a valid rod licence. Maximum two rods unless the permit states otherwise. No fishing within 25 metres of a lock approach, swing bridge or water point, or near overhead power lines. Do not fish between boats on permanent moorings or where visitor-mooring signs prohibit it; boats have priority at busy unsigned visitor moorings. Follow CRT native/non-native fish rules and applicable close seasons. No day permits are sold under this scheme."
+        },
+        "concessions_notes": {
+          "old": "",
+          "new": "12-month Waterway Wanderers permits bought from 1 April 2026: concession £18 for concessionary rod-licence holders, over-65s or Angling Trust members; junior £7 for those aged 16 or under when purchased. These are annual permit rates, not day-ticket concessions."
+        },
+        "last_checked": {
+          "old": "2026-09-30",
+          "new": "2026-11-07"
+        },
+        "source_urls": {
+          "old": "https://canalrivertrust.org.uk/things-to-do/fishing/where-to-fish/waterway-wanderers-scheme",
+          "new": "https://canalrivertrust.org.uk/things-to-do/fishing/where-to-fish/waterway-wanderers-scheme ; https://canalrivertrust.org.uk/media/document/-O-fGi2_gDIw1S9QkROvHg/XxA281SqJZRsXP7sUcJ7W8m06qcjNrqC20xCk34ELgc/aHR0cHM6Ly9jcnRwcm9kY21zdWtzMDEuYmxvYi5jb3JlLndpbmRvd3MubmV0L2RvY3VtZW50Lw/01899cb3-ffcf-73b0-b8c2-fef1f946ce20.pdf ; https://canalrivertrust.org.uk/media/document/1sQBn5M10xfk0FKf5J3chA/Wi3Cn7NmAsdwcqM-WhY8Re_2CQOY8iWX299_3PMIxMI/aHR0cHM6Ly9jcnRwcm9kY21zdWtzMDEuYmxvYi5jb3JlLndpbmRvd3MubmV0L2RvY3VtZW50Lw/01899cb4-012b-7bb4-89c3-4b1f2ebe5ef4.pdf"
+        }
+      }
+    },
+    {
+      "id": 434,
+      "title": "Wood Bevington (Astwood Bank AC)",
+      "slug": "wood-bevington-astwood-bank-ac",
+      "post_type": "gd_place",
+      "post_status": "publish",
+      "url": "https://everythingcarp.co.uk/places/wood-bevington-astwood-bank-ac/",
+      "fields": {
+        "max_rods": {
+          "old": null,
+          "new": "1"
+        },
+        "max_rods_notes": {
+          "old": "",
+          "new": "One rod maximum at Wood Bevington."
+        },
+        "key_rules": {
+          "old": "Listed baits only; no fishing in the irrigation pool; disabled anglers only may park by the pool.",
+          "new": "Maximum one rod. Barbless hooks, maximum size 12; no keepnets or fishing in the irrigation pool. Only disabled anglers may park alongside the pool near their peg; keep the track clear. Use the listed permitted baits only."
+        },
+        "parking": {
+          "old": "",
+          "new": "yes"
+        },
+        "last_checked": {
+          "old": "2026-09-30",
+          "new": "2026-11-07"
+        }
+      }
+    },
+    {
+      "id": 1403,
+      "title": "Lower Conlig Reservoir",
+      "slug": "lower-conlig-reservoir",
+      "post_type": "gd_place",
+      "post_status": "publish",
+      "url": "https://everythingcarp.co.uk/places/lower-conlig-reservoir/",
+      "fields": {
+        "price_notes": {
+          "old": "Day ticket enquiries via Northern Ireland Cross Community Angling (https://www.nicca.org.uk/), which manages the water for DAERA (DAERA page, read 7 Oct 2026). DAERA coarse or game rod licence and permit (or NICCA membership) required. Catch and release only.",
+          "new": "NICCA’s Conlig rules state that day tickets are currently unavailable. DAERA requires anglers aged 12 and over to hold a coarse or game rod licence and permit, or NICCA membership."
+        },
+        "max_rods": {
+          "old": null,
+          "new": "1"
+        },
+        "max_rods_notes": {
+          "old": null,
+          "new": "One line maximum in the water at any one time; do not leave lines unattended."
+        },
+        "dogs": {
+          "old": null,
+          "new": "conditional"
+        },
+        "dogs_notes": {
+          "old": null,
+          "new": "Dogs must be kept under control; the area is also used by public dog walkers."
+        },
+        "key_rules": {
+          "old": null,
+          "new": "One line in the water at a time. Day tickets currently unavailable. Dip nets for 60 seconds and leave for 15 minutes before use; use barbless or debarbed hooks, maximum size 12. Under-18s must be accompanied by a responsible adult. No bankside parking except authorised maintenance, stocking or surveying."
+        },
+        "last_checked": {
+          "old": "2026-10-07",
+          "new": "2026-11-07"
+        },
+        "source_urls": {
+          "old": "https://www.daera-ni.gov.uk/articles/lower-conlig-reservoir",
+          "new": "https://www.daera-ni.gov.uk/articles/lower-conlig-reservoir ; https://www.nicca.org.uk/page-18229"
+        },
+        "booking_type": {
+          "old": "prebook",
+          "new": null
+        }
+      }
+    },
+    {
+      "id": 348,
+      "title": "Devon Road & Presidents Lakes (DDAPS)",
+      "slug": "devon-road-presidents-lakes-ddaps",
+      "post_type": "gd_place",
+      "post_status": "publish",
+      "url": "https://everythingcarp.co.uk/places/devon-road-presidents-lakes-ddaps/",
+      "fields": {
+        "night_fishing": {
+          "old": "",
+          "new": "no"
+        },
+        "night_fishing_filter": {
+          "old": "",
+          "new": "No"
+        },
+        "night_fishing_notes": {
+          "old": "",
+          "new": "Devon Road and Presidents Lake each explicitly allow day fishing only. Fishing 04:00–22:30; leave the car park by 22:45."
+        },
+        "open_hours": {
+          "old": "",
+          "new": "Devon Road and Presidents: fishing 04:00–22:30; out of the car park by 22:45. Day fishing only."
+        },
+        "key_rules": {
+          "old": "",
+          "new": "Both Devon Road and Presidents Lake are day-fishing-only waters, 04:00–22:30, with car parks vacated by 22:45. Devon Road requires the applicable supplement in addition to DDAPS membership."
+        },
+        "last_checked": {
+          "old": "2026-09-30",
+          "new": "2026-11-07"
+        }
+      }
+    },
+    {
+      "id": 1154,
+      "title": "Grove (Volley) Pond (Wantage & Grove AC)",
+      "slug": "grove-volley-pond-wantage-grove-ac",
+      "post_type": "gd_place",
+      "post_status": "publish",
+      "url": "https://everythingcarp.co.uk/places/grove-volley-pond-wantage-grove-ac/",
+      "fields": {
+        "max_rods": {
+          "old": null,
+          "new": "2"
+        },
+        "max_rods_notes": {
+          "old": "",
+          "new": "Two rods or poles maximum, including a combination of one of each. Pegs 11–13 are pole-only."
+        },
+        "dogs": {
+          "old": "",
+          "new": "no"
+        },
+        "dogs_notes": {
+          "old": "",
+          "new": "Club rules prohibit pets at club waters."
+        },
+        "bait_rules": {
+          "old": "",
+          "new": "Temporary update dated 8 August 2026 lifts the groundbait and pellet limits; meat remains banned as feed and hookbait. Check subsequent temporary-rule updates before fishing."
+        },
+        "last_checked": {
+          "old": "2026-10-06",
+          "new": "2026-11-07"
+        },
+        "source_urls": {
+          "old": "https://www.wantageandgroveac.co.uk/our-waters ; https://www.wantageandgroveac.co.uk/fees-and-renewals",
+          "new": "https://www.wantageandgroveac.co.uk/our-waters ; https://www.wantageandgroveac.co.uk/fees-and-renewals ; https://www.wantageandgroveac.co.uk/_files/ugd/28a837_5173767b11db4f29b1ee6f46d2d5e609.pdf ; https://www.wantageandgroveac.co.uk/temporaryrules"
+        }
+      }
+    },
+    {
+      "id": 344,
+      "title": "Laddingford Lake (ODAA)",
+      "slug": "laddingford-lake-odaa",
+      "post_type": "gd_place",
+      "post_status": "publish",
+      "url": "https://everythingcarp.co.uk/places/laddingford-lake-odaa/",
+      "fields": {
+        "max_rods": {
+          "old": null,
+          "new": "2"
+        },
+        "max_rods_notes": {
+          "old": "",
+          "new": "Laddingford maximum two rods. ODAA’s three-rod membership class does not override this water-specific limit."
+        },
+        "guest_notes": {
+          "old": "",
+          "new": "ODAA states that no guest tickets are available until further notice."
+        },
+        "dogs": {
+          "old": "",
+          "new": "no"
+        },
+        "last_checked": {
+          "old": "2026-09-30",
+          "new": "2026-11-07"
+        },
+        "source_urls": {
+          "old": "https://odaa.co.uk/",
+          "new": "https://odaa.co.uk/ ; https://odaa.co.uk/rules-constitution/"
+        }
+      }
+    },
+    {
+      "id": 142,
+      "title": "Woodbank Park Pool (Stockport & DAF)",
+      "slug": "woodbank-park-pool-stockport-daf",
+      "post_type": "gd_place",
+      "post_status": "publish",
+      "url": "https://everythingcarp.co.uk/places/woodbank-park-pool-stockport-daf/",
+      "fields": {
+        "night_fishing": {
+          "old": "",
+          "new": "no"
+        },
+        "night_fishing_filter": {
+          "old": "",
+          "new": "No"
+        },
+        "night_fishing_notes": {
+          "old": "",
+          "new": "S&DAF rules prohibit night fishing on federation waters and explicitly include Woodbank Park in the night-fishing section."
+        },
+        "max_rods": {
+          "old": null,
+          "new": "2"
+        },
+        "max_rods_notes": {
+          "old": "",
+          "new": "One rod with the federation one-rod card; two rods only with the stamped two-rod card, both on the same peg."
+        },
+        "price_notes": {
+          "old": "Members only (Federation card)",
+          "new": "Published federation card prices checked 7 November 2026 (tariff year not stated): senior one-rod £35 or two-rod £50; senior citizen £24/£38; disabled £26/£40; junior £10/£15. These are membership cards, not public day tickets."
+        },
+        "last_checked": {
+          "old": "2026-09-30",
+          "new": "2026-11-07"
+        },
+        "source_urls": {
+          "old": "https://stockportanddistrictanglersfederation.com/still-waters; https://stockportanddistrictanglersfederation.com/membership; https://www.stockport.gov.uk/fishing/woodbank-park",
+          "new": "https://stockportanddistrictanglersfederation.com/still-waters; https://stockportanddistrictanglersfederation.com/membership; https://www.stockport.gov.uk/fishing/woodbank-park ; https://stockportanddistrictanglersfederation.com/rules ; https://stockportanddistrictanglersfederation.com/membership"
+        }
+      }
+    },
+    {
+      "id": 224,
+      "title": "Oxford Water, Stowe (Stowe AC)",
+      "slug": "oxford-water-stowe-stowe-ac",
+      "post_type": "gd_place",
+      "post_status": "publish",
+      "url": "https://everythingcarp.co.uk/places/oxford-water-stowe-stowe-ac/",
+      "fields": {
+        "max_rods": {
+          "old": null,
+          "new": "2"
+        },
+        "max_rods_notes": {
+          "old": "",
+          "new": "Two rods maximum per member, no more than two metres apart."
+        },
+        "dogs": {
+          "old": "",
+          "new": "no"
+        },
+        "dogs_notes": {
+          "old": "",
+          "new": "No dogs or other animals at Oxford Water; the club’s dogs-on-leads allowance applies to Jubilee Lake, not this water."
+        },
+        "price_notes": {
+          "old": "",
+          "new": "2026/27 Stowe AC membership: full adult £40; senior over 65 £35; junior aged 13–17 £15; children through age 12 free but require a permit and an accompanying adult member aged 21 or over. Season 1 June–31 May. Membership limited to 70 paying members plus juniors."
+        },
+        "last_checked": {
+          "old": "2026-09-30",
+          "new": "2026-11-07"
+        },
+        "source_urls": {
+          "old": "https://stoweanglingclub.weebly.com/oxford-water.html ; https://stoweanglingclub.weebly.com/membership.html",
+          "new": "https://stoweanglingclub.weebly.com/oxford-water.html ; https://stoweanglingclub.weebly.com/membership.html ; https://stoweanglingclub.weebly.com/club-rules.html"
+        }
+      }
+    },
+    {
+      "id": 297,
+      "title": "Cooks Pond, Milland (Rother AC)",
+      "slug": "cooks-pond-milland-rother-ac",
+      "post_type": "gd_place",
+      "post_status": "publish",
+      "url": "https://everythingcarp.co.uk/places/cooks-pond-milland-rother-ac/",
+      "fields": {
+        "membership_notes": {
+          "old": "Application form (2026-27) downloadable; fees not shown on the page. Anglers living over 10 miles from Midhurst join as Associate members",
+          "new": "Rother AC’s 2026/27 application offers 12 months of membership from joining, replacing the former annual renewal period. Senior (18–65) £65; intermediate (16–18) £50; junior (12–16) £40; disabled and veteran (65+) £55. Use the official membership form."
+        },
+        "last_checked": {
+          "old": "2026-09-30",
+          "new": "2026-11-07"
+        },
+        "source_urls": {
+          "old": "https://www.rotherac.co.uk/ ; https://www.rotherac.co.uk/about-us/",
+          "new": "https://www.rotherac.co.uk/ ; https://www.rotherac.co.uk/about-us/ ; https://www.rotherac.co.uk/wp-content/uploads/go-x/u/e4fab766-5c4f-4844-a7af-46348faccfb7/RAC-WebMembership-2627_2.docx"
+        }
+      }
+    },
+    {
+      "id": 296,
+      "title": "New Pond, Midhurst (Rother AC)",
+      "slug": "new-pond-midhurst-rother-ac",
+      "post_type": "gd_place",
+      "post_status": "publish",
+      "url": "https://everythingcarp.co.uk/places/new-pond-midhurst-rother-ac/",
+      "fields": {
+        "membership_notes": {
+          "old": "Application form (2026-27) downloadable; fees not shown on the page. Anglers living over 10 miles from Midhurst join as Associate members",
+          "new": "Rother AC’s 2026/27 application offers 12 months of membership from joining, replacing the former annual renewal period. Senior (18–65) £65; intermediate (16–18) £50; junior (12–16) £40; disabled and veteran (65+) £55. Use the official membership form."
+        },
+        "last_checked": {
+          "old": "2026-09-30",
+          "new": "2026-11-07"
+        },
+        "source_urls": {
+          "old": "https://www.rotherac.co.uk/ ; https://www.rotherac.co.uk/about-us/",
+          "new": "https://www.rotherac.co.uk/ ; https://www.rotherac.co.uk/about-us/ ; https://www.rotherac.co.uk/wp-content/uploads/go-x/u/e4fab766-5c4f-4844-a7af-46348faccfb7/RAC-WebMembership-2627_2.docx"
+        }
+      }
+    },
+    {
+      "id": 1131,
+      "title": "Derwentwater (Keswick AA)",
+      "slug": "derwentwater-keswick-aa",
+      "post_type": "gd_place",
+      "post_status": "publish",
+      "url": "https://everythingcarp.co.uk/places/derwentwater-keswick-aa/",
+      "fields": {
+        "price_notes": {
+          "old": "Keswick AA visitor permits (online or from outlets); price not stated in the page text.",
+          "new": "Published KAA lake visitor products checked 7 November 2026 (tariff year not stated): day permits from £9; week permits from £25; annual lake permit £60. Select the applicable permit category and dates on the official booking page. From-prices are not asserted to be adult day-ticket prices."
+        },
+        "season_ticket": {
+          "old": null,
+          "new": "60"
+        },
+        "key_rules": {
+          "old": "",
+          "new": "Carry the KAA permit and appropriate Environment Agency licence and produce them when requested by authorised officers. Follow the permit’s applicable fishing conditions."
+        },
+        "last_checked": {
+          "old": "2026-10-03",
+          "new": "2026-11-07"
+        },
+        "source_urls": {
+          "old": "https://www.keswickanglers.co.uk/resources/permits/ ; https://www.keswickanglers.co.uk/fishing/the-fish/ ; https://lakedistrict.gov.uk/explore/things-to-do/on-the-water/fishing/",
+          "new": "https://www.keswickanglers.co.uk/resources/permits/ ; https://www.keswickanglers.co.uk/fishing/the-fish/ ; https://lakedistrict.gov.uk/explore/things-to-do/on-the-water/fishing/ ; https://www.keswickanglers.co.uk/product/day-ticket-lake/ ; https://www.keswickanglers.co.uk/product/season-ticket-lake/ ; https://www.keswickanglers.co.uk/resources/rules-regulations/"
+        }
+      }
+    },
+    {
+      "id": 353,
+      "title": "Toke Reservoir (Linton AS)",
+      "slug": "toke-reservoir-linton-as",
+      "post_type": "gd_place",
+      "post_status": "publish",
+      "url": "https://everythingcarp.co.uk/places/toke-reservoir-linton-as/",
+      "fields": {
+        "night_fishing_notes": {
+          "old": "No night fishing",
+          "new": "Linton AS explicitly prohibits night fishing at Toke Reservoir."
+        },
+        "last_checked": {
+          "old": "2026-09-30",
+          "new": "2026-11-07"
+        },
+        "membership_notes": {
+          "old": "",
+          "new": "The Linton AS membership page currently states that memberships have closed (checked 7 November 2026). This concerns new membership admissions, not closure of these waters to existing members. Published renewal and joining tariffs are retained; no reopening date is asserted."
+        }
+      }
+    },
+    {
+      "id": 284,
+      "title": "Quarry Lane Lakes (Chichester & DAS)",
+      "slug": "quarry-lane-lakes-chichester-das",
+      "post_type": "gd_place",
+      "post_status": "publish",
+      "url": "https://everythingcarp.co.uk/places/quarry-lane-lakes-chichester-das/",
+      "fields": {
+        "max_rods_notes": {
+          "old": "",
+          "new": "Current complex rules: maximum two rods on Whyke, Churchyard and Quarry Lakes; maximum one on Long and Little Long."
+        },
+        "key_rules": {
+          "old": "",
+          "new": "Current complex restrictions: Whyke, Churchyard and Quarry maximum two rods; Long and Little Long maximum one. Maximum three nights and 4kg bait per 24 hours. Floater fishing only on Whyke and Churchyard. Predator fishing requires the pike teach-in stamp. Remain alert during storm-damage clearance and move swims when requested."
+        },
+        "last_checked": {
+          "old": "2026-09-30",
+          "new": "2026-11-07"
+        },
+        "source_urls": {
+          "old": "https://www.chichester-as.co.uk/home.html/churchyard/ ; https://www.chichester-as.co.uk/home.html/whyke/ ; https://www.chichester-as.co.uk/home.html/quarry/ ; https://www.chichester-as.co.uk/home.html/long/ ; https://www.chichester-as.co.uk/home.html/little-long/ ; https://www.chichester-as.co.uk/home.html/membership/",
+          "new": "https://www.chichester-as.co.uk/home.html/churchyard/ ; https://www.chichester-as.co.uk/home.html/whyke/ ; https://www.chichester-as.co.uk/home.html/quarry/ ; https://www.chichester-as.co.uk/home.html/long/ ; https://www.chichester-as.co.uk/home.html/little-long/ ; https://www.chichester-as.co.uk/home.html/membership/ ; https://www.chichester-as.co.uk/home.html/"
+        }
+      }
+    },
+    {
+      "id": 788,
+      "title": "River Beult, Yalding (Paddock Wood AACS)",
+      "slug": "river-beult-yalding-paddock-wood-aacs",
+      "post_type": "gd_place",
+      "post_status": "publish",
+      "url": "https://everythingcarp.co.uk/places/river-beult-yalding-paddock-wood-aacs/",
+      "fields": {
+        "key_rules": {
+          "old": "",
+          "new": "Use the official car park and lock the iron gate on entry and exit. Check the ground on foot before attempting to drive towards the main river; muddy access may be locked. The far bank belongs to another club."
+        },
+        "parking": {
+          "old": "",
+          "new": "yes"
+        },
+        "last_checked": {
+          "old": "2026-09-30",
+          "new": "2026-11-07"
+        }
+      }
+    },
+    {
+      "id": 1527,
+      "title": "River Wey, Guildford to Triggs Lock (Guildford AS)",
+      "slug": "river-wey-guildford-to-triggs-lock-guildford-as",
+      "post_type": "gd_place",
+      "post_status": "publish",
+      "url": "https://everythingcarp.co.uk/places/river-wey-guildford-to-triggs-lock-guildford-as/",
+      "fields": {
+        "post_content": {
+          "old": "",
+          "new": "Guildford Angling Society’s River Wey fishing is open to members and day-ticket anglers, with day tickets sold by visiting bailiffs. The club names Town Stretch, Triggs Lock and Bowers and lists access from Woodbridge Meadows, Woking Road, Stoke Lock, Cowley Meadows and Triggs Lock. It lists carp, chub, barbel and perch."
+        },
+        "last_checked": {
+          "old": "2026-10-26",
+          "new": "2026-11-07"
+        }
+      }
+    },
+    {
+      "id": 1504,
+      "title": "River Wey, Lower Common Meadows to Guildford (Godalming AS)",
+      "slug": "river-wey-lower-common-meadows-to-guildford-godalming-as",
+      "post_type": "gd_place",
+      "post_status": "publish",
+      "url": "https://everythingcarp.co.uk/places/river-wey-lower-common-meadows-to-guildford-godalming-as/",
+      "fields": {
+        "post_content": {
+          "old": "",
+          "new": "Godalming Angling Society offers River Wey day tickets for its stretches from Lower Common Meadows downstream, including towpath fishing from Farncombe Boathouse towards Guildford Rowing Club. Buy day tickets with cash from the officially listed tackle shop or newsagent before fishing. The Eashing, Salgasson and Upper Common Meadows stretches are not included in this day-ticket access."
+        },
+        "booking_type": {
+          "old": "walk_up",
+          "new": null
+        },
+        "toilets": {
+          "old": null,
+          "new": "no"
+        },
+        "location_notes": {
+          "old": "Lower Common Meadows: park in Catteshall Road and enter by the lock. Firs Bridge: from Catteshall Lock or the footpath opposite Broadwater Lake parking. Broadford Bridge: roadside parking by the A248 bridge.",
+          "new": "For the Catteshall Lock–Guildford Rowing Club section, fishing is on the towpath side from Farncombe Boathouse to the rowing club. Use the club’s stretch map and directions; do not extend this day-ticket permission to upstream members-only sections."
+        },
+        "last_checked": {
+          "old": "2026-10-20",
+          "new": "2026-11-07"
+        }
+      }
+    },
+    {
+      "id": 981,
+      "title": "Reedswood Pool (Walsall Council)",
+      "slug": "reedswood-pool-walsall-council",
+      "post_type": "gd_place",
+      "post_status": "publish",
+      "url": "https://everythingcarp.co.uk/places/reedswood-pool-walsall-council/",
+      "fields": {
+        "booking_type": {
+          "old": "walk_up",
+          "new": null
+        },
+        "night_fishing_notes": {
+          "old": "",
+          "new": "Walsall Council’s conditions for its listed fishing sites, including Reedswood Pool, prohibit night fishing."
+        },
+        "last_checked": {
+          "old": "2026-09-30",
+          "new": "2026-11-07"
+        }
+      }
+    },
+    {
+      "id": 792,
+      "title": "Timsbury Fishery (River Test)",
+      "slug": "timsbury-fishery-river-test",
+      "post_type": "gd_place",
+      "post_status": "publish",
+      "url": "https://everythingcarp.co.uk/places/timsbury-fishery-river-test/",
+      "fields": {
+        "price_notes": {
+          "old": "Day rod 180–300 (enquire via the fishery); season rod 1800–2500 (12 days).",
+          "new": "Published tariff checked 7 November 2026: day rod £180–£300 by enquiry; season rod £1,800–£2,500 for 12 days, one specified day every other week on the rotating beat plan. Winter fishing and the end-of-season free-for-all period are exclusively for members and cannot be sold or rented to visitors."
+        },
+        "key_rules": {
+          "old": "",
+          "new": "Winter fishing and the end-of-season free-for-all are members-only and cannot be sold or rented. Coarse fishing is allowed only after the trout season closes. Brown and rainbow trout are fished upstream with floating fly or nymph no larger than size 10. Carry the appropriate EA licence. Follow the allocated beat rota."
+        },
+        "last_checked": {
+          "old": "2026-09-30",
+          "new": "2026-11-07"
+        },
+        "source_urls": {
+          "old": "https://timsburyfishery.net/ ; https://timsburyfishery.net/booking/",
+          "new": "https://timsburyfishery.net/ ; https://timsburyfishery.net/booking/ ; https://timsburyfishery.net/rules-of-conduct/"
+        }
+      }
+    },
+    {
+      "id": 354,
+      "title": "Manor Farm Reservoir (Linton AS)",
+      "slug": "manor-farm-reservoir-linton-as",
+      "post_type": "gd_place",
+      "post_status": "publish",
+      "url": "https://everythingcarp.co.uk/places/manor-farm-reservoir-linton-as/",
+      "fields": {
+        "membership_notes": {
+          "old": "",
+          "new": "The Linton AS membership page currently states that memberships have closed (checked 7 November 2026). This concerns new membership admissions, not closure of these waters to existing members. Published renewal and joining tariffs are retained; no reopening date is asserted."
+        },
+        "last_checked": {
+          "old": "2026-09-30",
+          "new": "2026-11-07"
+        }
+      }
+    },
+    {
+      "id": 352,
+      "title": "Sutton Valence Reservoirs (Linton AS)",
+      "slug": "sutton-valence-reservoirs-linton-as",
+      "post_type": "gd_place",
+      "post_status": "publish",
+      "url": "https://everythingcarp.co.uk/places/sutton-valence-reservoirs-linton-as/",
+      "fields": {
+        "membership_notes": {
+          "old": "",
+          "new": "The Linton AS membership page currently states that memberships have closed (checked 7 November 2026). This concerns new membership admissions, not closure of these waters to existing members. Published renewal and joining tariffs are retained; no reopening date is asserted."
+        },
+        "last_checked": {
+          "old": "2026-09-30",
+          "new": "2026-11-07"
+        }
+      }
+    },
+    {
+      "id": 79,
+      "title": "Sankey Canal Upper Pound (Liverpool & District AA)",
+      "slug": "sankey-canal-upper-pound-liverpool-district-aa",
+      "post_type": "gd_place",
+      "post_status": "publish",
+      "url": "https://everythingcarp.co.uk/places/sankey-canal-upper-pound-liverpool-district-aa/",
+      "fields": {
+        "key_rules": {
+          "old": "Strictly members only; no day tickets",
+          "new": "Strictly members only; no day tickets. Carry the membership permit and photo ID at all times."
+        },
+        "last_checked": {
+          "old": "2026-09-30",
+          "new": "2026-11-07"
+        },
+        "source_urls": {
+          "old": "https://liverpooldistrictangling.co.uk/partnership-waters/; https://liverpooldistrictangling.co.uk/memberships/",
+          "new": "https://liverpooldistrictangling.co.uk/partnership-waters/; https://liverpooldistrictangling.co.uk/memberships/ ; https://liverpooldistrictangling.co.uk/partnership-waters/"
+        }
+      }
+    },
+    {
+      "id": 80,
+      "title": "Sankey Canal Lower Pound (Liverpool & District AA)",
+      "slug": "sankey-canal-lower-pound-liverpool-district-aa",
+      "post_type": "gd_place",
+      "post_status": "publish",
+      "url": "https://everythingcarp.co.uk/places/sankey-canal-lower-pound-liverpool-district-aa/",
+      "fields": {
+        "key_rules": {
+          "old": "Members only; no day tickets",
+          "new": "Strictly members only; no day tickets. Carry the membership permit and photo ID at all times."
+        },
+        "last_checked": {
+          "old": "2026-09-30",
+          "new": "2026-11-07"
+        },
+        "source_urls": {
+          "old": "https://liverpooldistrictangling.co.uk/partnership-waters/; https://liverpooldistrictangling.co.uk/memberships/",
+          "new": "https://liverpooldistrictangling.co.uk/partnership-waters/; https://liverpooldistrictangling.co.uk/memberships/ ; https://liverpooldistrictangling.co.uk/partnership-waters/"
+        }
+      }
+    }
+  ],
+  "derivative_of_payload_sha256": "f1c973d080c1f819cf97823b1eea86bfd4915edd59903a40527dc94a7972a86e",
+  "review_status": "DERIVATIVE_499_FOR_INDEPENDENT_REVIEW; NOT APPROVED; THEME_QA_NOT_RELEASED",
+  "omitted_unsourced_place_wording": [
+    {
+      "id": 475,
+      "field": "post_content",
+      "label": "unsourced_legacy_place_wording_hold"
+    },
+    {
+      "id": 480,
+      "field": "post_content",
+      "label": "unsourced_legacy_place_wording_hold"
+    },
+    {
+      "id": 552,
+      "field": "location_notes",
+      "label": "unsourced_legacy_place_wording_hold"
+    },
+    {
+      "id": 553,
+      "field": "post_content",
+      "label": "unsourced_legacy_place_wording_hold"
+    },
+    {
+      "id": 554,
+      "field": "post_content",
+      "label": "unsourced_legacy_place_wording_hold"
+    },
+    {
+      "id": 555,
+      "field": "post_content",
+      "label": "unconfirmed_not_fully_verified"
+    },
+    {
+      "id": 556,
+      "field": "post_content",
+      "label": "unsourced_legacy_place_wording_hold"
+    },
+    {
+      "id": 1105,
+      "field": "location_notes",
+      "label": "unsourced_legacy_place_wording_hold"
+    },
+    {
+      "id": 1108,
+      "field": "post_content",
+      "label": "unsourced_legacy_place_wording_hold"
+    },
+    {
+      "id": 1109,
+      "field": "post_content",
+      "label": "unsourced_legacy_place_wording_hold"
+    },
+    {
+      "id": 1118,
+      "field": "post_content",
+      "label": "unsourced_legacy_place_wording_hold"
+    }
+  ],
+  "derivative_of_511_payload_sha256": "4b62ba882031584405d3879897775eb267b86ac23d87bf96d0510a56c8795c5c",
+  "renderer_compatibility_holds": [
+    {
+      "id": 203,
+      "field": "parking"
+    },
+    {
+      "id": 141,
+      "field": "facilities_notes"
+    },
+    {
+      "id": 203,
+      "field": "facilities_notes"
+    },
+    {
+      "id": 356,
+      "field": "facilities_notes"
+    },
+    {
+      "id": 376,
+      "field": "facilities_notes"
+    },
+    {
+      "id": 434,
+      "field": "facilities_notes"
+    },
+    {
+      "id": 449,
+      "field": "facilities_notes"
+    },
+    {
+      "id": 520,
+      "field": "facilities_notes"
+    },
+    {
+      "id": 911,
+      "field": "facilities_notes"
+    },
+    {
+      "id": 1403,
+      "field": "facilities_notes"
+    },
+    {
+      "id": 344,
+      "field": "key_rules"
+    },
+    {
+      "id": 1154,
+      "field": "key_rules"
+    }
+  ],
+  "theme_QA_released": false
+}
