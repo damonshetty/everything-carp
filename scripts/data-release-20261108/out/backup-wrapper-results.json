@@ -3,6 +3,11 @@
   "database": "fixture_61 disposable",
   "tests": [
     {
+      "test": "phase-0 probe is metadata only",
+      "PASS": true,
+      "detail": "phase-0 reports both hosts without WordPress, the library, the database, or private contents"
+    },
+    {
       "test": "shipped wrapper is unconfigured",
       "PASS": true,
       "detail": "shipped file stays unconfigured and creates nothing"
@@ -43,7 +48,7 @@
       "detail": "www check reports paths without assessing the alias; www cannot start backup"
     },
     {
-      "test": "apex check is read-only and reports the catalog",
+      "test": "WordPress check is labeled and reports the catalog",
       "PASS": true,
       "detail": "apex check reports runtime paths and the 61-table catalog without creating a job"
     },
@@ -70,7 +75,7 @@
     {
       "test": "grant visibility is required",
       "PASS": true,
-      "detail": "a user without TRIGGER or ALL PRIVILEGES cannot start backup"
+      "detail": "TRIGGER alone is refused; ALL PRIVILEGES is required for object visibility"
     },
     {
       "test": "backup runs once and a replay is refused",
@@ -78,7 +83,7 @@
       "detail": "one 61-table backup, independent CRC, file fsync, rollback, and a second call refused"
     }
   ],
-  "pass": 15,
+  "pass": 16,
   "fail": 0,
   "gaps": [],
   "not_claimed": [
@@ -87,6 +92,8 @@
     "Concurrent backup requests were not run.",
     "The live host was not contacted. Runtime ABSPATH, DOCUMENT_ROOT, and the www alias were not read from production.",
     "Panel paths and the listed private base were not compiled as pins. DNS equality was not treated as root proof.",
-    "Directory fsync is only the value returned by the reviewed library."
+    "Directory fsync is only the value returned by the reviewed library.",
+    "The effective-UID-unavailable branch was not executed because posix_geteuid exists in this PHP.",
+    "A phase-0 binding is not proof that the other host request happened inside this process."
   ]
 }

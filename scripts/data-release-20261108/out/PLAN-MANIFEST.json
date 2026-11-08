@@ -63,8 +63,8 @@
     "not_release_approval": true
   },
   "backup_wrapper_fixture": {
-    "result_sha256": "c35e79b2a407f2eef8c8bcafeed963393c9abfa41dc66d62c4f54b2c7fb6c7a5",
-    "pass": 15,
+    "result_sha256": "23a2d7617e723148a6d6a39b082e7bdc847f82d430aee17a526cc6132b7c3c89",
+    "pass": 16,
     "fail": 0,
     "gaps": [],
     "not_claimed": [
@@ -73,7 +73,9 @@
       "Concurrent backup requests were not run.",
       "The live host was not contacted. Runtime ABSPATH, DOCUMENT_ROOT, and the www alias were not read from production.",
       "Panel paths and the listed private base were not compiled as pins. DNS equality was not treated as root proof.",
-      "Directory fsync is only the value returned by the reviewed library."
+      "Directory fsync is only the value returned by the reviewed library.",
+      "The effective-UID-unavailable branch was not executed because posix_geteuid exists in this PHP.",
+      "A phase-0 binding is not proof that the other host request happened inside this process."
     ],
     "library_sha256": "1410ac48fa6c4658e8a21f67e1145620846b786e6074ac8c6c7e269873784333",
     "not_live_execution": true,

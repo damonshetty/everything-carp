@@ -15,9 +15,13 @@ These notes came from the parent's file manager, domain mapping, and DNS. This a
 - www A/AAAA records use the same webhosting IP as the apex. There is no separate www usage-target mapping. The physical www document root is unknown. Same IP and an HTTP redirect are not root proof.
 - No subdomains were listed. `everythingcarpfishing.co.uk` is not in use and is not accepted.
 
-## Witness the wrapper can collect later
+## Phase-0 probe, then the library
 
-An authenticated read-only `step=check` of the same uploaded file reports canonical `ABSPATH` and `DOCUMENT_ROOT` for that request. It does not create the job directory, the one-invocation marker, or a gzip. A www Host can be used for that report only. The response keeps `alias_assessed` false. Backup stays on the apex host, and it stays refused until `EXPECTED_WWW_DOCROOT` is pinned from comparing an apex report and a www report. One response is not that comparison.
+`phase0-metadata-probe.php` is a separate file. It is unconfigured until a fresh token hash and a short expiry are set. An unauthenticated or expired request gets an empty 404. It does not load WordPress or the backup library, does not open a database, and does not create, chmod, write, or read private contents. `runtime_ABSPATH` is `UNPROVEN`. Run it on `everythingcarp.co.uk` and on `www.everythingcarp.co.uk`. Each response witnesses only that request. Compare `document_root_realpath`, `runner_realpath`, and `observation_id`.
+
+The private library can be installed only after both realpaths are known. Put `backup-only-lib.php` in a directory that is outside both document-root realpaths and both runner realpaths, mode exactly 0700, owned by the effective UID the probe reported. Do not create or chmod the panel directory as part of this package. A nonempty www constant is not the witness: backup also requires the two phase-0 observation ids. This process still has not seen the other host's HTTP request.
+
+`step=check` on the backup entry loads WordPress. That can allow plugin, cache, or transient writes. It is not a global read-only guarantee. It does not request a backup gzip or data-apply SQL. `TRIGGER` alone is not enough to claim there are no events or routines. The wrapper requires `ALL PRIVILEGES` on `*.*` or the current database, and the SHOW counts must match `information_schema`. The reviewed library file is unchanged.
 
 ## Before a configured upload
 

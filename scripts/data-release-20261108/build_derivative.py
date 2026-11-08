@@ -143,6 +143,7 @@ def main():
     runner.write_text(compiled)
     backup = OUT / 'ec-backup-only-DISABLED.php'
     backup.write_text(backup_entry())
+    phase0_entry()
     ev = evidence_index()
     evidence = {
         'original_relative_path_root': '/workspace/enrichment-159-2026-11-07',
@@ -383,6 +384,11 @@ def annotate_coverage(path):
 
 def backup_entry():
     return (ROOT / 'backup-only-entry.php').read_text()
+
+def phase0_entry():
+    text = (ROOT / 'phase0-metadata-probe.php').read_text()
+    (OUT / 'phase0-metadata-probe-DISABLED.php').write_text(text)
+    return text
 
 if __name__ == '__main__':
     main()

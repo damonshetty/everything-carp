@@ -134,6 +134,7 @@ def base_src(backup=False, www=False, job='job-check'):
     src = php_set(src, 'EXPECTED_ABSPATH', json.dumps(str(WEB)))
     src = php_set(src, 'EXPECTED_DOCROOT', json.dumps(str(FIX / 'public')))
     src = php_set(src, 'EXPECTED_WWW_DOCROOT', json.dumps(str(FIX / 'public')) if www else "''")
+    src = php_set(src, 'EXPECTED_WWW_RUNNER', json.dumps(str(WEB)) if www else "''")
     src = php_set(src, 'EXPECTED_INSTALL_SHA256', json.dumps(hashlib.sha256((WEB / 'wp-load.php').read_bytes()).hexdigest()))
     src = php_set(src, 'EXTERNAL_PRIVATE_BASE', json.dumps(str(PRIV)))
     src = php_set(src, 'PRIVATE_JOB_DIRNAME', json.dumps(job))
@@ -143,6 +144,15 @@ def base_src(backup=False, www=False, job='job-check'):
     src = php_set(src, 'EXPECTED_STYLE_SHA256', json.dumps(hashlib.sha256((WEB / 'theme' / 'style.css').read_bytes()).hexdigest()))
     src = php_set(src, 'EXPECTED_FUNCTIONS_SHA256', json.dumps(hashlib.sha256((WEB / 'theme' / 'functions.php').read_bytes()).hexdigest()))
     return src
+
+def observation_id(which, doc, runner):
+    wp = hashlib.sha256((WEB / 'wp-load.php').read_bytes()).hexdigest()
+    return hashlib.sha256(f'phase0\n{which}\n{doc}\n{runner}\n{wp}'.encode()).hexdigest()
+
+def witness(doc=None, runner=None):
+    doc = doc or str(FIX / 'public')
+    runner = runner or str(WEB)
+    return {'apex_observation_id': observation_id('apex', doc, runner), 'www_observation_id': observation_id('www', doc, runner)}
 
 def invoke(src, **request):
     (WEB / 'runner.php').write_text(src)
@@ -241,10 +251,11 @@ def wrong_pins():
 
 def www_observation():
     other = FIX / 'www-root'
-    other.mkdir(mode=0o755)
+    other.mkdir(mode=0o755, exist_ok=True)
     before = sentinel()
     http, out, loaded, log = invoke(base_src(), step='check', token=TOKEN, host='www.everythingcarp.co.uk', docroot=str(other))
-    assert http == 409 and out.get('status') == 'WWW_OBSERVED_NOT_ASSESSED', out
+    assert http == 409 and out.get('status') == 'WWW_WORDPRESS_CHECK_NOT_ASSESSED', out
+    assert out.get('globally_read_only') is False and out.get('wordpress_loaded') is True
     assert out.get('alias_assessed') is False
     assert out.get('document_root_realpath') == str(other)
     assert out.get('runtime_ABSPATH', '').endswith('/')
@@ -260,15 +271,18 @@ def www_observation():
 def apex_check_is_readonly():
     before = sentinel()
     existing = set(os.listdir(PRIV))
-    http, out, loaded, log = invoke(base_src(), step='check', token=TOKEN)
-    assert http == 200 and out.get('status') == 'CHECK_OK', out.get('failures') or out
-    assert out.get('alias_assessed') is False
-    assert out.get('private_base_outside_every_pinned_webroot') is False
+    http, out, loaded, log = invoke(base_src(www=True), step='check', token=TOKEN, **witness())
+    assert http == 200 and out.get('status') == 'CHECK_WORDPRESS_LOADED_NOT_GLOBALLY_READONLY', out.get('failures') or out
+    assert out.get('globally_read_only') is False and out.get('wordpress_loaded') is True
+    assert out.get('alias_assessed') is False and out.get('www_http_observed_by_this_process') is False
+    assert out.get('two_host_phase0_binding') is True
+    assert out.get('private_base_outside_every_pinned_webroot') is True
     assert out.get('job_directory_created') is False and out.get('state_lock_created') is False
     assert out.get('runtime_ABSPATH', '').endswith('/') and out.get('runtime_ABSPATH_realpath') == str(WEB)
     assert out.get('catalog', {}).get('matches_expected') is True
     assert out.get('private_base', {}).get('library_check') == 'passed'
-    assert out.get('private_base', {}).get('owner_proved') is False
+    assert out.get('private_base', {}).get('owner_proved') is True
+    assert out.get('private_base', {}).get('mode_exact_0700') is True
     assert out.get('private_base', {}).get('chmod_by_this_request') is False
     assert not (PRIV / 'job-check').exists()
     assert set(os.listdir(PRIV)) == existing
@@ -278,7 +292,7 @@ def apex_check_is_readonly():
     return 'apex check reports runtime paths and the 61-table catalog without creating a job'
 
 def backup_stays_disabled():
-    http, out, loaded, log = invoke(base_src(backup=False, www=True), step='backup', backup='1', token=TOKEN)
+    http, out, loaded, log = invoke(base_src(backup=False, www=True), step='backup', backup='1', token=TOKEN, **witness())
     assert http == 409 and out.get('status') == 'BACKUP_DISABLED', out
     assert not marker('job-check').exists() and gz_files('job-check') == []
     assert 'START TRANSACTION' not in log
@@ -286,7 +300,12 @@ def backup_stays_disabled():
 
 def www_pin_required():
     http, out, loaded, log = invoke(base_src(backup=True, www=False, job='job-once'), step='backup', backup='1', token=TOKEN)
-    assert http == 409 and 'www' in out.get('error', '').lower(), out
+    http, bogus, loaded, log = invoke(base_src(backup=True, www=False), step='backup', backup='1', token=TOKEN, apex_observation_id='abc', www_observation_id='def')
+    src = php_set(base_src(backup=True, www=False), 'EXPECTED_WWW_DOCROOT', json.dumps('/not-a-real-www-root'))
+    http, garbage, loaded, log = invoke(src, step='backup', backup='1', token=TOKEN, **witness())
+    assert http == 409 and garbage.get('two_host_phase0_binding') is False and not marker('job-once').exists()
+    assert http == 409 and 'not that witness' in json.dumps(out), out
+    assert bogus.get('two_host_phase0_binding') is False
     assert not marker('job-once').exists() and gz_files('job-once') == []
     return 'backup refuses while the www document root pin is empty'
 
@@ -296,6 +315,13 @@ def mode_and_path_guards():
         http, out, loaded, log = invoke(base_src(), step='check', token=TOKEN)
         assert http == 409 and any('Private base' in item for item in out.get('failures', [])), out
         assert oct(os.stat(PRIV).st_mode & 0o777) == '0o755'
+    finally:
+        os.chmod(PRIV, 0o700)
+    os.chmod(PRIV, 0o600)
+    try:
+        http, out, loaded, log = invoke(base_src(www=True), step='check', token=TOKEN, **witness())
+        assert http == 409, out
+        assert oct(os.stat(PRIV).st_mode & 0o777) == '0o600'
     finally:
         os.chmod(PRIV, 0o700)
     missing = FIX / 'missing-private'
@@ -309,10 +335,11 @@ def mode_and_path_guards():
     src = php_set(base_src(), 'EXTERNAL_PRIVATE_BASE', json.dumps(str(link)))
     http, out, loaded, log = invoke(src, step='check', token=TOKEN)
     assert http == 409 and 'symlink' in json.dumps(out).lower(), out
-    inside = WEB / 'inside-private'
+    inside = Path(os.path.realpath(WEB / 'inside-private'))
     inside.mkdir(mode=0o700)
     os.chmod(inside, 0o700)
     (inside / 'backup-only-lib.php').write_bytes(LIB)
+    os.chmod(inside / 'backup-only-lib.php', 0o644)
     src = php_set(base_src(), 'EXTERNAL_PRIVATE_BASE', json.dumps(str(inside)))
     http, out, loaded, log = invoke(src, step='check', token=TOKEN)
     assert http == 409 and ('web root' in out.get('error', '') or any('web root' in item for item in out.get('failures', []))), out
@@ -367,18 +394,32 @@ def grants():
     (WEB / 'db-pass.txt').write_text('fixture-only')
     try:
         http, out, loaded, log = invoke(base_src(backup=True, www=True), step='backup', backup='1', token=TOKEN)
-        assert http == 409 and 'visibility' in json.dumps(out).lower(), out
+        assert http == 409 and 'ALL PRIVILEGES' in json.dumps(out), out
         assert not marker('job-check').exists()
     finally:
         (WEB / 'db-user.txt').write_text('root')
         (WEB / 'db-pass.txt').write_text('')
         sql("DROP USER 'bkpro'@'localhost'", db=False)
-    return 'a user without TRIGGER or ALL PRIVILEGES cannot start backup'
+    sql("CREATE USER 'bktrig'@'localhost' IDENTIFIED BY 'fixture-only'", db=False)
+    sql("GRANT SELECT, EVENT, TRIGGER ON fixture_61.* TO 'bktrig'@'localhost'", db=False)
+    (WEB / 'db-user.txt').write_text('bktrig')
+    (WEB / 'db-pass.txt').write_text('fixture-only')
+    try:
+        http, out, loaded, log = invoke(base_src(backup=True, www=True), step='backup', backup='1', token=TOKEN, **witness())
+        text = json.dumps(out)
+        assert http == 409 and 'TRIGGER alone does not prove' in text, out
+        assert out.get('status') != 'CHECK_WORDPRESS_LOADED_NOT_GLOBALLY_READONLY'
+        assert not marker('job-check').exists()
+    finally:
+        (WEB / 'db-user.txt').write_text('root')
+        (WEB / 'db-pass.txt').write_text('')
+        sql("DROP USER 'bktrig'@'localhost'", db=False)
+    return 'TRIGGER alone is refused; ALL PRIVILEGES is required for object visibility'
 
 def backup_once():
     before = sentinel()
     mode = oct(os.stat(PRIV).st_mode & 0o777)
-    http, out, loaded, log = invoke(base_src(backup=True, www=True, job='job-once'), step='backup', backup='1', token=TOKEN)
+    http, out, loaded, log = invoke(base_src(backup=True, www=True, job='job-once'), step='backup', backup='1', token=TOKEN, **witness())
     assert http == 200 and out.get('apply_allowed') is False and out.get('release_enabled') is False, out
     assert out.get('alias_assessed') is False and out.get('tables') == 61
     assert marker('job-once').is_file()
@@ -393,10 +434,96 @@ def backup_once():
     assert out.get('host_gzip_fsync', {}).get('final', {}).get('file_fsync') is True
     assert 'START TRANSACTION WITH CONSISTENT SNAPSHOT' in log and 'ROLLBACK' in log and writes(log) == []
     assert sentinel() == before and mode == '0o700'
-    http, again, loaded, log = invoke(base_src(backup=True, www=True, job='job-once'), step='backup', backup='1', token=TOKEN)
+    http, again, loaded, log = invoke(base_src(backup=True, www=True, job='job-once'), step='backup', backup='1', token=TOKEN, **witness())
     assert http == 409 and 'already invoked' in again.get('error', '').lower(), again
     assert len(gz_files('job-once')) == 1 and sentinel() == before
     return 'one 61-table backup, independent CRC, file fsync, rollback, and a second call refused'
+
+PHASE0 = (ROOT / 'phase0-metadata-probe.php').read_text()
+
+def phase0_configured(base=''):
+    src = PHASE0
+    src = php_set(src, 'TOKEN_SHA', json.dumps(hashlib.sha256(TOKEN.encode()).hexdigest()))
+    src = php_set(src, 'EXPIRES', str(int(time.time()) + 3600))
+    src = php_set(src, 'EXPECTED_INSTALL_SHA256', json.dumps(hashlib.sha256((WEB / 'wp-load.php').read_bytes()).hexdigest()))
+    if base != '':
+        src = php_set(src, 'CANDIDATE_PRIVATE_BASE', json.dumps(base))
+    return src
+
+def invoke_phase0(src, **request):
+    (WEB / 'phase0.php').write_text(src)
+    (WEB / 'loaded.txt').unlink(missing_ok=True)
+    (WEB / 'query.log').write_text('')
+    driver = r'''<?php
+$r=json_decode(stream_get_contents(STDIN),true)?:[];
+$_SERVER['HTTP_X_EC_TOKEN']=$r['token']??'';
+$_SERVER['HTTP_HOST']=$r['host']??'everythingcarp.co.uk';
+$_SERVER['DOCUMENT_ROOT']=$r['docroot']??__DOC__;
+$_SERVER['REQUEST_METHOD']='GET';
+register_shutdown_function(function(){file_put_contents(__DIR__.'/phase0-status.json', json_encode(['http'=>http_response_code()?:200]));});
+require __DIR__.'/phase0.php';
+'''.replace('__DOC__', json.dumps(request.get('docroot') or str(FIX / 'public')))
+    (WEB / 'drive-phase0.php').write_text(driver)
+    before = sorted(p.relative_to(PRIV).as_posix() for p in PRIV.rglob('*'))
+    p = subprocess.run(['php', str(WEB / 'drive-phase0.php')], input=json.dumps(request), text=True, capture_output=True)
+    after = sorted(p.relative_to(PRIV).as_posix() for p in PRIV.rglob('*'))
+    http = json.loads((WEB / 'phase0-status.json').read_text())['http']
+    out = json.loads(p.stdout) if p.stdout.strip() else {}
+    return http, out, p.stdout, before == after, (WEB / 'loaded.txt').exists(), (WEB / 'query.log').read_text()
+
+def phase0_probe():
+    assert 'require' not in PHASE0 and 'mysqli' not in PHASE0 and 'file_put_contents' not in PHASE0 and 'chmod(' not in PHASE0 and 'mkdir(' not in PHASE0
+    http, out, body, unchanged, loaded, log = invoke_phase0(PHASE0, token='nope')
+    assert http == 404 and body.strip() == '' and unchanged and loaded is False
+    src = php_set(phase0_configured(), 'EXPIRES', '1')
+    http, out, body, unchanged, loaded, log = invoke_phase0(src, token=TOKEN)
+    assert http == 404 and body.strip() == ''
+    http, out, body, unchanged, loaded, log = invoke_phase0(phase0_configured(), token=TOKEN, host='everythingcarpfishing.co.uk')
+    assert http == 409 and body.strip() == ''
+    secret = 'SECRET_SENTINEL_DO_NOT_LEAK'
+    (PRIV / 'secret.txt').write_text(secret)
+    http, out, body, unchanged, loaded, log = invoke_phase0(phase0_configured(str(PRIV)), token=TOKEN)
+    assert http == 200 and out.get('runtime_ABSPATH') == 'UNPROVEN', out
+    assert out.get('wordpress_loaded') is False and out.get('database_accessed') is False and out.get('backup_library_loaded') is False
+    assert out.get('other_host_observed_by_this_request') is False and out.get('alias_assessed') is False
+    assert out.get('runner_realpath') == str(WEB)
+    assert out.get('document_root_realpath') == str(FIX / 'public')
+    assert out.get('wp_load_sha256') == hashlib.sha256((WEB / 'wp-load.php').read_bytes()).hexdigest()
+    assert out.get('observation_id') == observation_id('apex', str(FIX / 'public'), str(WEB))
+    assert out['private_base']['mode_exact_0700'] is True
+    assert out['private_base']['owner_matches_effective_uid'] is True
+    assert out['private_base']['contents_read'] is False
+    assert secret not in body and 'secret.txt' not in body
+    assert loaded is False and log.strip() == '' and unchanged
+    other = FIX / 'www-root'
+    other.mkdir(exist_ok=True)
+    http, www, body, unchanged, loaded, log = invoke_phase0(phase0_configured(), token=TOKEN, host='www.everythingcarp.co.uk', docroot=str(other))
+    assert http == 200 and www.get('request_label') == 'www' and www.get('runtime_ABSPATH') == 'UNPROVEN'
+    assert www.get('document_root_realpath') == str(other) and www.get('alias_assessed') is False
+    assert www.get('observation_id') == observation_id('www', str(other), str(WEB))
+    assert www.get('observation_id') != out.get('observation_id')
+    os.chmod(PRIV, 0o600)
+    try:
+        http, bad, body, unchanged, loaded, log = invoke_phase0(phase0_configured(str(PRIV)), token=TOKEN)
+        assert bad['private_base']['mode_exact_0700'] is False
+        assert '0700' in (bad['private_base']['error'] or '')
+        assert oct(os.stat(PRIV).st_mode & 0o777) == '0o600'
+    finally:
+        os.chmod(PRIV, 0o700)
+    mode_before = os.stat('/usr').st_mode
+    http, foreign, body, unchanged, loaded, log = invoke_phase0(phase0_configured('/usr'), token=TOKEN)
+    assert foreign['private_base']['owner_matches_effective_uid'] is False
+    assert foreign['private_base']['error']
+    assert os.stat('/usr').st_mode == mode_before
+    lib = PRIV / 'backup-only-lib.php'
+    moved = FIX / 'lib-aside.php'
+    lib.replace(moved)
+    try:
+        http, bare, body, unchanged, loaded, log = invoke_phase0(phase0_configured(), token=TOKEN)
+        assert http == 200 and bare.get('runner_realpath') == str(WEB) and bare.get('backup_library_loaded') is False
+    finally:
+        moved.replace(lib)
+    return 'phase-0 reports both hosts without WordPress, the library, the database, or private contents'
 
 def main():
     if hashlib.sha256(LIB).hexdigest() != '1410ac48fa6c4658e8a21f67e1145620846b786e6074ac8c6c7e269873784333':
@@ -405,6 +532,7 @@ def main():
     try:
         layout()
         create_catalog()
+        record('phase-0 probe is metadata only', phase0_probe)
         record('shipped wrapper is unconfigured', shipped_file)
         record('wrong token is refused', noauth)
         record('expired window is refused', expired)
@@ -413,7 +541,7 @@ def main():
         record('library hash mismatch is refused', bad_library)
         record('version, style, MU, and privacy pins are enforced', wrong_pins)
         record('www observation is not an alias assessment', www_observation)
-        record('apex check is read-only and reports the catalog', apex_check_is_readonly)
+        record('WordPress check is labeled and reports the catalog', apex_check_is_readonly)
         record('BACKUP_ENABLED false cannot write', backup_stays_disabled)
         record('empty www pin blocks backup', www_pin_required)
         record('private base guards do not create or chmod', mode_and_path_guards)
@@ -443,6 +571,8 @@ def main():
             'The live host was not contacted. Runtime ABSPATH, DOCUMENT_ROOT, and the www alias were not read from production.',
             'Panel paths and the listed private base were not compiled as pins. DNS equality was not treated as root proof.',
             'Directory fsync is only the value returned by the reviewed library.',
+            'The effective-UID-unavailable branch was not executed because posix_geteuid exists in this PHP.',
+            'A phase-0 binding is not proof that the other host request happened inside this process.',
         ],
     }, indent=2) + '\n')
     print('RESULTS', len(passed), 'pass', len(failed), 'fail', len(gaps), 'gap')

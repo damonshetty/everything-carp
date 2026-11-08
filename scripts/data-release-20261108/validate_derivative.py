@@ -78,7 +78,12 @@ def main():
     assert 'const APPLY_ENABLED = false;' in backup and 'const RELEASE_ENABLED = false;' in backup
     assert 'const BACKUP_ENABLED = false;' in backup and 'const EXPIRES = 0;' in backup
     assert "const EXPECTED_ABSPATH = '';" in backup and "const EXPECTED_DOCROOT = '';" in backup
-    assert "const EXPECTED_WWW_DOCROOT = '';" in backup and "const EXTERNAL_PRIVATE_BASE = '';" in backup
+    assert "const EXPECTED_WWW_DOCROOT = '';" in backup and "const EXPECTED_WWW_RUNNER = '';" in backup and "const EXTERNAL_PRIVATE_BASE = '';" in backup
+    assert 'globally_read_only' in backup and 'TRIGGER alone does not prove' in backup and 'posix_geteuid' in backup
+    phase0 = (ROOT / 'phase0-metadata-probe.php').read_text()
+    assert phase0 == (OUT / 'phase0-metadata-probe-DISABLED.php').read_text()
+    assert 'require' not in phase0 and 'UNPROVEN' in phase0 and 'mysqli' not in phase0
+    assert sha(INP / 'backup-only-lib.php') == '1410ac48fa6c4658e8a21f67e1145620846b786e6074ac8c6c7e269873784333'
     assert 'full_backup_fixture_testable()' in backup and 'alias_assessed' in backup
     assert 'bfdc84087782be7aa13f64deb6fe6762f4c80058d9fa3d27705859716dc5dd11' in backup
     assert '06bc1fe175f43f1a59e72fb1db9237a502177d8912fdee8b2c38efd69bc61d29' in backup

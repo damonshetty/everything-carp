@@ -3,10 +3,11 @@
  * Backup-only entry. RELEASE_ENABLED and APPLY_ENABLED stay false.
  * BACKUP_ENABLED is the only backup switch and is shipped false.
  *
- * Check is read-only: it reports the runtime values and does not create the
- * private job directory, the one-invocation marker, or a gzip.
- * Backup is refused while the www document-root pin is empty. DNS equality and
- * an HTTP redirect are not that pin. One response does not assess the alias.
+ * step=check loads WordPress. That is not a global read-only claim: plugins,
+ * cache, and transients may write. It does not request a backup gzip or data SQL.
+ * Use the separate phase-0 probe before the private library is uploaded.
+ * A nonempty www path is not a two-host witness. Backup also requires the
+ * phase-0 observation ids from an apex response and a www response.
  *
  * The parent fills token, expiry, ABSPATH, document roots, and the private
  * base only in private, after a new static review of that filled file.
@@ -25,6 +26,7 @@ const BACKUP_ENABLED = false;
 const EXPECTED_ABSPATH = '';
 const EXPECTED_DOCROOT = '';
 const EXPECTED_WWW_DOCROOT = '';
+const EXPECTED_WWW_RUNNER = '';
 const EXPECTED_INSTALL_SHA256 = 'bfdc84087782be7aa13f64deb6fe6762f4c80058d9fa3d27705859716dc5dd11';
 const EXTERNAL_PRIVATE_BASE = '';
 const PRIVATE_JOB_DIRNAME = '';
@@ -95,6 +97,105 @@ function ec_backup_inside(string $path, string $root): bool {
     return $path === $root || strpos($path . '/', $root . '/') === 0;
 }
 
+function ec_observation_id(string $which, string $docroot, string $runner, string $wpSha): string {
+    return hash('sha256', "phase0\n" . $which . "\n" . $docroot . "\n" . $runner . "\n" . $wpSha);
+}
+
+function ec_canonical_dir(string $pin) {
+    if ($pin === '' || $pin[0] !== '/' || is_link($pin)) {
+        return false;
+    }
+    $real = realpath($pin);
+    if ($real === false || $real !== $pin || !is_dir($pin)) {
+        return false;
+    }
+    return $real;
+}
+
+function ec_backup_base_gate(string $path): array {
+    $out = array(
+        'mode_exact_0700' => false,
+        'owner_matches_effective_uid' => false,
+        'effective_uid_available' => false,
+        'effective_uid' => null,
+        'owner_uid' => null,
+        'mode' => null,
+        'error' => null,
+    );
+    if (!function_exists('posix_geteuid')) {
+        $out['error'] = 'Effective UID is unavailable. Owner check failed closed.';
+        return $out;
+    }
+    $euid = posix_geteuid();
+    $out['effective_uid'] = $euid;
+    $out['effective_uid_available'] = is_int($euid);
+    if (is_link($path)) {
+        $out['error'] = 'Private base symlink rejected.';
+        return $out;
+    }
+    if (!is_int($euid) || !is_dir($path)) {
+        $out['error'] = 'Effective UID is unavailable or the private base is not a real directory. Owner check failed closed.';
+        return $out;
+    }
+    $mode = fileperms($path) & 0777;
+    $owner = fileowner($path);
+    $out['mode'] = sprintf('%04o', $mode);
+    $out['mode_exact_0700'] = $mode === 0700;
+    $out['owner_uid'] = $owner;
+    $out['owner_matches_effective_uid'] = $owner === $euid;
+    if (!$out['mode_exact_0700'] || !$out['owner_matches_effective_uid']) {
+        $out['error'] = 'Private base must be mode 0700 and owned by the effective process UID.';
+    }
+    return $out;
+}
+
+function ec_backup_object_visibility(): array {
+    global $wpdb;
+    $db = (string) $wpdb->get_var('SELECT DATABASE()');
+    if ($wpdb->last_error || $db === '') {
+        return array('ok' => false, 'error' => 'Current database name is unavailable. Object visibility failed closed.', 'trigger_alone_accepted' => false);
+    }
+    $all = false;
+    $triggerOnly = false;
+    foreach (read_rows('SHOW GRANTS FOR CURRENT_USER()') as $grant) {
+        foreach ($grant as $sql) {
+            if (!is_string($sql) || !preg_match('/^GRANT (.+) ON (.+) TO /i', $sql, $m)) {
+                continue;
+            }
+            if (!in_array($m[2], array('*.*', '`' . $db . '`.*'), true)) {
+                continue;
+            }
+            if (stripos($m[1], 'ALL PRIVILEGES') !== false) {
+                $all = true;
+            } elseif (preg_match('/(?:^|, )TRIGGER(?:, |$)/', $m[1])) {
+                $triggerOnly = true;
+            }
+        }
+    }
+    if (!$all) {
+        return array(
+            'ok' => false,
+            'trigger_alone_accepted' => false,
+            'error' => $triggerOnly
+                ? 'TRIGGER alone does not prove event or routine visibility. ALL PRIVILEGES on *.* or on the current database is required.'
+                : 'ALL PRIVILEGES on *.* or on the current database is required before an event or routine inventory can be claimed.',
+        );
+    }
+    $showEvents = read_rows('SHOW EVENTS');
+    $showProc = read_rows('SHOW PROCEDURE STATUS WHERE Db=DATABASE()');
+    $showFunc = read_rows('SHOW FUNCTION STATUS WHERE Db=DATABASE()');
+    $nEvents = $wpdb->get_var('SELECT COUNT(*) FROM information_schema.EVENTS WHERE EVENT_SCHEMA=DATABASE()');
+    $nProc = $wpdb->get_var("SELECT COUNT(*) FROM information_schema.ROUTINES WHERE ROUTINE_SCHEMA=DATABASE() AND ROUTINE_TYPE='PROCEDURE'");
+    $nFunc = $wpdb->get_var("SELECT COUNT(*) FROM information_schema.ROUTINES WHERE ROUTINE_SCHEMA=DATABASE() AND ROUTINE_TYPE='FUNCTION'");
+    if ($wpdb->last_error || !is_numeric($nEvents) || !is_numeric($nProc) || !is_numeric($nFunc) || count($showEvents) !== (int) $nEvents || count($showProc) !== (int) $nProc || count($showFunc) !== (int) $nFunc) {
+        return array('ok' => false, 'trigger_alone_accepted' => false, 'error' => 'SHOW and information_schema object counts differ, or the counts could not be read. Event and routine visibility failed closed.');
+    }
+    if ((int) $nEvents !== 0 || (int) $nProc !== 0 || (int) $nFunc !== 0) {
+        return array('ok' => false, 'trigger_alone_accepted' => false, 'error' => 'Events or routines are visible. Use a sanctioned full hosting export.');
+    }
+    return array('ok' => true, 'trigger_alone_accepted' => false, 'error' => '', 'all_privileges' => true);
+}
+
 function ec_backup_file_hash(string $path): array {
     $link = is_link($path);
     $ok = is_file($path) && !$link;
@@ -135,7 +236,7 @@ if ($missing) {
 
 $libPath = rtrim(EXTERNAL_PRIVATE_BASE, '/') . '/backup-only-lib.php';
 if (is_link($libPath) || !is_file($libPath) || realpath($libPath) !== $libPath) {
-    ec_backup_out(array('status' => 'REFUSED', 'error' => 'Backup library is missing, a symlink, or not canonical.', 'backup_started' => false, 'alias_assessed' => false), 409);
+    ec_backup_out(array('status' => 'REFUSED', 'error' => 'Backup library is missing, a symlink, or not canonical.', 'library_path' => $libPath, 'library_realpath' => realpath($libPath) ?: null, 'backup_started' => false, 'alias_assessed' => false), 409);
 }
 $libReal = realpath($libPath);
 $libBlocked = array();
@@ -307,16 +408,24 @@ try {
         'created_by_this_request' => false,
         'chmod_by_this_request' => false,
     );
-    if ($docReal === EXPECTED_DOCROOT) {
+    $gate = ec_backup_base_gate(EXTERNAL_PRIVATE_BASE);
+    $report['private_base']['mode'] = $gate['mode'];
+    $report['private_base']['mode_exact_0700'] = $gate['mode_exact_0700'];
+    $report['private_base']['owner_uid'] = $gate['owner_uid'];
+    $report['private_base']['effective_uid'] = $gate['effective_uid'];
+    $report['private_base']['owner_matches_effective_uid'] = $gate['owner_matches_effective_uid'];
+    $report['private_base']['owner_proved'] = $gate['mode_exact_0700'] && $gate['owner_matches_effective_uid'];
+    if ($gate['error'] !== null) {
+        $failures[] = $gate['error'];
+        $report['private_base']['library_check'] = 'not run; exact 0700 and effective-owner gate failed';
+    } elseif ($docReal === EXPECTED_DOCROOT) {
         try {
             $base = safe_external_directory(EXTERNAL_PRIVATE_BASE);
             $report['private_base']['canonical'] = $base;
-            $report['private_base']['mode'] = substr(sprintf('%o', fileperms($base) & 0777), -4);
-            $report['private_base']['owner_uid'] = fileowner($base);
             $report['private_base']['library_check'] = 'passed';
         } catch (Throwable $e) {
             $report['private_base']['library_check'] = $e->getMessage();
-            $failures[] = 'Private base failed the reviewed canonical 0700 nonsymlink check.';
+            $failures[] = 'Private base failed the reviewed canonical nonsymlink check.';
         }
     } elseif (is_dir(EXTERNAL_PRIVATE_BASE) && !is_link(EXTERNAL_PRIVATE_BASE)) {
         $maybe = realpath(EXTERNAL_PRIVATE_BASE);
@@ -330,8 +439,11 @@ try {
         $report['private_base']['library_check'] = 'not run; this request document root is not EXPECTED_DOCROOT';
     }
     $roots = array(EXPECTED_DOCROOT, EXPECTED_ABSPATH);
-    if (EXPECTED_WWW_DOCROOT !== '') {
+    if (ec_canonical_dir(EXPECTED_WWW_DOCROOT) !== false) {
         $roots[] = EXPECTED_WWW_DOCROOT;
+    }
+    if (ec_canonical_dir(EXPECTED_WWW_RUNNER) !== false) {
+        $roots[] = EXPECTED_WWW_RUNNER;
     }
     if (is_string($docReal) && $docReal !== '') {
         $roots[] = $docReal;
@@ -348,7 +460,7 @@ try {
     $report['private_base_inside_webroots'] = $inside;
     $report['www_docroot_pin'] = EXPECTED_WWW_DOCROOT;
     $report['www_docroot_pin_matches_observed'] = EXPECTED_WWW_DOCROOT !== '' && $docReal === EXPECTED_WWW_DOCROOT;
-    $report['private_base_outside_every_pinned_webroot'] = is_string($baseReal) && $inside === array() && EXPECTED_WWW_DOCROOT !== '';
+    $report['private_base_outside_every_pinned_webroot'] = is_string($baseReal) && $inside === array() && ec_canonical_dir(EXPECTED_WWW_DOCROOT) !== false && ec_canonical_dir(EXPECTED_WWW_RUNNER) !== false;
     if ($inside) {
         $failures[] = 'Private base is inside a pinned or observed web root.';
     }
@@ -392,32 +504,61 @@ try {
             }
         }
         $catalog['other_objects'] = $others;
-        if (!$catalog['matches_expected'] || !$engineOk || $others) {
-            $failures[] = 'Live catalog is not the reviewed 61 InnoDB base tables with no views, events, or routines.';
+        if (!$catalog['matches_expected'] || !$engineOk) {
+            $failures[] = 'Live catalog is not the reviewed 61 InnoDB base tables with no views.';
         }
-        target_object_guard();
-        $report['grant_guard'] = array('ok' => true, 'error' => '');
+        $visibility = ec_backup_object_visibility();
+        $report['object_visibility'] = $visibility;
+        $catalog['other_objects_claimed'] = $visibility['ok'] === true;
+        if (!$visibility['ok']) {
+            $failures[] = $visibility['error'];
+        } else {
+            target_object_guard();
+            $report['grant_guard'] = array('ok' => true, 'error' => '', 'trigger_alone_accepted' => false);
+        }
     } catch (Throwable $e) {
         $report['grant_guard'] = array('ok' => false, 'error' => $e->getMessage());
         $failures[] = $e->getMessage();
+    }
+    $apexId = ec_observation_id('apex', EXPECTED_DOCROOT, EXPECTED_ABSPATH, EXPECTED_INSTALL_SHA256);
+    $wwwId = ec_observation_id('www', EXPECTED_WWW_DOCROOT, EXPECTED_WWW_RUNNER, EXPECTED_INSTALL_SHA256);
+    $givenApex = (string) ($_POST['apex_observation_id'] ?? '');
+    $givenWww = (string) ($_POST['www_observation_id'] ?? '');
+    $wwwDir = ec_canonical_dir(EXPECTED_WWW_DOCROOT);
+    $wwwRunner = ec_canonical_dir(EXPECTED_WWW_RUNNER);
+    $binding = $givenApex !== '' && $givenWww !== '' && hash_equals($apexId, $givenApex) && hash_equals($wwwId, $givenWww) && $wwwDir !== false && $wwwRunner !== false;
+    $report['two_host_phase0_binding'] = $binding;
+    $report['www_http_observed_by_this_process'] = false;
+    $report['nonempty_www_constant_is_not_a_witness'] = true;
+    $report['wordpress_loaded'] = true;
+    $report['globally_read_only'] = false;
+    $report['explicit_backup_or_data_sql_writes'] = false;
+    if (!$binding) {
+        $failures[] = 'Two-host phase-0 observation binding is missing or does not match the apex and www realpaths. A nonempty www constant is not that witness.';
+    }
+    if ($www && $docReal !== EXPECTED_WWW_DOCROOT) {
+        $failures[] = 'This www request document root does not match the www phase-0 realpath.';
+    }
+    if ($apex && $docReal !== EXPECTED_DOCROOT) {
+        $failures[] = 'This apex request document root does not match the apex phase-0 realpath.';
     }
     $report['catalog'] = $catalog;
     $report['failures'] = $failures;
     $report['ok'] = $failures === array();
     if ($step === 'check') {
         if ($www) {
-            $report['status'] = 'WWW_OBSERVED_NOT_ASSESSED';
+            $report['status'] = 'WWW_WORDPRESS_CHECK_NOT_ASSESSED';
             $report['ok'] = false;
-            $report['note'] = 'Observed paths from this www request. alias_assessed stays false. No job directory, marker, or gzip was created.';
+            $report['note'] = 'WordPress was loaded for this www request. That is not a global read-only claim and it does not assess the alias. Use the phase-0 probe for the metadata witness.';
             ec_backup_out($report, 409);
         }
-        $report['status'] = $report['ok'] ? 'CHECK_OK' : 'CHECK_FAILED';
-        $report['note'] = 'Read-only apex check. No job directory, invocation marker, or gzip is created here. alias_assessed stays false. An empty www pin does not pass the backup guard.';
+        $report['status'] = $report['ok'] ? 'CHECK_WORDPRESS_LOADED_NOT_GLOBALLY_READONLY' : 'CHECK_FAILED';
+        $report['note'] = 'WordPress was loaded. Plugins, object cache, and transients may write. No backup gzip or data-apply SQL was requested by this step. alias_assessed stays false.';
         ec_backup_out($report, $report['ok'] ? 200 : 409);
     }
-    if (!$report['ok'] || EXPECTED_WWW_DOCROOT === '' || $report['private_base_outside_every_pinned_webroot'] !== true) {
+    if (!$report['ok'] || $binding !== true || $report['private_base_outside_every_pinned_webroot'] !== true) {
         $report['status'] = 'BACKUP_REFUSED';
-        $report['error'] = 'Backup was not started. The read-only check failed, or the www document root is still unpinned, or the private base is not outside every pinned web root.';
+        $report['error'] = 'Backup was not started. The WordPress check failed, the two phase-0 observation ids do not match, or the private base is not outside both witnessed roots.';
         ec_backup_out($report, 409);
     }
     if (BACKUP_ENABLED !== true) {
