@@ -256,6 +256,32 @@ def main():
         },
         'logic_delta': 'version_pins() plus three expected constants. No CAS, allowlist, protected-ID, or backup-algorithm change.',
         'local_mariadb_fixture': local_fixture_record(),
+        'backup_wrapper_fixture': backup_wrapper_record(),
+        'native_preflight_not_runtime_proof': {
+            'wp_load_sha256': 'bfdc84087782be7aa13f64deb6fe6762f4c80058d9fa3d27705859716dc5dd11',
+            'wp_load_bytes': 3937,
+            'wp_load_abspath_source': "Defines ABSPATH as __DIR__.'/' only when ABSPATH is not already defined. Runtime ABSPATH was not read.",
+            'panel_public_path': '/home/www/public',
+            'panel_slash_path': '/home/www/',
+            'panel_private_base_listed': '/home/www/ec-private-recovery-20261107',
+            'panel_private_base_mode_listed': '700',
+            'panel_private_base_owner': 'unknown',
+            'panel_link_marker': 'none shown; not symlink proof',
+            'do_not_create_or_chmod_private_base': True,
+            'dns_www_same_ip_as_apex': True,
+            'dns_same_ip_is_document_root_proof': False,
+            'http_redirect_is_document_root_proof': False,
+            'www_usage_target_mapping': 'none separate',
+            'www_physical_docroot': 'unknown',
+            'alias_assessed': False,
+            'subdomains_listed': 'none',
+            'everythingcarpfishing.co.uk': 'not in use',
+            'style_sha256': '06bc1fe175f43f1a59e72fb1db9237a502177d8912fdee8b2c38efd69bc61d29',
+            'functions_sha256': '6b7f05456f59c35f4e6e7a79a68808c2cf9cde4f43bd3d416f7a0b8ab84114bd',
+            'theme_version': '1.6.69.2',
+            'mu_sha256': 'f66eed88d70574d2d77462c7f9b8365070f8f77cbee43ab5db7121e726d8d882',
+            'witness_required': 'Authenticated read-only checks of the same uploaded file on everythingcarp.co.uk and www.everythingcarp.co.uk. Compare canonical ABSPATH and DOCUMENT_ROOT.',
+        },
         'php_full_page_1_6_76_render': 'Not run. No GeoDirectory row export was available, so ukfd_render_venue() was not executed for desktop or mobile.',
     }
     (OUT / 'PLAN-MANIFEST.json').write_text(json.dumps(manifest, indent=2) + '\n')
@@ -264,8 +290,11 @@ def main():
 def local_fixture_record():
     path = OUT / 'mariadb-511-results.json'
     data = json.loads(path.read_text())
-    if data.get('pass') != 11 or data.get('fail') != 0:
-        raise SystemExit('local MariaDB fixture is not 11 pass / 0 fail')
+    if data.get('fail') != 0:
+        raise SystemExit('local MariaDB fixture has failures')
+    names = [t['test'] for t in data.get('tests', []) if t.get('PASS')]
+    if not any('final values' in name for name in names):
+        raise SystemExit('511 final-value comparison is missing')
     return {
         'engine': 'system mariadbd invoked with --skip-networking',
         'not_the_handoff_mariadb_11_4_4_harness': True,
@@ -274,7 +303,24 @@ def local_fixture_record():
         'result_sha256': hashlib.sha256(path.read_bytes()).hexdigest(),
         'pass': data['pass'],
         'fail': data['fail'],
+        'not_claimed': data.get('not_claimed', []),
         'not_host_verification': True,
+        'not_release_approval': True,
+    }
+
+def backup_wrapper_record():
+    path = OUT / 'backup-wrapper-results.json'
+    data = json.loads(path.read_text())
+    if data.get('fail') != 0:
+        raise SystemExit('backup wrapper fixture has failures')
+    return {
+        'result_sha256': hashlib.sha256(path.read_bytes()).hexdigest(),
+        'pass': data['pass'],
+        'fail': data['fail'],
+        'gaps': data.get('gaps', []),
+        'not_claimed': data.get('not_claimed', []),
+        'library_sha256': '1410ac48fa6c4658e8a21f67e1145620846b786e6074ac8c6c7e269873784333',
+        'not_live_execution': True,
         'not_release_approval': True,
     }
 
@@ -336,40 +382,7 @@ def annotate_coverage(path):
     path.write_text('\n'.join(out) + '\n')
 
 def backup_entry():
-    return '''<?php
-/**
- * Backup-only entry. APPLY and data release stay false.
- * Token and host paths are not provisioned. This file cannot run a backup until
- * the parent replaces TOKEN_NOT_PROVISIONED and the empty path pins in private,
- * after review. No backup has been taken by this build.
- * Do not reuse job full-backup-only-20261107, expiry 1794117600, or token digest
- * 10019d90d2b220f72f2f45b6361bab26e259dc4050788fea8cca28c0b8eb04c7.
- * Do not reuse backup sha256 246f8108cd693b5532a322f507b98b33f85a945bc7af526dfbfd6d17877cc3d6
- * or 700f2c6ddd94b72ce37aee77cffaa381371004f8fddf67ee6eb69a95b328b1d0
- * or any archive whose hash begins dcd46701.
- */
-declare(strict_types=1);
-const RELEASE_ENABLED = false;
-const APPLY_ENABLED = false;
-const TOKEN_SHA = 'TOKEN_NOT_PROVISIONED';
-const EXPIRES = 1794333600;
-const EXPECTED_LIB_SHA256 = '1410ac48fa6c4658e8a21f67e1145620846b786e6074ac8c6c7e269873784333';
-const EXPECTED_ABSPATH = '';
-const EXPECTED_DOCROOT = '';
-const EXTERNAL_PRIVATE_BASE = '';
-const PRIVATE_JOB_DIRNAME = '';
-header('Content-Type: application/json; charset=utf-8');
-http_response_code(409);
-echo json_encode(array(
-    'status' => 'UNCONFIGURED',
-    'release_enabled' => false,
-    'apply_enabled' => false,
-    'backup_started' => false,
-    'data_flags_enabled' => false,
-    'reason' => 'Token, expiry authority, and host paths are not provisioned. No phpMyAdmin export was started: the worker stopped before Go, so there is no export file. A later phpMyAdmin download would still not be the guarded server backup. Fill the pins in private after review. This response is not a backup.',
-), JSON_UNESCAPED_SLASHES);
-exit;
-'''
+    return (ROOT / 'backup-only-entry.php').read_text()
 
 if __name__ == '__main__':
     main()

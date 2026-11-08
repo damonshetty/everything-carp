@@ -61,6 +61,10 @@ def main():
     assert not PROTECTED & set(nc)
     allow = json.loads((INP / 'reviewed-field-allowlist.json').read_text())
     assert len(allow) == 46
+    assert sha(OUT / 'candidate-manifest.derivative1154.json') == '66bbf1b2b8c062a3b0c7e539d54de115b5c66475a5d926798b0b6fe94c4f063b'
+    assert sha(OUT / 'execution-manifest.derivative1154.json') == '4b62ba882031584405d3879897775eb267b86ac23d87bf96d0510a56c8795c5c'
+    assert sha(OUT / 'provenance-sidecar.derivative1154.json') == 'c8a359ee63e810761b93957117217745290ffc0c8a7eec6644b13039fb0b7324'
+    assert sha(OUT / 'ec-data-review-1154-DISABLED.php') == '0a42de9c15fd15b9c698c47552948cbec36b86906dd9d23c59cc403c6778d859'
     runner = (OUT / 'ec-data-review-1154-DISABLED.php').read_text()
     assert 'const RELEASE_ENABLED = false;' in runner
     assert 'TOKEN_NOT_PROVISIONED' in runner
@@ -70,7 +74,18 @@ def main():
     assert "const EXPECTED_THEME_VERSION = '1.6.69.2';" in runner
     assert '4dfcc9dbae18583243656c2039bb2fe7ddd7d9fafb213901136fe8ec354c949b' in runner
     backup = (OUT / 'ec-backup-only-DISABLED.php').read_text()
-    assert 'const APPLY_ENABLED = false;' in backup and 'backup_started' in backup
+    assert backup == (ROOT / 'backup-only-entry.php').read_text()
+    assert 'const APPLY_ENABLED = false;' in backup and 'const RELEASE_ENABLED = false;' in backup
+    assert 'const BACKUP_ENABLED = false;' in backup and 'const EXPIRES = 0;' in backup
+    assert "const EXPECTED_ABSPATH = '';" in backup and "const EXPECTED_DOCROOT = '';" in backup
+    assert "const EXPECTED_WWW_DOCROOT = '';" in backup and "const EXTERNAL_PRIVATE_BASE = '';" in backup
+    assert 'full_backup_fixture_testable()' in backup and 'alias_assessed' in backup
+    assert 'bfdc84087782be7aa13f64deb6fe6762f4c80058d9fa3d27705859716dc5dd11' in backup
+    assert '06bc1fe175f43f1a59e72fb1db9237a502177d8912fdee8b2c38efd69bc61d29' in backup
+    assert '6b7f05456f59c35f4e6e7a79a68808c2cf9cde4f43bd3d416f7a0b8ab84114bd' in backup
+    assert "const EXPECTED_ABSPATH = '/home/www" not in backup
+    assert "const EXTERNAL_PRIVATE_BASE = '/home/www" not in backup
+    assert '1794333600' not in backup and '10019d90d2b220f72f2f45b6361bab26e259dc4050788fea8cca28c0b8eb04c7' not in backup
     assert sha(INP / 'backup-only-lib.php') == '1410ac48fa6c4658e8a21f67e1145620846b786e6074ac8c6c7e269873784333'
     for php in (OUT / 'ec-data-review-1154-DISABLED.php', OUT / 'ec-backup-only-DISABLED.php'):
         r = subprocess.run(['php', '-l', str(php)], capture_output=True, text=True)
@@ -91,9 +106,16 @@ def main():
     assert 'stopped before Go' in native['status_1228_utc']
     assert native['message_identified_as'].startswith('SQL console debug render')
     fixture = json.loads((OUT / 'mariadb-511-results.json').read_text())
-    assert fixture['pass'] == 11 and fixture['fail'] == 0
-    assert plan['local_mariadb_fixture']['pass'] == 11
+    assert fixture['fail'] == 0
+    assert any(t['PASS'] and 'final values' in t['test'] for t in fixture['tests'])
+    assert plan['local_mariadb_fixture']['fail'] == 0
     assert plan['local_mariadb_fixture']['not_release_approval'] is True
+    assert plan['native_preflight_not_runtime_proof']['alias_assessed'] is False
+    assert plan['native_preflight_not_runtime_proof']['www_physical_docroot'] == 'unknown'
+    wrapper = json.loads((OUT / 'backup-wrapper-results.json').read_text())
+    assert wrapper['fail'] == 0 and wrapper['pass'] >= 1
+    assert plan['backup_wrapper_fixture']['fail'] == 0
+    assert any('81' in item for item in wrapper['not_claimed'])
     print('ALL PASS')
     print('venues', 80, 'fields', 511, 'old', counts)
     print('candidate', side['derivative_candidate_sha256'])

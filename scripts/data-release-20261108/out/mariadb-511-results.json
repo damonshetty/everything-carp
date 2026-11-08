@@ -11,9 +11,12 @@
       "test": "check sees 271 nonempty, 144 empty, 96 null",
       "PASS": true,
       "detail": {
-        "EMPTY": 144,
-        "NULL": 96,
-        "NONEMPTY": 271
+        "guards": {
+          "EMPTY": 144,
+          "NULL": 96,
+          "NONEMPTY": 271
+        },
+        "values_compared": 511
       }
     },
     {
@@ -60,8 +63,25 @@
       "test": "fixture apply writes 511 fields and leaves protected rows",
       "PASS": true,
       "detail": "511 committed in the disposable fixture only"
+    },
+    {
+      "test": "all 511 final values match and non-payload state is unchanged",
+      "PASS": true,
+      "detail": {
+        "payload_fields": 511,
+        "unchanged_cells": 4140,
+        "protected_rows": 6,
+        "storage_normalizations": 0
+      }
     }
   ],
-  "pass": 11,
-  "fail": 0
+  "pass": 12,
+  "fail": 0,
+  "not_claimed": [
+    "The handoff MariaDB 11.4.4 harness of 81 tests was not run. /workspace/tools-8092 is absent.",
+    "The data-runner backup step is not the 61-table backup-only library. Its backup fixtures check a receipt, not that catalog.",
+    "COMMIT uncertainty was not tested. The apply used one completed local COMMIT.",
+    "Concurrent appliers were not tested.",
+    "The live host was not contacted."
+  ]
 }

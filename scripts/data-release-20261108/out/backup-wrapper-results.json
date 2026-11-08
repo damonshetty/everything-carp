@@ -1,0 +1,92 @@
+{
+  "engine": "local mariadbd --skip-networking",
+  "database": "fixture_61 disposable",
+  "tests": [
+    {
+      "test": "shipped wrapper is unconfigured",
+      "PASS": true,
+      "detail": "shipped file stays unconfigured and creates nothing"
+    },
+    {
+      "test": "wrong token is refused",
+      "PASS": true,
+      "detail": "wrong token is a 404 before wp-load"
+    },
+    {
+      "test": "expired window is refused",
+      "PASS": true,
+      "detail": "past expiry is a 404 before wp-load"
+    },
+    {
+      "test": "wrong ABSPATH pin does not load wp-load",
+      "PASS": true,
+      "detail": "wrong runner pin refuses to load wp-load"
+    },
+    {
+      "test": "predefined ABSPATH is not the wp-load value",
+      "PASS": true,
+      "detail": "an ABSPATH defined before wp-load is reported and not treated as the source default"
+    },
+    {
+      "test": "library hash mismatch is refused",
+      "PASS": true,
+      "detail": "changed library is refused before wp-load"
+    },
+    {
+      "test": "version, style, MU, and privacy pins are enforced",
+      "PASS": true,
+      "detail": "theme, style, MU, and privacy mismatches stop the check"
+    },
+    {
+      "test": "www observation is not an alias assessment",
+      "PASS": true,
+      "detail": "www check reports paths without assessing the alias; www cannot start backup"
+    },
+    {
+      "test": "apex check is read-only and reports the catalog",
+      "PASS": true,
+      "detail": "apex check reports runtime paths and the 61-table catalog without creating a job"
+    },
+    {
+      "test": "BACKUP_ENABLED false cannot write",
+      "PASS": true,
+      "detail": "a passing configuration with BACKUP_ENABLED false does not write"
+    },
+    {
+      "test": "empty www pin blocks backup",
+      "PASS": true,
+      "detail": "backup refuses while the www document root pin is empty"
+    },
+    {
+      "test": "private base guards do not create or chmod",
+      "PASS": true,
+      "detail": "mode, missing path, symlink, and web-root base are refused and the mode is not changed"
+    },
+    {
+      "test": "catalog and object mismatches are refused",
+      "PASS": true,
+      "detail": "extra table, view, and trigger stop backup before the marker; non-InnoDB and procedure also refused"
+    },
+    {
+      "test": "grant visibility is required",
+      "PASS": true,
+      "detail": "a user without TRIGGER or ALL PRIVILEGES cannot start backup"
+    },
+    {
+      "test": "backup runs once and a replay is refused",
+      "PASS": true,
+      "detail": "one 61-table backup, independent CRC, file fsync, rollback, and a second call refused"
+    }
+  ],
+  "pass": 15,
+  "fail": 0,
+  "gaps": [],
+  "not_claimed": [
+    "The handoff MariaDB 11.4.4 harness of 81 tests was not run. /workspace/tools-8092 is absent.",
+    "No test killed the connection during COMMIT. Uncertain-commit recovery is not covered.",
+    "Concurrent backup requests were not run.",
+    "The live host was not contacted. Runtime ABSPATH, DOCUMENT_ROOT, and the www alias were not read from production.",
+    "Panel paths and the listed private base were not compiled as pins. DNS equality was not treated as root proof.",
+    "Directory fsync is only the value returned by the reviewed library."
+  ]
+}

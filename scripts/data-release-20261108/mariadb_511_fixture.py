@@ -230,6 +230,7 @@ def main():
         record('phpMyAdmin-shaped gzip is refused', phpmyadmin_backup_refused)
         record('target update trigger blocks backup and apply', trigger_blocks)
         record('fixture apply writes 511 fields and leaves protected rows', apply_511)
+        record('all 511 final values match and non-payload state is unchanged', all_511_final_values)
     finally:
         subprocess.run(['mariadb-admin', '--no-defaults', '--protocol=SOCKET', '--socket=' + str(FIX / 'db.sock'), '--user=root', 'shutdown'], capture_output=True)
         try:
@@ -238,7 +239,20 @@ def main():
             proc.send_signal(signal.SIGTERM)
         shutil.rmtree(FIX, ignore_errors=True)
     failed = [r for r in results if not r['PASS']]
-    (OUT / 'mariadb-511-results.json').write_text(json.dumps({'engine': 'local mariadbd --skip-networking', 'database': 'fixture_511 disposable', 'tests': results, 'pass': len(results) - len(failed), 'fail': len(failed)}, indent=2) + '\n')
+    (OUT / 'mariadb-511-results.json').write_text(json.dumps({
+        'engine': 'local mariadbd --skip-networking',
+        'database': 'fixture_511 disposable',
+        'tests': results,
+        'pass': len(results) - len(failed),
+        'fail': len(failed),
+        'not_claimed': [
+            'The handoff MariaDB 11.4.4 harness of 81 tests was not run. /workspace/tools-8092 is absent.',
+            'The data-runner backup step is not the 61-table backup-only library. Its backup fixtures check a receipt, not that catalog.',
+            'COMMIT uncertainty was not tested. The apply used one completed local COMMIT.',
+            'Concurrent appliers were not tested.',
+            'The live host was not contacted.',
+        ],
+    }, indent=2) + '\n')
     print('RESULTS', len(results) - len(failed), 'pass', len(failed), 'fail')
     if failed:
         raise SystemExit(1)
@@ -257,7 +271,8 @@ def check_counts():
     plan = load_capture(out)['plan']
     counts = field_counts(plan)
     assert counts == {'NONEMPTY': 271, 'EMPTY': 144, 'NULL': 96} and sum(counts.values()) == 511
-    return counts
+    assert_plan_matches_payload(plan)
+    return {'guards': counts, 'values_compared': 511}
 
 def check_1154():
     http, out = invoke('capture')
@@ -359,23 +374,87 @@ def trigger_blocks():
         sql('DROP TRIGGER IF EXISTS fixture_target_trigger')
     return 'backup and apply both refused'
 
+def assert_plan_matches_payload(plan):
+    want = {v['id']: v['fields'] for v in EXE['venues']}
+    seen = 0
+    for row in plan:
+        fields = want[row['id']]
+        assert set(row['fields']) == set(fields)
+        for name, item in row['fields'].items():
+            assert item['raw_current'] == item['original_guard'] == fields[name]['old']
+            assert item['candidate'] == fields[name]['new']
+            seen += 1
+    assert seen == 511
+
+def json_row(table, columns, where):
+    pairs = ', '.join(f"'{name}', `{name}`" for name in columns)
+    raw = sql(f'SELECT JSON_OBJECT({pairs}) FROM {table} WHERE {where}').strip()
+    if raw == '' or raw == 'NULL':
+        raise AssertionError('missing row ' + where)
+    return json.loads(raw)
+
+POST_COLUMNS = ['ID', 'post_title', 'post_name', 'post_type', 'post_status', 'post_content', 'untouched_sentinel']
+DETAIL_COLUMNS = ['post_id'] + FIELDS + ['untouched_sentinel']
+APPLIED = None
+
+def snapshot_state():
+    ids = [v['id'] for v in EXE['venues']] + PROTECTED + [897]
+    return {
+        'posts': {i: json_row('fx_posts', POST_COLUMNS, f'ID={i}') for i in ids},
+        'detail': {i: json_row('fx_geodir_gd_place_detail', DETAIL_COLUMNS, f'post_id={i}') for i in ids if i != 897},
+        'options': sql("SELECT JSON_ARRAYAGG(JSON_OBJECT('option_name', option_name, 'option_value', option_value)) FROM fx_options").strip(),
+        'postmeta': sql('SELECT COUNT(*) FROM fx_postmeta').strip(),
+    }
+
 def apply_511():
+    global APPLIED
     sql("UPDATE fx_posts SET post_content=" + q(PRIVACY.decode()) + " WHERE ID=897")
     http, cap = invoke('capture')
     assert http == 200, cap
+    plan = load_capture(cap)['plan']
+    assert_plan_matches_payload(plan)
     write_receipt(cap, gzip_sql(b'-- EC FULL LIVE DB BACKUP FIXTURE ONLY\n', b'\n-- EC_FULL_BACKUP_COMPLETE tables=4 rows=1\n'), 'fresh-fixture.sql.gz')
-    before = sql('SELECT post_content FROM fx_posts WHERE ID=742')
+    before = snapshot_state()
     http, out = invoke('apply', apply='1')
     assert http == 200 and out.get('committed_fields') == 511, out
-    assert sql('SELECT post_content FROM fx_posts WHERE ID=742') == before
-    new = sql('SELECT key_rules FROM fx_geodir_gd_place_detail WHERE post_id=1154').strip()
-    assert CLAUSE in new and 'hazard' not in new
-    for vid, field in OMIT:
-        table = 'fx_posts' if field == 'post_content' else 'fx_geodir_gd_place_detail'
-        colid = 'ID' if field == 'post_content' else 'post_id'
-        got = sql(f'SELECT `{field}` FROM {table} WHERE {colid}={vid}').strip()
-        assert got == 'LIVE LEGACY TEXT DO NOT DELETE', (vid, field, got)
+    APPLIED = {'plan': plan, 'before': before, 'after': snapshot_state()}
     return '511 committed in the disposable fixture only'
+
+def all_511_final_values():
+    assert APPLIED, 'apply did not record a snapshot'
+    plan = APPLIED['plan']
+    before = APPLIED['before']
+    after = APPLIED['after']
+    changed = set()
+    storage_diffs = []
+    for row in plan:
+        for name, item in row['fields'].items():
+            changed.add((row['id'], name))
+            table = 'posts' if name == 'post_content' else 'detail'
+            assert after[table][row['id']][name] == item['candidate_storage']
+            if item['candidate_storage'] != item['candidate']:
+                storage_diffs.append((row['id'], name))
+    unchanged = 0
+    for vid, row in after['posts'].items():
+        for name, value in row.items():
+            if (vid, name) in changed:
+                continue
+            assert value == before['posts'][vid][name]
+            unchanged += 1
+    for vid, row in after['detail'].items():
+        for name, value in row.items():
+            if (vid, name) in changed:
+                continue
+            assert value == before['detail'][vid][name]
+            unchanged += 1
+    for pid in PROTECTED:
+        assert after['posts'][pid] == before['posts'][pid]
+        assert after['detail'][pid] == before['detail'][pid]
+    assert after['posts'][897] == before['posts'][897]
+    assert after['options'] == before['options']
+    assert after['postmeta'] == before['postmeta']
+    assert len(changed) == 511
+    return {'payload_fields': 511, 'unchanged_cells': unchanged, 'protected_rows': len(PROTECTED), 'storage_normalizations': len(storage_diffs)}
 
 if __name__ == '__main__':
     main()

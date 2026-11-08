@@ -1,18 +1,30 @@
 # Native preflight before any upload
 
-This build did not take a backup, did not export a database, and did not approve release. Source review does not fill the runtime, backup, or review gates.
+This build did not take a backup, did not export a database, and did not approve release. The shipped backup entry is not static sign-off for a configured copy. The parent fills the token, the short expiry, the runtime path pins, and `BACKUP_ENABLED` only after a new static review of that filled file.
 
-The data runner and the backup entry are disabled. `TOKEN_NOT_PROVISIONED` is not a token. Host path constants are empty or still the template placeholders, so both files stop before writing.
+`TOKEN_NOT_PROVISIONED` is not a token. `EXPIRES` is 0. A review-window timestamp is not backup authority. `BACKUP_ENABLED`, `RELEASE_ENABLED`, and `APPLY_ENABLED` are false. There is no data apply route.
 
-Before a later, separately reviewed upload, the parent has to do all of the following on the real host. None of it has been done here.
+## Facts from the parent, not runtime proof
 
-1. Read `wp-load.php` and record the real `ABSPATH`. The earlier note that it might be `/home/www/public` is not proof. Leave the pin empty until that read exists.
-2. Record the real document root, including aliases. It must be outside the private backup directory.
-3. Hash `wp-content/mu-plugins/ukfd-iawp-privacy.php` and require `f66eed88d70574d2d77462c7f9b8365070f8f77cbee43ab5db7121e726d8d882` (version 2.2.1). Theme version must be `1.6.69.2`, not 1.6.76.
-4. Hash the raw `post_content` of post 897 and require `4dfcc9dbae18583243656c2039bb2fe7ddd7d9fafb213901136fe8ec354c949b`.
-5. Generate a new token in private. Put only its SHA-256 into the runner. Do not reuse `10019d90d2b220f72f2f45b6361bab26e259dc4050788fea8cca28c0b8eb04c7` or expiry `1794117600`.
-6. At 12:28 UTC the phpMyAdmin form showed “Some error occurred while getting SQL debug info.” That message is the SQL console debug renderer, not the export handler. The reason it appeared on this site is unknown. The worker stopped before Go. No export was attempted, and there is no file and no backup from that step. The form had named database `dbs16213252`, labelled Everything Carp. That name is not proof an export ran.
-7. The reviewed backup-only route is still required. There is no native file that could stand in for it. After its own pins are filled, and while data apply stays false, it writes a private server `.sql.gz` with the EC header and the `EC_FULL_BACKUP_COMPLETE` trailer. Copy that server file to the PC and hash it there. The receipt must match that server file and be under two hours old. A phpMyAdmin download, even if one is produced later, is a separate off-box copy and does not satisfy that receipt. Do not reuse sha256 `246f8108cd693b5532a322f507b98b33f85a945bc7af526dfbfd6d17877cc3d6`, `700f2c6ddd94b72ce37aee77cffaa381371004f8fddf67ee6eb69a95b328b1d0`, or an archive whose hash begins `dcd46701`.
-8. A disposable local MariaDB fixture was run against this 511-field payload. The server was the system `mariadbd`, started with `--skip-networking`, on database `fixture_511`, which was deleted after the run. Result: 11 pass, 0 fail, in `out/mariadb-511-results.json`. This is not the handoff MariaDB 11.4.4 harness. The pinned binary directory `/workspace/tools-8092` is not in this environment, so those original 81 tests were not re-run. The local fixture is not host verification and is not release approval. Theme, MU, privacy, token, and path pins still have to be checked on the real host.
+These notes came from the parent's file manager, domain mapping, and DNS. This agent did not open the host.
 
-The 2026-11-10 18:00 UTC expiry is a review window only. It is not permission to apply.
+- Domain mapping target `/public` is the panel path `/home/www/public`. `/` is `/home/www/`. That is not a PHP `DOCUMENT_ROOT` or `ABSPATH` reading.
+- `wp-load.php` was downloaded at 3937 bytes, sha256 `bfdc84087782be7aa13f64deb6fe6762f4c80058d9fa3d27705859716dc5dd11`. Its source defines `ABSPATH` as `__DIR__` plus a slash only when `ABSPATH` is not already defined. The runtime constant has not been read.
+- Active `style.css` sha256 `06bc1fe175f43f1a59e72fb1db9237a502177d8912fdee8b2c38efd69bc61d29` and `functions.php` sha256 `6b7f05456f59c35f4e6e7a79a68808c2cf9cde4f43bd3d416f7a0b8ab84114bd`, both reported as theme 1.6.69.2. MU 2.2.1 sha256 `f66eed88d70574d2d77462c7f9b8365070f8f77cbee43ab5db7121e726d8d882`.
+- The panel lists `/home/www/ec-private-recovery-20261107` at mode 700, with no link marker. The owner is unknown. Do not create or chmod that directory. The listing is not canonical runtime proof. The wrapper still has to prove realpath, a nonsymlink path, mode 0700, and that the directory is outside every pinned web root.
+- www A/AAAA records use the same webhosting IP as the apex. There is no separate www usage-target mapping. The physical www document root is unknown. Same IP and an HTTP redirect are not root proof.
+- No subdomains were listed. `everythingcarpfishing.co.uk` is not in use and is not accepted.
+
+## Witness the wrapper can collect later
+
+An authenticated read-only `step=check` of the same uploaded file reports canonical `ABSPATH` and `DOCUMENT_ROOT` for that request. It does not create the job directory, the one-invocation marker, or a gzip. A www Host can be used for that report only. The response keeps `alias_assessed` false. Backup stays on the apex host, and it stays refused until `EXPECTED_WWW_DOCROOT` is pinned from comparing an apex report and a www report. One response is not that comparison.
+
+## Before a configured upload
+
+1. Leave `EXPECTED_ABSPATH` and both document-root pins empty until check reports exist. Do not copy the panel paths in as if they were those reports.
+2. Generate a new token in private and store only its SHA-256. Choose a short fresh `EXPIRES`. Do not reuse `10019d90d2b220f72f2f45b6361bab26e259dc4050788fea8cca28c0b8eb04c7`.
+3. Privacy post 897 must hash to `4dfcc9dbae18583243656c2039bb2fe7ddd7d9fafb213901136fe8ec354c949b`.
+4. The backup library stays `1410ac48fa6c4658e8a21f67e1145620846b786e6074ac8c6c7e269873784333`, placed inside the private base, not in a web root.
+5. At 12:28 UTC the phpMyAdmin form showed “Some error occurred while getting SQL debug info.” That message is the SQL console debug renderer, not the export handler. The reason it appeared is unknown. The worker stopped before Go. There is no export file and no backup. `verified_backup()` was not weakened. Do not reuse sha256 `246f8108cd693b5532a322f507b98b33f85a945bc7af526dfbfd6d17877cc3d6`, `700f2c6ddd94b72ce37aee77cffaa381371004f8fddf67ee6eb69a95b328b1d0`, or an archive whose hash begins `dcd46701`.
+
+Local disposable MariaDB results are in `out/mariadb-511-results.json` and `out/backup-wrapper-results.json`. They are not host verification. The MariaDB 11.4.4 harness of 81 tests was not run. Commit-uncertainty and concurrent requests were not tested. `ukfd_render_venue()` for theme 1.6.76 was not run.

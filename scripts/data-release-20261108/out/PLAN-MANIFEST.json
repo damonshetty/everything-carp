@@ -49,11 +49,60 @@
     "not_the_handoff_mariadb_11_4_4_harness": true,
     "handoff_binary_path_absent": "/workspace/tools-8092",
     "database": "disposable fixture_511, deleted after the run",
-    "result_sha256": "5cfb109b6fee900cd6b930e8c98aceb3674607742d2d3963f0c0c86c165be9de",
-    "pass": 11,
+    "result_sha256": "e12c2b06434410348ec5a150ef828d3714323e26ba036a5a04134f303fb21468",
+    "pass": 12,
     "fail": 0,
+    "not_claimed": [
+      "The handoff MariaDB 11.4.4 harness of 81 tests was not run. /workspace/tools-8092 is absent.",
+      "The data-runner backup step is not the 61-table backup-only library. Its backup fixtures check a receipt, not that catalog.",
+      "COMMIT uncertainty was not tested. The apply used one completed local COMMIT.",
+      "Concurrent appliers were not tested.",
+      "The live host was not contacted."
+    ],
     "not_host_verification": true,
     "not_release_approval": true
+  },
+  "backup_wrapper_fixture": {
+    "result_sha256": "c35e79b2a407f2eef8c8bcafeed963393c9abfa41dc66d62c4f54b2c7fb6c7a5",
+    "pass": 15,
+    "fail": 0,
+    "gaps": [],
+    "not_claimed": [
+      "The handoff MariaDB 11.4.4 harness of 81 tests was not run. /workspace/tools-8092 is absent.",
+      "No test killed the connection during COMMIT. Uncertain-commit recovery is not covered.",
+      "Concurrent backup requests were not run.",
+      "The live host was not contacted. Runtime ABSPATH, DOCUMENT_ROOT, and the www alias were not read from production.",
+      "Panel paths and the listed private base were not compiled as pins. DNS equality was not treated as root proof.",
+      "Directory fsync is only the value returned by the reviewed library."
+    ],
+    "library_sha256": "1410ac48fa6c4658e8a21f67e1145620846b786e6074ac8c6c7e269873784333",
+    "not_live_execution": true,
+    "not_release_approval": true
+  },
+  "native_preflight_not_runtime_proof": {
+    "wp_load_sha256": "bfdc84087782be7aa13f64deb6fe6762f4c80058d9fa3d27705859716dc5dd11",
+    "wp_load_bytes": 3937,
+    "wp_load_abspath_source": "Defines ABSPATH as __DIR__.'/' only when ABSPATH is not already defined. Runtime ABSPATH was not read.",
+    "panel_public_path": "/home/www/public",
+    "panel_slash_path": "/home/www/",
+    "panel_private_base_listed": "/home/www/ec-private-recovery-20261107",
+    "panel_private_base_mode_listed": "700",
+    "panel_private_base_owner": "unknown",
+    "panel_link_marker": "none shown; not symlink proof",
+    "do_not_create_or_chmod_private_base": true,
+    "dns_www_same_ip_as_apex": true,
+    "dns_same_ip_is_document_root_proof": false,
+    "http_redirect_is_document_root_proof": false,
+    "www_usage_target_mapping": "none separate",
+    "www_physical_docroot": "unknown",
+    "alias_assessed": false,
+    "subdomains_listed": "none",
+    "everythingcarpfishing.co.uk": "not in use",
+    "style_sha256": "06bc1fe175f43f1a59e72fb1db9237a502177d8912fdee8b2c38efd69bc61d29",
+    "functions_sha256": "6b7f05456f59c35f4e6e7a79a68808c2cf9cde4f43bd3d416f7a0b8ab84114bd",
+    "theme_version": "1.6.69.2",
+    "mu_sha256": "f66eed88d70574d2d77462c7f9b8365070f8f77cbee43ab5db7121e726d8d882",
+    "witness_required": "Authenticated read-only checks of the same uploaded file on everythingcarp.co.uk and www.everythingcarp.co.uk. Compare canonical ABSPATH and DOCUMENT_ROOT."
   },
   "php_full_page_1_6_76_render": "Not run. No GeoDirectory row export was available, so ukfd_render_venue() was not executed for desktop or mobile."
 }
