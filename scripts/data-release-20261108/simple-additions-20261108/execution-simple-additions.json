@@ -1,0 +1,191 @@
+{
+  "candidate_manifest_sha256": "09f2a8385c5d6dc6a7b2904a613199e0bcdb0965a9935979be22be9871a02ad0",
+  "excluded_ids": [
+    742,
+    342,
+    1721,
+    1375,
+    1395,
+    1360
+  ],
+  "venues": [
+    {
+      "id": 55,
+      "title": "Clattercote Reservoir",
+      "slug": "clattercote-reservoir",
+      "post_type": "gd_place",
+      "post_status": "publish",
+      "url": "https://everythingcarp.co.uk/places/clattercote-reservoir/",
+      "fields": {
+        "fish_care_rules": {
+          "old": null,
+          "new": "Barbless hooks; single-hook rigs except for pike fishing. No braided mainline except for spod, marker or pike fishing. Nets, slings and mats must be dry before fishing. An appropriately sized landing net is required; specimen anglers must use a mat or cradle. No keepnets except authorised matches. Return all fish."
+        },
+        "max_rods_notes": {
+          "old": "",
+          "new": "One rod per permit. Maximum two rods from 1 April to 30 September. From 1 October to 31 March, a third rod is permitted only at the bailiff's discretion. Pike fishing remains limited to two rods and runs 1 October to 31 March."
+        }
+      }
+    },
+    {
+      "id": 62,
+      "title": "Brookside Fisheries",
+      "slug": "brookside-fisheries",
+      "post_type": "gd_place",
+      "post_status": "publish",
+      "url": "https://everythingcarp.co.uk/places/brookside-fisheries/",
+      "fields": {
+        "guest_notes": {
+          "old": "",
+          "new": "Linear Lake only: partners or children require prior approval. Friends may not visit during the day; anglers only on the lake."
+        }
+      }
+    },
+    {
+      "id": 72,
+      "title": "Village Pool (Lymm AC)",
+      "slug": "village-pool-lymm-ac",
+      "post_type": "gd_place",
+      "post_status": "publish",
+      "url": "https://everythingcarp.co.uk/places/village-pool-lymm-ac/",
+      "fields": {
+        "fish_care_rules": {
+          "old": null,
+          "new": "Barbless or micro-barbed hooks only; no leadcore. Do not keep fish in a sling or sack."
+        }
+      }
+    },
+    {
+      "id": 253,
+      "title": "Wylies Lagoon (Reading & District AA)",
+      "slug": "wylies-lagoon-reading-district-aa",
+      "post_type": "gd_place",
+      "post_status": "publish",
+      "url": "https://everythingcarp.co.uk/places/wylies-lagoon-reading-district-aa/",
+      "fields": {
+        "max_rods": {
+          "old": null,
+          "new": "2"
+        },
+        "key_rules": {
+          "old": "",
+          "new": "Two-rod limit. No bait boats. Vehicles may only be driven or parked in marked car parks."
+        }
+      }
+    },
+    {
+      "id": 254,
+      "title": "Moatlands Pool (Reading & District AA)",
+      "slug": "moatlands-pool-reading-district-aa",
+      "post_type": "gd_place",
+      "post_status": "publish",
+      "url": "https://everythingcarp.co.uk/places/moatlands-pool-reading-district-aa/",
+      "fields": {
+        "max_rods": {
+          "old": null,
+          "new": "2"
+        },
+        "open_hours": {
+          "old": "",
+          "new": "Open all year. Daytime hours: one hour before sunrise to one hour after sunset or 9pm, whichever is later. General permit holders may also night fish."
+        },
+        "night_fishing_notes": {
+          "old": "",
+          "new": "Night fishing is available to General permit holders. No 24-hour guest tickets."
+        },
+        "key_rules": {
+          "old": "",
+          "new": "Two-rod limit; no bait boats. Site speed limit15mph. Drive and park only in marked car parks. The access gate has two locks: use the correct one. No24-hour guest tickets."
+        }
+      }
+    },
+    {
+      "id": 255,
+      "title": "Callow Pool (Reading & District AA)",
+      "slug": "callow-pool-reading-district-aa",
+      "post_type": "gd_place",
+      "post_status": "publish",
+      "url": "https://everythingcarp.co.uk/places/callow-pool-reading-district-aa/",
+      "fields": {
+        "key_rules": {
+          "old": "",
+          "new": "One rod and float fishing only. Fish from platforms only and follow the on-site rules. Guest tickets only; no day tickets."
+        }
+      }
+    },
+    {
+      "id": 1346,
+      "title": "Lower Lliw Reservoir – South Wales Fishing Society",
+      "slug": "lower-lliw-reservoir-south-wales-fishing-society",
+      "post_type": "gd_place",
+      "post_status": "publish",
+      "url": "https://everythingcarp.co.uk/places/lower-lliw-reservoir-south-wales-fishing-society/",
+      "fields": {
+        "parking": {
+          "old": null,
+          "new": "yes"
+        },
+        "location_notes": {
+          "old": null,
+          "new": "From junction46 of the M4, head north towards Felindre and follow signs to the reservoir. On-site parking is pay-and-display at the cafe."
+        }
+      }
+    },
+    {
+      "id": 1347,
+      "title": "Luxe Lakes",
+      "slug": "luxe-lakes",
+      "post_type": "gd_place",
+      "post_status": "publish",
+      "url": "https://everythingcarp.co.uk/places/luxe-lakes/",
+      "fields": {
+        "max_rods": {
+          "old": null,
+          "new": "2"
+        },
+        "toilets": {
+          "old": null,
+          "new": "yes"
+        },
+        "parking": {
+          "old": null,
+          "new": "yes"
+        },
+        "location_notes": {
+          "old": null,
+          "new": "Park in the car park on the left inside the gates, then carry or barrow tackle along the path entering the lake at swim8. Do not walk past the Cow Shed cottage. Do not enter or leave by car after9pm except in an emergency."
+        },
+        "key_rules": {
+          "old": null,
+          "new": "Maximum two rods per angler. Only bait bought from Luxe Lakes may be used. Use the supplied landing nets, cradles, weigh slings and buckets; do not bring nets, retainers/slings, mats or waders. Bring a personal carp-care kit; sharing is not allowed. No guests or pets. Under18s may only fish a designated double swim with a responsible adult, and must be at least14. Read all official rules before booking."
+        }
+      }
+    },
+    {
+      "id": 1348,
+      "title": "Moel Y Garth Pools",
+      "slug": "moel-y-garth-pools",
+      "post_type": "gd_place",
+      "post_status": "publish",
+      "url": "https://everythingcarp.co.uk/places/moel-y-garth-pools/",
+      "fields": {
+        "membership_notes": {
+          "old": null,
+          "new": "Members only; no day tickets at Moel Y Garth Pools. A key is required for access; keys are supplied with full and concessionary memberships."
+        },
+        "location_notes": {
+          "old": null,
+          "new": "Use only the pools' designated car parks, not the layby. The lane from the layby is private: no access on foot or by vehicle. Do not enter surrounding woodland. Keep the gate closed while fishing and when leaving. A membership key is required for access."
+        },
+        "key_rules": {
+          "old": null,
+          "new": "Read the noticeboard before fishing. Barbless hooks only, maximum size12. Feeders and bombs must be free-running. Use a landing net. No keepnets except official competitions. No tiger nuts, boilies or floating baits. Groundbait limit1kg per person. Return all fish. No alcohol or drugs. Keep the gate locked."
+        }
+      }
+    }
+  ],
+  "review_status": "SIMPLE_ADDITIONS_t2527u; THEME_QA_NOT_RELEASED; NOT_DEPLOYED",
+  "theme_QA_released": false,
+  "snapshot_old_values_GMT": "2026-11-08T13:38:00Z",
+  "live_conflict_policy": "Capture compares these snapshot old values to live rows. A difference skips the venue. Old values are not rebased."
+}

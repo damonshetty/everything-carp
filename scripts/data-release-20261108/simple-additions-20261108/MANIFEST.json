@@ -1,0 +1,83 @@
+{
+  "status": "DISABLED ARTIFACTS. NOT UPLOADED. NOT APPLIED. theme_QA_released false.",
+  "owner_reference": "t2527u",
+  "research_references": [
+    "t2525u",
+    "t2526u"
+  ],
+  "frozen_proposal_count": 26,
+  "frozen_venue_count": 13,
+  "executable_venues": 9,
+  "executable_fields": 21,
+  "held_not_written": [
+    {
+      "id": 264,
+      "venue": "Kennet & Avon Canal (Newbury AA)",
+      "field": "location_notes",
+      "old_snapshot_type": "string",
+      "live_text_deleted": false,
+      "reason": "Snapshot old value is not blank. This is not a straightforward addition and is not rebased."
+    },
+    {
+      "id": 1348,
+      "venue": "Moel Y Garth Pools",
+      "field": "booking_type",
+      "old_snapshot_type": "string",
+      "live_text_deleted": false,
+      "reason": "Snapshot old value is not blank. This is not a straightforward addition and is not rebased."
+    },
+    {
+      "id": 43,
+      "venue": "Seven Lakes Fishery",
+      "field": "fish_care_rules",
+      "old_snapshot_type": "string",
+      "live_text_deleted": false,
+      "reason": "Snapshot old value is not blank. This is not a straightforward addition and is not rebased."
+    },
+    {
+      "id": 69,
+      "venue": "Belmont Estate Pools (Lymm AC)",
+      "field": "night_fishing_notes",
+      "old_snapshot_type": "string",
+      "live_text_deleted": false,
+      "reason": "Snapshot old value is not blank. This is not a straightforward addition and is not rebased."
+    },
+    {
+      "id": 70,
+      "venue": "Top Pool, Spring Pool & New Pool (Lymm AC)",
+      "field": "night_fishing_notes",
+      "old_snapshot_type": "string",
+      "live_text_deleted": false,
+      "reason": "Snapshot old value is not blank. This is not a straightforward addition and is not rebased."
+    }
+  ],
+  "candidate_sha256": "09f2a8385c5d6dc6a7b2904a613199e0bcdb0965a9935979be22be9871a02ad0",
+  "payload_sha256": "e87b91704dafc990bcd5171f529e05e352c982791a5b5c48245d127d45f5f537",
+  "release_enabled_in_disabled_artifact": false,
+  "token": "TOKEN_NOT_PROVISIONED",
+  "expires_unix": 0,
+  "theme_QA_released": false,
+  "backup_job_dirname": "full-backup-only-20261108-t2527",
+  "do_not_reuse_job": "Any backup helper already invoked for the 13:38 backup. That backup is stale after 15:38 GMT.",
+  "backup_library_sha256": "1410ac48fa6c4658e8a21f67e1145620846b786e6074ac8c6c7e269873784333",
+  "simple_additions_receipt": {
+    "reference": "t2527u",
+    "date": "2026-11-08T15:28:00Z",
+    "payload_sha256": "e87b91704dafc990bcd5171f529e05e352c982791a5b5c48245d127d45f5f537",
+    "scope": "simple-additions-only",
+    "research_references": [
+      "t2525u",
+      "t2526u"
+    ],
+    "theme_QA_released_must_remain": false
+  },
+  "still_required": [
+    "RELEASE_ENABLED set only in a privately configured copy",
+    "fresh token",
+    "short expiry",
+    "fresh full backup and PC hash",
+    "CAS on these snapshot old values",
+    "protected and noindex hashes",
+    "journal and verify"
+  ]
+}
