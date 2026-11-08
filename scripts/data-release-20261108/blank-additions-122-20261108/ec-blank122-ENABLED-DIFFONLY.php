@@ -307,7 +307,7 @@ function ec_t2532_gate(array $r): bool {
         }
     }
     return $w['reference'] === 't2532u'
-        && $w['date'] === '2026-11-08T16:34:00Z'
+        && $w['date'] === '2026-11-08T16:27:00Z'
         && $w['scope'] === 'blank-additions-122'
         && hash_equals(PAYLOAD_SHA, $w['payload_sha256'])
         && hash_equals('78b841c6a8efbdff139465b24f72927a85f869157463fc668baa4d5a1313bd09', $w['source_payload_sha256']);

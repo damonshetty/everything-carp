@@ -62,7 +62,7 @@
     "capture_sha256": "string sha256 of that capture file",
     "owner_blank_additions": {
       "reference": "string t2532u",
-      "date": "string 2026-11-08T16:34:00Z",
+      "date": "string 2026-11-08T16:27:00Z",
       "payload_sha256": "string equal to PAYLOAD_SHA",
       "source_payload_sha256": "string 78b841c6a8efbdff139465b24f72927a85f869157463fc668baa4d5a1313bd09",
       "scope": "string blank-additions-122"

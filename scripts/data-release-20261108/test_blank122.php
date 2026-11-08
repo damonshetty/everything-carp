@@ -11,9 +11,9 @@ function gate(array $r, string $payloadSha, string $source): bool {
     foreach (array('reference', 'date', 'payload_sha256', 'source_payload_sha256', 'scope') as $k) {
         if (!isset($w[$k]) || !is_string($w[$k]) || $w[$k] === '') return false;
     }
-    return $w['reference'] === 't2532u' && $w['date'] === '2026-11-08T16:34:00Z' && $w['scope'] === 'blank-additions-122' && hash_equals($payloadSha, $w['payload_sha256']) && hash_equals($source, $w['source_payload_sha256']);
+    return $w['reference'] === 't2532u' && $w['date'] === '2026-11-08T16:27:00Z' && $w['scope'] === 'blank-additions-122' && hash_equals($payloadSha, $w['payload_sha256']) && hash_equals($source, $w['source_payload_sha256']);
 }
-$ok = array('reference'=>'t2532u','date'=>'2026-11-08T16:34:00Z','payload_sha256'=>$payload,'source_payload_sha256'=>$source,'scope'=>'blank-additions-122');
+$ok = array('reference'=>'t2532u','date'=>'2026-11-08T16:27:00Z','payload_sha256'=>$payload,'source_payload_sha256'=>$source,'scope'=>'blank-additions-122');
 $base = array('theme_QA_released'=>false,'approved_theme_version'=>'1.6.69.2','owner_blank_additions'=>$ok);
 $cases = array(
     array($base, true),
