@@ -15,6 +15,14 @@
   "token": "TOKEN_NOT_PROVISIONED",
   "expires_unix": 0,
   "theme_QA_released": false,
+  "owner_display_qa_waiver": {
+    "does_not_set_theme_QA_released": true,
+    "reference": "t2510u",
+    "date": "2026-11-08T14:17:00Z",
+    "payload_sha256": "8b2c5fd097b840790423a3bc08be3a8adee36a6bb1778ea128ecfd6626aecb21",
+    "scope": "optional-display-qa-only",
+    "still_required": ["peer_review_id", "PC_copy_hash_verified", "full_database_backup_attested", "verified_backup", "operator_pc_evidence", "CAS", "protected ids", "token", "expiry", "RELEASE_ENABLED"]
+  },
   "parent_reported_backup": {
     "tables": 61,
     "rows": 23233,

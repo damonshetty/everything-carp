@@ -247,9 +247,10 @@ try {
         out(['step'=>$step,'release_enabled'=>RELEASE_ENABLED,'expires_GMT'=>gmdate('c',EXPIRES),'manifest_sha256'=>PAYLOAD_SHA,'counts'=>summary($c['plan']),'raw_capture'=>$saved,'note'=>'Conflicts skip entire venue. NULL/empty and byte differences are NOT silently relaxed. No DB writes. Verify must be reconciled with an applied journal, public HTML/schema and mobile QA.']);
     }
     if($step==='apply') {
+        // owner display-QA waiver t2510u is defined below; it does not waive peer review, backup, PC, CAS, or RELEASE_ENABLED.
         if($_SERVER['REQUEST_METHOD']!=='POST'||($_POST['apply']??'')!=='1'||!RELEASE_ENABLED)throw new RuntimeException('NOT RELEASED: apply disabled pending explicit peer review and parent release.');
         $rf=private_store().'/release.json';if(is_link($rf)||!is_file($rf))throw new RuntimeException('Private release receipt missing.');$r=json_decode(file_get_contents($rf),true,512,JSON_THROW_ON_ERROR);
-        if(($r['manifest_sha256']??'')!==PAYLOAD_SHA||empty($r['peer_review_id'])||($r['theme_QA_released']??false)!==true||($r['PC_copy_hash_verified']??false)!==true||($r['full_database_backup_attested']??false)!==true)throw new RuntimeException('Peer review/theme/off-box gates not released.');
+        if(($r['manifest_sha256']??'')!==PAYLOAD_SHA||empty($r['peer_review_id'])||!ec_display_qa_gate($r)||($r['PC_copy_hash_verified']??false)!==true||($r['full_database_backup_attested']??false)!==true)throw new RuntimeException('Peer review/theme/off-box gates not released.');
         verified_backup($r);operator_pc_evidence($r);
         $reviewed=receipt_capture($r);if(($reviewed['manifest_sha256']??'')!==PAYLOAD_SHA||time()-strtotime($reviewed['captured_GMT'])>1800)throw new RuntimeException('Raw capture missing/stale.');
         $allowed=[];foreach($reviewed['plan'] as $p)if($p['status']==='ELIGIBLE')$allowed[$p['id']]=$p;
@@ -285,4 +286,15 @@ try {
 } catch(Throwable $e) {
     $wpdb->query('ROLLBACK');http_response_code(409);
     out(['error'=>$e->getMessage(),'request_step'=>$step,'rollback_claim_scope'=>'Current request only; never a claim that prior committed updates rolled back.','private_pending_journal'=>$journal??null,'private_committed_journal'=>$done??null,'phase'=>$phase,'commit_status'=>in_array($phase,['COMMIT_ATTEMPTED','COMMITTED'],true)?'UNCERTAIN_REQUIRES_JOURNAL_RAW_RECONCILIATION':'NOT_COMMITTED_ROLLED_BACK','must_verify_before_retry'=>in_array($phase,['COMMIT_ATTEMPTED','COMMITTED'],true),'action'=>'STOP. Before COMMIT all DB writes are transactionally rolled back. If COMMIT/connection or post-commit audit failed, status may be uncertain: inspect private pending audit + raw fields, never blindly retry or restore full DB.']);
+}
+function ec_display_qa_gate(array $r): bool {
+    if (($r['theme_QA_released'] ?? false) === true) return true;
+    $w = $r['owner_display_qa_waiver'] ?? null;
+    if (!is_array($w)) return false;
+    $ref = $w['reference'] ?? '';
+    $date = $w['date'] ?? '';
+    $payload = $w['payload_sha256'] ?? '';
+    $scope = $w['scope'] ?? '';
+    if (!is_string($ref) || $ref === '' || !is_string($date) || $date === '' || !is_string($payload) || $payload === '' || !is_string($scope) || $scope === '') return false;
+    return $ref === 't2510u' && $date === '2026-11-08T14:17:00Z' && $scope === 'optional-display-qa-only' && hash_equals(PAYLOAD_SHA, $payload);
 }

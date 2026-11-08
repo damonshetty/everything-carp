@@ -71,6 +71,10 @@ def main():
     assert plan['renderer_qa']['complete_wordpress_request'] is False
     assert plan['renderer_qa']['ukfd_render_venue_calls'] == 240
     assert plan['renderer_qa']['unproved_fullcontext_not_failed'] == 260
+    waiver = subprocess.run(['php', str(ROOT / 'test_display_qa_waiver.php')], capture_output=True, text=True)
+    assert waiver.returncode == 0, waiver.stderr
+    assert sha(OUT / 'candidate-manifest.derivative499.json') == 'f52f3671c55e89898070907df3d334a06a36f292f42263f4ec98ac4527cd6e69'
+    assert sha(OUT / 'execution-manifest.derivative499.json') == '8b2c5fd097b840790423a3bc08be3a8adee36a6bb1778ea128ecfd6626aecb21'
     print('ALL PASS')
     print('venues 80 fields 499 old', counts)
     print('candidate', side['derivative_candidate_sha256'])

@@ -124,6 +124,15 @@ def main():
         compiled = compiled.replace(k, v)
     if 'const RELEASE_ENABLED = false;' not in compiled or 'TOKEN_NOT_PROVISIONED' not in compiled:
         raise SystemExit('runner is not disabled')
+    compiled = compiled.replace(
+        "($r['theme_QA_released']??false)!==true",
+        '!ec_display_qa_gate($r)',
+        1,
+    )
+    body = (ROOT / 'owner-display-qa-waiver.php').read_text().split('function ec_display_qa_gate', 1)[1]
+    compiled += '\nfunction ec_display_qa_gate' + body
+    if compiled.count('function ec_display_qa_gate') != 1:
+        raise SystemExit('display QA waiver was not inserted once')
     runner = OUT / 'ec-data-review-499-DISABLED.php'
     runner.write_text(compiled)
     side = {
