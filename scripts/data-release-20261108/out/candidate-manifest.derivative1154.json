@@ -278,7 +278,7 @@
           "new": "",
           "source_url": "https://www.solihull.gov.uk/parks-and-open-spaces/babbs-mill-local-nature-reserve",
           "checked_date": "2026-11-07",
-          "source_quote": "fishing (licence required)",
+          "source_quote": "licence required",
           "saved_evidence": "sources/520.txt"
         }
       }
@@ -350,10 +350,11 @@
         "booking_type": {
           "old": "walk_up",
           "new": "prebook",
-          "source_url": "https://www.gwerydlakes.co.uk/events/",
+          "source_url": "https://www.gwerydlakes.co.uk/",
           "checked_date": "2026-11-07",
           "source_quote": "Pre booked fishing only.",
-          "saved_evidence": "sources/gweryd-prices.txt"
+          "saved_evidence": "sources/next-1332.txt",
+          "evidence_note": "Homepage capture, not /events/. The events URL remains only inside the source_urls value."
         },
         "day_per_angler": {
           "old": null,
@@ -494,18 +495,20 @@
         "last_checked": {
           "old": "2026-10-07",
           "new": "2026-11-07",
-          "source_url": "https://www.gwerydlakes.co.uk/events/",
+          "source_url": "https://www.gwerydlakes.co.uk/",
           "checked_date": "2026-11-07",
           "source_quote": "Pre booked fishing only.",
-          "saved_evidence": "sources/gweryd-prices.txt"
+          "saved_evidence": "sources/next-1332.txt",
+          "evidence_note": "Homepage capture, not /events/. The events URL remains only inside the source_urls value."
         },
         "source_urls": {
           "old": "https://www.gwerydlakes.co.uk ; https://www.gwerydlakes.co.uk/contact-us ; https://www.gwerydlakes.co.uk/about ; https://www.gwerydlakes.co.uk/book-now",
           "new": "https://www.gwerydlakes.co.uk ; https://www.gwerydlakes.co.uk/contact-us ; https://www.gwerydlakes.co.uk/about ; https://www.gwerydlakes.co.uk/book-now ; https://www.gwerydlakes.co.uk/events/ ; https://www.gwerydlakes.co.uk/about/the-office/ ; https://www.gwerydlakes.co.uk/about/family-fishing/",
-          "source_url": "https://www.gwerydlakes.co.uk/events/",
+          "source_url": "https://www.gwerydlakes.co.uk/",
           "checked_date": "2026-11-07",
           "source_quote": "Pre booked fishing only.",
-          "saved_evidence": "sources/gweryd-prices.txt"
+          "saved_evidence": "sources/next-1332.txt",
+          "evidence_note": "Homepage capture, not /events/. The events URL remains only inside the source_urls value."
         }
       }
     },
@@ -2296,7 +2299,8 @@
           "source_url": "https://lbac.co.uk/tiddenfoot-night-pass",
           "checked_date": "2026-11-07",
           "source_quote": "Current night pass price - £195",
-          "saved_evidence": "sources/tidden-night.txt"
+          "saved_evidence": "sources/tidden-night.txt",
+          "evidence_note": "Night-pass URL is from the existing build mapping. No separate fetch receipt was located. Do not treat it as a fetched-page receipt."
         },
         "max_rods": {
           "old": null,
@@ -3986,7 +3990,12 @@
               "saved_evidence": "sources/grove-temporary.txt",
               "source_quote": "Temporary Rules | wantageandgroveac\ntop of page\n​\n8 August 2026\n​\nThe pond remains open and a slight improvement in conditions has allowed the restrictions on baits to be relaxed.\nThe limit on groundbait and pellets is lifted.\nMeat remains banned\n(either as feed or hookbait)\nThe weather forecast for the foreseeable is for temperatures to rise so restrictions and limits may have to be reimposed.\nPlease keep an eye on this page for updates but the best way to keep up to date is to join the WhatsApp group\nbottom of page"
             }
-          ]
+          ],
+          "context_evidence": {
+            "saved_evidence": "sources/grove-water.txt",
+            "source_url": "https://www.wantageandgroveac.co.uk/volley-pond-1",
+            "role": "Mentions electrification and a Network Rail instruction. Not the written rule. Hazard was inferred."
+          }
         },
         "last_checked": {
           "old": "2026-10-06",

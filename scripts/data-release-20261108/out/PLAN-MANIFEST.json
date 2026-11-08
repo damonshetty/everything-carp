@@ -5,8 +5,8 @@
   "frozen_payload_sha256": "f1c973d080c1f819cf97823b1eea86bfd4915edd59903a40527dc94a7972a86e",
   "reviewed_template_sha256": "9ff9fd4dea77cb5a5459980d80b9f06a1271dce3c7a3b792fc9765a62f2c4bd4",
   "backup_library_sha256": "1410ac48fa6c4658e8a21f67e1145620846b786e6074ac8c6c7e269873784333",
-  "derivative_candidate_sha256": "c1c9b6290e1df89f503ad6b8b8a0a18e7d3a9e3b219cb097949167ccbbc33e64",
-  "derivative_payload_sha256": "d5785b789a743ca78bd45092385538166e9e637855ac971989f140316feb0bbd",
+  "derivative_candidate_sha256": "66bbf1b2b8c062a3b0c7e539d54de115b5c66475a5d926798b0b6fe94c4f063b",
+  "derivative_payload_sha256": "4b62ba882031584405d3879897775eb267b86ac23d87bf96d0510a56c8795c5c",
   "venues": 80,
   "fields": 511,
   "old_guards": {
@@ -35,11 +35,25 @@
     "form_label_reported": "Everything Carp",
     "status_1228_utc": "Worker stopped before Go. No export was attempted. No file and no backup exist from this step.",
     "form_message_reported": "Some error occurred while getting SQL debug info.",
-    "diagnosis": "Read-only diagnosis is still open. This package does not decide whether that message is a JavaScript debug warning or an export failure.",
+    "message_identified_as": "SQL console debug render, not the export handler.",
+    "site_cause": "Unknown. Not decided here.",
+    "diagnosis": "The message is the SQL console debug renderer, not the export handler. The reason it appeared on this site is unknown. The worker still stopped before Go, so there was no export.",
     "export_file_exists": false,
     "satisfies_verified_backup": false,
     "guarded_backup_only_prestep_still_required": true,
     "reason": "There is no native file to hash. Even a later phpMyAdmin download would not satisfy verified_backup(), which requires a private server .sql.gz with the EC backup header and the EC_FULL_BACKUP_COMPLETE trailer, plus a PC hash of that same server file younger than two hours. Those checks were not changed."
   },
-  "logic_delta": "version_pins() plus three expected constants. No CAS, allowlist, protected-ID, or backup-algorithm change."
+  "logic_delta": "version_pins() plus three expected constants. No CAS, allowlist, protected-ID, or backup-algorithm change.",
+  "local_mariadb_fixture": {
+    "engine": "system mariadbd invoked with --skip-networking",
+    "not_the_handoff_mariadb_11_4_4_harness": true,
+    "handoff_binary_path_absent": "/workspace/tools-8092",
+    "database": "disposable fixture_511, deleted after the run",
+    "result_sha256": "5cfb109b6fee900cd6b930e8c98aceb3674607742d2d3963f0c0c86c165be9de",
+    "pass": 11,
+    "fail": 0,
+    "not_host_verification": true,
+    "not_release_approval": true
+  },
+  "php_full_page_1_6_76_render": "Not run. No GeoDirectory row export was available, so ukfd_render_venue() was not executed for desktop or mobile."
 }

@@ -51,6 +51,8 @@ def main():
     assert NEW_CLAUSE in replaced
     by_c[1154]['fields']['key_rules']['new'] = replaced
     by_e[1154]['fields']['key_rules']['new'] = replaced
+    ev = evidence_index()
+    bind_pointers(by_c, ev)
     omitted = []
     for vid, field in sorted(OMIT.items()):
         assert field in by_c[vid]['fields'] and field in by_e[vid]['fields']
@@ -141,42 +143,53 @@ def main():
     runner.write_text(compiled)
     backup = OUT / 'ec-backup-only-DISABLED.php'
     backup.write_text(backup_entry())
+    ev = evidence_index()
     evidence = {
-        'evidence_path_root': 'sources/',
-        'saved_file_bytes': 'not in this handoff or repository; SHA256 not computed and not invented',
+        'original_relative_path_root': '/workspace/enrichment-159-2026-11-07',
+        'package_relative_path_root': 'evidence',
+        'mapping': 'evidence/sources/foo.txt is byte-for-byte sources/foo.txt from that original root',
+        'evidence_zip_sha256': 'c043ee2c0b5547638dc36a4bb1375742cc0ac9a6278d8a80c86e66ef639c8c53',
+        'files': [{'path': row['path'], 'sha256': row['sha256'], 'url': row['record'].get('final_url') or row['record'].get('url'), 'ledger': row['ledger']} for row in ev.values()],
         'replacement_1154': {
-            'official_url_already_on_candidate': 'https://www.wantageandgroveac.co.uk/_files/ugd/28a837_5173767b11db4f29b1ee6f46d2d5e609.pdf',
+            'official_url': ev['sources/grove-rules-pdf.txt']['record']['url'],
             'saved_evidence': 'sources/grove-rules-pdf.txt',
-            'saved_file_sha256': None,
-            'source_quote_already_on_candidate': '        3     Pegs 11, 12 & 13 are pole only. Poles must not be pushed back through the railway',
+            'saved_file_sha256': ev['sources/grove-rules-pdf.txt']['sha256'],
+            'source_quote': 'Pegs 11, 12 & 13 are pole only. Poles must not be pushed back through the railway demarcation fence.',
             'written_clause': NEW_CLAUSE,
-            'electrification_note': 'Parent review of grove-water.txt lines 14-15, which is not in this cloud, says that file mentions electrification and a Network Rail instruction. The word hazard was inferred. This package does not claim electrification is absent from every official source. The written clause does not include that why.',
+            'context_saved_evidence': 'sources/grove-water.txt',
+            'context_sha256': ev['sources/grove-water.txt']['sha256'],
+            'context_url': ev['sources/grove-water.txt']['record']['final_url'],
+            'electrification_note': 'grove-water.txt line 15 mentions electrification and a Network Rail instruction. Only the causal word hazard was inferred. The written clause does not include that why.',
         },
         'hold_555': {
             'label': 'unconfirmed_not_fully_verified',
-            'not_proven_false': True,
-            'note': 'Parent review says the Hayes location may already be supported by CRT text at review-venue-delta lines 95-97. That file is not in this cloud. The whole post_content write stays omitted. Live text is not deleted.',
+            'not_proven_unsupported': True,
+            'crt_file': 'sources/crt-stretches-current.txt',
+            'crt_sha256': ev['sources/crt-stretches-current.txt']['sha256'],
+            'crt_url': ev['sources/crt-stretches-current.txt']['record']['url'],
+            'note': 'CRT lines 95-97 name Bridge 200 Hayes. Holding the whole post_content write is conservative. It is not proof the wording is unsupported. Live text is not deleted.',
         },
         'clarify_1332': {
             'values_unchanged': True,
-            'frozen_source_url': 'https://www.gwerydlakes.co.uk/events/',
-            'events_url_is_also_inside_source_urls_value': True,
-            'old_saved_evidence': 'sources/gweryd-prices.txt',
-            'sidecar_saved_evidence': 'sources/next-1332.txt',
-            'quote_unchanged': 'Pre booked fishing only.',
-            'saved_file_sha256': None,
-            'note': 'The events URL is the frozen source_url. The sidecar only moves the saved-file pointer. This package does not decide whether the quote is the events page or a homepage title, and it adds no URL.',
+            'quote': 'Pre booked fishing only.',
+            'saved_evidence': 'sources/next-1332.txt',
+            'saved_file_sha256': ev['sources/next-1332.txt']['sha256'],
+            'official_url': ev['sources/next-1332.txt']['record']['url'],
+            'final_url': ev['sources/next-1332.txt']['record']['final_url'],
+            'not_events_capture': True,
+            'note': 'The saved file is a homepage capture. Do not assert https://www.gwerydlakes.co.uk/events/ supplied this quote. That events URL remains only as one item inside the source_urls value.',
         },
         'clarify_539': {
             'values_unchanged': True,
-            'night_pass_url_already_on_candidate': 'https://lbac.co.uk/tiddenfoot-night-pass',
+            'rules_pdf_url': ev['sources/lbac-rules-pdf.txt']['record']['url'],
+            'rules_saved_evidence': 'sources/lbac-rules-pdf.txt',
+            'rules_sha256': ev['sources/lbac-rules-pdf.txt']['sha256'],
+            'rules_quotes': ['Anglers under 18 may not night fish at Tiddenfoot.', 'fish for a maximum of four nights in any seven-day period, then they must leave the water, with their tackle, for 72 hours'],
+            'night_pass_url': 'https://lbac.co.uk/tiddenfoot-night-pass',
             'night_pass_saved_evidence': 'sources/tidden-night.txt',
+            'night_pass_sha256': ev['sources/tidden-night.txt']['sha256'],
             'night_pass_quote': 'Current night pass price - £195',
-            'rules_pdf_url_already_on_key_rules': 'https://img1.wsimg.com/blobby/go/75e478da-004e-48dd-a02d-e05abbc73ff6/LBAC%20-%202025-26%20club%20rules-903ae18.pdf',
-            'supplementary_saved_evidence': 'sources/lbac-rules-pdf.txt',
-            'supplementary_quote': 'Anglers under 18 may not night fish at Tiddenfoot.',
-            'saved_file_sha256': None,
-            'note': 'The night-pass price stays on the night-pass page evidence. The age and nights rules are the sidecar supplementary pointer to the rules PDF already named. No URL was added.',
+            'night_pass_receipt': 'Not located. URL recovered from build_batch009.py mapping only. Uncertainty remains. No receipt was invented.',
         },
     }
     (OUT / 'evidence-pointers.json').write_text(json.dumps(evidence, indent=2, ensure_ascii=False) + '\n')
@@ -192,7 +205,7 @@ def main():
         'fields': 511,
         'old_guards': counts,
         'key_rules_1154_old': '',
-        'coverage_correction': 'The final-coverage note that the electrification wording is simply not in the source is obsolete. grove-water.txt lines 14-15, on the parent box and not in this cloud, do mention electrification and a Network Rail instruction. Hazard was inferred. The written rule is still only the PDF pole and fence sentence.',
+        'coverage_correction': 'The final-coverage note that electrification is absent from the source is obsolete. grove-water.txt line 15 mentions electrification and a Network Rail instruction. Only the word hazard was inferred. The written rule is the PDF pole and fence sentence.',
         'approval': {
             'runtime': False,
             'backup': False,
@@ -233,16 +246,76 @@ def main():
             'form_label_reported': 'Everything Carp',
             'status_1228_utc': 'Worker stopped before Go. No export was attempted. No file and no backup exist from this step.',
             'form_message_reported': 'Some error occurred while getting SQL debug info.',
-            'diagnosis': 'Read-only diagnosis is still open. This package does not decide whether that message is a JavaScript debug warning or an export failure.',
+            'message_identified_as': 'SQL console debug render, not the export handler.',
+            'site_cause': 'Unknown. Not decided here.',
+            'diagnosis': 'The message is the SQL console debug renderer, not the export handler. The reason it appeared on this site is unknown. The worker still stopped before Go, so there was no export.',
             'export_file_exists': False,
             'satisfies_verified_backup': False,
             'guarded_backup_only_prestep_still_required': True,
             'reason': 'There is no native file to hash. Even a later phpMyAdmin download would not satisfy verified_backup(), which requires a private server .sql.gz with the EC backup header and the EC_FULL_BACKUP_COMPLETE trailer, plus a PC hash of that same server file younger than two hours. Those checks were not changed.',
         },
         'logic_delta': 'version_pins() plus three expected constants. No CAS, allowlist, protected-ID, or backup-algorithm change.',
+        'local_mariadb_fixture': local_fixture_record(),
+        'php_full_page_1_6_76_render': 'Not run. No GeoDirectory row export was available, so ukfd_render_venue() was not executed for desktop or mobile.',
     }
     (OUT / 'PLAN-MANIFEST.json').write_text(json.dumps(manifest, indent=2) + '\n')
     print(json.dumps({'candidate': cand_sha, 'payload': exe_sha, 'counts': counts}, indent=2))
+
+def local_fixture_record():
+    path = OUT / 'mariadb-511-results.json'
+    data = json.loads(path.read_text())
+    if data.get('pass') != 11 or data.get('fail') != 0:
+        raise SystemExit('local MariaDB fixture is not 11 pass / 0 fail')
+    return {
+        'engine': 'system mariadbd invoked with --skip-networking',
+        'not_the_handoff_mariadb_11_4_4_harness': True,
+        'handoff_binary_path_absent': '/workspace/tools-8092',
+        'database': 'disposable fixture_511, deleted after the run',
+        'result_sha256': hashlib.sha256(path.read_bytes()).hexdigest(),
+        'pass': data['pass'],
+        'fail': data['fail'],
+        'not_host_verification': True,
+        'not_release_approval': True,
+    }
+
+def evidence_index():
+    manifest = json.loads((ROOT / 'evidence' / 'manifest.json').read_text())
+    out = {}
+    for row in manifest['files']:
+        raw = (ROOT / 'evidence' / row['path']).read_bytes()
+        digest = hashlib.sha256(raw).hexdigest()
+        if digest != row['sha256']:
+            raise SystemExit('evidence hash mismatch ' + row['path'])
+        out[row['path']] = row
+    return out
+
+def bind_pointers(by_c, ev):
+    home = ev['sources/next-1332.txt']
+    for field in ('booking_type', 'last_checked', 'source_urls'):
+        fld = by_c[1332]['fields'][field]
+        assert fld['source_quote'] == 'Pre booked fishing only.'
+        fld['source_url'] = home['record']['final_url']
+        fld['saved_evidence'] = 'sources/next-1332.txt'
+        fld['evidence_note'] = 'Homepage capture, not /events/. The events URL remains only inside the source_urls value.'
+    fld = by_c[520]['fields']['booking_type']
+    fld['saved_evidence'] = 'sources/520.txt'
+    fld['source_quote'] = 'licence required'
+    fld['source_url'] = ev['sources/520.txt']['record']['final_url']
+    night = by_c[539]['fields']['night_fishing_notes']
+    night['evidence_note'] = 'Night-pass URL is from the existing build mapping. No separate fetch receipt was located. Do not treat it as a fetched-page receipt.'
+    rules = by_c[539]['fields']['key_rules']
+    rules['saved_evidence'] = 'sources/lbac-rules-pdf.txt'
+    rules['source_url'] = ev['sources/lbac-rules-pdf.txt']['record']['url']
+    close = by_c[1506]['fields']['close_season']
+    close['saved_evidence'] = 'sources/ea-southeast-byelaws.txt'
+    close['source_url'] = ev['sources/ea-southeast-byelaws.txt']['record']['final_url']
+    grove = by_c[1154]['fields']['key_rules']
+    grove['saved_evidence'] = 'sources/grove-rules-pdf.txt'
+    grove['context_evidence'] = {
+        'saved_evidence': 'sources/grove-water.txt',
+        'source_url': ev['sources/grove-water.txt']['record']['final_url'],
+        'role': 'Mentions electrification and a Network Rail instruction. Not the written rule. Hazard was inferred.',
+    }
 
 def annotate_coverage(path):
     rows = (INP / 'final-coverage-522.csv').read_text().splitlines()

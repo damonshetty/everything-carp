@@ -1,0 +1,67 @@
+{
+  "engine": "local mariadbd --skip-networking",
+  "database": "fixture_511 disposable",
+  "tests": [
+    {
+      "test": "packaged runner stays disabled",
+      "PASS": true,
+      "detail": "Packaged file still has release false and no provisioned token"
+    },
+    {
+      "test": "check sees 271 nonempty, 144 empty, 96 null",
+      "PASS": true,
+      "detail": {
+        "EMPTY": 144,
+        "NULL": 96,
+        "NONEMPTY": 271
+      }
+    },
+    {
+      "test": "1154 old is empty and new is the full pole rule",
+      "PASS": true,
+      "detail": "old empty; new text matches payload"
+    },
+    {
+      "test": "eleven omitted fields are absent and legacy text stays",
+      "PASS": true,
+      "detail": "11 fields absent; seeded legacy text unchanged"
+    },
+    {
+      "test": "protected id in a payload is refused before any write",
+      "PASS": true,
+      "detail": "742 refused and unchanged"
+    },
+    {
+      "test": "empty string is not treated as null",
+      "PASS": true,
+      "detail": "NULL current does not match empty-string guard"
+    },
+    {
+      "test": "wrong theme pin is refused",
+      "PASS": true,
+      "detail": "wrong theme refused"
+    },
+    {
+      "test": "wrong privacy pin is refused",
+      "PASS": true,
+      "detail": "wrong privacy body refused"
+    },
+    {
+      "test": "phpMyAdmin-shaped gzip is refused",
+      "PASS": true,
+      "detail": "Backup SQL header missing."
+    },
+    {
+      "test": "target update trigger blocks backup and apply",
+      "PASS": true,
+      "detail": "backup and apply both refused"
+    },
+    {
+      "test": "fixture apply writes 511 fields and leaves protected rows",
+      "PASS": true,
+      "detail": "511 committed in the disposable fixture only"
+    }
+  ],
+  "pass": 11,
+  "fail": 0
+}

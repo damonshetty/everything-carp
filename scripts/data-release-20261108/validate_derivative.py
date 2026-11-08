@@ -80,13 +80,20 @@ def main():
     assert side['derivative_candidate_sha256'] == sha(OUT / 'candidate-manifest.derivative1154.json')
     assert side['derivative_payload_sha256'] == sha(OUT / 'execution-manifest.derivative1154.json')
     assert side['approval'] == {'runtime': False, 'backup': False, 'review': False, 'reason': 'Source-only review does not fill these gates.'}
-    assert side['evidence']['replacement_1154']['saved_file_sha256'] is None
+    assert side['evidence']['replacement_1154']['saved_file_sha256'] == 'b5d2eb9d87b744ff66b895ce0dd05500b96fccaf54a37515abbfb76e5279e79f'
+    assert side['evidence']['clarify_1332']['not_events_capture'] is True
+    assert side['evidence']['clarify_539']['night_pass_receipt'].startswith('Not located')
     plan = json.loads((OUT / 'PLAN-MANIFEST.json').read_text())
     native = plan['native_phpmyadmin_export']
     assert native['export_file_exists'] is False
     assert native['satisfies_verified_backup'] is False
     assert native['guarded_backup_only_prestep_still_required'] is True
     assert 'stopped before Go' in native['status_1228_utc']
+    assert native['message_identified_as'].startswith('SQL console debug render')
+    fixture = json.loads((OUT / 'mariadb-511-results.json').read_text())
+    assert fixture['pass'] == 11 and fixture['fail'] == 0
+    assert plan['local_mariadb_fixture']['pass'] == 11
+    assert plan['local_mariadb_fixture']['not_release_approval'] is True
     print('ALL PASS')
     print('venues', 80, 'fields', 511, 'old', counts)
     print('candidate', side['derivative_candidate_sha256'])
