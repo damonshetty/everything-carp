@@ -101,6 +101,16 @@ add_filter( 'wpseo_schema_graph', function ( $graph ) {
 	if ( ! is_array( $graph ) || ! function_exists( 'ukfd_is_location_hub' ) || ! ukfd_is_location_hub() ) {
 		return $graph;
 	}
+	$loc  = function_exists( 'ukfd_location_ctx' ) ? ukfd_location_ctx() : null;
+	$url  = '';
+	$name = '';
+	if ( $loc && function_exists( 'ukfd_location_canonical' ) && function_exists( 'ukfd_location_page_num' ) ) {
+		$ids  = function_exists( 'ukfd_location_venue_ids' ) ? ukfd_location_venue_ids( $loc ) : array();
+		$base = ukfd_location_canonical( $loc );
+		list( $pg, ) = ukfd_location_page_num( $loc['type'], count( $ids ), (int) ( $_GET['pg'] ?? 1 ) );
+		$url  = $pg > 1 ? add_query_arg( 'pg', $pg, $base ) : $base; // same URL as the HTML canonical, including ?pg=2
+		$name = function_exists( 'ukfd_location_title' ) ? ukfd_location_title( $loc, count( $ids ) ) : $loc['label'];
+	}
 	$out = array();
 	foreach ( $graph as $piece ) {
 		$t = (array) ( $piece['@type'] ?? array() );
@@ -108,6 +118,9 @@ add_filter( 'wpseo_schema_graph', function ( $graph ) {
 			continue;
 		}
 		unset( $piece['breadcrumb'] );
+		if ( '' !== $url && function_exists( 'ukfd_location_schema_webpage' ) ) {
+			$piece = ukfd_location_schema_webpage( $piece, $url, $name ); // 1.6.71: this page, not the generic /location/ record
+		}
 		$out[] = $piece;
 	}
 	return $out;

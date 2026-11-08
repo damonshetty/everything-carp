@@ -29,7 +29,7 @@ function ukfd_ch_facts( $ids ) {
 		if ( in_array( $r['booking_type'], array( 'walk_up', 'prebook' ), true ) && ! $daera ) {
 			$f['day']++;
 		}
-		if ( 'Yes' === $r['night_fishing_filter'] ) {
+		if ( function_exists( 'ukfd_row_in_night_filter' ) ? ukfd_row_in_night_filter( $r ) : 'Yes' === $r['night_fishing_filter'] ) { // 1.6.71: public night list
 			$f['night']++;
 		}
 		if ( ! in_array( strtolower( (string) $r['water_type'] ), array( 'lake', 'pond', 'reservoir' ), true ) ) {
