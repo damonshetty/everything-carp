@@ -453,6 +453,8 @@ body.uf-venue-body{background:var(--uf-cream)}
 .uf-kf h2{background:#ffe7a3;margin:0!important;padding:12px 20px;border-bottom:3px solid var(--uf-line)}
 .uf-kfin{padding:12px 18px 14px}
 .uf-pt{width:100%;border-collapse:collapse;font-size:14.5px;margin:0}
+.uf-pricedate{margin:8px 0 0!important;font-size:14.5px;line-height:1.45;color:var(--uf-ink);text-transform:none;letter-spacing:0;font-weight:700;text-align:left;white-space:normal}
+.uf-vchips .uf-chip{white-space:normal;max-width:100%}
 .uf-pt th,.uf-pt td{border:0;border-bottom:2px solid #efe7cf;padding:6px 4px;vertical-align:top;background:none}
 .uf-pt tbody th{text-align:left;font-weight:700;color:#3d463a}
 .uf-pt td{text-align:right;font-weight:900;font-size:16px;white-space:nowrap;color:var(--uf-ink)}
@@ -1845,3 +1847,35 @@ html,body{overflow-x:clip}
 }
 /* review-cycle2: 44px numbered venue heading links on town pages */
 .uf-rlink{display:inline-flex;align-items:center;min-height:44px}
+/* 1.6.75: these rules were in the 1.6.73 compiled file and not in this source, so a rebuild dropped them.
+   Desktop shows the county chips and hides the jump list. Phones do the opposite, inside the same 760px query. */
+.uf-femail a.uf-email{display:inline-flex;align-items:center;min-height:44px;padding:0 4px}
+.uf-vtick{color:#0b5d3b;font-weight:700;margin:4px 0}
+.uf-cheap .uf-chtoc{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 20px}
+.uf-cheap .uf-chtoc a{display:inline-flex;align-items:center;min-height:44px;padding:0 12px;border:1px solid #c9c9c9;border-radius:22px;text-decoration:none}
+.uf-chl{padding-left:1.4em}
+.uf-chl li{margin:0 0 10px}
+.uf-chl li>a{display:inline-flex;align-items:center;min-height:44px}
+.uf-chmeta{display:block;font-size:.9rem;color:#4a4a4a}
+.uf-chmeta a{display:inline-flex;align-items:center;min-height:44px}
+.uf-chold{font-size:1rem;margin-top:14px;color:#4a4a4a}
+.uf-chmore a{display:inline-flex;align-items:center;min-height:44px}
+.uf-cheap .uf-chintro{margin-left:0;padding-left:0}
+.uf-chrod{font-size:.9rem;color:#4a4a4a}
+.uf-chsort{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:12px 0}
+.uf-chsortl{font-weight:700}
+.uf-chsort a{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border:1px solid #8a8a8a;border-radius:22px;text-decoration:none;color:inherit}
+.uf-chsort a[aria-current]{background:#1f4d2b;border-color:#1f4d2b;color:#fff;font-weight:700}
+.uf-chjump{display:none;margin:12px 0}
+.uf-chjump label{display:block;font-weight:700;margin-bottom:4px}
+.uf-chjump select{min-height:44px;width:100%;font:inherit;padding:0 10px;border:1px solid #8a8a8a;border-radius:8px}
+@media (max-width:760px){
+ .uf-chjump{display:block}
+ .uf-cheap .uf-chtoc{display:none}
+}
+.comment-form-cookies-consent{display:flex;align-items:center;gap:8px}
+.comment-form-cookies-consent label{display:inline-flex;align-items:center;min-height:44px}
+.uf-oslink,.uf-lx-src a,.uf-bfm>summary{display:inline-flex;align-items:center;min-height:44px}
+.uf-doc-body .uf-cheap{padding-left:0;padding-right:0}
+.uf-os-t a.uf-oslink{display:inline-flex;align-items:center;min-height:44px}
+.uf-doc-body>.uf-cheap{padding-left:0!important;padding-right:0!important}

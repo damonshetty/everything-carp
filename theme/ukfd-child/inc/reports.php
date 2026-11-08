@@ -1,7 +1,7 @@
 <?php
 /**
  * "Report a change" (local build, approved by Damon 29 Sep 2026).
- * - Venue pages link to /report-a-change/?venue=ID (under the H1 trust line, in Key facts, and in the "Not yet listed" line).
+ * - Venue pages link to /report-a-change/?venue=ID (under the H1 trust line and in Key facts). Empty fields are hidden.
  * - The page (slug report-a-change, template page-report-a-change.html, block ukfd/report-change) shows a short form.
  * - Reports are saved as the private post type ukfd_report ("Venue reports" in wp-admin) with status
  *   New / Checked / Fixed / Rejected and the venue ID in meta. Venue data is NEVER changed automatically.

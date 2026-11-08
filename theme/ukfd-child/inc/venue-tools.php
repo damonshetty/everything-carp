@@ -233,7 +233,19 @@ function ukfd_render_compare() {
 		$c['day']    = $day;
 		$c['night$'] = $ngt;
 		$nf          = strtolower( trim( (string) $r['night_fishing'] ) );
-		$c['nf']     = $cfull ? 'Closed at present' : ( 'yes' === $nf ? 'Allowed' : ( 'no' === $nf ? 'Not allowed' : ( '' !== $nf && 'unclear' !== $nf ? esc_html( ucfirst( $r['night_fishing'] ) ) : '' ) ) );
+		$nlab        = function_exists( 'ukfd_night_chip_label' ) ? ukfd_night_chip_label( $r['night_fishing'] ?? '', function_exists( 'ukfd_night_public_notes' ) ? ukfd_night_public_notes( $r ) : '' ) : ''; // 1.6.71
+		$nel         = ( 'yes' === $nf && function_exists( 'ukfd_night_eligibility_text' ) ) ? ukfd_night_eligibility_text( function_exists( 'ukfd_night_public_notes' ) ? ukfd_night_public_notes( $r ) : '' ) : '';
+		if ( $cfull ) {
+			$c['nf'] = 'Closed at present';
+		} elseif ( 'no' === $nf ) {
+			$c['nf'] = 'Not allowed';
+		} elseif ( 'yes' === $nf && '' === $nel ) {
+			$c['nf'] = 'Allowed';
+		} elseif ( '' !== $nlab ) {
+			$c['nf'] = esc_html( preg_replace( '/^Night fishing:\s*/i', '', $nlab ) );
+		} else {
+			$c['nf'] = '';
+		}
 		$c['book']   = esc_html( ukfd_book( $r ) );
 		$c['species'] = esc_html( ukfd_venue_species( $r ) );
 		if ( ukfd_is_running_water( $r ) ) {

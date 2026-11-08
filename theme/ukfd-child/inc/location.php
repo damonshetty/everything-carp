@@ -6,6 +6,8 @@
  */
 defined( 'ABSPATH' ) || exit;
 
+require_once __DIR__ . '/location-display.php';
+
 /** True on GeoDirectory Location Manager location pages. */
 function ukfd_is_location_hub() {
 	return ! is_admin() && function_exists( 'geodir_is_page' ) && geodir_is_page( 'location' );
@@ -380,11 +382,7 @@ add_action( 'wp', function () {
 		printf( '<meta name="description" content="%s">' . "\n", esc_attr( ukfd_location_meta_description( $loc, $total ) ) );
 		$canon = ukfd_location_canonical( $loc );
 		// 1.6.42 PAGING: page 2+ (?pg=N) is canonical to itself, with one set of prev/next (Yoast's is off here).
-		$s42pg = max( 1, (int) ( $_GET['pg'] ?? 1 ) );
-		$s42n  = 'country' === $loc['type'] ? 1 : (int) ceil( $total / 10 );
-		if ( $s42pg > $s42n ) {
-			$s42pg = 1;
-		}
+		list( $s42pg, $s42n ) = ukfd_location_page_num( $loc['type'], $total, (int) ( $_GET['pg'] ?? 1 ) );
 		printf( '<link rel="canonical" href="%s">' . "\n", esc_url( $s42pg > 1 ? add_query_arg( 'pg', $s42pg, $canon ) : $canon ) );
 		if ( $s42pg > 1 ) {
 			printf( '<link rel="prev" href="%s">' . "\n", esc_url( $s42pg > 2 ? add_query_arg( 'pg', $s42pg - 1, $canon ) : $canon ) );
@@ -575,6 +573,12 @@ function ukfd_render_location() {
 		$intro .= '<br>' . nl2br( $lm_['text'], false );
 	}
 	$intro .= ukfd_location_licence_note( $loc ); // 1.5.55: licence / permit line for Wales, Scotland and Northern Ireland
+	if ( 'region' === $loc['type'] && function_exists( 'ukfd_guides' ) && function_exists( 'ukfd_guide_defs' ) ) {
+		$gslug = 'day-ticket-carp-fishing-' . sanitize_title( $loc['region'] ); // 1.6.71: carp day-ticket guide, not every day ticket in the county
+		if ( isset( ukfd_guide_defs()[ $gslug ] ) && isset( ukfd_guides()[ $gslug ] ) ) {
+			$intro .= ' <a href="' . esc_url( ukfd_guides_url( $gslug ) ) . '">' . esc_html( 'Day ticket carp fishing in ' . $loc['region'] ) . '</a>. ' . esc_html( ukfd_county_guide_scope( $loc['region'] ) );
+		}
+	}
 	$intro .= ukfd_location_facts_line( $loc, $ids ); // 1.6.15 SEO: data-only facts on the larger county / town pages
 
 	$map_caption = ( 'city' === $loc['type'] )
@@ -605,14 +609,12 @@ function ukfd_render_location() {
 		$pag = '<nav class="uf-pag" aria-label="Pages"><p>Showing ' . $from . '–' . $to . ' of ' . number_format_i18n( $total ) . '</p></nav>';
 	}
 
-	// 1.6.31 LINKS: "View all" stays on this /location/ page (start of the list); filter shortcuts go to the /places/ twin
-	// with a filter set (filters only work there). No unfiltered /places/ area link from /location/ pages.
-	$view_all = sprintf(
-		'<p class="uf-loc-all"><a class="uf-btn green" href="%s">%s</a> %s</p>',
-		esc_url( $base_url . '#uf-loc-list' ),
-		esc_html( 1 === (int) $total ? 'View the 1 venue' : 'View all ' . ukfd_venues( $total ) ), // 1.6.30
-		ukfd_location_filter_links( $loc )
-	);
+	// 1.6.31 LINKS: filter shortcuts go to the /places/ twin (filters only work there).
+	// 1.6.71: "View all N" only when this page shows every venue. A longer list uses the page numbers (?pg= stays on this URL).
+	$list_label = ukfd_location_list_label( $total, $pages );
+	$view_all   = '' !== $list_label
+		? sprintf( '<p class="uf-loc-all"><a class="uf-btn green" href="%s">%s</a> %s</p>', esc_url( ( $pg > 1 ? add_query_arg( 'pg', $pg, $base_url ) : $base_url ) . '#uf-loc-list' ), esc_html( 1 === (int) $total ? $list_label : 'View all ' . ukfd_venues( $total ) ), ukfd_location_filter_links( $loc ) )
+		: '<p class="uf-loc-all">' . ukfd_location_filter_links( $loc ) . '</p>';
 
 	$cat_html = '';
 	if ( $cats ) {
@@ -1029,7 +1031,7 @@ function ukfd_location_facts_line( $loc, $ids ) {
 			$day++;
 			$cheap = null === $cheap ? $md : min( $cheap, $md );
 		}
-		if ( 'Yes' === $r['night_fishing_filter'] ) { // 1.6.61: same field as the night filter, FAQ and title
+		if ( ukfd_night_hub_row( $r ) ) { // same rows as the night-name list and as ?night=yes
 			$night++;
 		}
 		if ( in_array( 'lodges', array_map( 'trim', explode( ',', strtolower( (string) $r['accommodation_types'] ) ) ), true ) && ! ukfd_os_is_nearby( (string) $r['accommodation'] ) ) {
