@@ -1927,7 +1927,7 @@ function ukfd_render_venue() {
 						<?php echo ukfd_venue_tools( $r ); // 1.5.51 Save / Compare / Share / Report a change // phpcs:ignore ?>
 					</header>
 					<div class="uf-banner" role="img" aria-label="Illustration of a fishing lake"><span class="uf-illus">Illustration – no photos of this venue yet</span></div>
-					<?php echo $abouth . ( function_exists( 'ukfd_b34_next' ) && ! function_exists( 'ukfd_b39_strip' ) ? ukfd_b34_next( $r, $near ) : '' ) . $fach . $winh . $nfh . $rulesh . $tickh . $gaph . $loch . ( function_exists( 'ukfd_b34_next' ) ? '' : $rev ); // phpcs:ignore -- 1.6.34 BOUNCE: next-step box; reviews move below Nearby ?>
+					<?php echo $abouth . ( function_exists( 'ukfd_b34_next' ) && ! function_exists( 'ukfd_b39_strip' ) ? ukfd_b34_next( $r, $near ) : '' ) . $fach . $winh . $nfh . $rulesh . $tickh . $gaph . $loch . ( function_exists( 'ukfd_tips_section' ) ? ukfd_tips_section( $r ) : '' ) . ( function_exists( 'ukfd_b34_next' ) ? '' : $rev ); // phpcs:ignore -- 1.6.34 BOUNCE: next-step box; reviews move below Nearby; 1.6.69.3 angler tips after the official sections ?>
 				</div>
 				<aside class="uf-vside" aria-label="Key facts and contact"><?php echo $kfh . ( function_exists( 'ukfd_b39_strip' ) ? ukfd_b39_strip( $r, $near ) : '' ) . $cth . ( function_exists( 'ukfd_weather_box' ) ? ukfd_weather_box( $r ) : '' ); // phpcs:ignore ?></aside>
 			</div>

@@ -10,7 +10,7 @@
  */
 defined( 'ABSPATH' ) || exit;
 
-define( 'UKFD_VER', '1.6.69.2' );
+define( 'UKFD_VER', '1.6.69.3' );
 define( 'UKFD_DIR', get_stylesheet_directory() );
 define( 'UKFD_URI', get_stylesheet_directory_uri() );
 
@@ -91,6 +91,7 @@ require_once UKFD_DIR . '/inc/sitemap-check-1102.php'; // 1.6.61 SITEMAP-CHECK (
 require_once UKFD_DIR . '/inc/link-crawl-1102.php'; // 1.6.61 LINK-CRAWL (report only)
 require_once UKFD_DIR . '/inc/guides-1102.php'; // 1.6.62 GUIDES
 require_once UKFD_DIR . '/inc/prelive-check.php'; // release 1.6.62: wp ukfd prelive-check (TBC placeholders)
+require_once UKFD_DIR . '/inc/tips-16693.php'; // 1.6.69.3 TIPS FROM THE BANK (angler tips on venue pages; Settings > Everything Carp switch, default off)
 require_once UKFD_DIR . '/inc/head-css-1665.php'; // 1.6.65 HEAD-CSS (inline head <style> runs -> cached hashed files)
 
 /** Icon helper: inline SVG from inc/icons.php */
