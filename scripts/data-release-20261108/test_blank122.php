@@ -42,6 +42,10 @@ if (hash('sha256', file_get_contents(__DIR__ . '/blank-additions-122-20261108/re
 $runner = file_get_contents(__DIR__ . '/blank-additions-122-20261108/ec-blank122-DISABLED.php');
 $src = file_get_contents(__DIR__ . '/owner-t2532.php');
 if (!str_contains($runner, substr($src, strpos($src, 'function ec_t2532_gate')))) { fwrite(STDERR, "gate missing\n"); $fail++; }
+$src9 = file_get_contents(__DIR__ . '/owner-t2539.php');
+if (!str_contains($runner, substr($src9, strpos($src9, 'function ec_t2539_gate')))) { fwrite(STDERR, "t2539 missing\n"); $fail++; }
+if (!str_contains($runner, 'ec_backup_custody($r);') || !str_contains($runner, 'verified_backup($r);') || !str_contains($runner, 'operator_pc_evidence($r);')) { fwrite(STDERR, "custody split missing\n"); $fail++; }
+if (str_contains($runner, '($r[\'PC_copy_hash_verified\']??false)!==true')) { fwrite(STDERR, "old hard PC requirement remains\n"); $fail++; }
 foreach (array('const RELEASE_ENABLED = false;','TOKEN_NOT_PROVISIONED','const EXPIRES = 0;','fish_care_rules", "max_stay", "tackle_rules"','This data helper does not create a backup.','!ec_t2532_gate($r)','unlink(__FILE__)') as $s) {
     if (!str_contains($runner, $s)) { fwrite(STDERR, "missing $s\n"); $fail++; }
 }

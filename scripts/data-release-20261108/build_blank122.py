@@ -118,6 +118,14 @@ def main():
         '!ec_t2532_gate($r)',
         1,
     )
+    custody = compiled.replace(
+        "||!ec_t2532_gate($r)||($r['PC_copy_hash_verified']??false)!==true||($r['full_database_backup_attested']??false)!==true)throw new RuntimeException('Peer review/theme/off-box gates not released.');\n        verified_backup($r);operator_pc_evidence($r);",
+        "||!ec_t2532_gate($r)||($r['full_database_backup_attested']??false)!==true)throw new RuntimeException('Owner authorization or fresh backup attestation missing.');\n        ec_backup_custody($r);",
+        1,
+    )
+    if custody == compiled:
+        raise SystemExit('custody replace missed')
+    compiled = custody
     compiled = compiled.replace(
         "if($step==='backup') { if($_SERVER['REQUEST_METHOD']!=='POST'||($_POST['backup']??'')!=='1')out(['status'=>'BACKUP_NOT_STARTED','action'=>'After code/security review only: authenticated POST backup=1; supported complete InnoDB backup or stop for sanctioned hosting export. No DB mutation, no PC verification asserted.']);out(full_backup_fixture_testable()); }",
         "if($step==='backup') throw new RuntimeException('This data helper does not create a backup. Use the t2532 backup helper once.');",
@@ -137,6 +145,8 @@ def main():
         compiled = compiled.replace(k, v)
     fn = (ROOT / 'owner-t2532.php').read_text().split('function ec_t2532_gate', 1)[1]
     compiled += '\nfunction ec_t2532_gate' + fn
+    fn9 = (ROOT / 'owner-t2539.php').read_text().split('function ec_t2539_gate', 1)[1]
+    compiled += '\nfunction ec_t2539_gate' + fn9
     (OUT / 'ec-blank122-DISABLED.php').write_text(compiled)
     (OUT / 'ec-blank122-ENABLED-DIFFONLY.php').write_text(compiled.replace('const RELEASE_ENABLED = false;', 'const RELEASE_ENABLED = true;', 1))
     backup = (ROOT / 'backup-only-entry.php').read_text()
@@ -178,12 +188,14 @@ if (time() > EXPIRES) {"""
         'backup_job_dirname': 'full-backup-only-20261108-t2532',
         'theme': {'required_live': '1.6.69.2', 'mu': '2.2.1', 'not_approved': '1.6.76'},
         'parent_fills_privately': ['TOKEN_SHA', 'EXPIRES', 'EXPECTED_ABSPATH', 'EXPECTED_DOCROOT', 'EXPECTED_INSTALL_SHA256', 'EXPECTED_WWW_DOCROOT', 'EXPECTED_WWW_RUNNER', 'EXTERNAL_PRIVATE_BASE'],
-        'upload_files': ['ec-blank122-DISABLED.php', 'ec-backup-only-t2532-DISABLED.php'],
-        'not_for_upload': ['ec-blank122-ENABLED-DIFFONLY.php', 'ec-backup-only-t2532-ENABLED-DIFFONLY.php'],
+        'backup_helper_unchanged_sha256': '48dfd551cba9d9053a3533a551a3246c5ca2e11c29f2f1ae2eb2a216837a4349',
+        'upload_files': ['ec-blank122-DISABLED.php'],
+        'not_for_upload': ['ec-blank122-ENABLED-DIFFONLY.php', 'ec-backup-only-t2532-DISABLED.php', 'ec-backup-only-t2532-ENABLED-DIFFONLY.php'],
         'order': [
-            'Configure and run only the t2532 backup helper. Download the archive and write a new PC hash plus flush proof.',
+            'Use the already uploaded unchanged t2532 backup helper once. Native-download that archive to the box.',
+            'If the owner PC is online, prove the PC copy with the normal PC evidence. If it is offline, record the box download with PC_copy_hash_verified false and the deferred obligation.',
             'Configure the disabled data helper. Capture. The capture, not the 13:38 snapshot, authorizes eligible rows.',
-            'Apply only after the receipt below matches that capture and the fresh backup.',
+            'Apply only after the receipt matches that capture and the fresh backup.',
             'Cleanup deletes only the helper file that receives step=cleanup. Then confirm HTTP 404.',
         ],
         'release_json_keys': {
@@ -191,15 +203,31 @@ if (time() > EXPIRES) {"""
             'approved_theme_version': 'string, exactly 1.6.69.2',
             'theme_QA_released': 'bool false',
             'peer_review_id': 'absent or empty; do not invent one',
-            'PC_copy_hash_verified': 'bool true only after the actual PC hash matches',
-            'full_database_backup_attested': 'bool true only after the fresh backup is downloaded and proved',
+            'PC_copy_hash_verified': 'bool. true only on the normal path after the actual PC hash matches. false on the t2539u deferred path. Do not invent true.',
+            'full_database_backup_attested': 'bool true only after the fresh backup exists and its archive was checked',
             'full_backup_server_file': 'string absolute private .sql.gz path',
             'backup_created_GMT': 'string parseable GMT time of that fresh file',
-            'full_backup_PC_sha256': 'string sha256 of the downloaded archive',
-            'full_backup_PC_location': 'nonempty string, the actual PC destination',
             'full_backup_table_count': 'int equal to the backup trailer table count',
-            'pc_evidence_file': 'string matching pc-evidence-[A-Za-z0-9-]+.json',
-            'pc_evidence_sha256': 'string sha256 of that evidence file',
+            'full_backup_row_count': 'int equal to the backup trailer row count. Required on the deferred path.',
+            'pc_copy_deferred': 'bool. false or absent on the PC path. true on the deferred path.',
+            'normal_pc_path': {
+                'full_backup_PC_sha256': 'string sha256 of the archive, matching the PC tool output',
+                'full_backup_PC_location': 'nonempty string, the actual PC destination',
+                'pc_evidence_file': 'string matching pc-evidence-[A-Za-z0-9-]+.json',
+                'pc_evidence_sha256': 'string sha256 of that evidence file',
+            },
+            'deferred_box_path': {
+                'when': 'Owner PC is offline. t2539u only. PC_copy_hash_verified stays false.',
+                'box_download_sha256': 'string sha256 of the server archive and of the native box download',
+                'box_download_file': 'string matching box-download-[A-Za-z0-9-]+.json in the private store',
+                'box_download_file_sha256': 'string sha256 of that receipt file',
+                'owner_pc_offline': {
+                    'reference': 'string t2539u',
+                    'date': 'string 2026-11-09T00:06:00Z',
+                    'scope': 'string pc-copy-deferred',
+                },
+                'absent': ['full_backup_PC_location', 'full_backup_PC_sha256', 'pc_evidence_file', 'pc_evidence_sha256', 'machine_id', 'native_tool_call_id'],
+            },
             'capture_file': 'string matching capture-[A-Za-z0-9-]+.json from this helper',
             'capture_sha256': 'string sha256 of that capture file',
             'owner_blank_additions': {
@@ -211,6 +239,22 @@ if (time() > EXPIRES) {"""
             },
         },
         'pc_evidence_inner_keys': ['machine_id', 'native_tool_call_id', 'captured_GMT', 'backup_sha256', 'raw_output_file', 'raw_output_sha256'],
+        'box_download_inner_keys': {
+            'method': 'string native-download',
+            'downloaded_GMT': 'string GMT time of the box download',
+            'server_archive_path': 'string equal to full_backup_server_file',
+            'sha256': 'string equal to box_download_sha256 and the archive hash',
+            'bytes': 'int equal to the archive size',
+            'gzip_crc32': 'string 8 hex chars equal to the gzip CRC of the uncompressed SQL',
+            'tables': 'int equal to the completion trailer',
+            'rows': 'int equal to the completion trailer',
+            'box_path': 'nonempty string, the actual path of the native download on the box',
+            'raw_output_file': 'string matching box-hash-[A-Za-z0-9-]+.txt',
+            'raw_output_sha256': 'string sha256 of that hash output',
+            'pc_copy': 'string deferred',
+            'owner_reference': 'string t2539u',
+            'obligation': 'string Copy this same archive to the owner machine later. PC hash is not verified.',
+        },
     }
     (OUT / 'CONFIG-CONTRACT.json').write_text(json.dumps(contract, indent=2) + '\n')
     print(json.dumps({'venues': 67, 'fields': 122, 'nulls': nulls, 'empties': empties, 'execution': exe_sha}, indent=2))
