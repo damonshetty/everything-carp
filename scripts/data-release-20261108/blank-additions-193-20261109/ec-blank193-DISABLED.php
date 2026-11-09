@@ -550,44 +550,74 @@ function ec_recent_gmt($value): int {
 }
 
 function ec_gzip_sql(string $path): array {
-    $fh = fopen($path, 'rb');
-    $magic = fread($fh, 3);
-    fseek($fh, -8, SEEK_END);
-    $trailer = fread($fh, 8);
-    fclose($fh);
-    if ($magic !== "\x1f\x8b\x08" || strlen($trailer) !== 8) {
+    $data = file_get_contents($path);
+    if ($data === false || strlen($data) < 18) {
         throw new RuntimeException('Backup is not a valid gzip container.');
     }
-    $g = gzopen($path, 'rb');
-    if (!$g) {
-        throw new RuntimeException('Cannot open backup gzip.');
-    }
-    $crc = hash_init('crc32b');
+    $len = strlen($data);
+    $offset = 0;
     $sql = '';
-    $bytes = 0;
-    while (!gzeof($g)) {
-        $chunk = gzread($g, 131072);
-        if ($chunk === false) {
-            gzclose($g);
-            throw new RuntimeException('Backup decompression failed.');
+    $members = 0;
+    while ($offset < $len) {
+        if ($len - $offset < 18 || substr($data, $offset, 2) !== "\x1f\x8b") {
+            throw new RuntimeException('Backup gzip has data after the last member.');
         }
-        if ($chunk === '') {
-            break;
+        if ($data[$offset + 2] !== "\x08") {
+            throw new RuntimeException('Backup gzip member is not deflate.');
         }
-        $bytes += strlen($chunk);
-        hash_update($crc, $chunk);
-        $sql .= $chunk;
+        $flg = ord($data[$offset + 3]);
+        $pos = $offset + 10;
+        if (($flg & 4) !== 0) {
+            if ($pos + 2 > $len) {
+                throw new RuntimeException('Backup gzip CRC/size or truncation failure.');
+            }
+            $xlen = unpack('v', substr($data, $pos, 2))[1];
+            $pos += 2 + $xlen;
+        }
+        if (($flg & 8) !== 0) {
+            $z = strpos($data, "\0", $pos);
+            if ($z === false) {
+                throw new RuntimeException('Backup gzip CRC/size or truncation failure.');
+            }
+            $pos = $z + 1;
+        }
+        if (($flg & 16) !== 0) {
+            $z = strpos($data, "\0", $pos);
+            if ($z === false) {
+                throw new RuntimeException('Backup gzip CRC/size or truncation failure.');
+            }
+            $pos = $z + 1;
+        }
+        if (($flg & 2) !== 0) {
+            $pos += 2;
+        }
+        if ($pos >= $len) {
+            throw new RuntimeException('Backup gzip CRC/size or truncation failure.');
+        }
+        $ctx = inflate_init(ZLIB_ENCODING_RAW);
+        $out = inflate_add($ctx, substr($data, $pos), ZLIB_FINISH);
+        $read = inflate_get_read_len($ctx);
+        if ($out === false || inflate_get_status($ctx) !== 1 || $read < 1 || $pos + $read + 8 > $len) {
+            throw new RuntimeException('Backup gzip CRC/size or truncation failure.');
+        }
+        $check = unpack('Vcrc/Visize', substr($data, $pos + $read, 8));
+        if (hash('crc32b', $out) !== sprintf('%08x', $check['crc']) || strlen($out) % 4294967296 !== $check['isize']) {
+            throw new RuntimeException('Backup gzip CRC/size or truncation failure.');
+        }
+        $sql .= $out;
+        $offset = $pos + $read + 8;
+        $members++;
     }
-    gzclose($g);
-    $crcHex = hash_final($crc);
-    $check = unpack('Vcrc/Visize', $trailer);
-    if ($crcHex !== sprintf('%08x', $check['crc']) || $bytes % 4294967296 !== $check['isize']) {
+    if ($members < 1) {
         throw new RuntimeException('Backup gzip CRC/size or truncation failure.');
     }
-    return array('sql' => $sql, 'crc' => $crcHex);
+    return array('sql' => $sql, 'crc' => hash('crc32b', $sql), 'members' => $members);
 }
 
 function ec_optional_dump_identity(string $sql): void {
+    if (strpos($sql, 'phpMyAdmin SQL Dump') === false) {
+        throw new RuntimeException('SQL is not a phpMyAdmin dump.');
+    }
     if (preg_match('/^-- Database:\s+`([^`]+)`/m', $sql, $m) === 1 && $m[1] !== 'dbs16213252') {
         throw new RuntimeException('Dump database comment does not match dbs16213252.');
     }
@@ -707,6 +737,23 @@ function ec_sql_statement(string $stmt): array {
     return array('kind' => 'other');
 }
 
+function ec_sql_keyword_at(string $s, int $i, string $word): bool {
+    $n = strlen($word);
+    if ($i + $n > strlen($s) || strcasecmp(substr($s, $i, $n), $word) !== 0) {
+        return false;
+    }
+    $ident = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_$';
+    $before = $i > 0 ? $s[$i - 1] : '';
+    $after = $i + $n < strlen($s) ? $s[$i + $n] : '';
+    if ($before !== '' && strpos($ident, $before) !== false) {
+        return false;
+    }
+    if ($after !== '' && strpos($ident, $after) !== false) {
+        return false;
+    }
+    return true;
+}
+
 function ec_sql_tuples(string $stmt): int {
     $len = strlen($stmt);
     $i = 0;
@@ -735,8 +782,23 @@ function ec_sql_tuples(string $stmt): int {
             $i++;
             continue;
         }
-        if (preg_match('/\GVALUES\b/i', $stmt, $m, 0, $i) === 1) {
-            $start = $i + strlen($m[0]);
+        if ($c === '`') {
+            $i++;
+            while ($i < $len) {
+                if ($stmt[$i] === '`' && ($i + 1 < $len && $stmt[$i + 1] === '`')) {
+                    $i += 2;
+                    continue;
+                }
+                if ($stmt[$i] === '`') {
+                    $i++;
+                    break;
+                }
+                $i++;
+            }
+            continue;
+        }
+        if (ec_sql_keyword_at($stmt, $i, 'VALUES')) {
+            $start = $i + 6;
             break;
         }
         $i++;

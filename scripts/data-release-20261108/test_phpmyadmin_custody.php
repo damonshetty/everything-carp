@@ -34,7 +34,8 @@ if (is_dir($base)) {
 mkdir($base . '/job', 0700, true);
 
 function pma_sql(bool $truncate = false): string {
-    $sql = "-- Host: db5021613923.hosting-data.io\n-- Database: `dbs16213252`\n";
+    $sql = "-- phpMyAdmin SQL Dump\n-- Host: db5021613923.hosting-data.io\n-- Database: `dbs16213252`\n";
+    $sql .= "-- VALUES in a comment must not start a tuple list\n";
     for ($t = 1; $t <= 61; $t++) {
         $name = sprintf('t_%02d', $t);
         $sql .= "CREATE TABLE `$name` (`id` int NOT NULL);\n";
@@ -42,7 +43,7 @@ function pma_sql(bool $truncate = false): string {
             continue;
         }
         if ($t === 1) {
-            $sql .= "INSERT INTO `$name` VALUES\n(1,'a;b(''c'')'),\n(2,'ok');\n";
+            $sql .= "INSERT INTO `$name` (`id`, `option_values`) VALUES\n(1,'a;b(''c'') /* VALUES */'),\n(2,'ok; -- VALUES');\n";
             continue;
         }
         $sql .= "INSERT INTO `$name` VALUES (1,'row');\n";
@@ -52,15 +53,28 @@ function pma_sql(bool $truncate = false): string {
     }
     return $sql;
 }
+function pma_members(string $sql): string {
+    $cuts = array(0, intdiv(strlen($sql), 3), intdiv(strlen($sql) * 2, 3), strlen($sql));
+    $gz = '';
+    for ($i = 0; $i < 3; $i++) {
+        $gz .= gzencode(substr($sql, $cuts[$i], $cuts[$i + 1] - $cuts[$i]), 9);
+    }
+    return $gz;
+}
 function pma_names(): string {
     $names = array();
     for ($t = 1; $t <= 61; $t++) $names[] = sprintf('t_%02d', $t);
     sort($names, SORT_STRING);
     return hash('sha256', implode("\n", $names) . "\n");
 }
+$word = ec_sql_dump_inventory("CREATE TABLE `wp_geodir_custom_fields` (`id` int, `option_values` text);\nINSERT INTO `wp_geodir_custom_fields` (`id`, `option_values`) VALUES (24,'a;b -- VALUES /* x */');\n");
+if ($word['tables'] !== 1 || $word['rows'] !== 1) {
+    fwrite(STDERR, "option_values row count\n");
+    exit(1);
+}
 $sql = pma_sql();
 $path = $base . '/native-export.sql.gz';
-file_put_contents($path, gzencode($sql, 9));
+file_put_contents($path, pma_members($sql));
 $sha = hash_file('sha256', $path);
 $crc = hash('crc32b', $sql);
 $now = gmdate('c');
@@ -179,6 +193,37 @@ expect_fail(function () use ($bad) { ec_phpmyadmin_archive($bad); }, 'ec markers
 $plain = $receipt;
 unset($plain['backup_provenance']);
 expect_fail(function () use ($plain) { ec_blank193_custody($plain); }, 'missing provenance still requires EC markers');
+$members = (string) file_get_contents($path);
+if (substr_count($members, "\x1f\x8b\x08") < 2) {
+    fwrite(STDERR, "fixture is not multi-member\n");
+    $fail++;
+}
+$flipped = $members;
+$flipped[strlen($flipped) - 8] = $flipped[strlen($flipped) - 8] === "\x00" ? "\x01" : "\x00";
+$flipPath = $base . '/bad-member.sql.gz';
+file_put_contents($flipPath, $flipped);
+$bad = $receipt;
+$bad['full_backup_server_file'] = $flipPath;
+$bad['phpmyadmin_export']['native_file_name'] = 'bad-member.sql.gz';
+$bad['phpmyadmin_export']['sha256'] = hash_file('sha256', $flipPath);
+$bad['phpmyadmin_export']['bytes'] = filesize($flipPath);
+expect_fail(function () use ($bad) { ec_phpmyadmin_archive($bad); }, 'bad member crc');
+$shortPath = $base . '/short-member.sql.gz';
+file_put_contents($shortPath, substr($members, 0, -6));
+$bad = $receipt;
+$bad['full_backup_server_file'] = $shortPath;
+$bad['phpmyadmin_export']['native_file_name'] = 'short-member.sql.gz';
+$bad['phpmyadmin_export']['sha256'] = hash_file('sha256', $shortPath);
+$bad['phpmyadmin_export']['bytes'] = filesize($shortPath);
+expect_fail(function () use ($bad) { ec_phpmyadmin_archive($bad); }, 'truncated member');
+$extraPath = $base . '/extra-member.sql.gz';
+file_put_contents($extraPath, $members . 'EXTRA');
+$bad = $receipt;
+$bad['full_backup_server_file'] = $extraPath;
+$bad['phpmyadmin_export']['native_file_name'] = 'extra-member.sql.gz';
+$bad['phpmyadmin_export']['sha256'] = hash_file('sha256', $extraPath);
+$bad['phpmyadmin_export']['bytes'] = filesize($extraPath);
+expect_fail(function () use ($bad) { ec_phpmyadmin_archive($bad); }, 'extra data');
 $pc = $receipt;
 $pc['PC_copy_hash_verified'] = true;
 unset($pc['pc_copy_deferred'], $pc['owner_pc_offline'], $pc['box_download_file'], $pc['box_download_file_sha256']);

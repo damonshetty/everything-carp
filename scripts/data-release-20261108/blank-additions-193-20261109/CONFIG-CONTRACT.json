@@ -103,10 +103,21 @@
         "native_file_name": "string, basename of the private archive",
         "sha256": "string sha256 of the unchanged gzip bytes",
         "bytes": "int gzip size",
-        "gzip_crc32": "string 8 hex chars, CRC of the uncompressed SQL",
+        "gzip_crc32": "string 8e3689b7, CRC32 of the whole uncompressed SQL, not the last gzip member",
         "table_count": "int 61",
-        "row_count": "int, tuple count from the dump. The UI approximation is not this value.",
-        "table_names_sha256": "string sha256 of the sorted backtick names, one per line, LF"
+        "row_count": "int 30430, the parsed tuple count for this export",
+        "table_names_sha256": "string fa5b8869df0b6d84078a6a66f40712547752342ca9b2bdc87e5862ab68e51122"
+      },
+      "verified_export": {
+        "sha256": "4a01318bd0c84f218c35d3dcee2095df194e58268e92374de99b0cf82efc6999",
+        "bytes": 2314055,
+        "sql_crc32": "8e3689b7",
+        "tables": 61,
+        "rows": 30430,
+        "table_names_sha256": "fa5b8869df0b6d84078a6a66f40712547752342ca9b2bdc87e5862ab68e51122",
+        "header": "phpMyAdmin SQL Dump, host db5021613923.hosting-data.io, generation 02:18 AM 9 Nov 2026",
+        "private_path": "/home/www/ec-private-recovery-20261107/full-backup-only-20261109-blank193/dbs16213252.sql.gz",
+        "path_note": "Storage directory name only. backup_provenance is phpmyadmin_provider. The backup helper did not create this file."
       },
       "copy": "Either the normal PC evidence, or the t2539u deferred box receipt. The provenance string alone is not enough.",
       "not_required": [
@@ -118,11 +129,15 @@
     }
   },
   "parser_assumptions": [
+    "A phpMyAdmin gzip may contain many members. Each member CRC and isize is checked. gzip_crc32 is the CRC32 of the whole uncompressed SQL.",
+    "The gzip bytes are not recompressed.",
+    "VALUES is a keyword with an identifier boundary. option_values is not that keyword.",
     "Statements end at semicolons. A DELIMITER change is not accepted.",
     "CREATE TABLE and INSERT INTO names are backtick-quoted.",
     "One row is one top-level parenthesized VALUES tuple. A created table with no INSERT counts as zero rows.",
-    "The authenticated database has 61 tables. The UI row figure is approximate and is not a pass condition.",
-    "If a -- Database or -- Host comment is present, it must name dbs16213252 and db5021613923.hosting-data.io. Those comments are not required.",
+    "Generation 02:18 AM on 9 Nov 2026 is recorded as 2026-11-09T02:18:00Z. This assumes the phpMyAdmin clock is GMT.",
+    "If a -- Database or -- Host comment is present, it must name dbs16213252 and db5021613923.hosting-data.io.",
+    "The SQL must contain phpMyAdmin SQL Dump.",
     "The private archive filename is the native download filename."
   ]
 }
