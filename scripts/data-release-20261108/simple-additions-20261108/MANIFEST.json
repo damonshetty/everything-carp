@@ -1,0 +1,98 @@
+{
+  "status": "DISABLED ARTIFACTS. NOT UPLOADED. NOT APPLIED. theme_QA_released false.",
+  "owner_reference": "t2527u",
+  "research_references": [
+    "t2525u",
+    "t2526u"
+  ],
+  "frozen_proposal_count": 26,
+  "frozen_venue_count": 13,
+  "executable_venues": 9,
+  "executable_fields": 21,
+  "held_not_written": [
+    {
+      "id": 264,
+      "venue": "Kennet & Avon Canal (Newbury AA)",
+      "field": "location_notes",
+      "old_snapshot_type": "string",
+      "live_text_deleted": false,
+      "reason": "Snapshot old value is not blank. This is not a straightforward addition and is not rebased."
+    },
+    {
+      "id": 1348,
+      "venue": "Moel Y Garth Pools",
+      "field": "booking_type",
+      "old_snapshot_type": "string",
+      "live_text_deleted": false,
+      "reason": "Snapshot old value is not blank. This is not a straightforward addition and is not rebased."
+    },
+    {
+      "id": 43,
+      "venue": "Seven Lakes Fishery",
+      "field": "fish_care_rules",
+      "old_snapshot_type": "string",
+      "live_text_deleted": false,
+      "reason": "Snapshot old value is not blank. This is not a straightforward addition and is not rebased."
+    },
+    {
+      "id": 69,
+      "venue": "Belmont Estate Pools (Lymm AC)",
+      "field": "night_fishing_notes",
+      "old_snapshot_type": "string",
+      "live_text_deleted": false,
+      "reason": "Snapshot old value is not blank. This is not a straightforward addition and is not rebased."
+    },
+    {
+      "id": 70,
+      "venue": "Top Pool, Spring Pool & New Pool (Lymm AC)",
+      "field": "night_fishing_notes",
+      "old_snapshot_type": "string",
+      "live_text_deleted": false,
+      "reason": "Snapshot old value is not blank. This is not a straightforward addition and is not rebased."
+    }
+  ],
+  "candidate_sha256": "e8684a1532ff7e33316548ed91c14aa7bf509151843892d9ad3595907697fae7",
+  "payload_sha256": "d5ac6e139ad197521428f49f89367dd6de3f27e1f3630e06144d691d1af47f47",
+  "release_enabled_in_disabled_artifact": false,
+  "token": "TOKEN_NOT_PROVISIONED",
+  "expires_unix": 0,
+  "theme_QA_released": false,
+  "backup_job_dirname": "full-backup-only-20261108-t2527",
+  "backup_already_created_do_not_rerun": {
+    "created_GMT": "2026-11-08T15:36:39Z",
+    "path": "/home/www/ec-private-recovery-20261107/full-backup-only-20261108-t2527/full-live-20261108-153639-94a600b3389d.sql.gz",
+    "sha256": "f242394844aa4cb92ceb93531575893354bd9f57e9c5c371e6e568a54d99c20f",
+    "bytes": 2062931,
+    "tables": 61,
+    "rows": 24729
+  },
+  "identity_1346": {
+    "changed": "expected post_title only",
+    "previous_payload_title": "Lower Lliw Reservoir \u2013 South Wales Fishing Society",
+    "title": "Lower Lliw Reservoir - South Wales Fishing Society",
+    "slug": "lower-lliw-reservoir-south-wales-fishing-society",
+    "source": "first-batch10 snapshot_time_GMT 2026-11-08T13:38:13+00:00 name, same id and slug; proposal venue string matches. Public H1 en dash is not the database title.",
+    "field_olds_unchanged": true
+  },
+  "backup_library_sha256": "1410ac48fa6c4658e8a21f67e1145620846b786e6074ac8c6c7e269873784333",
+  "simple_additions_receipt": {
+    "reference": "t2527u",
+    "date": "2026-11-08T15:28:00Z",
+    "payload_sha256": "d5ac6e139ad197521428f49f89367dd6de3f27e1f3630e06144d691d1af47f47",
+    "scope": "simple-additions-only",
+    "research_references": [
+      "t2525u",
+      "t2526u"
+    ],
+    "theme_QA_released_must_remain": false
+  },
+  "still_required": [
+    "RELEASE_ENABLED set only in a privately configured copy",
+    "fresh token",
+    "short expiry",
+    "fresh full backup and PC hash",
+    "CAS on these snapshot old values",
+    "protected and noindex hashes",
+    "journal and verify"
+  ]
+}

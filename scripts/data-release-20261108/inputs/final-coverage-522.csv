@@ -1,0 +1,523 @@
+id,field,coverage,prior_class,token_gap,status
+543,booking_type,r6_full_value_reread,prior_review_value_unchanged,{},PASS
+543,membership_adult,r6_full_value_reread,prior_review_value_unchanged,{},PASS
+543,membership_concession,r6_full_value_reread,prior_review_value_unchanged,{},PASS
+543,membership_junior,r6_full_value_reread,prior_review_value_unchanged,{},PASS
+543,price_notes,r6_full_value_reread,prior_review_value_unchanged,"{""nums"": [], ""words"": [""march-"", ""offered""]}",PASS
+543,membership_notes,r6_full_value_reread,prior_review_value_unchanged,"{""nums"": [], ""words"": [""carry"", ""cheaper"", ""postal"", ""rivers-only""]}",PASS
+543,membership_url,r6_full_value_reread,prior_review_value_unchanged,{},PASS
+543,last_checked,r6_full_value_reread,meta:prior_review_value_unchanged,{},PASS
+1506,post_content,r6_full_value_reread,addendum_semantic_read,"{""nums"": [], ""words"": [""anglers"", ""angling's"", ""licence""]}",PASS
+1506,parking,r6_full_value_reread,prior_review_value_unchanged,{},PASS
+1506,stretch_description,r6_full_value_reread,prior_review_value_unchanged,{},PASS
+1506,key_rules,r6_full_value_reread,prior_review_value_unchanged,"{""nums"": [], ""words"": [""bank-issued"", ""identifies"", ""licence"", ""required""]}",PASS
+1506,last_checked,r6_full_value_reread,meta:prior_review_value_unchanged,{},PASS
+1506,price_notes,r6_full_value_reread,prior_review_value_unchanged,"{""nums"": [], ""words"": [""although"", ""anglers"", ""availability"", ""describes"", ""licence"", ""march-"", ""observe"", ""year-round""]}",PASS
+1506,close_season,r6_full_value_reread,prior_review_value_unchanged,"{""nums"": [], ""words"": [""march-""]}",PASS
+1506,source_urls,r6_full_value_reread,meta:prior_review_value_unchanged,{},PASS
+449,max_rods,r6_full_value_reread,prior_review_value_unchanged,{},PASS
+449,max_rods_notes,r6_full_value_reread,prior_review_value_unchanged,"{""nums"": [], ""words"": [""maximum""]}",PASS
+449,parking,r6_full_value_reread,prior_review_value_unchanged,{},PASS
+449,facilities_notes,r6_full_value_reread,prior_review_value_unchanged,"{""nums"": [], ""words"": [""conditions""]}",PASS
+449,key_rules,r6_full_value_reread,prior_review_value_unchanged,"{""nums"": [], ""words"": [""maximum""]}",PASS
+449,night_fishing_notes,r6_full_value_reread,prior_review_value_unchanged,"{""nums"": [], ""words"": [""club-wide"", ""override"", ""prohibited"", ""supplement"", ""water-specific""]}",PASS
+449,price_notes,r6_full_value_reread,prior_review_value_unchanged,"{""nums"": [""34.50""], ""words"": [""august-"", ""children"", ""full-year"", ""half-year"", ""irrespective"", ""prohibits"", ""public"", ""separate"", ""supplement"", ""under-""]}",PASS
+449,last_checked,r6_full_value_reread,meta:prior_review_value_unchanged,{},PASS
+449,post_content,r6_full_value_reread,addendum_semantic_read,"{""nums"": [], ""words"": [""conditions"", ""fishery-specific""]}",PASS
+449,night_fishing,r6_full_value_reread,prior_review_value_unchanged,{},PASS
+449,night_fishing_filter,r6_full_value_reread,prior_review_value_unchanged,{},PASS
+520,location_notes,r6_full_value_reread,prior_review_value_unchanged,{},PASS
+520,facilities_notes,r6_full_value_reread,prior_review_value_unchanged,"{""nums"": [], ""words"": [""april-october"", ""closing"", ""daily"", ""establish"", ""lakeside"", ""morning"", ""november-march"", ""overnight""]}",PASS
+520,last_checked,r6_full_value_reread,meta:prior_review_value_unchanged,{},PASS
+520,post_content,r6_full_value_reread,addendum_semantic_read,"{""nums"": [], ""words"": [""among"", ""april-october"", ""closing"", ""establish"", ""lakeside"", ""morning"", ""november-march"", ""overnight"", ""park's""]}",PASS
+520,booking_type,r6_full_value_reread,prior_review_value_unchanged,{},PASS
+249,membership_notes,r6_full_value_reread,prior_review_value_unchanged,"{""nums"": [], ""words"": [""optional"", ""purchased"", ""supplied"", ""through""]}",PASS
+249,last_checked,r6_full_value_reread,meta:prior_review_value_unchanged,{},PASS
+1140,price_notes,r6_full_value_reread,prior_review_value_unchanged,"{""nums"": [], ""words"": [""through""]}",PASS
+1140,post_content,r6_full_value_reread,addendum_semantic_read,"{""nums"": [], ""words"": [""available"", ""enquiries"", ""provides"", ""through""]}",PASS
+1140,last_checked,r6_full_value_reread,meta:prior_review_value_unchanged,{},PASS
+1140,booking_type,r6_full_value_reread,prior_review_value_unchanged,{},PASS
+1332,booking_type,r6_full_value_reread,prior_review_value_unchanged,"{""nums"": [], ""words"": [""prebook""]}",PASS
+1332,day_per_angler,r6_full_value_reread,prior_review_value_unchanged,{},PASS
+1332,night_24h,r6_full_value_reread,prior_review_value_unchanged,{},PASS
+1332,night_48h,r6_full_value_reread,prior_review_value_unchanged,{},PASS
+1332,max_rods,r6_full_value_reread,prior_review_value_unchanged,{},PASS
+1332,max_rods_notes,r6_full_value_reread,prior_review_value_unchanged,"{""nums"": [], ""words"": [""alone"", ""appropriate""]}",PASS
+1332,night_fishing,r6_full_value_reread,prior_review_value_unchanged,{},PASS
+1332,night_fishing_filter,r6_full_value_reread,prior_review_value_unchanged,{},PASS
+1332,open_hours,r6_full_value_reread,prior_review_value_unchanged,"{""nums"": [], ""words"": [""march-"", ""wednesday-sunday""]}",PASS
+1332,price_notes,r6_full_value_reread,prior_review_value_unchanged,"{""nums"": [], ""words"": [""arrive"", ""check"", ""hours"", ""minutes"", ""non-refundable"", ""noon-noon"", ""pre-book"", ""reduced"", ""tariff""]}",PASS
+1332,parking,r6_full_value_reread,prior_review_value_unchanged,{},PASS
+1332,dogs_notes,r6_full_value_reread,prior_review_value_unchanged,{},PASS
+1332,key_rules,r6_full_value_reread,prior_review_value_unchanged,"{""nums"": [], ""words"": [""artificial"", ""braided"", ""check"", ""chosen"", ""departure"", ""fish-care"", ""keepnets"", ""remain"", ""request"", ""share"", ""under-""]}",PASS
+1332,lake_count,r6_full_value_reread,prior_review_value_unchanged,{},PASS
+1332,toilets,r6_full_value_reread,prior_review_value_unchanged,{},PASS
+1332,showers,r6_full_value_reread,prior_review_value_unchanged,{},PASS
+1332,species,r6_full_value_reread,prior_review_value_unchanged,"{""nums"": [], ""words"": [""crucian""]}",PASS
+1332,post_content,r6_full_value_reread,addendum_semantic_read,"{""nums"": [], ""words"": [""admitted"", ""alone"", ""coarse"", ""crucian"", ""multi-night"", ""pre-booked"", ""ruthin"", ""share""]}",PASS
+1332,last_checked,r6_full_value_reread,meta:prior_review_value_unchanged,{},PASS
+1332,source_urls,r6_full_value_reread,meta:prior_review_value_unchanged,{},PASS
+1357,post_content,r6_full_value_reread,addendum_semantic_read,"{""nums"": [], ""words"": [""about"", ""available"", ""clearer"", ""eight-acre"", ""four-wheel"", ""identifies"", ""involves"", ""reach"", ""released"", ""remain"", ""through"", ""vehicles"", ""venue"", ""while""]}",PASS
+1357,lake_count,r6_full_value_reread,prior_review_value_unchanged,{},PASS
+1357,species,r6_full_value_reread,prior_review_value_unchanged,{},PASS
+1357,parking,r6_full_value_reread,prior_review_value_unchanged,{},PASS
+1357,price_notes,r6_full_value_reread,prior_review_value_unchanged,"{""nums"": [""13.50"", ""67.50""], ""words"": [""block-booking"", ""choose"", ""full-day"", ""maximum"", ""range"", ""through""]}",PASS
+1357,location_notes,r6_full_value_reread,prior_review_value_unchanged,"{""nums"": [], ""words"": [""approximately"", ""four-wheel-drive"", ""vehicles""]}",PASS
+1357,dogs_notes,r6_full_value_reread,prior_review_value_unchanged,{},PASS
+1357,key_rules,r6_full_value_reread,prior_review_value_unchanged,{},PASS
+1357,max_rods,r6_full_value_reread,prior_review_value_unchanged,{},PASS
+1357,last_checked,r6_full_value_reread,meta:prior_review_value_unchanged,{},PASS
+1357,source_urls,r6_full_value_reread,meta:prior_review_value_unchanged,{},PASS
+357,lake_count,r6_full_value_reread,prior_review_value_unchanged,{},PASS
+357,post_content,r6_full_value_reread,addendum_semantic_read,{},PASS
+357,open_hours,r6_full_value_reread,prior_review_value_unchanged,{},PASS
+357,night_fishing,r6_full_value_reread,prior_review_value_unchanged,{},PASS
+357,night_fishing_filter,r6_full_value_reread,prior_review_value_unchanged,{},PASS
+357,night_fishing_notes,r6_full_value_reread,prior_review_value_unchanged,{},PASS
+357,parking,r6_full_value_reread,prior_review_value_unchanged,{},PASS
+357,key_rules,r6_full_value_reread,prior_review_value_unchanged,"{""nums"": [], ""words"": [""suitable""]}",PASS
+357,membership_adult,r6_full_value_reread,prior_review_value_unchanged,{},PASS
+357,membership_junior,r6_full_value_reread,prior_review_value_unchanged,{},PASS
+357,membership_concession,r6_full_value_reread,prior_review_value_unchanged,{},PASS
+357,price_notes,r6_full_value_reread,prior_review_value_unchanged,"{""nums"": [""27""], ""words"": [""applies"", ""senior-citizen"", ""work-party""]}",PASS
+357,membership_url,r6_full_value_reread,prior_review_value_unchanged,{},PASS
+357,max_rods,r6_full_value_reread,prior_review_value_unchanged,{},PASS
+357,dogs,r6_full_value_reread,prior_review_value_unchanged,{},PASS
+357,last_checked,r6_full_value_reread,meta:prior_review_value_unchanged,{},PASS
+357,source_urls,r6_full_value_reread,meta:prior_review_value_unchanged,{},PASS
+356,membership_adult,reviewed_r5,reviewed_r5,{},PASS
+356,membership_junior,reviewed_r5,reviewed_r5,{},PASS
+356,membership_concession,reviewed_r5,reviewed_r5,{},PASS
+356,price_notes,reviewed_r5,reviewed_r5,"{""nums"": [""27""], ""words"": [""applies"", ""public"", ""senior-citizen"", ""work-party""]}",PASS
+356,membership_url,reviewed_r5,reviewed_r5,{},PASS
+356,max_rods,reviewed_r5,reviewed_r5,{},PASS
+356,dogs,reviewed_r5,reviewed_r5,{},PASS
+356,facilities_notes,reviewed_r5,reviewed_r5,"{""nums"": [], ""words"": [""applicable"", ""arrange"", ""charge"", ""key-locked"", ""separate"", ""sloping""]}",PASS
+356,last_checked,meta:reviewed_r5,meta:reviewed_r5,{},PASS
+356,source_urls,meta:reviewed_r5,meta:reviewed_r5,{},PASS
+911,day_per_angler,r6_full_value_reread,prior_review_value_unchanged,{},PASS
+911,night_session,r6_full_value_reread,prior_review_value_unchanged,{},PASS
+911,night_24h,r6_full_value_reread,prior_review_value_unchanged,{},PASS
+911,season_ticket,r6_full_value_reread,prior_review_value_unchanged,{},PASS
+911,concession_price,r6_full_value_reread,prior_review_value_unchanged,{},PASS
+911,max_rods,r6_full_value_reread,prior_review_value_unchanged,{},PASS
+911,night_fishing,r6_full_value_reread,prior_review_value_unchanged,{},PASS
+911,night_fishing_filter,r6_full_value_reread,prior_review_value_unchanged,{},PASS
+911,price_notes,r6_full_value_reread,prior_review_value_unchanged,"{""nums"": [], ""words"": [""concession"", ""confirm"", ""dawn-dusk"", ""day-and-night"", ""day-only"", ""dusk-dawn"", ""hours"", ""mentions"", ""payable"", ""planned"", ""published"", ""since"", ""tariff"", ""travelling""]}",PASS
+911,payment_methods,r6_full_value_reread,prior_review_value_unchanged,{},PASS
+911,key_rules,r6_full_value_reread,prior_review_value_unchanged,"{""nums"": [], ""words"": [""keepnets"", ""leadcore""]}",PASS
+911,parking,r6_full_value_reread,prior_review_value_unchanged,{},PASS
+911,toilets,r6_full_value_reread,prior_review_value_unchanged,{},PASS
+911,facilities_notes,r6_full_value_reread,prior_review_value_unchanged,"{""nums"": [], ""words"": [""alongside"", ""discuss"", ""individual"", ""less-mobile"", ""portable"", ""toilet"", ""visiting""]}",PASS
+911,last_checked,r6_full_value_reread,meta:prior_review_value_unchanged,{},PASS
+911,source_urls,r6_full_value_reread,meta:prior_review_value_unchanged,{},PASS
+1106,max_rods,reviewed_r5,reviewed_r5,{},PASS
+1106,location_notes,reviewed_r5,reviewed_r5,"{""nums"": [], ""words"": [""waltham""]}",PASS
+1106,key_rules,reviewed_r5,reviewed_r5,"{""nums"": [], ""words"": [""keepnets""]}",PASS
+1106,bait_rules,reviewed_r5,reviewed_r5,{},PASS
+1106,last_checked,meta:reviewed_r5,meta:reviewed_r5,{},PASS
+1105,max_rods,reviewed_r5,reviewed_r5,"{""nums"": [""2""], ""words"": []}",PASS
+1105,location_notes,reviewed_r5,reviewed_r5,"{""nums"": [], ""words"": [""borough"", ""chingford"", ""waltham""]}","AMBIGUOUS-PREEXISTING: ""Chingford (London Borough of Waltham Forest)"" carried from live old value; not in saved source"
+1105,key_rules,reviewed_r5,reviewed_r5,"{""nums"": [], ""words"": [""keepnets"", ""maximum"", ""prohibited"", ""return""]}",PASS
+1105,bait_rules,reviewed_r5,reviewed_r5,{},PASS
+1105,last_checked,meta:reviewed_r5,meta:reviewed_r5,{},PASS
+552,max_rods,reviewed_r5,reviewed_r5,"{""nums"": [""2""], ""words"": []}",PASS
+552,location_notes,reviewed_r5,reviewed_r5,"{""nums"": [], ""words"": [""borough"", ""leytonstone"", ""waltham""]}","AMBIGUOUS-PREEXISTING: ""Leytonstone (London Borough of Waltham Forest)"" carried from live old value; not in saved source"
+552,key_rules,reviewed_r5,reviewed_r5,"{""nums"": [], ""words"": [""keepnets"", ""maximum"", ""prohibited"", ""return""]}",PASS
+552,bait_rules,reviewed_r5,reviewed_r5,{},PASS
+552,last_checked,meta:reviewed_r5,meta:reviewed_r5,{},PASS
+1139,location_notes,reviewed_r5,reviewed_r5,{},PASS
+1139,key_rules,reviewed_r5,reviewed_r5,"{""nums"": [], ""words"": [""keepnets"", ""maximum"", ""prohibited"", ""return""]}",PASS
+1139,bait_rules,reviewed_r5,reviewed_r5,{},PASS
+1139,last_checked,meta:reviewed_r5,meta:reviewed_r5,{},PASS
+473,open_hours,reviewed_r5,reviewed_r5,{},PASS
+473,location_notes,reviewed_r5,reviewed_r5,{},PASS
+473,post_content,r6_full_value_reread,reviewed_r5,"{""nums"": [], ""words"": [""another"", ""cannock's"", ""limited"", ""obtain"", ""offers""]}",PASS
+473,last_checked,meta:reviewed_r5,meta:reviewed_r5,{},PASS
+141,night_fishing,r6_full_value_reread,prior_review_value_unchanged,{},PASS
+141,night_fishing_filter,r6_full_value_reread,prior_review_value_unchanged,{},PASS
+141,max_rods,r6_full_value_reread,prior_review_value_unchanged,{},PASS
+141,max_rods_notes,r6_full_value_reread,prior_review_value_unchanged,"{""nums"": [], ""words"": [""one-rod"", ""two-rod""]}",PASS
+141,parking,r6_full_value_reread,prior_review_value_unchanged,{},PASS
+141,disabled_pegs,r6_full_value_reread,prior_review_value_unchanged,{},PASS
+141,facilities_notes,r6_full_value_reread,prior_review_value_unchanged,"{""nums"": [], ""words"": [""pay-and-display"", ""wheelchair-friendly""]}",PASS
+141,key_rules,r6_full_value_reread,prior_review_value_unchanged,"{""nums"": [], ""words"": [""designated"", ""leadcore"", ""share"", ""two-rod""]}",PASS
+141,location_notes,r6_full_value_reread,prior_review_value_unchanged,{},PASS
+141,last_checked,r6_full_value_reread,meta:prior_review_value_unchanged,{},PASS
+141,source_urls,r6_full_value_reread,meta:prior_review_value_unchanged,{},PASS
+203,max_rods,r6_full_value_reread,prior_review_value_unchanged,{},PASS
+203,night_fishing,r6_full_value_reread,prior_review_value_unchanged,{},PASS
+203,night_fishing_filter,r6_full_value_reread,prior_review_value_unchanged,{},PASS
+203,night_fishing_notes,r6_full_value_reread,prior_review_value_unchanged,"{""nums"": [], ""words"": [""society-wide"", ""under-""]}",PASS
+203,dogs,r6_full_value_reread,prior_review_value_unchanged,"{""nums"": [], ""words"": [""conditional""]}",PASS
+203,dogs_notes,r6_full_value_reread,prior_review_value_unchanged,"{""nums"": [], ""words"": [""owner's"", ""society-wide""]}",PASS
+203,key_rules,r6_full_value_reread,prior_review_value_unchanged,"{""nums"": [], ""words"": [""no-return"", ""under-""]}",PASS
+203,parking,r6_full_value_reread,prior_review_value_unchanged,{},PASS
+203,last_checked,r6_full_value_reread,meta:prior_review_value_unchanged,{},PASS
+203,source_urls,r6_full_value_reread,meta:prior_review_value_unchanged,{},PASS
+203,membership_adult,r6_full_value_reread,prior_review_value_unchanged,{},PASS
+203,membership_concession,r6_full_value_reread,prior_review_value_unchanged,{},PASS
+203,membership_junior,r6_full_value_reread,prior_review_value_unchanged,{},PASS
+203,membership_notes,r6_full_value_reread,prior_review_value_unchanged,"{""nums"": [], ""words"": [""charged"", ""checkout"", ""confirm"", ""inconsistent"", ""new-member"", ""published"", ""route"", ""season-start"", ""subscriptions"", ""supplied""]}",PASS
+203,facilities_notes,r6_full_value_reread,prior_review_value_unchanged,"{""nums"": [], ""words"": [""residents'""]}",PASS
+985,price_notes,r6_full_value_reread,prior_review_value_unchanged,"{""nums"": [], ""words"": [""anglers"", ""tariff""]}",PASS
+985,key_rules,r6_full_value_reread,prior_review_value_unchanged,"{""nums"": [], ""words"": [""braided"", ""keepnets"", ""mainline""]}",PASS
+985,open_hours,r6_full_value_reread,prior_review_value_unchanged,"{""nums"": [], ""words"": [""tuesday-sunday""]}",PASS
+985,last_checked,r6_full_value_reread,meta:prior_review_value_unchanged,{},PASS
+83,open_hours,reviewed_r5,reviewed_r5,"{""nums"": [], ""words"": [""monday-sunday""]}",PASS
+83,max_rods,reviewed_r5,reviewed_r5,{},PASS
+83,key_rules,reviewed_r5,reviewed_r5,"{""nums"": [], ""words"": [""night-card""]}",PASS
+83,membership_notes,reviewed_r5,reviewed_r5,"{""nums"": [], ""words"": [""arrangements"", ""club's"", ""existing"", ""january-"", ""travelling""]}",PASS
+83,last_checked,meta:reviewed_r5,meta:reviewed_r5,{},PASS
+83,source_urls,meta:reviewed_r5,meta:reviewed_r5,{},PASS
+350,max_rods,r6_full_value_reread,prior_review_value_unchanged,{},PASS
+350,max_rods_notes,r6_full_value_reread,prior_review_value_unchanged,"{""nums"": [], ""words"": [""appropriate"", ""entitlement"", ""maximum"", ""sharing""]}",PASS
+350,location_notes,r6_full_value_reread,prior_review_value_unchanged,"{""nums"": [], ""words"": [""along"", ""beyond""]}",PASS
+350,key_rules,r6_full_value_reread,prior_review_value_unchanged,"{""nums"": [""0.35""], ""words"": [""effective"", ""float-only"", ""maximum""]}",PASS
+350,membership_adult,r6_full_value_reread,prior_review_value_unchanged,{},PASS
+350,membership_concession,r6_full_value_reread,prior_review_value_unchanged,{},PASS
+350,membership_junior,r6_full_value_reread,prior_review_value_unchanged,{},PASS
+350,joining_fee,r6_full_value_reread,prior_review_value_unchanged,{},PASS
+350,membership_notes,r6_full_value_reread,prior_review_value_unchanged,"{""nums"": [], ""words"": [""described"", ""first-year"", ""joining-fee"", ""state-pensioner"", ""supplement"", ""third-rod""]}",PASS
+350,last_checked,r6_full_value_reread,meta:prior_review_value_unchanged,{},PASS
+383,post_content,r6_full_value_reread,prior_review_value_unchanged,"{""nums"": [], ""words"": [""historical"", ""invitation"", ""suspension""]}",PASS
+383,booking_type,r6_full_value_reread,prior_review_value_unchanged,{},PASS
+383,price_notes,r6_full_value_reread,prior_review_value_unchanged,{},PASS
+383,key_rules,r6_full_value_reread,prior_review_value_unchanged,{},PASS
+383,species,r6_full_value_reread,prior_review_value_unchanged,{},PASS
+383,species_tags,r6_full_value_reread,prior_review_value_unchanged,{},PASS
+383,open_hours,r6_full_value_reread,prior_review_value_unchanged,{},PASS
+383,last_checked,r6_full_value_reread,meta:prior_review_value_unchanged,{},PASS
+433,open_hours,r6_full_value_reread,prior_review_value_unchanged,"{""nums"": [], ""words"": [""february""]}",PASS
+433,close_season,r6_full_value_reread,prior_review_value_unchanged,"{""nums"": [], ""words"": [""february-"", ""permitted"", ""water-specific""]}",PASS
+433,max_rods,r6_full_value_reread,prior_review_value_unchanged,{},PASS
+433,max_rods_notes,r6_full_value_reread,prior_review_value_unchanged,"{""nums"": [], ""words"": [""maximum""]}",PASS
+433,disabled_access,r6_full_value_reread,prior_review_value_unchanged,{},PASS
+433,key_rules,r6_full_value_reread,prior_review_value_unchanged,"{""nums"": [], ""words"": [""dropped"", ""february-"", ""maximum""]}",PASS
+433,last_checked,r6_full_value_reread,meta:prior_review_value_unchanged,{},PASS
+463,post_content,r6_full_value_reread,addendum_semantic_read,"{""nums"": [], ""words"": [""association's"", ""either"", ""exceed"", ""makes"", ""present"", ""two-pool"", ""unavailable""]}",PASS
+463,location_notes,r6_full_value_reread,prior_review_value_unchanged,{},PASS
+463,close_season,r6_full_value_reread,prior_review_value_unchanged,{},PASS
+463,night_fishing,r6_full_value_reread,prior_review_value_unchanged,{},PASS
+463,night_fishing_filter,r6_full_value_reread,prior_review_value_unchanged,{},PASS
+463,night_fishing_notes,r6_full_value_reread,prior_review_value_unchanged,"{""nums"": [], ""words"": [""compliance"", ""night-fishing""]}",PASS
+463,last_checked,r6_full_value_reread,meta:prior_review_value_unchanged,{},PASS
+546,season_ticket,r6_full_value_reread,prior_review_value_unchanged,{},PASS
+546,booking_type,r6_full_value_reread,prior_review_value_unchanged,{},PASS
+546,price_notes,r6_full_value_reread,prior_review_value_unchanged,"{""nums"": [], ""words"": [""day-ticket"", ""march-"", ""prohibited""]}",PASS
+546,max_rods,r6_full_value_reread,prior_review_value_unchanged,{},PASS
+546,night_fishing_notes,r6_full_value_reread,prior_review_value_unchanged,"{""nums"": [], ""words"": [""under-""]}",PASS
+546,close_season,r6_full_value_reread,prior_review_value_unchanged,{},PASS
+546,last_checked,r6_full_value_reread,meta:prior_review_value_unchanged,{},PASS
+957,post_content,r6_full_value_reread,prior_review_value_unchanged,"{""nums"": [], ""words"": [""reaching""]}",PASS
+957,price_notes,r6_full_value_reread,prior_review_value_unchanged,{},PASS
+957,last_checked,r6_full_value_reread,meta:prior_review_value_unchanged,{},PASS
+346,post_content,r6_full_value_reread,prior_review_value_unchanged,"{""nums"": [], ""words"": [""approaching"", ""complex"", ""double-figure"", ""members-only""]}",PASS
+346,lake_names,r6_full_value_reread,prior_review_value_unchanged,{},PASS
+346,last_checked,r6_full_value_reread,meta:prior_review_value_unchanged,{},PASS
+347,post_content,r6_full_value_reread,prior_review_value_unchanged,"{""nums"": [], ""words"": [""arrival"", ""ddaps's"", ""distinguishes"", ""historical"", ""includes"", ""lake's"", ""members-only"", ""mid-thirties"", ""smaller"", ""stated""]}",PASS
+347,lake_names,r6_full_value_reread,prior_review_value_unchanged,{},PASS
+347,last_checked,r6_full_value_reread,meta:prior_review_value_unchanged,{},PASS
+376,max_rods,r6_full_value_reread,prior_review_value_unchanged,{},PASS
+376,max_rods_notes,r6_full_value_reread,prior_review_value_unchanged,"{""nums"": [], ""words"": [""prestons-specific""]}",PASS
+376,toilets,r6_full_value_reread,prior_review_value_unchanged,{},PASS
+376,disabled_access,r6_full_value_reread,prior_review_value_unchanged,{},PASS
+376,facilities_notes,r6_full_value_reread,prior_review_value_unchanged,"{""nums"": [], ""words"": [""beyond""]}",PASS
+376,key_rules,r6_full_value_reread,prior_review_value_unchanged,"{""nums"": [], ""words"": [""beyond"", ""society-controlled""]}",PASS
+376,parking,r6_full_value_reread,prior_review_value_unchanged,{},PASS
+376,membership_notes,r6_full_value_reread,prior_review_value_unchanged,{},PASS
+376,price_notes,r6_full_value_reread,prior_review_value_unchanged,"{""nums"": [], ""words"": [""member-accompanied"", ""over-"", ""under-""]}",PASS
+376,last_checked,r6_full_value_reread,meta:prior_review_value_unchanged,{},PASS
+376,guest_notes,r6_full_value_reread,prior_review_value_unchanged,"{""nums"": [], ""words"": [""member-accompanied"", ""night-fishing""]}",PASS
+376,source_urls,r6_full_value_reread,meta:prior_review_value_unchanged,{},PASS
+1363,dogs_notes,r6_full_value_reread,prior_review_value_unchanged,{},PASS
+1363,key_rules,r6_full_value_reread,prior_review_value_unchanged,"{""nums"": [], ""words"": [""confirmed"", ""crimped"", ""mid-april"", ""mid-march"", ""promptly""]}",PASS
+1363,bivvies_bbq,r6_full_value_reread,prior_review_value_unchanged,{},PASS
+1363,booking_type,r6_full_value_reread,prior_review_value_unchanged,{},PASS
+1363,last_checked,r6_full_value_reread,meta:prior_review_value_unchanged,{},PASS
+1363,venue_type,r6_full_value_reread,prior_review_value_unchanged,{},PASS
+1363,price_notes,r6_full_value_reread,prior_review_value_unchanged,"{""nums"": [], ""words"": [""checked"", ""itself"", ""published"", ""separate"", ""stated"", ""tariff""]}",PASS
+1363,source_urls,r6_full_value_reread,meta:prior_review_value_unchanged,{},PASS
+1039,booking_type,r6_full_value_reread,prior_review_value_unchanged,{},PASS
+1039,last_checked,r6_full_value_reread,meta:prior_review_value_unchanged,{},PASS
+1039,price_notes,r6_full_value_reread,prior_review_value_unchanged,"{""nums"": [], ""words"": [""environment"", ""june-"", ""maximum""]}",PASS
+362,booking_type,r6_full_value_reread,prior_review_value_unchanged,{},PASS
+362,last_checked,r6_full_value_reread,meta:prior_review_value_unchanged,{},PASS
+362,price_notes,r6_full_value_reread,prior_review_value_unchanged,"{""nums"": [], ""words"": [""water""]}",PASS
+1155,booking_type,r6_full_value_reread,prior_review_value_unchanged,{},PASS
+1155,last_checked,r6_full_value_reread,meta:prior_review_value_unchanged,{},PASS
+1128,booking_type,r6_full_value_reread,prior_review_value_unchanged,{},PASS
+1128,last_checked,r6_full_value_reread,meta:prior_review_value_unchanged,{},PASS
+771,booking_type,r6_full_value_reread,prior_review_value_unchanged,{},PASS
+771,last_checked,r6_full_value_reread,meta:prior_review_value_unchanged,{},PASS
+771,price_notes,r6_full_value_reread,prior_review_value_unchanged,{},PASS
+539,post_content,r6_full_value_reread,prior_review_value_unchanged,"{""nums"": [], ""words"": [""club's"", ""prediction"", ""reaching"", ""recorded"", ""separate"", ""whose""]}",PASS
+539,website,r6_full_value_reread,prior_review_value_unchanged,{},PASS
+539,parking,r6_full_value_reread,prior_review_value_unchanged,{},PASS
+539,location_notes,r6_full_value_reread,prior_review_value_unchanged,{},PASS
+539,membership_adult,r6_full_value_reread,prior_review_value_unchanged,{},PASS
+539,membership_concession,r6_full_value_reread,prior_review_value_unchanged,{},PASS
+539,membership_junior,r6_full_value_reread,prior_review_value_unchanged,{},PASS
+539,price_notes,r6_full_value_reread,prior_review_value_unchanged,"{""nums"": [], ""words"": [""all-season"", ""costs"", ""june-"", ""night-pass"", ""priority"", ""renewal"", ""separate""]}",PASS
+539,membership_notes,r6_full_value_reread,prior_review_value_unchanged,"{""nums"": [], ""words"": [""arrangements"", ""carry"", ""club's"", ""linked"", ""regardless"", ""renewal"", ""route""]}",PASS
+539,night_fishing_notes,r6_full_value_reread,prior_review_value_unchanged,"{""nums"": [], ""words"": [""all-season"", ""currently"", ""linked"", ""separate""]}",PASS
+539,max_rods,r6_full_value_reread,prior_review_value_unchanged,{},PASS
+539,max_rods_notes,r6_full_value_reread,prior_review_value_unchanged,"{""nums"": [], ""words"": [""currently"", ""linked"", ""total""]}",PASS
+539,key_rules,r6_full_value_reread,prior_review_value_unchanged,"{""nums"": [], ""words"": [""currently"", ""followed"", ""linked"", ""shared"", ""test-curve""]}",PASS
+539,last_checked,r6_full_value_reread,meta:prior_review_value_unchanged,{},PASS
+1085,price_notes,r6_full_value_reread,prior_review_value_unchanged,"{""nums"": [], ""words"": [""applications""]}",PASS
+1085,last_checked,r6_full_value_reread,meta:prior_review_value_unchanged,{},PASS
+518,booking_type,r6_full_value_reread,prior_review_value_unchanged,{},PASS
+518,price_notes,r6_full_value_reread,prior_review_value_unchanged,{},PASS
+518,key_rules,r6_full_value_reread,prior_review_value_unchanged,"{""nums"": [], ""words"": [""council-wide"", ""discarded""]}",PASS
+518,last_checked,r6_full_value_reread,meta:prior_review_value_unchanged,{},PASS
+1125,booking_type,r6_full_value_reread,prior_review_value_unchanged,{},PASS
+1125,price_notes,r6_full_value_reread,prior_review_value_unchanged,{},PASS
+1125,key_rules,r6_full_value_reread,prior_review_value_unchanged,"{""nums"": [], ""words"": [""council-wide"", ""discarded""]}",PASS
+1125,last_checked,r6_full_value_reread,meta:prior_review_value_unchanged,{},PASS
+1126,booking_type,r6_full_value_reread,prior_review_value_unchanged,{},PASS
+1126,price_notes,r6_full_value_reread,prior_review_value_unchanged,{},PASS
+1126,key_rules,r6_full_value_reread,prior_review_value_unchanged,"{""nums"": [], ""words"": [""council-wide"", ""discarded""]}",PASS
+1126,last_checked,r6_full_value_reread,meta:prior_review_value_unchanged,{},PASS
+519,booking_type,r6_full_value_reread,prior_review_value_unchanged,{},PASS
+519,price_notes,r6_full_value_reread,prior_review_value_unchanged,{},PASS
+519,key_rules,r6_full_value_reread,prior_review_value_unchanged,"{""nums"": [], ""words"": [""council-wide"", ""discarded""]}",PASS
+519,last_checked,r6_full_value_reread,meta:prior_review_value_unchanged,{},PASS
+480,post_content,r6_full_value_reread,prior_review_value_unchanged,{},AMBIGUOUS-PREEXISTING: locality qualifiers carried from live old prose (only list date changed); not in CRT list
+480,booking_type,reviewed_r5,reviewed_r5,{},PASS
+480,max_rods,r6_full_value_reread,prior_review_value_unchanged,{},PASS
+480,max_rods_notes,r6_full_value_reread,prior_review_value_unchanged,{},PASS
+480,key_rules,reviewed_r5,reviewed_r5,"{""nums"": [], ""words"": [""applicable"", ""unsigned"", ""visitor-mooring""]}",PASS
+480,concessions_notes,r6_full_value_reread,prior_review_value_unchanged,"{""nums"": [], ""words"": [""day-ticket"", ""over-"", ""purchased"", ""rod-licence""]}",PASS
+480,last_checked,r6_full_value_reread,meta:prior_review_value_unchanged,{},PASS
+480,source_urls,r6_full_value_reread,meta:prior_review_value_unchanged,{},PASS
+554,post_content,r6_full_value_reread,reviewed_r5,"{""nums"": [], ""words"": [""southall""]}",AMBIGUOUS-PREEXISTING: locality qualifiers carried from live old prose (only list date changed); not in CRT list
+554,booking_type,reviewed_r5,reviewed_r5,{},PASS
+554,max_rods,reviewed_r5,reviewed_r5,{},PASS
+554,max_rods_notes,reviewed_r5,reviewed_r5,{},PASS
+554,key_rules,reviewed_r5,reviewed_r5,"{""nums"": [], ""words"": [""applicable"", ""unsigned"", ""visitor-mooring""]}",PASS
+554,concessions_notes,reviewed_r5,reviewed_r5,"{""nums"": [], ""words"": [""day-ticket"", ""over-"", ""purchased"", ""rod-licence""]}",PASS
+554,last_checked,meta:reviewed_r5,meta:reviewed_r5,{},PASS
+554,source_urls,meta:reviewed_r5,meta:reviewed_r5,{},PASS
+523,booking_type,reviewed_r5,reviewed_r5,{},PASS
+523,max_rods,reviewed_r5,reviewed_r5,{},PASS
+523,max_rods_notes,reviewed_r5,reviewed_r5,{},PASS
+523,key_rules,reviewed_r5,reviewed_r5,"{""nums"": [], ""words"": [""applicable"", ""unsigned"", ""visitor-mooring""]}",PASS
+523,concessions_notes,reviewed_r5,reviewed_r5,"{""nums"": [], ""words"": [""day-ticket"", ""over-"", ""purchased"", ""rod-licence""]}",PASS
+523,last_checked,meta:reviewed_r5,meta:reviewed_r5,{},PASS
+523,source_urls,meta:reviewed_r5,meta:reviewed_r5,{},PASS
+475,post_content,r6_full_value_reread,reviewed_r5,{},AMBIGUOUS-PREEXISTING: locality qualifiers carried from live old prose (only list date changed); not in CRT list
+475,booking_type,reviewed_r5,reviewed_r5,{},PASS
+475,max_rods,reviewed_r5,reviewed_r5,{},PASS
+475,max_rods_notes,reviewed_r5,reviewed_r5,{},PASS
+475,key_rules,reviewed_r5,reviewed_r5,"{""nums"": [], ""words"": [""applicable"", ""unsigned"", ""visitor-mooring""]}",PASS
+475,concessions_notes,reviewed_r5,reviewed_r5,"{""nums"": [], ""words"": [""day-ticket"", ""over-"", ""purchased"", ""rod-licence""]}",PASS
+475,last_checked,meta:reviewed_r5,meta:reviewed_r5,{},PASS
+475,source_urls,meta:reviewed_r5,meta:reviewed_r5,{},PASS
+477,booking_type,reviewed_r5,reviewed_r5,{},PASS
+477,max_rods,reviewed_r5,reviewed_r5,{},PASS
+477,max_rods_notes,reviewed_r5,reviewed_r5,{},PASS
+477,key_rules,reviewed_r5,reviewed_r5,"{""nums"": [], ""words"": [""applicable"", ""unsigned"", ""visitor-mooring""]}",PASS
+477,concessions_notes,reviewed_r5,reviewed_r5,"{""nums"": [], ""words"": [""day-ticket"", ""over-"", ""purchased"", ""rod-licence""]}",PASS
+477,last_checked,meta:reviewed_r5,meta:reviewed_r5,{},PASS
+477,source_urls,meta:reviewed_r5,meta:reviewed_r5,{},PASS
+1118,post_content,r6_full_value_reread,prior_review_value_unchanged,"{""nums"": [], ""words"": [""merry"", ""waterfront""]}",AMBIGUOUS-PREEXISTING: locality qualifiers carried from live old prose (only list date changed); not in CRT list
+1118,booking_type,reviewed_r5,reviewed_r5,{},PASS
+1118,max_rods,r6_full_value_reread,prior_review_value_unchanged,{},PASS
+1118,max_rods_notes,r6_full_value_reread,prior_review_value_unchanged,{},PASS
+1118,key_rules,reviewed_r5,reviewed_r5,"{""nums"": [], ""words"": [""applicable"", ""unsigned"", ""visitor-mooring""]}",PASS
+1118,concessions_notes,r6_full_value_reread,prior_review_value_unchanged,"{""nums"": [], ""words"": [""day-ticket"", ""over-"", ""purchased"", ""rod-licence""]}",PASS
+1118,price_notes,r6_full_value_reread,prior_review_value_unchanged,"{""nums"": [], ""words"": [""postal"", ""routes"", ""telephone""]}",PASS
+1118,last_checked,r6_full_value_reread,meta:prior_review_value_unchanged,{},PASS
+1118,source_urls,r6_full_value_reread,meta:prior_review_value_unchanged,{},PASS
+494,post_content,r6_full_value_reread,reviewed_r5,{},PASS
+494,booking_type,reviewed_r5,reviewed_r5,{},PASS
+494,max_rods,reviewed_r5,reviewed_r5,{},PASS
+494,max_rods_notes,reviewed_r5,reviewed_r5,{},PASS
+494,key_rules,reviewed_r5,reviewed_r5,"{""nums"": [], ""words"": [""applicable"", ""unsigned"", ""visitor-mooring""]}",PASS
+494,concessions_notes,reviewed_r5,reviewed_r5,"{""nums"": [], ""words"": [""day-ticket"", ""over-"", ""purchased"", ""rod-licence""]}",PASS
+494,last_checked,meta:reviewed_r5,meta:reviewed_r5,{},PASS
+494,source_urls,meta:reviewed_r5,meta:reviewed_r5,{},PASS
+555,post_content,r6_full_value_reread,reviewed_r5,{},AMBIGUOUS-PREEXISTING: locality qualifiers carried from live old prose (only list date changed); not in CRT list
+555,booking_type,reviewed_r5,reviewed_r5,{},PASS
+555,max_rods,reviewed_r5,reviewed_r5,{},PASS
+555,max_rods_notes,reviewed_r5,reviewed_r5,{},PASS
+555,key_rules,reviewed_r5,reviewed_r5,"{""nums"": [], ""words"": [""applicable"", ""unsigned"", ""visitor-mooring""]}",PASS
+555,concessions_notes,reviewed_r5,reviewed_r5,"{""nums"": [], ""words"": [""day-ticket"", ""over-"", ""purchased"", ""rod-licence""]}",PASS
+555,last_checked,meta:reviewed_r5,meta:reviewed_r5,{},PASS
+555,source_urls,meta:reviewed_r5,meta:reviewed_r5,{},PASS
+556,post_content,r6_full_value_reread,reviewed_r5,"{""nums"": [], ""words"": [""border"", ""buckinghamshire"", ""colne"", ""hillingdon"", ""yiewsley""]}",AMBIGUOUS-PREEXISTING: locality qualifiers carried from live old prose (only list date changed); not in CRT list
+556,booking_type,reviewed_r5,reviewed_r5,{},PASS
+556,max_rods,reviewed_r5,reviewed_r5,{},PASS
+556,max_rods_notes,reviewed_r5,reviewed_r5,{},PASS
+556,key_rules,reviewed_r5,reviewed_r5,"{""nums"": [], ""words"": [""applicable"", ""unsigned"", ""visitor-mooring""]}",PASS
+556,concessions_notes,reviewed_r5,reviewed_r5,"{""nums"": [], ""words"": [""day-ticket"", ""over-"", ""purchased"", ""rod-licence""]}",PASS
+556,last_checked,meta:reviewed_r5,meta:reviewed_r5,{},PASS
+556,source_urls,meta:reviewed_r5,meta:reviewed_r5,{},PASS
+512,booking_type,reviewed_r5,reviewed_r5,{},PASS
+512,max_rods,reviewed_r5,reviewed_r5,{},PASS
+512,max_rods_notes,reviewed_r5,reviewed_r5,{},PASS
+512,key_rules,reviewed_r5,reviewed_r5,"{""nums"": [], ""words"": [""applicable"", ""unsigned"", ""visitor-mooring""]}",PASS
+512,concessions_notes,reviewed_r5,reviewed_r5,"{""nums"": [], ""words"": [""day-ticket"", ""over-"", ""purchased"", ""rod-licence""]}",PASS
+512,last_checked,meta:reviewed_r5,meta:reviewed_r5,{},PASS
+512,source_urls,meta:reviewed_r5,meta:reviewed_r5,{},PASS
+553,post_content,r6_full_value_reread,reviewed_r5,"{""nums"": [], ""words"": [""linking"", ""regent's"", ""victoria"", ""whole""]}",AMBIGUOUS-PREEXISTING: locality qualifiers carried from live old prose (only list date changed); not in CRT list
+553,booking_type,reviewed_r5,reviewed_r5,{},PASS
+553,max_rods,reviewed_r5,reviewed_r5,{},PASS
+553,max_rods_notes,reviewed_r5,reviewed_r5,{},PASS
+553,key_rules,reviewed_r5,reviewed_r5,"{""nums"": [], ""words"": [""applicable"", ""unsigned"", ""visitor-mooring""]}",PASS
+553,concessions_notes,reviewed_r5,reviewed_r5,"{""nums"": [], ""words"": [""day-ticket"", ""over-"", ""purchased"", ""rod-licence""]}",PASS
+553,last_checked,meta:reviewed_r5,meta:reviewed_r5,{},PASS
+553,source_urls,meta:reviewed_r5,meta:reviewed_r5,{},PASS
+1108,post_content,r6_full_value_reread,reviewed_r5,{},AMBIGUOUS-PREEXISTING: locality qualifiers carried from live old prose (only list date changed); not in CRT list
+1108,booking_type,reviewed_r5,reviewed_r5,{},PASS
+1108,max_rods,reviewed_r5,reviewed_r5,{},PASS
+1108,max_rods_notes,reviewed_r5,reviewed_r5,{},PASS
+1108,key_rules,reviewed_r5,reviewed_r5,"{""nums"": [], ""words"": [""applicable"", ""unsigned"", ""visitor-mooring""]}",PASS
+1108,concessions_notes,reviewed_r5,reviewed_r5,"{""nums"": [], ""words"": [""day-ticket"", ""over-"", ""purchased"", ""rod-licence""]}",PASS
+1108,price_notes,reviewed_r5,reviewed_r5,"{""nums"": [], ""words"": [""postal"", ""routes"", ""telephone""]}",PASS
+1108,last_checked,meta:reviewed_r5,meta:reviewed_r5,{},PASS
+1108,source_urls,meta:reviewed_r5,meta:reviewed_r5,{},PASS
+1109,post_content,r6_full_value_reread,reviewed_r5,"{""nums"": [], ""words"": [""regent's"", ""venice""]}",AMBIGUOUS-PREEXISTING: locality qualifiers carried from live old prose (only list date changed); not in CRT list
+1109,booking_type,reviewed_r5,reviewed_r5,{},PASS
+1109,max_rods,reviewed_r5,reviewed_r5,{},PASS
+1109,max_rods_notes,reviewed_r5,reviewed_r5,{},PASS
+1109,key_rules,reviewed_r5,reviewed_r5,"{""nums"": [], ""words"": [""applicable"", ""unsigned"", ""visitor-mooring""]}",PASS
+1109,concessions_notes,reviewed_r5,reviewed_r5,"{""nums"": [], ""words"": [""day-ticket"", ""over-"", ""purchased"", ""rod-licence""]}",PASS
+1109,price_notes,reviewed_r5,reviewed_r5,"{""nums"": [], ""words"": [""postal"", ""routes"", ""telephone""]}",PASS
+1109,last_checked,meta:reviewed_r5,meta:reviewed_r5,{},PASS
+1109,source_urls,meta:reviewed_r5,meta:reviewed_r5,{},PASS
+478,booking_type,reviewed_r5,reviewed_r5,{},PASS
+478,max_rods,reviewed_r5,reviewed_r5,{},PASS
+478,max_rods_notes,reviewed_r5,reviewed_r5,{},PASS
+478,key_rules,reviewed_r5,reviewed_r5,"{""nums"": [], ""words"": [""applicable"", ""unsigned"", ""visitor-mooring""]}",PASS
+478,concessions_notes,reviewed_r5,reviewed_r5,"{""nums"": [], ""words"": [""day-ticket"", ""over-"", ""purchased"", ""rod-licence""]}",PASS
+478,last_checked,meta:reviewed_r5,meta:reviewed_r5,{},PASS
+478,source_urls,meta:reviewed_r5,meta:reviewed_r5,{},PASS
+479,booking_type,reviewed_r5,reviewed_r5,{},PASS
+479,max_rods,reviewed_r5,reviewed_r5,{},PASS
+479,max_rods_notes,reviewed_r5,reviewed_r5,{},PASS
+479,key_rules,reviewed_r5,reviewed_r5,"{""nums"": [], ""words"": [""applicable"", ""unsigned"", ""visitor-mooring""]}",PASS
+479,concessions_notes,reviewed_r5,reviewed_r5,"{""nums"": [], ""words"": [""day-ticket"", ""over-"", ""purchased"", ""rod-licence""]}",PASS
+479,last_checked,meta:reviewed_r5,meta:reviewed_r5,{},PASS
+479,source_urls,meta:reviewed_r5,meta:reviewed_r5,{},PASS
+521,post_content,r6_full_value_reread,prior_review_value_unchanged,"{""nums"": [], ""words"": [""unavailable""]}",PASS
+521,booking_type,reviewed_r5,reviewed_r5,{},PASS
+521,max_rods,r6_full_value_reread,prior_review_value_unchanged,{},PASS
+521,max_rods_notes,r6_full_value_reread,prior_review_value_unchanged,{},PASS
+521,key_rules,reviewed_r5,reviewed_r5,"{""nums"": [], ""words"": [""applicable"", ""unsigned"", ""visitor-mooring""]}",PASS
+521,concessions_notes,r6_full_value_reread,prior_review_value_unchanged,"{""nums"": [], ""words"": [""day-ticket"", ""over-"", ""purchased"", ""rod-licence""]}",PASS
+521,last_checked,r6_full_value_reread,meta:prior_review_value_unchanged,{},PASS
+521,source_urls,r6_full_value_reread,meta:prior_review_value_unchanged,{},PASS
+476,booking_type,reviewed_r5,reviewed_r5,{},PASS
+476,max_rods,reviewed_r5,reviewed_r5,{},PASS
+476,max_rods_notes,reviewed_r5,reviewed_r5,{},PASS
+476,key_rules,reviewed_r5,reviewed_r5,"{""nums"": [], ""words"": [""applicable"", ""unsigned"", ""visitor-mooring""]}",PASS
+476,concessions_notes,reviewed_r5,reviewed_r5,"{""nums"": [], ""words"": [""day-ticket"", ""over-"", ""purchased"", ""rod-licence""]}",PASS
+476,last_checked,meta:reviewed_r5,meta:reviewed_r5,{},PASS
+476,source_urls,meta:reviewed_r5,meta:reviewed_r5,{},PASS
+522,post_content,r6_full_value_reread,reviewed_r5,"{""nums"": [], ""words"": [""council"", ""feeder""]}",PASS
+522,booking_type,reviewed_r5,reviewed_r5,{},PASS
+522,max_rods,reviewed_r5,reviewed_r5,{},PASS
+522,max_rods_notes,reviewed_r5,reviewed_r5,{},PASS
+522,key_rules,reviewed_r5,reviewed_r5,"{""nums"": [], ""words"": [""applicable"", ""unsigned"", ""visitor-mooring""]}",PASS
+522,concessions_notes,reviewed_r5,reviewed_r5,"{""nums"": [], ""words"": [""day-ticket"", ""over-"", ""purchased""]}",PASS
+522,last_checked,meta:reviewed_r5,meta:reviewed_r5,{},PASS
+522,source_urls,meta:reviewed_r5,meta:reviewed_r5,{},PASS
+434,max_rods,r6_full_value_reread,prior_review_value_unchanged,{},PASS
+434,max_rods_notes,r6_full_value_reread,prior_review_value_unchanged,"{""nums"": [], ""words"": [""maximum""]}",PASS
+434,key_rules,r6_full_value_reread,prior_review_value_unchanged,"{""nums"": [], ""words"": [""maximum"", ""permitted""]}",PASS
+434,parking,r6_full_value_reread,prior_review_value_unchanged,{},PASS
+434,facilities_notes,r6_full_value_reread,prior_review_value_unchanged,"{""nums"": [], ""words"": [""adjacent"", ""bankside"", ""disabled-friendly"", ""fourteen"", ""remain"", ""restricted"", ""unobstructed""]}",PASS
+434,last_checked,r6_full_value_reread,meta:prior_review_value_unchanged,{},PASS
+1403,price_notes,r6_full_value_reread,prior_review_value_unchanged,"{""nums"": [], ""words"": [""nicca's""]}",PASS
+1403,max_rods,r6_full_value_reread,prior_review_value_unchanged,{},PASS
+1403,max_rods_notes,r6_full_value_reread,prior_review_value_unchanged,{},PASS
+1403,dogs,r6_full_value_reread,prior_review_value_unchanged,"{""nums"": [], ""words"": [""conditional""]}",PASS
+1403,dogs_notes,r6_full_value_reread,prior_review_value_unchanged,"{""nums"": [], ""words"": [""walkers""]}",PASS
+1403,facilities_notes,r6_full_value_reread,prior_review_value_unchanged,"{""nums"": [], ""words"": [""on-site""]}",PASS
+1403,key_rules,r6_full_value_reread,prior_review_value_unchanged,"{""nums"": [], ""words"": [""debarbed"", ""under-""]}",PASS
+1403,last_checked,r6_full_value_reread,meta:prior_review_value_unchanged,{},PASS
+1403,source_urls,r6_full_value_reread,meta:prior_review_value_unchanged,{},PASS
+1403,booking_type,reviewed_r5,reviewed_r5,{},PASS
+348,night_fishing,reviewed_r5,reviewed_r5,{},PASS
+348,night_fishing_filter,reviewed_r5,reviewed_r5,{},PASS
+348,night_fishing_notes,reviewed_r5,reviewed_r5,"{""nums"": [""00"", ""04"", ""22""], ""words"": [""explicitly"", ""leave""]}",PASS
+348,open_hours,reviewed_r5,reviewed_r5,"{""nums"": [""00"", ""04"", ""22""], ""words"": []}",PASS
+348,key_rules,reviewed_r5,reviewed_r5,"{""nums"": [""00"", ""04"", ""22""], ""words"": [""applicable"", ""day-fishing-only"", ""membership"", ""requires"", ""vacated"", ""waters""]}",PASS
+348,last_checked,meta:reviewed_r5,meta:reviewed_r5,{},PASS
+1154,max_rods,reviewed_r5,reviewed_r5,{},PASS
+1154,max_rods_notes,reviewed_r5,reviewed_r5,"{""nums"": [], ""words"": [""pole-only""]}",PASS
+1154,dogs,reviewed_r5,reviewed_r5,{},PASS
+1154,dogs_notes,reviewed_r5,reviewed_r5,"{""nums"": [], ""words"": [""prohibit""]}",PASS
+1154,bait_rules,reviewed_r5,reviewed_r5,"{""nums"": [], ""words"": [""subsequent"", ""temporary-rule""]}",PASS
+1154,key_rules,reviewed_r5,reviewed_r5,"{""nums"": [], ""words"": [""because"", ""electrification"", ""hazard"", ""hooklengths"", ""mainline"", ""never"", ""pole-only""]}","CORRECTION: ""because of the railway electrification hazard"" not in source (grove-rules-pdf: ""Pegs 11, 12 & 13 are pole only. Poles must not be pushed back through the railway"")"
+1154,last_checked,meta:reviewed_r5,meta:reviewed_r5,{},PASS
+1154,source_urls,meta:reviewed_r5,meta:reviewed_r5,{},PASS
+344,max_rods,r6_full_value_reread,prior_review_value_unchanged,{},PASS
+344,max_rods_notes,r6_full_value_reread,prior_review_value_unchanged,"{""nums"": [], ""words"": [""odaa's"", ""override"", ""three-rod"", ""water-specific""]}",PASS
+344,guest_notes,r6_full_value_reread,prior_review_value_unchanged,{},PASS
+344,dogs,r6_full_value_reread,prior_review_value_unchanged,{},PASS
+344,key_rules,r6_full_value_reread,prior_review_value_unchanged,"{""nums"": [], ""words"": [""lakeside"", ""permission""]}",PASS
+344,last_checked,r6_full_value_reread,meta:prior_review_value_unchanged,{},PASS
+344,source_urls,r6_full_value_reread,meta:prior_review_value_unchanged,{},PASS
+142,night_fishing,reviewed_r5,reviewed_r5,{},PASS
+142,night_fishing_filter,reviewed_r5,reviewed_r5,{},PASS
+142,night_fishing_notes,reviewed_r5,reviewed_r5,"{""nums"": [], ""words"": [""explicitly"", ""include"", ""night-fishing""]}",PASS
+142,max_rods,reviewed_r5,reviewed_r5,{},PASS
+142,max_rods_notes,reviewed_r5,reviewed_r5,"{""nums"": [], ""words"": [""one-rod"", ""two-rod""]}",PASS
+142,price_notes,reviewed_r5,reviewed_r5,"{""nums"": [], ""words"": [""citizen"", ""november"", ""one-rod"", ""published"", ""stated"", ""tariff"", ""tickets"", ""two-rod""]}",PASS
+142,last_checked,meta:reviewed_r5,meta:reviewed_r5,{},PASS
+142,source_urls,meta:reviewed_r5,meta:reviewed_r5,{},PASS
+224,max_rods,r6_full_value_reread,prior_review_value_unchanged,{},PASS
+224,max_rods_notes,r6_full_value_reread,prior_review_value_unchanged,"{""nums"": [], ""words"": [""metres""]}",PASS
+224,dogs,r6_full_value_reread,prior_review_value_unchanged,{},PASS
+224,dogs_notes,r6_full_value_reread,prior_review_value_unchanged,"{""nums"": [], ""words"": [""allowance"", ""applies"", ""dogs-on-leads""]}",PASS
+224,price_notes,r6_full_value_reread,prior_review_value_unchanged,"{""nums"": [], ""words"": [""accompanying"", ""june-"", ""through""]}",PASS
+224,last_checked,r6_full_value_reread,meta:prior_review_value_unchanged,{},PASS
+224,source_urls,r6_full_value_reread,meta:prior_review_value_unchanged,{},PASS
+297,membership_notes,reviewed_r5,reviewed_r5,"{""nums"": [], ""words"": [""annual"", ""former"", ""period"", ""replacing""]}",PASS
+297,last_checked,meta:reviewed_r5,meta:reviewed_r5,{},PASS
+297,source_urls,meta:reviewed_r5,meta:reviewed_r5,{},PASS
+296,membership_notes,reviewed_r5,reviewed_r5,"{""nums"": [""27""], ""words"": [""annual"", ""former"", ""period"", ""replacing""]}",PASS
+296,last_checked,meta:reviewed_r5,meta:reviewed_r5,{},PASS
+296,source_urls,meta:reviewed_r5,meta:reviewed_r5,{},PASS
+1131,price_notes,r6_full_value_reread,prior_review_value_unchanged,"{""nums"": [], ""words"": [""asserted"", ""checked"", ""day-ticket"", ""from-prices"", ""november"", ""prices"", ""published"", ""stated"", ""tariff""]}",PASS
+1131,season_ticket,r6_full_value_reread,prior_review_value_unchanged,{},PASS
+1131,key_rules,r6_full_value_reread,prior_review_value_unchanged,"{""nums"": [], ""words"": [""authorised"", ""permit's""]}",PASS
+1131,last_checked,r6_full_value_reread,meta:prior_review_value_unchanged,{},PASS
+1131,source_urls,r6_full_value_reread,meta:prior_review_value_unchanged,{},PASS
+353,night_fishing_notes,reviewed_r5,reviewed_r5,"{""nums"": [], ""words"": [""explicitly"", ""prohibits""]}",PASS
+353,last_checked,meta:reviewed_r5,meta:reviewed_r5,{},PASS
+353,membership_notes,reviewed_r5,reviewed_r5,"{""nums"": [""2026"", ""7""], ""words"": [""admissions"", ""asserted"", ""checked"", ""closure"", ""concerns"", ""currently"", ""existing"", ""november"", ""published"", ""reopening"", ""retained"", ""states"", ""tariffs""]}",PASS
+284,max_rods_notes,reviewed_r5,reviewed_r5,{},PASS
+284,key_rules,reviewed_r5,reviewed_r5,"{""nums"": [], ""words"": [""alert"", ""clearance"", ""storm-damage""]}",PASS
+284,last_checked,meta:reviewed_r5,meta:reviewed_r5,{},PASS
+284,source_urls,meta:reviewed_r5,meta:reviewed_r5,{},PASS
+788,key_rules,reviewed_r5,reviewed_r5,"{""nums"": [], ""words"": [""attempting"", ""belongs"", ""towards""]}",PASS
+788,parking,reviewed_r5,reviewed_r5,{},PASS
+788,last_checked,meta:reviewed_r5,meta:reviewed_r5,{},PASS
+1527,post_content,r6_full_value_reread,reviewed_r5,"{""nums"": [], ""words"": [""day-ticket"", ""society's"", ""visiting""]}",PASS
+1527,last_checked,meta:reviewed_r5,meta:reviewed_r5,{},PASS
+1504,post_content,r6_full_value_reread,reviewed_r5,"{""nums"": [], ""words"": [""day-ticket"", ""included"", ""offers"", ""officially"", ""tackle"", ""towards""]}",PASS
+1504,booking_type,reviewed_r5,reviewed_r5,{},PASS
+1504,toilets,reviewed_r5,reviewed_r5,{},PASS
+1504,location_notes,reviewed_r5,reviewed_r5,"{""nums"": [], ""words"": [""club's"", ""day-ticket"", ""extend"", ""lock-guildford"", ""members-only"", ""permission""]}",PASS
+1504,last_checked,meta:reviewed_r5,meta:reviewed_r5,{},PASS
+981,booking_type,r6_full_value_reread,prior_review_value_unchanged,{},PASS
+981,night_fishing_notes,r6_full_value_reread,prior_review_value_unchanged,"{""nums"": [], ""words"": [""council's"", ""prohibit""]}",PASS
+981,last_checked,r6_full_value_reread,meta:prior_review_value_unchanged,{},PASS
+792,price_notes,reviewed_r5,reviewed_r5,"{""nums"": [""2026""], ""words"": [""cannot"", ""checked"", ""end-of-season"", ""enquiry"", ""exclusively"", ""free-for-all"", ""rented"", ""rotating"", ""tariff"", ""visitors""]}",PASS
+792,key_rules,reviewed_r5,reviewed_r5,"{""nums"": [], ""words"": [""allowed"", ""appropriate"", ""cannot"", ""carry"", ""end-of-season"", ""free-for-all"", ""larger"", ""members-only"", ""rented""]}",PASS
+792,last_checked,meta:reviewed_r5,meta:reviewed_r5,{},PASS
+792,source_urls,meta:reviewed_r5,meta:reviewed_r5,{},PASS
+354,membership_notes,reviewed_r5,reviewed_r5,"{""nums"": [], ""words"": [""admissions"", ""asserted"", ""checked"", ""closure"", ""concerns"", ""currently"", ""existing"", ""november"", ""published"", ""reopening"", ""retained"", ""states"", ""tariffs""]}",PASS
+354,last_checked,meta:reviewed_r5,meta:reviewed_r5,{},PASS
+352,membership_notes,reviewed_r5,reviewed_r5,"{""nums"": [""2026"", ""7""], ""words"": [""admissions"", ""asserted"", ""checked"", ""closure"", ""concerns"", ""currently"", ""existing"", ""november"", ""published"", ""reopening"", ""retained"", ""states"", ""tariffs""]}",PASS
+352,last_checked,meta:reviewed_r5,meta:reviewed_r5,{},PASS
+79,key_rules,reviewed_r5,reviewed_r5,"{""nums"": [], ""words"": [""carry""]}",PASS
+79,last_checked,meta:reviewed_r5,meta:reviewed_r5,{},PASS
+79,source_urls,meta:reviewed_r5,meta:reviewed_r5,{},PASS
+80,key_rules,reviewed_r5,reviewed_r5,"{""nums"": [], ""words"": [""carry""]}",PASS
+80,last_checked,meta:reviewed_r5,meta:reviewed_r5,{},PASS
+80,source_urls,meta:reviewed_r5,meta:reviewed_r5,{},PASS

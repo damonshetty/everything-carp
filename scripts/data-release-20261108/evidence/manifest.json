@@ -1,0 +1,111 @@
+{
+  "purpose": "Public official-source evidence only; no release authorization or derivative binding",
+  "original_relative_path_root": "/workspace/enrichment-159-2026-11-07",
+  "archive_relative_path_root": "ZIP extraction directory; sources/foo.txt maps byte-for-byte to original root/sources/foo.txt",
+  "files": [
+    {
+      "path": "sources/next-1332.txt",
+      "sha256": "509a7d5b4f791f89af5fd3a80db264cf764c505c8eb23eef494e0d731482fc42",
+      "bytes": 616,
+      "ledger": "batch3-fetch.json",
+      "record": {
+        "key": "next-1332",
+        "url": "https://www.gwerydlakes.co.uk",
+        "final_url": "https://www.gwerydlakes.co.uk/",
+        "status": 200
+      }
+    },
+    {
+      "path": "sources/520.txt",
+      "sha256": "33191e10b694f2079cace44ce678507d5b4fa28fc7d6df696888ff56d7041e4c",
+      "bytes": 2694,
+      "ledger": "batch2-fetch.json",
+      "record": {
+        "key": "520",
+        "url": "https://www.solihull.gov.uk/parks-and-open-spaces/babbs-mill-local-nature-reserve",
+        "final_url": "https://www.solihull.gov.uk/parks-and-open-spaces/babbs-mill-local-nature-reserve",
+        "status": 200
+      }
+    },
+    {
+      "path": "sources/lbac-rules-pdf.txt",
+      "sha256": "25f1eb9bbcbefd3c26d3dcc2c35955ddbd808ac89da8e7037c23a2843c1e1030",
+      "bytes": 9820,
+      "ledger": "batch4-pdf-results.json",
+      "record": {
+        "key": "lbac-rules-pdf",
+        "url": "https://img1.wsimg.com/blobby/go/75e478da-004e-48dd-a02d-e05abbc73ff6/LBAC%20-%202025-26%20club%20rules-903ae18.pdf",
+        "status": 200
+      }
+    },
+    {
+      "path": "sources/tidden-night.txt",
+      "sha256": "c1e854bc42f5833ec0c51e0cfd5311df198324172c32e5a6887568446a0ff1a5",
+      "bytes": 2928,
+      "ledger": "build_batch009.py:U",
+      "record": {
+        "key": "tidden-night",
+        "url": "https://lbac.co.uk/tiddenfoot-night-pass"
+      },
+      "limitation": "Existing source mapping, not a separately located fetch receipt."
+    },
+    {
+      "path": "sources/ea-southeast-byelaws.txt",
+      "sha256": "d91da6d9fb63ae78a8b4103fbd968ebd226bfa8a6e79b55e6233e8ff1fe79953",
+      "bytes": 10776,
+      "ledger": "ea-fetch.json",
+      "record": {
+        "key": "ea-southeast-byelaws",
+        "url": "https://www.gov.uk/guidance/regional-rod-fishing-byelaws-south-east-region",
+        "final_url": "https://www.gov.uk/guidance/regional-rod-fishing-byelaws-south-east-region",
+        "status": 200
+      }
+    },
+    {
+      "path": "sources/grove-rules-pdf.txt",
+      "sha256": "b5d2eb9d87b744ff66b895ce0dd05500b96fccaf54a37515abbfb76e5279e79f",
+      "bytes": 10919,
+      "ledger": "batch5-linked-documents.json",
+      "record": {
+        "key": "grove-rules-pdf",
+        "url": "https://www.wantageandgroveac.co.uk/_files/ugd/28a837_5173767b11db4f29b1ee6f46d2d5e609.pdf",
+        "status": 200
+      }
+    },
+    {
+      "path": "sources/grove-water.txt",
+      "sha256": "7cc78cd2114f227f9a979650d293652ca156f84f9a2a6f7fe7a44ea65479e571",
+      "bytes": 1676,
+      "ledger": "batch5-follow-results.json",
+      "record": {
+        "key": "grove-water",
+        "url": "https://www.wantageandgroveac.co.uk/volley-pond-1",
+        "final_url": "https://www.wantageandgroveac.co.uk/volley-pond-1",
+        "status": 200
+      }
+    },
+    {
+      "path": "sources/crt-stretches-current.txt",
+      "sha256": "4eebe327daa982af79ba2fa91960dedb276163dd04893dd088b76a889105223c",
+      "bytes": 6674,
+      "ledger": "batch5-crt-pdf-results.json",
+      "record": {
+        "key": "crt-stretches-current",
+        "url": "https://canalrivertrust.org.uk/media/document/-O-fGi2_gDIw1S9QkROvHg/XxA281SqJZRsXP7sUcJ7W8m06qcjNrqC20xCk34ELgc/aHR0cHM6Ly9jcnRwcm9kY21zdWtzMDEuYmxvYi5jb3JlLndpbmRvd3MubmV0L2RvY3VtZW50Lw/01899cb3-ffcf-73b0-b8c2-fef1f946ce20.pdf",
+        "status": 200
+      }
+    },
+    {
+      "path": "sources/next-1106.txt",
+      "sha256": "8bb188b9c1bff657254483ac23bf2c2f0a2edab8faed0880666d8b5dc425afe5",
+      "bytes": 2629,
+      "ledger": "batch3-fetch.json",
+      "record": {
+        "key": "next-1106",
+        "url": "https://www.cityoflondon.gov.uk/things-to-do/green-spaces/epping-forest/activities-in-epping-forest/fishing-in-epping-forest",
+        "final_url": "https://www.cityoflondon.gov.uk/things-to-do/green-spaces/epping-forest/activities-in-epping-forest/fishing-in-epping-forest",
+        "status": 200
+      }
+    }
+  ]
+}

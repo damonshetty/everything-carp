@@ -1,0 +1,14 @@
+# Data-only proposal; NOT applied; frozen candidate/payload unchanged. Requires new frozen plan if accepted.
+@@ 1154 key_rules (REQUIRED: removes unsourced reason)
+- ...Pegs 11–13 are pole-only because of the railway electrification hazard; never push poles through the railway fence....
++ ...Pegs 11–13 are pole-only; poles must not be pushed back through the railway fence....
+# source: sources/grove-rules-pdf.txt "Pegs 11, 12 & 13 are pole only. Poles must not be pushed back through the railway"
+@@ OPTIONAL consistency with held CRT S1 (pre-existing live wording; parent decides)
+554 post_content: drop "(Hayes/Southall)" and "near Paddington"
+556 post_content: drop "(Yiewsley)" and ", along the Colne Valley on the Hillingdon/Buckinghamshire border"
+1109 post_content: drop "(Little Venice)" and "(Limehouse)"
+553 post_content: drop ", linking the Regent's Canal at Victoria Park to the Lee Navigation,"
+1118 post_content: drop ", which takes in the Merry Hill waterfront,"
+475/480 post_content: drop " in Staffordshire"   (CRT list has no county labels)
+1108 post_content: "at Bow" not in CRT list
+1105/552 location_notes: borough/locality not in saved source

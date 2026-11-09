@@ -1,0 +1,143 @@
+{
+  "status": "DISABLED. NOT UPLOADED. NOT APPLIED. Owner enables a private copy. This package does not.",
+  "source_payload_sha256": "60cdd591f99208cd458b1e4859b8f9a55d796d70a234c8b1128fadc0717f8c3f",
+  "execution_payload_sha256": "e1ebc9bd952cbc4b6b5f43d6da44e6fd2a289debd8fbd1e42196a6123e8246d0",
+  "candidate_sha256": "598f5a6702cba3b01b7bf9f03cd7b98bb5de52d387249a41f341f173ed24c0c1",
+  "counts": {
+    "venues": 54,
+    "fields": 193,
+    "null_olds": 8,
+    "empty_olds": 185,
+    "published_pairs_excluded": 143,
+    "overlap": 0
+  },
+  "excluded_not_in_payload": [
+    "63 nonblank proposals and additive extensions",
+    "418 and 493 night conflicts",
+    "370 and 490 water-scope holds"
+  ],
+  "do_not_reuse_jobs": [
+    "full-backup-only-20261108-t2527",
+    "full-backup-only-20261108-t2532"
+  ],
+  "backup_job_dirname": "full-backup-only-20261109-blank193",
+  "theme": {
+    "required_live": "1.6.69.2",
+    "mu": "2.2.1",
+    "not_approved": "1.6.76",
+    "theme_QA_released": false
+  },
+  "parent_fills_privately": [
+    "TOKEN_SHA",
+    "EXPIRES",
+    "EXPECTED_ABSPATH",
+    "EXPECTED_DOCROOT",
+    "EXPECTED_INSTALL_SHA256",
+    "EXPECTED_WWW_DOCROOT",
+    "EXPECTED_WWW_RUNNER",
+    "EXTERNAL_PRIVATE_BASE"
+  ],
+  "upload_files": [
+    "ec-blank193-DISABLED.php"
+  ],
+  "not_for_upload": [
+    "ec-blank193-ENABLED-DIFFONLY.php",
+    "ec-backup-only-blank193-DISABLED.php",
+    "ec-backup-only-blank193-ENABLED-DIFFONLY.php"
+  ],
+  "backup_helper": "Not used for this export. Its bytes stay unchanged and it is not a public upload.",
+  "release_json_keys": {
+    "manifest_sha256": "string equal to PAYLOAD_SHA",
+    "approved_theme_version": "string 1.6.69.2",
+    "theme_QA_released": "bool false",
+    "peer_review_id": "absent or empty",
+    "PC_copy_hash_verified": "bool true only after a real PC hash. false when the PC copy is deferred.",
+    "full_database_backup_attested": "bool true",
+    "full_backup_server_file": "string absolute private .sql.gz path",
+    "backup_created_GMT": "string",
+    "full_backup_table_count": "int",
+    "full_backup_row_count": "int, required on the deferred path",
+    "pc_copy_deferred": "bool true only on the deferred path",
+    "capture_file": "string matching capture-[A-Za-z0-9-]+.json",
+    "capture_sha256": "string",
+    "owner_blank_additions": {
+      "reference": "string t2532u",
+      "date": "string 2026-11-08T16:27:00Z",
+      "reconfirmed_reference": "string t2537u. No minute was supplied, so no date is bound to it.",
+      "payload_sha256": "string equal to PAYLOAD_SHA",
+      "source_payload_sha256": "string 60cdd591f99208cd458b1e4859b8f9a55d796d70a234c8b1128fadc0717f8c3f",
+      "scope": "string blank-additions-193"
+    },
+    "normal_pc_path": [
+      "full_backup_PC_sha256",
+      "full_backup_PC_location",
+      "pc_evidence_file",
+      "pc_evidence_sha256"
+    ],
+    "deferred_box_path": {
+      "owner_pc_offline": {
+        "reference": "t2539u",
+        "date": "2026-11-09T00:06:00Z",
+        "scope": "pc-copy-deferred"
+      },
+      "box_download_sha256": "string",
+      "box_download_file": "string matching box-download-[A-Za-z0-9-]+.json",
+      "box_download_file_sha256": "string",
+      "absent": [
+        "full_backup_PC_location",
+        "full_backup_PC_sha256",
+        "pc_evidence_file",
+        "pc_evidence_sha256"
+      ]
+    },
+    "phpmyadmin_provider": {
+      "backup_provenance": "string phpmyadmin_provider",
+      "full_backup_server_file": "string, private .sql.gz outside the public helper directory",
+      "backup_created_GMT": "string equal to export_gmt, within two hours",
+      "phpmyadmin_export": {
+        "provider": "string IONOS",
+        "server_host": "string db5021613923.hosting-data.io",
+        "database": "string dbs16213252",
+        "export_gmt": "string, actual export time",
+        "downloaded_gmt": "string, actual browser download time, not before export_gmt",
+        "native_file_name": "string, basename of the private archive",
+        "sha256": "string sha256 of the unchanged gzip bytes",
+        "bytes": "int gzip size",
+        "gzip_crc32": "string 8e3689b7, CRC32 of the whole uncompressed SQL, not the last gzip member",
+        "table_count": "int 61",
+        "row_count": "int 30430, the parsed tuple count for this export",
+        "table_names_sha256": "string fa5b8869df0b6d84078a6a66f40712547752342ca9b2bdc87e5862ab68e51122"
+      },
+      "verified_export": {
+        "sha256": "4a01318bd0c84f218c35d3dcee2095df194e58268e92374de99b0cf82efc6999",
+        "bytes": 2314055,
+        "sql_crc32": "8e3689b7",
+        "tables": 61,
+        "rows": 30430,
+        "table_names_sha256": "fa5b8869df0b6d84078a6a66f40712547752342ca9b2bdc87e5862ab68e51122",
+        "header": "phpMyAdmin SQL Dump, host db5021613923.hosting-data.io, generation 02:18 AM 9 Nov 2026",
+        "private_path": "/home/www/ec-private-recovery-20261107/full-backup-only-20261109-blank193/dbs16213252.sql.gz",
+        "path_note": "Storage directory name only. backup_provenance is phpmyadmin_provider. The backup helper did not create this file."
+      },
+      "copy": "Either the normal PC evidence, or the t2539u deferred box receipt. The provenance string alone is not enough.",
+      "not_required": [
+        "EC backup header",
+        "EC_FULL_BACKUP_COMPLETE trailer",
+        "backup-helper receipt",
+        "native PC tool id on the deferred path"
+      ]
+    }
+  },
+  "parser_assumptions": [
+    "A phpMyAdmin gzip may contain many members. Each member CRC and isize is checked. gzip_crc32 is the CRC32 of the whole uncompressed SQL.",
+    "The gzip bytes are not recompressed.",
+    "VALUES is a keyword with an identifier boundary. option_values is not that keyword.",
+    "Statements end at semicolons. A DELIMITER change is not accepted.",
+    "CREATE TABLE and INSERT INTO names are backtick-quoted.",
+    "One row is one top-level parenthesized VALUES tuple. A created table with no INSERT counts as zero rows.",
+    "Generation 02:18 AM on 9 Nov 2026 is recorded as 2026-11-09T02:18:00Z. This assumes the phpMyAdmin clock is GMT.",
+    "If a -- Database or -- Host comment is present, it must name dbs16213252 and db5021613923.hosting-data.io.",
+    "The SQL must contain phpMyAdmin SQL Dump.",
+    "The private archive filename is the native download filename."
+  ]
+}

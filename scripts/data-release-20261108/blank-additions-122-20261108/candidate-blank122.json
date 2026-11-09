@@ -1,0 +1,964 @@
+{
+  "purpose": "122 blank additions. Snapshot olds are not current CAS. theme_QA_released is false. The 32 nonblank changes are not in this file.",
+  "source_payload_sha256": "78b841c6a8efbdff139465b24f72927a85f869157463fc668baa4d5a1313bd09",
+  "venues": [
+    {
+      "expected_id": 78,
+      "title": "Tabley Mere (Lymm AC)",
+      "slug": "tabley-mere-lymm-ac",
+      "fields": {
+        "fish_care_rules": {
+          "old": null,
+          "new": "Do not keep fish in a sling or sack."
+        }
+      }
+    },
+    {
+      "expected_id": 87,
+      "title": "Bellwood Lake & Palletts Pool (Newbury AA)",
+      "slug": "bellwood-lake-palletts-pool-newbury-aa",
+      "fields": {
+        "key_rules": {
+          "old": "",
+          "new": "Bellwood Lake only: follow the casting-boundary swim map on the venue noticeboard and do not cast beyond the black marker poles. Limits are 7 wraps from the projecting east-bank point, 8 wraps from the canal/south bank and 10½ wraps towards the middle from the river bank. No leadcore."
+        }
+      }
+    },
+    {
+      "expected_id": 118,
+      "title": "Ocean Pool (Winsford & DAA)",
+      "slug": "ocean-pool-winsford-daa",
+      "fields": {
+        "location_notes": {
+          "old": "",
+          "new": "Ocean Pool: use the parking/access just past Knights Grange pub. Do not park on the Fairways estate or along Grange Lane."
+        }
+      }
+    },
+    {
+      "expected_id": 122,
+      "title": "Newpool (Winsford & DAA)",
+      "slug": "newpool-winsford-daa",
+      "fields": {
+        "bait_rules": {
+          "old": "",
+          "new": "Bait limit 1kg per session; no prebaiting."
+        }
+      }
+    },
+    {
+      "expected_id": 123,
+      "title": "Top Flash (Winsford & DAA)",
+      "slug": "top-flash-winsford-daa",
+      "fields": {
+        "location_notes": {
+          "old": "",
+          "new": "Top Flash: use the main parking on the right of the concrete track before the bungalow. Do not load or unload tackle in the courtyard or in front of houses. Poolside parking is a summer option only; move vehicles back to the main parking before sunset. Do not drive around the pool or drive down in wet conditions."
+        }
+      }
+    },
+    {
+      "expected_id": 125,
+      "title": "Coole Acres Fishery",
+      "slug": "coole-acres-fishery",
+      "fields": {
+        "fish_care_rules": {
+          "old": null,
+          "new": "Fox and Kingfisher lakes: dip nets, slings, mats/cradles and water buckets in the net-dip tank. Use a landing net of at least 42 inches and carry a carp-care kit. A flotation retention sling may only be used for up to 30 minutes while preparing photographs unless the fishery says otherwise; notify the team for fish over 20lb. Return all fish safely."
+        }
+      }
+    },
+    {
+      "expected_id": 129,
+      "title": "Scholes Yard (Ramsbottom AA)",
+      "slug": "scholes-yard-ramsbottom-aa",
+      "fields": {
+        "location_notes": {
+          "old": "",
+          "new": "From Royds Street turn into Mill Street, continue about 100 yards to the locked barrier and lock it after passing. Parking is through either the first or second set of gates on the right; the second car park has more spaces. The same club key opens the barrier and access gates."
+        }
+      }
+    },
+    {
+      "expected_id": 130,
+      "title": "Crown Pools (Ramsbottom AA)",
+      "slug": "crown-pools-ramsbottom-aa",
+      "fields": {
+        "location_notes": {
+          "old": "",
+          "new": "The gated entrance is beside the substation on Brandlesholme Road, opposite the petrol station. Park across the road on Woodhill Street or the side road beside the petrol station. Bring your key and permit, and lock the gate on entry and exit."
+        }
+      }
+    },
+    {
+      "expected_id": 132,
+      "title": "Clarendon Street (Ramsbottom AA)",
+      "slug": "clarendon-street-ramsbottom-aa",
+      "fields": {
+        "location_notes": {
+          "old": "",
+          "new": "From the bottom of Clarendon Street, follow the tree-lined path between the factories for about 100 yards; the lake is on the right. Park on the roadside and bring the gate key. There is a small slope inside the entrance."
+        }
+      }
+    },
+    {
+      "expected_id": 133,
+      "title": "Burrs Country Park Lodges (Ramsbottom AA)",
+      "slug": "burrs-country-park-lodges-ramsbottom-aa",
+      "fields": {
+        "location_notes": {
+          "old": "",
+          "new": "Access the lodges from the Woodhill Road car park near the Trippier Lane intersection. Follow the path from the end of the car park: Burrs is on the left and Wheel Pit on the right. Do not park on Stock Street."
+        }
+      }
+    },
+    {
+      "expected_id": 138,
+      "title": "Whittlebrook (Broughton AC)",
+      "slug": "whittlebrook-broughton-ac",
+      "fields": {
+        "facilities_notes": {
+          "old": "",
+          "new": "A small hill leads down to the gate; beyond it the club describes the ground as reasonably flat. Members must use the toilet area next to the container."
+        }
+      }
+    },
+    {
+      "expected_id": 147,
+      "title": "Mersey Valley Golf & Country Club Fishery",
+      "slug": "mersey-valley-golf-country-club-fishery",
+      "fields": {
+        "guest_notes": {
+          "old": null,
+          "new": "Members may bring one guest per visit for £8; juniors receive a 50% reduction. Members and guests must collect a pass from the golf shop before fishing and return it when finished."
+        }
+      }
+    },
+    {
+      "expected_id": 152,
+      "title": "Rishton Reservoirs (Hyndburn & Blackburn AA)",
+      "slug": "rishton-reservoirs-hyndburn-blackburn-aa",
+      "fields": {
+        "facilities_notes": {
+          "old": "",
+          "new": "Big Rishton has steep sloping stones along its long bank; fishing in front of the sailing clubhouse is not allowed. At Little Rishton, pegs are on the entrance side and fishing from the field is not allowed."
+        }
+      }
+    },
+    {
+      "expected_id": 159,
+      "title": "Wyreside Lakes",
+      "slug": "wyreside-lakes",
+      "fields": {
+        "fish_care_rules": {
+          "old": null,
+          "new": "Carp fishing: each angler must have a 42-inch landing net and a large beany unhooking mat or cradle. Disinfect nets and mats on arrival, and return fish safely and quickly after photographs."
+        }
+      }
+    },
+    {
+      "expected_id": 163,
+      "title": "Pheasants Wood Fishery",
+      "slug": "pheasants-wood-fishery",
+      "fields": {
+        "max_rods_notes": {
+          "old": "",
+          "new": "Woodcock and Snipe's lakes allow up to three rods. Pleasure Lake permits one rod only, using feeder, float or pole; no carp rods or alarms on Pleasure Lake."
+        }
+      }
+    },
+    {
+      "expected_id": 170,
+      "title": "Hucklesbrook Lake (Christchurch AC)",
+      "slug": "hucklesbrook-lake-christchurch-ac",
+      "fields": {
+        "bait_rules": {
+          "old": "",
+          "new": "No heavy particle baiting, spodding or spombing with nuts or seed baits. Only small quantities may be used around hookbaits, such as a single catapult pouch or small PVA bag."
+        }
+      }
+    },
+    {
+      "expected_id": 171,
+      "title": "Ibsley Pools (Christchurch AC)",
+      "slug": "ibsley-pools-christchurch-ac",
+      "fields": {
+        "guest_notes": {
+          "old": "",
+          "new": "Members may bring up to two guests. Public day tickets are not available."
+        }
+      }
+    },
+    {
+      "expected_id": 172,
+      "title": "Wainsford Lake (Christchurch AC)",
+      "slug": "wainsford-lake-christchurch-ac",
+      "fields": {
+        "guest_notes": {
+          "old": "",
+          "new": "Members may bring up to two guests. Public day tickets are not available."
+        }
+      }
+    },
+    {
+      "expected_id": 174,
+      "title": "Anton Lake (Anton Lakes LNR)",
+      "slug": "anton-lake-anton-lakes-lnr",
+      "fields": {
+        "bait_rules": {
+          "old": "",
+          "new": "No nuts or trout pellets as feed or hookbait, and no live baiting."
+        },
+        "tackle_rules": {
+          "old": "",
+          "new": "Barbless hooks only; no bait boats. Assemble a landing net suitable for the fish before starting."
+        },
+        "facilities_notes": {
+          "old": "",
+          "new": "Several swims are described by the council as DDA compliant, close to the car park with level gravel paths."
+        },
+        "open_hours": {
+          "old": "",
+          "new": "1 April–30 September: 7am–8pm. 1 October–31 March: 8am–4pm."
+        }
+      }
+    },
+    {
+      "expected_id": 176,
+      "title": "Rooksbury Mill (Mill Lake)",
+      "slug": "rooksbury-mill-mill-lake",
+      "fields": {
+        "bait_rules": {
+          "old": "",
+          "new": "No nuts or trout pellets as feed or hookbait, and no live baiting."
+        },
+        "tackle_rules": {
+          "old": "",
+          "new": "Barbless hooks only; no bait boats. Assemble a landing net suitable for the fish before starting."
+        },
+        "facilities_notes": {
+          "old": "",
+          "new": "Three of the twelve swims are described by the council as DDA compliant, close to the car park with level gravel paths. Coach access must be arranged with a Countryside Officer in advance."
+        },
+        "open_hours": {
+          "old": "",
+          "new": "1 April–30 September: 7am–8pm. 1 October–31 March: 8am–4pm."
+        }
+      }
+    },
+    {
+      "expected_id": 178,
+      "title": "Gold Valley Lakes",
+      "slug": "gold-valley-lakes",
+      "fields": {
+        "guest_notes": {
+          "old": "",
+          "new": "Non-fishing visitors are limited to one per angler, and only spouses/partners or parents/guardians of under-16s qualify. Anyone else must buy a fishing ticket."
+        },
+        "tackle_rules": {
+          "old": "",
+          "new": "No fixed leads or feeders. Each angler must have a landing net and handle suitable for the size of fish; nets must not be shared."
+        }
+      }
+    },
+    {
+      "expected_id": 179,
+      "title": "Headlands Farm Fishery",
+      "slug": "headlands-farm-fishery",
+      "fields": {
+        "guest_notes": {
+          "old": "",
+          "new": "Lodge guests have their own private swim and receive half-price fishing during their stay. They do not need to book fishing separately and pay on site on arrival."
+        },
+        "bait_rules": {
+          "old": "",
+          "new": "Top Lake only: shop-bought particle bait only. No artificial baits, hemp, floating baits, dog or cat food, spodding or spombing."
+        }
+      }
+    },
+    {
+      "expected_id": 186,
+      "title": "Johnson's Lake (Godalming AS)",
+      "slug": "johnsons-lake-godalming-as",
+      "fields": {
+        "bait_rules": {
+          "old": "",
+          "new": "Club notice dated 15 November 2024: maize, nuts, pulses, beans, parti-mix and bird conditioner are prohibited all year; hemp, sweetcorn and tares are permitted."
+        },
+        "tackle_rules": {
+          "old": "",
+          "new": "Club notice dated 15 November 2024: spods and spombs are banned from 1 December to the last day of February inclusive."
+        }
+      }
+    },
+    {
+      "expected_id": 190,
+      "title": "Twynersh Fishing Complex",
+      "slug": "twynersh-fishing-complex",
+      "fields": {
+        "bait_rules": {
+          "old": "",
+          "new": "No nut baits, including tiger nuts; no live baiting."
+        },
+        "tackle_rules": {
+          "old": "",
+          "new": "For carp/specimen fishing: minimum 15lb line and a 42-inch/50-inch landing net. No fixed lead rigs, leaders or leadcore, 360 rigs, Magic Twig or bait boats. Maximum one zig-rig rod; no surface fishing on Pit 1."
+        },
+        "facilities_notes": {
+          "old": "",
+          "new": "The members' toilet and shower are for members only; other toilets on site are available to guests."
+        }
+      }
+    },
+    {
+      "expected_id": 192,
+      "title": "Thorpe Lea Fishery",
+      "slug": "thorpe-lea-fishery",
+      "fields": {
+        "tackle_rules": {
+          "old": "",
+          "new": "No zigs, surface or float fishing. Barbed or micro-barbed hooks; minimum 12lb line. No braided mainline or braided leaders; leadcore is allowed up to one metre. Minimum 42-inch landing net; no electronic devices such as bait boats, drones or Deeper fish finders."
+        },
+        "open_hours": {
+          "old": "",
+          "new": "Gate opening 08:00–16:00; the gates are then locked."
+        }
+      }
+    },
+    {
+      "expected_id": 193,
+      "title": "Rushmoor Lakes (Pine Tree Lake)",
+      "slug": "rushmoor-lakes-pine-tree-lake",
+      "fields": {
+        "bait_rules": {
+          "old": "",
+          "new": "Pine Tree specimen lake: no tiger nuts or floating baits."
+        },
+        "tackle_rules": {
+          "old": "",
+          "new": "Pine Tree specimen lake: minimum 2lb test-curve rods, 10lb line and 36-inch landing net; fish-safe rigs only, no fixed leads or stalking."
+        },
+        "night_fishing_notes": {
+          "old": "",
+          "new": "Early-morning and night fishing are by appointment; contact the fishery in advance."
+        }
+      }
+    },
+    {
+      "expected_id": 205,
+      "title": "Alders Farm Fishery",
+      "slug": "alders-farm-fishery",
+      "fields": {
+        "bait_rules": {
+          "old": "",
+          "new": "Only fishery in-house feed pellets. No shelf-life boilies; frozen boilies must be purchased from the fishery shop. Match boilies (wafters/pop-ups/hookables) are hookbaits only. No meat, bread, floating baits, nuts, hemp, halibut/trout pellets, live/dead bait or jig/lure fishing."
+        },
+        "tackle_rules": {
+          "old": "",
+          "new": "Free-running rigs only; no bolt rigs or leaders of any kind. Feeders must be in-line and unelasticated, with Guru XSafe elastic expressly allowed. No braided mainline (braided hooklinks are allowed), surface fishing or bait boats."
+        },
+        "fish_care_rules": {
+          "old": null,
+          "new": "Each angler must have their own landing net and unhooking mat. Dip nets, net bags, mats and cradles, then leave them to dry on the bank before use. Keepnets only in organised matches; no carp sacks or handling fish in towels."
+        }
+      }
+    },
+    {
+      "expected_id": 206,
+      "title": "Farlows Lake",
+      "slug": "farlows-lake",
+      "fields": {
+        "bait_rules": {
+          "old": "",
+          "new": "Worms, casters, soil, pinkies, mussels, snails and bloodworm are banned. Maggots are limited to four pints per day; no livebait may be brought into the fishery."
+        },
+        "tackle_rules": {
+          "old": "",
+          "new": "Lakes 1 and 2: minimum 15lb (0.35mm) mainline; zig/floater hooklinks minimum 15lb, but zigs are banned on Lake 1. Barbed or micro-barbed hooks only. No leadcore, unleaded or fused leaders; unfused fluorocarbon or monofilament shockleaders are allowed. No fixed lead rigs."
+        },
+        "max_stay": {
+          "old": "",
+          "new": "Maximum seven days in a swim, then 14 days without returning to that swim unless agreed with management; swim rotation is prohibited."
+        }
+      }
+    },
+    {
+      "expected_id": 208,
+      "title": "Lakeside Fishery (Cublington)",
+      "slug": "lakeside-fishery-cublington",
+      "fields": {
+        "bait_rules": {
+          "old": "",
+          "new": "Groundbait is limited to two pints per angler per day. No ground-up pellets, bloodworm, joker or nuts. Boilies may be used on the hook only."
+        },
+        "facilities_notes": {
+          "old": "",
+          "new": "The top car park is for unloading and disabled use only; after unloading use the middle or entrance car park. The three large platforms next to the lodge provide wheelchair access; other anglers may be asked to move for a disabled angler."
+        }
+      }
+    },
+    {
+      "expected_id": 210,
+      "title": "Bradwell Lake (MKAA)",
+      "slug": "bradwell-lake-mkaa",
+      "fields": {
+        "facilities_notes": {
+          "old": "",
+          "new": "Two free car parks. A-section includes wheelchair-suitable pegs with parking behind or close by. Driving around part of the lake is possible only in dry ground conditions; bailiffs close the track when fields become boggy."
+        }
+      }
+    },
+    {
+      "expected_id": 211,
+      "title": "Willen Lake (MKAA)",
+      "slug": "willen-lake-mkaa",
+      "fields": {
+        "night_fishing_notes": {
+          "old": "",
+          "new": "South Lake ordinary-member areas: H6 A-section (except the two swims in front of the climbing frame), east-bank B/C sections and H5 D-section up to the wooden cable protector can be fished 24/7. West of the wooden cable protector is syndicate-only; check the signs and water map."
+        }
+      }
+    },
+    {
+      "expected_id": 216,
+      "title": "Grand Union Canal, Milton Keynes (MKAA)",
+      "slug": "grand-union-canal-milton-keynes-mkaa",
+      "fields": {
+        "facilities_notes": {
+          "old": "",
+          "new": "Bridge 97 is accessible only via Watling Street into Manor Fields and along the drive to the bridge. Do not park in Sycamore Avenue or Pinewood Drive: the bridge there is closed."
+        }
+      }
+    },
+    {
+      "expected_id": 218,
+      "title": "Marsworth Reservoir (Tring Anglers)",
+      "slug": "marsworth-reservoir-tring-anglers",
+      "fields": {
+        "fish_care_rules": {
+          "old": null,
+          "new": "Use suitable unhooking mats and landing nets. Keepnets only in club matches or with committee permission; never retain fish of 10lb or more in a keepnet. Retention is for welfare, weighing or photography only, normally no longer than 30 minutes unless a bailiff permits otherwise."
+        },
+        "tackle_rules": {
+          "old": "",
+          "new": "No lure fishing at any time, bait boats or fixed bolt rigs. Braided mainline requires a weaker mono leader at least 30 inches (76cm) long."
+        }
+      }
+    },
+    {
+      "expected_id": 226,
+      "title": "Lavington Angling Club Lakes",
+      "slug": "lavington-angling-club-lakes",
+      "fields": {
+        "bait_rules": {
+          "old": "",
+          "new": "No pet food or floating biscuits."
+        },
+        "tackle_rules": {
+          "old": "",
+          "new": "Each angler needs their own landing net of at least 51cm (20 inches) and an unhooking mat. Single, barbless hooks only; no braided mainline, lead shot or bait boats."
+        },
+        "open_hours": {
+          "old": "",
+          "new": "Fishing from 30 minutes before sunrise to 30 minutes after sunset."
+        }
+      }
+    },
+    {
+      "expected_id": 234,
+      "title": "Ivy House Lakes",
+      "slug": "ivy-house-lakes",
+      "fields": {
+        "bait_rules": {
+          "old": "",
+          "new": "Coarse-lake pleasure fishing only: coarse pellets; no floating/surface baits, bread, dog biscuits, meat, nuts or tiger nuts. Groundbait maximum two kilos."
+        },
+        "tackle_rules": {
+          "old": "",
+          "new": "Coarse-lake pleasure fishing only: rods and poles, no handlines or fly fishing; maximum two rods. No fixed leads/feeders: free-running only. Fish from designated platforms, not between them."
+        },
+        "max_stay": {
+          "old": "",
+          "new": "Coarse day tickets: maximum eight hours; vacate the peg by 16:00."
+        }
+      }
+    },
+    {
+      "expected_id": 235,
+      "title": "Walden Estate Fishery",
+      "slug": "walden-estate-fishery",
+      "fields": {
+        "bait_rules": {
+          "old": "",
+          "new": "Particles must be well cooked and soaked; no nuts or plastic baits."
+        },
+        "tackle_rules": {
+          "old": "",
+          "new": "Minimum 15lb line; safe rigs only, no fixed leads. Tubing is required; no leadcore or other leaders. Bait boats are permitted only on exclusive bookings."
+        },
+        "facilities_notes": {
+          "old": "",
+          "new": "The fishery supplies nets, slings and mats; anglers must have a carp-care kit."
+        }
+      }
+    },
+    {
+      "expected_id": 236,
+      "title": "Coate Water Country Park",
+      "slug": "coate-water-country-park",
+      "fields": {
+        "max_rods_notes": {
+          "old": "",
+          "new": "Under-16s: maximum one rod. Anglers aged 16 and over: up to three, without interfering with neighbouring swims."
+        },
+        "facilities_notes": {
+          "old": "",
+          "new": "Blue Badge holders may park by the Pitch and Putt Office; other anglers must use the designated main car park. Designated disabled fishing areas have priority for disabled anglers."
+        },
+        "key_rules": {
+          "old": "",
+          "new": "Vacate booked match swims two hours before the advertised start. No wading or fishing in the nature reserve. Under-18s must leave by dusk and may not return before 07:30."
+        }
+      }
+    },
+    {
+      "expected_id": 237,
+      "title": "Aspen Lake Fishery (Day Ticket Lake)",
+      "slug": "aspen-lake-fishery-day-ticket-lake",
+      "fields": {
+        "open_hours": {
+          "old": "",
+          "new": "Day-ticket lake open 07:00–22:00, seven days a week."
+        },
+        "bait_rules": {
+          "old": "",
+          "new": "No uncrushed nuts as groundbait; all particles must be properly prepared. No fish, including livebaits, may be introduced to the fishery."
+        },
+        "tackle_rules": {
+          "old": "",
+          "new": "Minimum 15lb mainline; no fixed rigs. Lead-free leaders may be used up to three feet. Braided mainline only when lure fishing; bait boats may be used responsibly."
+        }
+      }
+    },
+    {
+      "expected_id": 241,
+      "title": "Kennet & Avon Canal (Marlborough & District AA)",
+      "slug": "kennet-avon-canal-marlborough-district-aa",
+      "fields": {
+        "bait_rules": {
+          "old": "",
+          "new": "No livebaiting on association waters; do not remove fish from the canal for use as deadbait."
+        },
+        "key_rules": {
+          "old": "",
+          "new": "Fish the canal from the towpath only; keep 20 yards from another angler unless they agree. Do not fish within 30 metres either side of overhead cables or pass poles beyond the back of the towpath."
+        }
+      }
+    },
+    {
+      "expected_id": 242,
+      "title": "Clivey Fishery (Frome & District AA members)",
+      "slug": "clivey-fishery-frome-district-aa-members",
+      "fields": {
+        "key_rules": {
+          "old": "",
+          "new": "Under-14s must be accompanied by an adult. Fish only from designated fishing stations and do not leave rods unattended. No drugs or alcohol on site."
+        }
+      }
+    },
+    {
+      "expected_id": 245,
+      "title": "Hatchet Pond and Little Hatchet (Forestry England)",
+      "slug": "hatchet-pond-and-little-hatchet-forestry-england",
+      "fields": {
+        "bait_rules": {
+          "old": "",
+          "new": "Hatchet/Little Hatchet permit condition: only dead marine fish may be used as pike bait."
+        },
+        "facilities_notes": {
+          "old": "",
+          "new": "Park only in designated car parks; no overnight parking or staking out pitches. Fishing is limited to half an hour before sunrise to half an hour after sunset."
+        }
+      }
+    },
+    {
+      "expected_id": 262,
+      "title": "Sandhurst Lake",
+      "slug": "sandhurst-lake",
+      "fields": {
+        "bait_rules": {
+          "old": "",
+          "new": "No particles except maize and sweetcorn. No nuts (including tiger-nut hookbaits), shelf-life boilies, maggots/casters, worms/worm castings or livebaiting. Bloodworm is permitted."
+        },
+        "facilities_notes": {
+          "old": "",
+          "new": "A barrow is needed to reach swims; driving around the fishery is not permitted. Use the car park and do not block gates."
+        }
+      }
+    },
+    {
+      "expected_id": 266,
+      "title": "Grimsbury Reservoir (Banbury & District AA)",
+      "slug": "grimsbury-reservoir-banbury-district-aa",
+      "fields": {
+        "facilities_notes": {
+          "old": "",
+          "new": "From the parking layby, walk through the gate towards the reservoir and turn right to the entrance gate. Use the notice board for permitted fishing areas; the entrance has a combination lock and the bailiff contact is displayed on the gate."
+        }
+      }
+    },
+    {
+      "expected_id": 268,
+      "title": "Fernhill Fishery",
+      "slug": "fernhill-fishery",
+      "fields": {
+        "open_hours": {
+          "old": "",
+          "new": "Day tickets run dawn to dusk; 24-hour overnight tickets run from the time the ticket is issued."
+        },
+        "key_rules": {
+          "old": "",
+          "new": "Under-16 members must be accompanied by a responsible adult. Do not leave baited rods unattended. Pleasure fishing is not allowed before/during a club match and may resume after the weigh-in."
+        }
+      }
+    },
+    {
+      "expected_id": 270,
+      "title": "Catchpenny Pool (Lymm AC)",
+      "slug": "catchpenny-pool-lymm-ac",
+      "fields": {
+        "bait_rules": {
+          "old": "",
+          "new": "No pre-baiting or livebaiting; take excess bait home, not into the lake."
+        },
+        "open_hours": {
+          "old": "",
+          "new": "Booked day slots: one hour before dawn to one hour after dusk; leave by midnight, with no return within 24 hours. Booked overnight slots run 10:00–10:00; do not arrive before 09:30 and do not return within 48 hours. Booking reserves a slot, not a particular peg."
+        },
+        "facilities_notes": {
+          "old": "",
+          "new": "Park only in the car park, not in the lane or entrances. Anglers must make acceptable toiletry arrangements; bailiffs may check these. Bag and remove all foul waste."
+        }
+      }
+    },
+    {
+      "expected_id": 271,
+      "title": "Micklewrights Flash (Lymm AC)",
+      "slug": "micklewrights-flash-lymm-ac",
+      "fields": {
+        "bait_rules": {
+          "old": "",
+          "new": "No pre-baiting; take excess bait home rather than putting it in the lake."
+        },
+        "facilities_notes": {
+          "old": "",
+          "new": "Park in the designated area and do not drive beyond it unless the notice board permits. Anglers must make acceptable toiletry arrangements, bagging and removing foul waste."
+        },
+        "open_hours": {
+          "old": "",
+          "new": "Entry/exit restrictions: no arrival or departure 21:00–07:00 in spring/summer; no overnight access changes between dusk and dawn in winter. These are access restrictions, not an all-year fishing-permission claim."
+        }
+      }
+    },
+    {
+      "expected_id": 275,
+      "title": "Bollington Pools (Bollington & Royal Oak AS)",
+      "slug": "bollington-pools-bollington-royal-oak-as",
+      "fields": {
+        "key_rules": {
+          "old": "",
+          "new": "Maximum two rods per angler. Under-16s must be accompanied by an adult on all waters. Nets must be dry before fishing; large carp should be returned immediately. No bivvies."
+        },
+        "open_hours": {
+          "old": "",
+          "new": "The society's stillwaters are open all year during daylight hours; no night fishing."
+        }
+      }
+    },
+    {
+      "expected_id": 276,
+      "title": "Fields Farm Fisheries",
+      "slug": "fields-farm-fisheries",
+      "fields": {
+        "bait_rules": {
+          "old": "",
+          "new": "No groundbait except through a pole cup or feeder. No floating baits (including bread/pellets), pet food, trout pellets, bloodworm, joker, peanuts or tiger nuts."
+        },
+        "tackle_rules": {
+          "old": "",
+          "new": "Barbless hooks, maximum size 10 except larger hooks allowed on Sandy Pool. No fixed leads or fixed feeders; fish from provided stands only and do not leave rods/equipment unattended."
+        },
+        "fish_care_rules": {
+          "old": null,
+          "new": "No keepnets except during matches. Fish must not be harmed or removed from the fishery."
+        },
+        "key_rules": {
+          "old": "",
+          "new": "Children under 14 must not be left unsupervised. No alcohol or swimming."
+        }
+      }
+    },
+    {
+      "expected_id": 277,
+      "title": "Flushing Meadows Fishery",
+      "slug": "flushing-meadows-fishery",
+      "fields": {
+        "bait_rules": {
+          "old": "",
+          "new": "Allowed baits include sweetcorn, maggots, casters, worms, luncheon meat, carp pellets, hemp and small feeder pellets. No bread, groundbait, boilies, cat/dog meat, floating baits, trout pellets or mixed seafood. Prepare bait before arrival; no cans and take waste bait home."
+        }
+      }
+    },
+    {
+      "expected_id": 278,
+      "title": "Lakemore Fisheries",
+      "slug": "lakemore-fisheries",
+      "fields": {
+        "bait_rules": {
+          "old": "",
+          "new": "No nuts. Fish baits must be dead sea fish, not coarse fish; do not bring live fish onto the site."
+        },
+        "tackle_rules": {
+          "old": "",
+          "new": "Single, barbless hooks; no trebles, lures, spinners or zig fishing. No leadcore or wire traces; Safe Zone leaders are allowed. Braided mainline only for catfish with suitable tackle, never carp. Horseshoe Lake requires a 50-inch landing net."
+        },
+        "open_hours": {
+          "old": "",
+          "new": "No entry or exit after 20:00 except emergencies; after an emergency exit there is no return before 07:00. Telephone bookings Monday–Friday 09:00–19:00."
+        }
+      }
+    },
+    {
+      "expected_id": 281,
+      "title": "Winterley Pool Fishery",
+      "slug": "winterley-pool-fishery",
+      "fields": {
+        "max_rods_notes": {
+          "old": "",
+          "new": "Specimen Pool: maximum three rods per angler. Match Pool: maximum two."
+        }
+      }
+    },
+    {
+      "expected_id": 285,
+      "title": "Roosthole Pond (Horsham & DAA)",
+      "slug": "roosthole-pond-horsham-daa",
+      "fields": {
+        "facilities_notes": {
+          "old": "",
+          "new": "The Hammerpond Road lay-by is very rutted, not club-owned or council-recognised; parking is at your own risk. Enter only through the club gate on the Horsham side. For the Mannings Heath bank, walk around through the further locked gates; do not enter directly from the road on that side."
+        }
+      }
+    },
+    {
+      "expected_id": 287,
+      "title": "Island Pond (Horsham & DAA)",
+      "slug": "island-pond-horsham-daa",
+      "fields": {
+        "facilities_notes": {
+          "old": "",
+          "new": "Members enter from the southbound A264 via the track marked Private No Cars, then take the left track to the pond. Use the lakeside designated parking or the offset area on the right; do not park on the track. Maximum 10mph and keep gates locked."
+        }
+      }
+    },
+    {
+      "expected_id": 288,
+      "title": "Foxhole (Horsham & DAA)",
+      "slug": "foxhole-horsham-daa",
+      "fields": {
+        "facilities_notes": {
+          "old": "",
+          "new": "Enter through Holmbush Farm from the A264; follow club signs and take the right-hand track towards the paintballing centre. Keep the club gate locked; maximum 10mph. Park only in the designated area and walk the last few yards, not on the track."
+        }
+      }
+    },
+    {
+      "expected_id": 289,
+      "title": "Sun Oak Farm Ponds (Horsham & DAA)",
+      "slug": "sun-oak-farm-ponds-horsham-daa",
+      "fields": {
+        "facilities_notes": {
+          "old": "",
+          "new": "Dry Pond: park alongside the gate, not on the track, then use the small pedestrian gate. Black Bottom: park on the left by the two large oak trees; do not walk or drive across fields. Do not park on the tracks or take vehicles down Hampers Lane."
+        }
+      }
+    },
+    {
+      "expected_id": 299,
+      "title": "Menards Carp Fishery",
+      "slug": "menards-carp-fishery",
+      "fields": {
+        "bait_rules": {
+          "old": "",
+          "new": "No nuts or pulses. Hemp, maize and corn must be shop-bought in sealed containers, not home-cooked particles. Maggots and worms are allowed in winter."
+        },
+        "tackle_rules": {
+          "old": "",
+          "new": "Carp fishing: minimum 15lb mainline; no fixed leads, leadcore, non-stretch leaders or naked line. Tubing or Korda Safe Zone leaders must be used."
+        }
+      }
+    },
+    {
+      "expected_id": 300,
+      "title": "Sumners Ponds Fishery",
+      "slug": "sumners-ponds-fishery",
+      "fields": {
+        "open_hours": {
+          "old": "",
+          "new": "Day tickets from 07:00 until 21:00 or dusk, whichever is earlier."
+        },
+        "night_fishing_notes": {
+          "old": "",
+          "new": "Night fishing requires an appointment at least 24 hours ahead and is restricted to members and lakeside campers, with at least one person aged 21 or over. The Sumners Lake night swim runs 13:00 on arrival to noon the following day."
+        }
+      }
+    },
+    {
+      "expected_id": 302,
+      "title": "Whitevane Carp Fishery",
+      "slug": "whitevane-carp-fishery",
+      "fields": {
+        "bait_rules": {
+          "old": "",
+          "new": "No nuts."
+        },
+        "tackle_rules": {
+          "old": "",
+          "new": "Micro-barbed hooks only; minimum 12lb mainline. No fixed leads: running rigs, lead clips or semi-fixed inline leads only. No leadcore, surface fishing, stalking, echo sounders or sonar boats. Braided mainline only on marker/spod rods; considerate bait-boat use is permitted."
+        },
+        "night_fishing_notes": {
+          "old": "",
+          "new": "Night anglers’ vehicles are locked on site from closing time until 07:00; overnight departures are for emergencies only."
+        }
+      }
+    },
+    {
+      "expected_id": 303,
+      "title": "Five Oaks Fishery",
+      "slug": "five-oaks-fishery",
+      "fields": {
+        "open_hours": {
+          "old": "",
+          "new": "Daytime hours sunrise to sunset; closed Christmas Day and Boxing Day."
+        },
+        "bait_rules": {
+          "old": "",
+          "new": "No bait restrictions."
+        },
+        "tackle_rules": {
+          "old": "",
+          "new": "Hooklengths must be lighter than the mainline. Never leave rods or baited hooks unattended. No wading, swim raking or swimming."
+        }
+      }
+    },
+    {
+      "expected_id": 308,
+      "title": "Harmers Pond (Hastings & Bexhill DFAA)",
+      "slug": "harmers-pond-hastings-bexhill-dfaa",
+      "fields": {
+        "night_fishing_notes": {
+          "old": "",
+          "new": "Purchase a night ticket before fishing. Under-16s may not night fish at Harmers Pond. Ages 16–18 may night fish unaccompanied only with parental consent on the membership form."
+        }
+      }
+    },
+    {
+      "expected_id": 309,
+      "title": "Wishing Tree Reservoir (Hastings & Bexhill DFAA)",
+      "slug": "wishing-tree-reservoir-hastings-bexhill-dfaa",
+      "fields": {
+        "night_fishing_notes": {
+          "old": "",
+          "new": "Members only. Under-16s night fishing at Wishing Tree must be accompanied by a parent or guardian; under-12s are added to the adult membership, while ages 13–16 need their own membership. Ages 16–18 need parental consent on the membership form to fish unaccompanied."
+        }
+      }
+    },
+    {
+      "expected_id": 311,
+      "title": "North Farm Pool, Marle Green (SHCAC)",
+      "slug": "north-farm-pool-marle-green-shcac",
+      "fields": {
+        "facilities_notes": {
+          "old": "",
+          "new": "Park only in the designated area and follow the concrete track on foot. Disabled members may drive down solely to load/unload only with the Secretary’s prior permission, then return the vehicle to the car park. No dropping off or picking up at the locked entrance gate."
+        }
+      }
+    },
+    {
+      "expected_id": 312,
+      "title": "Piddinghoe Lake & Old River (Seaford AC)",
+      "slug": "piddinghoe-lake-old-river-seaford-ac",
+      "fields": {
+        "tackle_rules": {
+          "old": "",
+          "new": "No fixed leads/feeders; free-running or semi-fixed arrangements only. Elasticated feeders must detach on line breakage. Leadcore, tubing and leaders must not exceed one metre. Carp/pike fishing requires at least a 42-inch net; pike/eel line minimum 15lb and pike traces at least 18 inches of wire."
+        },
+        "night_fishing_notes": {
+          "old": "",
+          "new": "Night fishing is permitted at Old River and Piddinghoe. At Piddinghoe at least two people must be present overnight, with no more than one vacant swim between them. Under-16 junior night anglers need a responsible adult club member over 18."
+        }
+      }
+    },
+    {
+      "expected_id": 316,
+      "title": "Frant Lakes",
+      "slug": "frant-lakes",
+      "fields": {
+        "tackle_rules": {
+          "old": "",
+          "new": "No braided mainline; coated braided hooklinks are allowed up to 12 inches with barbless hooks. No bait boats or stalking."
+        },
+        "facilities_notes": {
+          "old": "",
+          "new": "Specimen-lake ticket holders park in the main car park and load equipment into a Frant van for transport to the lake. The driver does not handle anglers’ equipment and anglers cannot travel in the van."
+        }
+      }
+    },
+    {
+      "expected_id": 318,
+      "title": "Iden Wood Fishery",
+      "slug": "iden-wood-fishery",
+      "fields": {
+        "bait_rules": {
+          "old": "",
+          "new": "Use cereal groundbait sparingly. Floating pellets are allowed; surface bread and dog biscuits are not."
+        }
+      }
+    },
+    {
+      "expected_id": 320,
+      "title": "Wylands Farm Fishery",
+      "slug": "wylands-farm-fishery",
+      "fields": {
+        "bait_rules": {
+          "old": "",
+          "new": "Particle baits must have been purchased from the fishery; no nuts."
+        },
+        "tackle_rules": {
+          "old": "",
+          "new": "Middle and New Specimen lakes: minimum 2.75lb test-curve rods and 10lb line; no whips, poles, float or feeder rods. Micro-barbed hooks are permitted only on Middle and New Specimen; otherwise no barbed hooks. No braided mainline except spod/marker rods; no fixed leads, bolt/paternoster rigs, leadcore or drop-off leads. Bait boats only on Maisie's Lake."
+        }
+      }
+    },
+    {
+      "expected_id": 322,
+      "title": "Hawkhurst Fish Farm",
+      "slug": "hawkhurst-fish-farm",
+      "fields": {
+        "bait_rules": {
+          "old": "",
+          "new": "No nuts; no live or dead baiting for catfish."
+        },
+        "tackle_rules": {
+          "old": "",
+          "new": "At least 18 inches of rig tubing. No braided mainline except marker/spod rods; no bent or long-shank curved hooks. No fixed leads: running rigs, lead clips or semi-fixed inline leads only. Minimum line 15lb on Main Lake and 10lb on Dove Lake."
+        },
+        "night_fishing_notes": {
+          "old": "",
+          "new": "Night fishing must be booked and paid for in advance. Be packed and ready to leave by the session end, at 07:00 or 19:00."
+        }
+      }
+    }
+  ],
+  "theme_QA_released": false
+}
