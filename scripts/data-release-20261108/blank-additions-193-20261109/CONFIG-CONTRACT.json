@@ -1,0 +1,93 @@
+{
+  "status": "DISABLED. NOT UPLOADED. NOT APPLIED. Owner enables a private copy. This package does not.",
+  "source_payload_sha256": "60cdd591f99208cd458b1e4859b8f9a55d796d70a234c8b1128fadc0717f8c3f",
+  "execution_payload_sha256": "e1ebc9bd952cbc4b6b5f43d6da44e6fd2a289debd8fbd1e42196a6123e8246d0",
+  "candidate_sha256": "598f5a6702cba3b01b7bf9f03cd7b98bb5de52d387249a41f341f173ed24c0c1",
+  "counts": {
+    "venues": 54,
+    "fields": 193,
+    "null_olds": 8,
+    "empty_olds": 185,
+    "published_pairs_excluded": 143,
+    "overlap": 0
+  },
+  "excluded_not_in_payload": [
+    "63 nonblank proposals and additive extensions",
+    "418 and 493 night conflicts",
+    "370 and 490 water-scope holds"
+  ],
+  "do_not_reuse_jobs": [
+    "full-backup-only-20261108-t2527",
+    "full-backup-only-20261108-t2532"
+  ],
+  "backup_job_dirname": "full-backup-only-20261109-blank193",
+  "theme": {
+    "required_live": "1.6.69.2",
+    "mu": "2.2.1",
+    "not_approved": "1.6.76",
+    "theme_QA_released": false
+  },
+  "parent_fills_privately": [
+    "TOKEN_SHA",
+    "EXPIRES",
+    "EXPECTED_ABSPATH",
+    "EXPECTED_DOCROOT",
+    "EXPECTED_INSTALL_SHA256",
+    "EXPECTED_WWW_DOCROOT",
+    "EXPECTED_WWW_RUNNER",
+    "EXTERNAL_PRIVATE_BASE"
+  ],
+  "upload_files": [
+    "ec-blank193-DISABLED.php",
+    "ec-backup-only-blank193-DISABLED.php"
+  ],
+  "not_for_upload": [
+    "ec-blank193-ENABLED-DIFFONLY.php",
+    "ec-backup-only-blank193-ENABLED-DIFFONLY.php"
+  ],
+  "release_json_keys": {
+    "manifest_sha256": "string equal to PAYLOAD_SHA",
+    "approved_theme_version": "string 1.6.69.2",
+    "theme_QA_released": "bool false",
+    "peer_review_id": "absent or empty",
+    "PC_copy_hash_verified": "bool true only after a real PC hash. false when the PC copy is deferred.",
+    "full_database_backup_attested": "bool true",
+    "full_backup_server_file": "string absolute private .sql.gz path",
+    "backup_created_GMT": "string",
+    "full_backup_table_count": "int",
+    "full_backup_row_count": "int, required on the deferred path",
+    "pc_copy_deferred": "bool true only on the deferred path",
+    "capture_file": "string matching capture-[A-Za-z0-9-]+.json",
+    "capture_sha256": "string",
+    "owner_blank_additions": {
+      "reference": "string t2532u",
+      "date": "string 2026-11-08T16:27:00Z",
+      "reconfirmed_reference": "string t2537u. No minute was supplied, so no date is bound to it.",
+      "payload_sha256": "string equal to PAYLOAD_SHA",
+      "source_payload_sha256": "string 60cdd591f99208cd458b1e4859b8f9a55d796d70a234c8b1128fadc0717f8c3f",
+      "scope": "string blank-additions-193"
+    },
+    "normal_pc_path": [
+      "full_backup_PC_sha256",
+      "full_backup_PC_location",
+      "pc_evidence_file",
+      "pc_evidence_sha256"
+    ],
+    "deferred_box_path": {
+      "owner_pc_offline": {
+        "reference": "t2539u",
+        "date": "2026-11-09T00:06:00Z",
+        "scope": "pc-copy-deferred"
+      },
+      "box_download_sha256": "string",
+      "box_download_file": "string matching box-download-[A-Za-z0-9-]+.json",
+      "box_download_file_sha256": "string",
+      "absent": [
+        "full_backup_PC_location",
+        "full_backup_PC_sha256",
+        "pc_evidence_file",
+        "pc_evidence_sha256"
+      ]
+    }
+  }
+}
