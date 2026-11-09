@@ -36,7 +36,7 @@ foreach ($exe['venues'] as $v) {
 if (!$seen327 || count($exe['venues']) !== 54 || $nulls !== 8 || $empties !== 185 || $exe['snapshot_not_live_CAS'] !== true) { fwrite(STDERR, "counts\n"); $fail++; }
 if (hash('sha256', file_get_contents($dir . '/pending-blank-null-additions.json')) !== $source) { fwrite(STDERR, "source\n"); $fail++; }
 $runner = file_get_contents($dir . '/ec-blank193-DISABLED.php');
-foreach (array('const RELEASE_ENABLED = false;','TOKEN_NOT_PROVISIONED','const EXPIRES = 0;','fish_care_rules", "tackle_rules"','!ec_blank193_gate($r)','ec_backup_custody($r);','function ec_t2539_gate','2026-11-08T16:27:00Z','t2537u','2026-11-09T00:06:00Z','unlink(__FILE__)','This data helper does not create a backup.') as $s) {
+foreach (array('const RELEASE_ENABLED = false;','TOKEN_NOT_PROVISIONED','const EXPIRES = 0;','fish_care_rules", "tackle_rules"','!ec_blank193_gate($r)','ec_blank193_custody($r);','ec_backup_custody($r);','function ec_t2539_gate','2026-11-08T16:27:00Z','t2537u','2026-11-09T00:06:00Z','unlink(__FILE__)','This data helper does not create a backup.','dbs16213252','phpmyadmin_provider','CAS row-count failure','>1800') as $s) {
     if (!str_contains($runner, $s)) { fwrite(STDERR, "missing $s\n"); $fail++; }
 }
 $enabled = file_get_contents($dir . '/ec-blank193-ENABLED-DIFFONLY.php');

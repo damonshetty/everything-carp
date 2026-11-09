@@ -38,13 +38,14 @@
     "EXTERNAL_PRIVATE_BASE"
   ],
   "upload_files": [
-    "ec-blank193-DISABLED.php",
-    "ec-backup-only-blank193-DISABLED.php"
+    "ec-blank193-DISABLED.php"
   ],
   "not_for_upload": [
     "ec-blank193-ENABLED-DIFFONLY.php",
+    "ec-backup-only-blank193-DISABLED.php",
     "ec-backup-only-blank193-ENABLED-DIFFONLY.php"
   ],
+  "backup_helper": "Not used for this export. Its bytes stay unchanged and it is not a public upload.",
   "release_json_keys": {
     "manifest_sha256": "string equal to PAYLOAD_SHA",
     "approved_theme_version": "string 1.6.69.2",
@@ -88,6 +89,40 @@
         "pc_evidence_file",
         "pc_evidence_sha256"
       ]
+    },
+    "phpmyadmin_provider": {
+      "backup_provenance": "string phpmyadmin_provider",
+      "full_backup_server_file": "string, private .sql.gz outside the public helper directory",
+      "backup_created_GMT": "string equal to export_gmt, within two hours",
+      "phpmyadmin_export": {
+        "provider": "string IONOS",
+        "server_host": "string db5021613923.hosting-data.io",
+        "database": "string dbs16213252",
+        "export_gmt": "string, actual export time",
+        "downloaded_gmt": "string, actual browser download time, not before export_gmt",
+        "native_file_name": "string, basename of the private archive",
+        "sha256": "string sha256 of the unchanged gzip bytes",
+        "bytes": "int gzip size",
+        "gzip_crc32": "string 8 hex chars, CRC of the uncompressed SQL",
+        "table_count": "int 61",
+        "row_count": "int, tuple count from the dump. The UI approximation is not this value.",
+        "table_names_sha256": "string sha256 of the sorted backtick names, one per line, LF"
+      },
+      "copy": "Either the normal PC evidence, or the t2539u deferred box receipt. The provenance string alone is not enough.",
+      "not_required": [
+        "EC backup header",
+        "EC_FULL_BACKUP_COMPLETE trailer",
+        "backup-helper receipt",
+        "native PC tool id on the deferred path"
+      ]
     }
-  }
+  },
+  "parser_assumptions": [
+    "Statements end at semicolons. A DELIMITER change is not accepted.",
+    "CREATE TABLE and INSERT INTO names are backtick-quoted.",
+    "One row is one top-level parenthesized VALUES tuple. A created table with no INSERT counts as zero rows.",
+    "The authenticated database has 61 tables. The UI row figure is approximate and is not a pass condition.",
+    "If a -- Database or -- Host comment is present, it must name dbs16213252 and db5021613923.hosting-data.io. Those comments are not required.",
+    "The private archive filename is the native download filename."
+  ]
 }

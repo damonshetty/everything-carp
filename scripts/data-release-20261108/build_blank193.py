@@ -128,14 +128,14 @@ def main():
     )
     custody = compiled.replace(
         "||!ec_blank193_gate($r)||($r['PC_copy_hash_verified']??false)!==true||($r['full_database_backup_attested']??false)!==true)throw new RuntimeException('Peer review/theme/off-box gates not released.');\n        verified_backup($r);operator_pc_evidence($r);",
-        "||!ec_blank193_gate($r)||($r['full_database_backup_attested']??false)!==true)throw new RuntimeException('Owner authorization or fresh backup attestation missing.');\n        ec_backup_custody($r);",
+        "||!ec_blank193_gate($r)||($r['full_database_backup_attested']??false)!==true)throw new RuntimeException('Owner authorization or fresh backup attestation missing.');\n        ec_blank193_custody($r);",
         1,
     )
     if custody == compiled:
         raise SystemExit('custody replace missed')
     compiled = custody.replace(
         "if($step==='backup') { if($_SERVER['REQUEST_METHOD']!=='POST'||($_POST['backup']??'')!=='1')out(['status'=>'BACKUP_NOT_STARTED','action'=>'After code/security review only: authenticated POST backup=1; supported complete InnoDB backup or stop for sanctioned hosting export. No DB mutation, no PC verification asserted.']);out(full_backup_fixture_testable()); }",
-        "if($step==='backup') throw new RuntimeException('This data helper does not create a backup. Use the blank193 backup helper once.');",
+        "if($step==='backup') throw new RuntimeException('This data helper does not create a backup. Upload the phpMyAdmin gzip to the private store.');",
         1,
     )
     repl = {
@@ -152,6 +152,7 @@ def main():
         compiled = compiled.replace(k, v)
     compiled += '\nfunction ec_blank193_gate' + (ROOT / 'owner-blank193.php').read_text().split('function ec_blank193_gate', 1)[1]
     compiled += '\nfunction ec_t2539_gate' + (ROOT / 'owner-t2539.php').read_text().split('function ec_t2539_gate', 1)[1]
+    compiled += "\n" + (ROOT / 'owner-phpmyadmin-193.php').read_text().split('<?php', 1)[1]
     (OUT / 'ec-blank193-DISABLED.php').write_text(compiled)
     (OUT / 'ec-blank193-ENABLED-DIFFONLY.php').write_text(compiled.replace('const RELEASE_ENABLED = false;', 'const RELEASE_ENABLED = true;', 1))
     backup = (ROOT / 'backup-only-entry.php').read_text().replace("const PRIVATE_JOB_DIRNAME = '';", "const PRIVATE_JOB_DIRNAME = '%s';" % JOB, 1)
@@ -189,8 +190,9 @@ if (time() > EXPIRES) {"""
         'backup_job_dirname': JOB,
         'theme': {'required_live': '1.6.69.2', 'mu': '2.2.1', 'not_approved': '1.6.76', 'theme_QA_released': False},
         'parent_fills_privately': ['TOKEN_SHA', 'EXPIRES', 'EXPECTED_ABSPATH', 'EXPECTED_DOCROOT', 'EXPECTED_INSTALL_SHA256', 'EXPECTED_WWW_DOCROOT', 'EXPECTED_WWW_RUNNER', 'EXTERNAL_PRIVATE_BASE'],
-        'upload_files': ['ec-blank193-DISABLED.php', 'ec-backup-only-blank193-DISABLED.php'],
-        'not_for_upload': ['ec-blank193-ENABLED-DIFFONLY.php', 'ec-backup-only-blank193-ENABLED-DIFFONLY.php'],
+        'upload_files': ['ec-blank193-DISABLED.php'],
+        'not_for_upload': ['ec-blank193-ENABLED-DIFFONLY.php', 'ec-backup-only-blank193-DISABLED.php', 'ec-backup-only-blank193-ENABLED-DIFFONLY.php'],
+        'backup_helper': 'Not used for this export. Its bytes stay unchanged and it is not a public upload.',
         'release_json_keys': {
             'manifest_sha256': 'string equal to PAYLOAD_SHA',
             'approved_theme_version': 'string 1.6.69.2',
@@ -221,7 +223,36 @@ if (time() > EXPIRES) {"""
                 'box_download_file_sha256': 'string',
                 'absent': ['full_backup_PC_location', 'full_backup_PC_sha256', 'pc_evidence_file', 'pc_evidence_sha256'],
             },
+            'phpmyadmin_provider': {
+                'backup_provenance': 'string phpmyadmin_provider',
+                'full_backup_server_file': 'string, private .sql.gz outside the public helper directory',
+                'backup_created_GMT': 'string equal to export_gmt, within two hours',
+                'phpmyadmin_export': {
+                    'provider': 'string IONOS',
+                    'server_host': 'string db5021613923.hosting-data.io',
+                    'database': 'string dbs16213252',
+                    'export_gmt': 'string, actual export time',
+                    'downloaded_gmt': 'string, actual browser download time, not before export_gmt',
+                    'native_file_name': 'string, basename of the private archive',
+                    'sha256': 'string sha256 of the unchanged gzip bytes',
+                    'bytes': 'int gzip size',
+                    'gzip_crc32': 'string 8 hex chars, CRC of the uncompressed SQL',
+                    'table_count': 'int 61',
+                    'row_count': 'int, tuple count from the dump. The UI approximation is not this value.',
+                    'table_names_sha256': 'string sha256 of the sorted backtick names, one per line, LF',
+                },
+                'copy': 'Either the normal PC evidence, or the t2539u deferred box receipt. The provenance string alone is not enough.',
+                'not_required': ['EC backup header', 'EC_FULL_BACKUP_COMPLETE trailer', 'backup-helper receipt', 'native PC tool id on the deferred path'],
+            },
         },
+        'parser_assumptions': [
+            'Statements end at semicolons. A DELIMITER change is not accepted.',
+            'CREATE TABLE and INSERT INTO names are backtick-quoted.',
+            'One row is one top-level parenthesized VALUES tuple. A created table with no INSERT counts as zero rows.',
+            'The authenticated database has 61 tables. The UI row figure is approximate and is not a pass condition.',
+            'If a -- Database or -- Host comment is present, it must name dbs16213252 and db5021613923.hosting-data.io. Those comments are not required.',
+            'The private archive filename is the native download filename.',
+        ],
     }
     (OUT / 'CONFIG-CONTRACT.json').write_text(json.dumps(contract, indent=2) + '\n')
     print(json.dumps({'venues': 54, 'fields': 193, 'nulls': nulls, 'empties': empties, 'execution': exe_sha}, indent=2))
