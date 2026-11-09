@@ -3,6 +3,8 @@
  * 1.6.69.3 TIPS FROM THE BANK (Damon approved the build on the TEST copy, 9 Nov 2026; Fishing Site Reviewer ideas adopted).
  *
  * Angler tips on venue (gd_place) pages, below the official facts, in their own style.
+ * 1.6.69.4: compact “Fished here? Share a tip” jump near the title, newest 1–2 tips under Key facts,
+ * and an empty-state “Be the first…” prompt. Still gated by ukfd_tips_on / ukfd_tips_visible().
  * - Feature flag: Settings > Everything Carp > "Angler tips" (option ukfd_tips_on, default OFF = ships dark).
  *   While off, the public sees nothing and the handlers refuse; signed-in admins see a "Preview" version.
  * - Posting needs a signed-in account (accounts are 18+). Reading is public.
@@ -486,6 +488,87 @@ function ukfd_tips_msg() {
 	return '<div class="uf-note-box ' . esc_attr( $m[ $k ][0] ) . '" role="' . ( 'err' === $m[ $k ][0] ? 'alert' : 'status' ) . '">' . esc_html( $txt ) . '</div>';
 }
 
+/** Short plain excerpt of tip body for the Key-facts teaser (no HTML). */
+function ukfd_tips_excerpt( $body, $max = 140 ) {
+	$t = trim( preg_replace( '/\s+/u', ' ', (string) $body ) );
+	if ( function_exists( 'mb_strlen' ) && function_exists( 'mb_substr' ) ) {
+		if ( mb_strlen( $t ) <= $max ) {
+			return $t;
+		}
+		$cut = mb_substr( $t, 0, $max );
+		$sp  = mb_strrpos( $cut, ' ' );
+		if ( false !== $sp && $sp > (int) ( $max * 0.6 ) ) {
+			$cut = mb_substr( $cut, 0, $sp );
+		}
+		return rtrim( $cut, '.,;: ' ) . '…';
+	}
+	if ( strlen( $t ) <= $max ) {
+		return $t;
+	}
+	$cut = substr( $t, 0, $max );
+	$sp  = strrpos( $cut, ' ' );
+	if ( false !== $sp && $sp > (int) ( $max * 0.6 ) ) {
+		$cut = substr( $cut, 0, $sp );
+	}
+	return rtrim( $cut, '.,;: ' ) . '…';
+}
+
+/**
+ * Compact jump near the venue title: “Fished here? Share a tip” → #uf-tips.
+ * Hidden when tips are off for the public (admins still see it via ukfd_tips_visible).
+ */
+function ukfd_tips_jump( $r ) {
+	if ( ! ukfd_tips_visible() ) {
+		return '';
+	}
+	$vid = (int) ( $r['post_id'] ?? 0 );
+	if ( ! $vid ) {
+		return '';
+	}
+	$GLOBALS['ukfd_tips_used'] = true;
+	return '<p class="uf-tips-jump"><a class="uf-tips-jump-a" href="#uf-tips">Fished here? Share a tip</a></p>';
+}
+
+/**
+ * Newest 1–2 approved tips under Key facts (excerpt + “see all tips”). Empty when none / hidden.
+ * Approved only; same escaping as the main tips list; no Review schema.
+ */
+function ukfd_tips_teaser( $r ) {
+	if ( ! ukfd_tips_visible() ) {
+		return '';
+	}
+	$vid = (int) ( $r['post_id'] ?? 0 );
+	if ( ! $vid ) {
+		return '';
+	}
+	$tips = ukfd_tips_approved( $vid );
+	if ( ! $tips ) {
+		return '';
+	}
+	$GLOBALS['ukfd_tips_used'] = true;
+	$types = ukfd_tips_types();
+	$show  = array_slice( $tips, 0, 2 );
+	$n     = count( $tips );
+	$items = '';
+	foreach ( $show as $t ) {
+		$items .= '<li class="uf-tips-teaser-i">'
+			. '<span class="uf-tip-type t-' . esc_attr( $t->tip_type ) . '">' . esc_html( $types[ $t->tip_type ] ?? 'Tip' ) . '</span>'
+			. '<p class="uf-tips-teaser-b">' . esc_html( ukfd_tips_excerpt( $t->body ) ) . '</p>'
+			. '<p class="uf-tips-teaser-by">' . esc_html( ukfd_tips_author( $t->user_id ) )
+			. ' · ' . esc_html( ukfd_tips_month_name( $t->month_fished ) . ' ' . (int) $t->year_fished ) . '</p>'
+			. '</li>';
+	}
+	$more = $n > 2
+		? '<a class="uf-tips-teaser-all" href="#uf-tips">See all ' . (int) $n . ' tips</a>'
+		: '<a class="uf-tips-teaser-all" href="#uf-tips">See all tips</a>';
+	return '<aside class="uf-tips-teaser" aria-labelledby="uf-tips-teaser-h">'
+		. '<h2 id="uf-tips-teaser-h" class="uf-tips-teaser-h">Tips from the bank</h2>'
+		. '<ol class="uf-tips-teaser-list">' . $items . '</ol>'
+		. '<p class="uf-tips-teaser-foot">' . $more
+		. ' <span aria-hidden="true">·</span> <a class="uf-tips-teaser-share" href="#uf-tips">Share a tip</a></p>'
+		. '</aside>';
+}
+
 /** HTML for the tips area on a venue page ($r = venue row with post_id). Empty when the feature is hidden. */
 function ukfd_tips_section( $r ) {
 	if ( ! ukfd_tips_visible() ) {
@@ -515,8 +598,9 @@ function ukfd_tips_section( $r ) {
 	}
 
 	if ( ! $tips ) {
-		// Empty state: one compact line (plus the form for signed-in anglers).
-		return '<div class="uf-tips uf-tips-empty" id="uf-tips">' . $prev . $msg . $share . '</div>';
+		// Empty state: invite the first tip (plus the form for signed-in anglers).
+		$first = '<p class="uf-tips-first"><b>Be the first to share a tip about this lake.</b> <a class="uf-tips-how" href="' . esc_url( home_url( '/tips-policy/' ) ) . '">How tips work</a></p>';
+		return '<div class="uf-tips uf-tips-empty" id="uf-tips">' . $prev . $msg . $first . $share . '</div>';
 	}
 
 	$types   = ukfd_tips_types();

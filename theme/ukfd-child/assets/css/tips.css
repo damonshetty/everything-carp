@@ -1,4 +1,4 @@
-/* 1.6.69.3 TIPS FROM THE BANK: angler tips have their own look (kraft paper, dashed edge) so they never read as official facts. */
+/* 1.6.69.3 TIPS FROM THE BANK (+ 1.6.69.4 prominence: jump near title + teaser under Key facts). Kraft paper so tips never read as official facts. */
 .uf-tips{margin-top:22px;background:#f4ecd8;border:3px dashed #8a6a3a;border-radius:22px;padding:18px 20px;color:var(--uf-ink)}
 .uf-tips h2{font-family:"Baloo 2","Nunito",sans-serif;font-size:24px;font-weight:800;line-height:1.1;margin:0 0 6px!important;color:#5a4019}
 .uf-tips-sub{font-size:15px;line-height:1.5;color:#5f5442;margin:0 0 10px!important}
@@ -60,3 +60,26 @@
 .uf-tips .uf-note-box{margin:0 0 10px}
 @media (max-width:600px){.uf-tips{padding:14px 12px;border-radius:18px}.uf-tips h2{font-size:22px}.uf-tip{padding:10px 12px}}
 .uf-tips-cta a.uf-tips-how{font-weight:600;color:#5a4019;margin-left:4px;white-space:nowrap}
+
+/* 1.6.69.4: compact jump near the venue title (does not push Key facts) */
+.uf-tips-jump{margin:10px 0 0!important}
+.uf-tips-jump-a{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:8px 16px;border-radius:999px;background:var(--uf-gold);border:3px solid var(--uf-line);box-shadow:0 3px 0 var(--uf-line);font:800 15px/1.2 "Nunito",Arial,sans-serif;color:var(--uf-ink);text-decoration:none}
+.uf-tips-jump-a:hover,.uf-tips-jump-a:focus-visible{text-decoration:underline;outline:3px solid #1b66c9;outline-offset:2px}
+/* Empty-state first-tip prompt */
+.uf-tips-first{margin:0 0 10px!important;font-size:16px;line-height:1.45;color:#5a4019}
+.uf-tips-first .uf-tips-how{font-weight:600;color:#5a4019;margin-left:4px;white-space:nowrap}
+/* Teaser under Key facts: newest 1–2 approved tips */
+.uf-tips-teaser{margin:14px 0 0;background:#f4ecd8;border:3px dashed #8a6a3a;border-radius:18px;padding:12px 14px;color:var(--uf-ink)}
+.uf-tips-teaser-h{font-family:"Baloo 2","Nunito",sans-serif;font-size:18px;font-weight:800;line-height:1.15;margin:0 0 8px!important;color:#5a4019}
+.uf-tips-teaser-list{list-style:none;margin:0!important;padding:0!important;display:grid;gap:10px}
+.uf-tips-teaser-i{background:#fffdf6;border:2px solid #cdb68c;border-radius:12px;padding:8px 10px}
+.uf-tips-teaser-i .uf-tip-type{display:inline-block;margin-bottom:4px}
+.uf-tips-teaser-b{font-size:14.5px;line-height:1.45;margin:0!important;overflow-wrap:anywhere;color:var(--uf-ink)}
+.uf-tips-teaser-by{font-size:12.5px;color:#5f5442;margin:4px 0 0!important}
+.uf-tips-teaser-foot{margin:10px 0 0!important;font-size:14px;font-weight:700;display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center}
+.uf-tips-teaser-all,.uf-tips-teaser-share{color:#5a4019;text-decoration:underline;min-height:44px;display:inline-flex;align-items:center}
+@media (max-width:600px){
+.uf-tips-jump{margin-top:8px!important}
+.uf-tips-jump-a{font-size:14.5px;padding:8px 14px}
+.uf-tips-teaser{padding:10px 12px;border-radius:16px}
+}

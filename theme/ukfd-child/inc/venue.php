@@ -1925,11 +1925,12 @@ function ukfd_render_venue() {
 						<?php if ( $acts ) : ?><div class="uf-vacts"><?php echo $acts; // phpcs:ignore ?></div><?php endif; ?>
 						<?php if ( $bookm ) : ?><div class="uf-vbookm"><?php echo str_replace( array( 'uf-joinn-', 'uf-clubn-' ), array( 'uf-joinm-', 'uf-clubm-' ), $bookm ); // second copy: its own helper-text id // phpcs:ignore -- phones: header buttons are replaced by the bottom bar, so the booking button shows here ?></div><?php endif; ?>
 						<?php echo ukfd_venue_tools( $r ); // 1.5.51 Save / Compare / Share / Report a change // phpcs:ignore ?>
+						<?php echo function_exists( 'ukfd_tips_jump' ) ? ukfd_tips_jump( $r ) : ''; // phpcs:ignore -- 1.6.69.4 tip jump near title ?>
 					</header>
 					<div class="uf-banner" role="img" aria-label="Illustration of a fishing lake"><span class="uf-illus">Illustration – no photos of this venue yet</span></div>
 					<?php echo $abouth . ( function_exists( 'ukfd_b34_next' ) && ! function_exists( 'ukfd_b39_strip' ) ? ukfd_b34_next( $r, $near ) : '' ) . $fach . $winh . $nfh . $rulesh . $tickh . $gaph . $loch . ( function_exists( 'ukfd_tips_section' ) ? ukfd_tips_section( $r ) : '' ) . ( function_exists( 'ukfd_b34_next' ) ? '' : $rev ); // phpcs:ignore -- 1.6.34 BOUNCE: next-step box; reviews move below Nearby; 1.6.69.3 angler tips after the official sections ?>
 				</div>
-				<aside class="uf-vside" aria-label="Key facts and contact"><?php echo $kfh . ( function_exists( 'ukfd_b39_strip' ) ? ukfd_b39_strip( $r, $near ) : '' ) . $cth . ( function_exists( 'ukfd_weather_box' ) ? ukfd_weather_box( $r ) : '' ); // phpcs:ignore ?></aside>
+				<aside class="uf-vside" aria-label="Key facts and contact"><?php echo $kfh . ( function_exists( 'ukfd_tips_teaser' ) ? ukfd_tips_teaser( $r ) : '' ) . ( function_exists( 'ukfd_b39_strip' ) ? ukfd_b39_strip( $r, $near ) : '' ) . $cth . ( function_exists( 'ukfd_weather_box' ) ? ukfd_weather_box( $r ) : '' ); // phpcs:ignore -- 1.6.69.4 tip teaser under Key facts ?></aside>
 			</div>
 			<?php if ( $nbh ) : ?>
 			<section class="uf-sec uf-nearby" aria-labelledby="uf-nb-h"><h2 id="uf-nb-h">Nearby venues (by distance)</h2><p class="uf-sub">Closest venues by straight-line distance, commercial fisheries first.<?php if ( $alsoh ) { echo ' Other waters run by this club are listed under “' . ( ukfd_club_membership_confirmed( $r['club_or_owner'] ?? '' ) ? 'Also on this membership' : 'Also run by this club' ) . '”.'; } ?></p><ol class="uf-nbs"><?php echo $nbh; // phpcs:ignore ?></ol><?php echo ukfd_venue_area_links( $r ); // phpcs:ignore ?></section>
