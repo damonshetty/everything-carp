@@ -34,6 +34,12 @@ function ukfd_tips_can_moderate() {
 	return current_user_can( 'edit_others_posts' );
 }
 
+/* The tips policy page (/tips-policy/) gets the automatic "Last updated" line like the other legal pages. */
+add_filter( 'ukfd_legal_date_slugs', function ( $s ) {
+	$s[] = 'tips-policy';
+	return $s;
+} );
+
 /* ---------------- Vocab ---------------- */
 function ukfd_tips_types() {
 	return array(
@@ -179,7 +185,8 @@ $ukfd_tips_profile = function ( $user ) {
 	echo '<h2>Angler tips: verified venue account</h2><table class="form-table" role="presentation"><tr><th><label for="ukfd-tips-venues">Venue IDs</label></th><td>';
 	wp_nonce_field( 'ukfd_tips_profile', 'ukfd_tips_profile_nonce' );
 	echo '<input type="text" class="regular-text" id="ukfd-tips-venues" name="ukfd_tips_venue_ids" value="' . esc_attr( implode( ',', $ids ) ) . '">';
-	echo '<p class="description">Only after checking this person really speaks for the venue (for example a reply from the venue’s published email). Comma-separated venue post IDs. This account can then reply to tips on those venues, shown as “Reply from the venue (verified)”, and cannot post tips there.' . ( $name ? '<br>Now linked: ' . esc_html( implode( '; ', $name ) ) : '' ) . '</p></td></tr></table>';
+	echo '<p class="description">Only after checking this person really speaks for the venue (for example a reply from the venue’s published email). Comma-separated venue post IDs. This account can then reply to tips on those venues, shown as “Reply from the venue (verified)”, and cannot post tips there.' . ( $name ? '<br>Now linked: ' . esc_html( implode( '; ', $name ) ) : '' ) . '</p></td></tr>';
+	echo '<tr><th>Tip posting</th><td><label><input type="checkbox" name="ukfd_tips_blocked" value="1"' . checked( (bool) get_user_meta( $user->ID, 'ukfd_tips_blocked', true ), true, false ) . '> Block this account from posting tips</label><p class="description">For fake, undisclosed-connection or repeated rule-breaking tips (tips policy: sanctions). Existing tips are not changed; take them down under Angler tips if needed.</p></td></tr></table>';
 };
 add_action( 'show_user_profile', $ukfd_tips_profile );
 add_action( 'edit_user_profile', $ukfd_tips_profile );
@@ -189,6 +196,11 @@ $ukfd_tips_profile_save = function ( $uid ) {
 	}
 	$raw = sanitize_text_field( wp_unslash( $_POST['ukfd_tips_venue_ids'] ?? '' ) );
 	$ids = array_values( array_unique( array_filter( array_map( 'intval', preg_split( '/[\s,]+/', $raw ) ), function ( $i ) { return $i > 0 && 'gd_place' === get_post_type( $i ); } ) ) );
+	if ( ! empty( $_POST['ukfd_tips_blocked'] ) ) {
+		update_user_meta( $uid, 'ukfd_tips_blocked', 1 );
+	} else {
+		delete_user_meta( $uid, 'ukfd_tips_blocked' );
+	}
 	if ( $ids ) {
 		update_user_meta( $uid, 'ukfd_tips_venue_ids', $ids );
 	} else {
@@ -215,6 +227,34 @@ add_action( 'delete_user', function ( $uid ) {
 	$wpdb->update( $t, array( 'reply_body' => null, 'reply_user' => 0, 'reply_status' => '', 'reply_at' => null ), array( 'reply_user' => $uid ) );
 	$wpdb->update( ukfd_tips_rtable(), array( 'user_id' => 0 ), array( 'user_id' => $uid ) );
 } );
+
+/*
+ * Retention (privacy policy): rejected tips (with photos, reports and notes) are deleted 12 months after the decision;
+ * resolved reports are deleted after 12 months; the scrambled IP on reports is blanked after 30 days.
+ */
+add_action( 'init', function () {
+	if ( ukfd_tips_on() && ! wp_next_scheduled( 'ukfd_tips_prune' ) ) {
+		wp_schedule_event( time() + HOUR_IN_SECONDS, 'daily', 'ukfd_tips_prune' );
+	}
+} );
+add_action( 'ukfd_tips_prune', 'ukfd_tips_prune' );
+function ukfd_tips_prune() {
+	global $wpdb;
+	if ( (int) get_option( 'ukfd_tips_db', 0 ) < 1 ) {
+		return;
+	}
+	$t   = ukfd_tips_table();
+	$rt  = ukfd_tips_rtable();
+	$y   = gmdate( 'Y-m-d H:i:s', current_time( 'timestamp' ) - YEAR_IN_SECONDS );
+	$old = $wpdb->get_results( $wpdb->prepare( "SELECT id, photo FROM $t WHERE status = 'rejected' AND mod_at IS NOT NULL AND mod_at < %s LIMIT 500", $y ) );
+	foreach ( $old as $o ) {
+		ukfd_tips_delete_photo( $o->photo );
+		$wpdb->delete( $rt, array( 'tip_id' => $o->id ) );
+		$wpdb->delete( $t, array( 'id' => $o->id ) );
+	}
+	$wpdb->query( $wpdb->prepare( "DELETE FROM $rt WHERE resolved = 1 AND created_at < %s", $y ) );
+	$wpdb->query( $wpdb->prepare( "UPDATE $rt SET ip_hash = '' WHERE ip_hash <> '' AND created_at < %s", gmdate( 'Y-m-d H:i:s', current_time( 'timestamp' ) - 30 * DAY_IN_SECONDS ) ) );
+}
 
 /* ---------------- Photos ---------------- */
 function ukfd_tips_dirs() {
@@ -431,6 +471,7 @@ function ukfd_tips_msg() {
 		'limit'    => array( 'err', 'You have sent a lot of tips today. Please try again tomorrow.' ),
 		'own'      => array( 'err', 'Your account is linked to this venue, so you can reply to tips here but not post them.' ),
 		'off'      => array( 'err', 'Tips are not open yet.' ),
+		'blocked'  => array( 'err', 'Your account can no longer post tips. Please contact us if you think this is a mistake.' ),
 		'err'      => array( 'err', 'Sorry, that did not work. Please check the form and try again.' ),
 	);
 	if ( ! isset( $m[ $k ] ) ) {
@@ -464,7 +505,9 @@ function ukfd_tips_section( $r ) {
 
 	// Share line / form.
 	if ( ! $uid ) {
-		$share = '<p class="uf-tips-cta">' . ukfd_icon( 'rules' ) . '<span><b>Fished here?</b> <a href="' . esc_url( $links['in'] ) . '">Sign in to share a tip</a> or <a href="' . esc_url( $links['reg'] ) . '">register</a> (free, 18+).</span></p>';
+		$share = '<p class="uf-tips-cta">' . ukfd_icon( 'rules' ) . '<span><b>Fished here?</b> <a href="' . esc_url( $links['in'] ) . '">Sign in to share a tip</a> or <a href="' . esc_url( $links['reg'] ) . '">register</a> (free, 18+). <a class="uf-tips-how" href="' . esc_url( home_url( '/tips-policy/' ) ) . '">How tips work</a></span></p>';
+	} elseif ( get_user_meta( $uid, 'ukfd_tips_blocked', true ) ) {
+		$share = '';
 	} elseif ( $isvenue ) {
 		$share = '<p class="uf-tips-cta"><span>Your account is linked to this venue, so you can reply to tips here but not post them.</span></p>';
 	} else {
@@ -646,6 +689,9 @@ function ukfd_tips_handle_add() {
 	if ( ukfd_tips_is_venue_user( $uid, $vid ) ) {
 		ukfd_tips_back( $vid, 'own' );
 	}
+	if ( get_user_meta( $uid, 'ukfd_tips_blocked', true ) ) {
+		ukfd_tips_back( $vid, 'blocked' ); // sanction (tips policy): account may no longer post tips
+	}
 	$t = ukfd_tips_table();
 	$n = (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM $t WHERE user_id = %d AND created_at > %s", $uid, gmdate( 'Y-m-d H:i:s', time() - DAY_IN_SECONDS ) ) );
 	if ( $n >= 5 ) {
@@ -769,12 +815,25 @@ function ukfd_tips_handle_report() {
 	ukfd_tips_back( $vid, 'reported' );
 }
 
-/* Redirect-back pages (?uf_tip=…) are not separate pages for search engines. */
+/* Redirect-back pages (?uf_tip=…) are not separate pages for search engines: noindex,follow (Yoast and core). */
+function ukfd_tips_msg_url() {
+	return isset( $_GET['uf_tip'] ) && is_singular( 'gd_place' );
+}
+add_filter( 'wpseo_robots', function ( $s ) {
+	return ukfd_tips_msg_url() ? 'noindex, follow' : $s;
+}, 999 );
+add_filter( 'wpseo_robots_array', function ( $r ) {
+	if ( ukfd_tips_msg_url() ) {
+		$r['index']  = 'noindex';
+		$r['follow'] = 'follow';
+	}
+	return $r;
+}, 999 );
 add_filter( 'wp_robots', function ( $r ) {
-	if ( isset( $_GET['uf_tip'] ) && is_singular( 'gd_place' ) ) {
+	if ( ukfd_tips_msg_url() ) {
+		unset( $r['index'] );
 		$r['noindex'] = true;
 		$r['follow']  = true;
-		unset( $r['index'] );
 	}
 	return $r;
 }, 999 );
