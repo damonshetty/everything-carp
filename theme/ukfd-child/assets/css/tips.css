@@ -83,3 +83,15 @@
 .uf-tips-jump-a{font-size:14.5px;padding:8px 14px}
 .uf-tips-teaser{padding:10px 12px;border-radius:16px}
 }
+
+/* Jump target: land with room under sticky header; focusable for in-page jump */
+.uf-tips{scroll-margin-top:88px}
+.uf-tips:focus{outline:none}
+.uf-tips:focus-visible{outline:3px solid #1b66c9;outline-offset:3px}
+.uf-tips-teaser-meta{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;margin:0 0 6px!important}
+.uf-tips-teaser-i .uf-tip-lbl{margin:0 0 6px!important}
+.uf-tips-teaser-i .uf-tip-disc{margin:6px 0 0!important;font-size:12.5px}
+/* 1.6.69.4 FSR: same mobile order band as .uf-kf so teaser stays under Key facts (DOM order) */
+@media (max-width:760px){
+.uf-tips-teaser{order:3}
+}

@@ -426,11 +426,17 @@ function ukfd_tips_flags( $body ) {
 
 /* ---------------- Reading ---------------- */
 function ukfd_tips_approved( $venue_id ) {
+	static $cache = array();
+	$venue_id = (int) $venue_id;
+	if ( isset( $cache[ $venue_id ] ) ) {
+		return $cache[ $venue_id ];
+	}
 	global $wpdb;
 	if ( (int) get_option( 'ukfd_tips_db', 0 ) < 1 ) {
-		return array();
+		return $cache[ $venue_id ] = array();
 	}
-	return $wpdb->get_results( $wpdb->prepare( 'SELECT * FROM ' . ukfd_tips_table() . " WHERE venue_id = %d AND status = 'approved' ORDER BY year_fished DESC, month_fished DESC, created_at DESC, id DESC LIMIT 200", $venue_id ) );
+	$cache[ $venue_id ] = $wpdb->get_results( $wpdb->prepare( 'SELECT * FROM ' . ukfd_tips_table() . " WHERE venue_id = %d AND status = 'approved' ORDER BY year_fished DESC, month_fished DESC, created_at DESC, id DESC LIMIT 200", $venue_id ) );
+	return $cache[ $venue_id ];
 }
 function ukfd_tips_month_name( $m ) {
 	return gmdate( 'M', gmmktime( 0, 0, 0, max( 1, min( 12, (int) $m ) ), 1, 2000 ) );
@@ -552,8 +558,11 @@ function ukfd_tips_teaser( $r ) {
 	$items = '';
 	foreach ( $show as $t ) {
 		$items .= '<li class="uf-tips-teaser-i">'
-			. '<span class="uf-tip-type t-' . esc_attr( $t->tip_type ) . '">' . esc_html( $types[ $t->tip_type ] ?? 'Tip' ) . '</span>'
+			. '<p class="uf-tip-lbl">Angler tip — not checked by Everything Carp. The venue’s own rules apply.</p>'
+			. '<p class="uf-tips-teaser-meta"><span class="uf-tip-type t-' . esc_attr( $t->tip_type ) . '">' . esc_html( $types[ $t->tip_type ] ?? 'Tip' ) . '</span>'
+			. ( ukfd_tips_is_stale( $t ) ? '<span class="uf-tip-old">May be out of date</span>' : '' ) . '</p>'
 			. '<p class="uf-tips-teaser-b">' . esc_html( ukfd_tips_excerpt( $t->body ) ) . '</p>'
+			. ( (int) $t->disclosed ? '<p class="uf-tip-disc">Connected or incentivised: the person who posted this works for or owns this venue, or was given something by it (for example a free ticket or bait).</p>' : '' )
 			. '<p class="uf-tips-teaser-by">' . esc_html( ukfd_tips_author( $t->user_id ) )
 			. ' · ' . esc_html( ukfd_tips_month_name( $t->month_fished ) . ' ' . (int) $t->year_fished ) . '</p>'
 			. '</li>';
@@ -599,8 +608,10 @@ function ukfd_tips_section( $r ) {
 
 	if ( ! $tips ) {
 		// Empty state: invite the first tip (plus the form for signed-in anglers).
-		$first = '<p class="uf-tips-first"><b>Be the first to share a tip about this lake.</b> <a class="uf-tips-how" href="' . esc_url( home_url( '/tips-policy/' ) ) . '">How tips work</a></p>';
-		return '<div class="uf-tips uf-tips-empty" id="uf-tips">' . $prev . $msg . $first . $share . '</div>';
+		$first = '<p class="uf-tips-first"><b>Be the first to share a tip about this venue.</b> <a class="uf-tips-how" href="' . esc_url( home_url( '/tips-policy/' ) ) . '">How tips work</a></p>';
+		return '<section class="uf-tips uf-tips-empty" id="uf-tips" tabindex="-1" aria-labelledby="uf-tips-h">' . $prev
+			. '<h2 id="uf-tips-h">Tips from the bank</h2>'
+			. $msg . $first . $share . '</section>';
 	}
 
 	$types   = ukfd_tips_types();
@@ -620,7 +631,7 @@ function ukfd_tips_section( $r ) {
 	foreach ( $tips as $t ) {
 		$list .= ukfd_tips_item( $t, $isvenue );
 	}
-	return '<section class="uf-tips" id="uf-tips" aria-labelledby="uf-tips-h">' . $prev . '<h2 id="uf-tips-h">Tips from the bank</h2>'
+	return '<section class="uf-tips" id="uf-tips" tabindex="-1" aria-labelledby="uf-tips-h">' . $prev . '<h2 id="uf-tips-h">Tips from the bank</h2>'
 		. '<p class="uf-tips-sub">Shared by anglers who have fished here, newest first. Every tip is checked before it appears, but the facts in them are the anglers’ own.</p>'
 		. $msg . $filt . '<ol class="uf-tiplist">' . $list . '</ol>' . $share
 		. '<p class="uf-tips-pol"><a href="' . esc_url( home_url( '/tips-policy/' ) ) . '">How tips work</a></p></section>';
