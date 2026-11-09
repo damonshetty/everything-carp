@@ -16,7 +16,7 @@ You need a free Everything Carp account to post a tip. Accounts are for adults (
 ## Rewards and connections to the venue
 We never pay, reward or give points for tips, and we do not ask venues to collect tips for us.
 
-If you work for, own, or were given something by a venue (for example a free ticket, bait or a stay), you must tick the box on the form that says so. Your tip will then be shown with a label telling readers about the connection. A tip that hides a connection like this is not allowed. People who run or speak for a venue cannot post tips about that venue; they can reply instead (see below).
+If you work for or own a venue, or were given something by it (for example a free ticket, bait or a stay), your tip is connected or incentivised. You must tick the box on the form that says so, and your tip will then be shown labelled "Connected or incentivised". A tip that hides a connection or an incentive like this is not allowed. People who run or speak for a venue cannot post tips about that venue; they can reply instead (see below).
 
 ## How we check tips
 A person checks every tip before it appears, whether it is positive or negative. We usually do this within a few days.
@@ -26,7 +26,7 @@ We publish genuine tips from people who have fished the venue, including critica
 We may hold a tip while we check it. For example, if a tip says that a rule, price, night-fishing policy or access has changed, we recheck the venue's own official information first. We aim to finish these checks within 14 days. If we can't confirm the change, we may still publish the tip if it does not encourage anyone to break the venue's current rules.
 
 We do not publish, or we take down, tips that:
-- are fake, or hide a connection to the venue;
+- are fake, or hide a connection to the venue or an incentive;
 - encourage breaking the venue's rules or the law, such as fishing without a ticket or night fishing where it is not allowed;
 - are abusive, threatening or offensive;
 - name bailiffs, other anglers or club volunteers, or include phone numbers, email addresses or other personal details;

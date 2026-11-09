@@ -559,7 +559,7 @@ function ukfd_tips_item( $t, $isvenue ) {
 		$h .= '<p class="uf-tip-ph"><img src="' . esc_url( $d['url'] . '/' . $t->photo ) . '" alt="Angler’s photo, ' . esc_attr( $types[ $t->tip_type ] ?? 'tip' ) . '" loading="lazy" decoding="async" width="' . (int) $t->photo_w . '" height="' . (int) $t->photo_h . '"></p>';
 	}
 	if ( (int) $t->disclosed ) {
-		$h .= '<p class="uf-tip-disc">Connected to the venue: the person who posted this works for, owns, or was given something by this venue.</p>';
+		$h .= '<p class="uf-tip-disc">Connected or incentivised: the person who posted this works for or owns this venue, or was given something by it (for example a free ticket or bait).</p>';
 	}
 	$h .= '<p class="uf-tip-by">' . esc_html( ukfd_tips_author( $t->user_id ) ) . ' · posted ' . esc_html( mysql2date( 'j M Y', $t->created_at ) ) . '</p>';
 	if ( 'approved' === $t->reply_status && '' !== (string) $t->reply_body ) {
@@ -619,8 +619,8 @@ function ukfd_tips_form( $vid, $has_tips ) {
 		. '<span class="uf-help" id="uf-tbody-h">Practical and about this venue: swims, baits that worked, what to bring. Please no names of bailiffs, other anglers or club volunteers, no phone numbers and no private ways in. Links are removed.</span></p>'
 		. '<fieldset class="uf-tipw" data-uf-weight><legend>Catch weight <span>(optional, shown as “angler reported”)</span></legend><div><label for="uf-tlb">lb</label><input id="uf-tlb" name="uf_t_lb" type="number" inputmode="numeric" min="0" max="99"><label for="uf-toz">oz</label><input id="uf-toz" name="uf_t_oz" type="number" inputmode="numeric" min="0" max="15"></div></fieldset>'
 		. '<p class="uf-fld"><label for="uf-tph">Photo <span>(optional)</span></label><input id="uf-tph" name="uf_t_photo" type="file" accept="image/jpeg,image/png,image/webp" aria-describedby="uf-tph-h"><span class="uf-help" id="uf-tph-h">JPEG, PNG or WebP, up to 8 MB. No faces of other people and no car number plates. We remove location and camera data from every photo.</span></p>'
-		. '<p class="uf-chk"><input id="uf-tdisc" type="checkbox" name="uf_t_disclosed" value="1"><label for="uf-tdisc">I work for, own, or was given something by this venue</label></p>'
-		. '<p class="uf-help">If you tick this, your tip is shown with a label saying so. We never pay or reward anyone for tips.</p>'
+		. '<p class="uf-chk"><input id="uf-tdisc" type="checkbox" name="uf_t_disclosed" value="1"><label for="uf-tdisc">I work for or own this venue, or was given something by it (an incentivised tip)</label></p>'
+		. '<p class="uf-help">If you tick this, your tip is shown labelled “Connected or incentivised”. We never pay or reward anyone for tips.</p>'
 		. '<p class="uf-tipsend"><button type="submit" class="uf-btn-gold">Send tip for checking</button></p>'
 		. '<p class="uf-help">Every tip is checked before it appears. <a href="' . esc_url( home_url( '/tips-policy/' ) ) . '">How tips work</a></p>'
 		. '</form></details>';
@@ -952,7 +952,7 @@ function ukfd_tips_admin_page() {
 		. '<li><b>Approve</b> genuine, practical tips, including negative ones. Never remove a genuine tip just because it is critical or the venue dislikes it.</li>'
 		. '<li><b>Hold as a lead</b> when a tip says a rule, price, night policy or access has changed. Recheck the venue’s official source; never change a venue fact from a tip. Approve later only if it does not contradict the official rules.</li>'
 		. '<li><b>Reject</b> (with a reason) tips that encourage breaking rules or the law, abuse, name bailiffs/anglers/club volunteers, share phone numbers or other personal details, describe private or unofficial access routes, or have photos showing other people’s faces or number plates. Remove just the photo if only the photo is the problem.</li>'
-		. '<li>Check the “connected to the venue” tick. If a tip looks like it comes from the venue or a rival but is not disclosed, reject it as “Connection not disclosed”.</li>'
+		. '<li>Check the “connected or incentivised” tick. If a tip looks like it comes from the venue or a rival but is not disclosed, reject it as “Connection not disclosed”.</li>'
 		. '<li>Reports never hide a tip on their own. Look at the tip again and decide.</li></ul></details>';
 	echo '<nav class="nav-tab-wrapper">';
 	foreach ( $tabs as $k => $l ) {
@@ -977,7 +977,7 @@ function ukfd_tips_admin_page() {
 		$vlink = get_permalink( $r->venue_id );
 		echo '<div class="tipcard' . ( $flags ? ' flagged' : '' ) . '">';
 		echo '<p><b><a href="' . esc_url( $vlink ) . '#uf-tips" target="_blank">' . esc_html( get_the_title( $r->venue_id ) ) . '</a></b> · ' . esc_html( $types[ $r->tip_type ] ?? $r->tip_type ) . ' · fished ' . esc_html( ukfd_tips_month_name( $r->month_fished ) . ' ' . $r->year_fished ) . ( $r->peg ? ' · ' . esc_html( $r->peg ) : '' ) . ' · sent ' . esc_html( mysql2date( 'j M Y H:i', $r->created_at ) ) . ' · #' . (int) $r->id . '</p>';
-		echo '<p>By ' . ( $u ? '<a href="' . esc_url( get_edit_user_link( $u->ID ) ) . '">' . esc_html( $u->display_name ) . '</a> (' . esc_html( $u->user_email ) . ', registered ' . esc_html( mysql2date( 'j M Y', $u->user_registered ) ) . ')' : 'deleted account' ) . ( (int) $r->disclosed ? ' · <b>Ticked: connected to the venue</b> (shown labelled)' : '' ) . '</p>';
+		echo '<p>By ' . ( $u ? '<a href="' . esc_url( get_edit_user_link( $u->ID ) ) . '">' . esc_html( $u->display_name ) . '</a> (' . esc_html( $u->user_email ) . ', registered ' . esc_html( mysql2date( 'j M Y', $u->user_registered ) ) . ')' : 'deleted account' ) . ( (int) $r->disclosed ? ' · <b>Ticked: connected or incentivised</b> (shown labelled)' : '' ) . '</p>';
 		echo '<div class="tipbody">' . esc_html( $r->body ) . '</div>';
 		if ( '' !== ( $w = ukfd_tips_weight( $r ) ) ) {
 			echo '<p>Catch weight: ' . esc_html( $w ) . ' (angler reported)</p>';

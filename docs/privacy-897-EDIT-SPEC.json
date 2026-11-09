@@ -1,0 +1,20 @@
+{
+ "post_id": 897,
+ "edits": [
+  {
+   "op": "replace_exact_once",
+   "old": "so you can sign in and suggest venues. Accounts not confirmed within 7 days",
+   "new": "so you can sign in and suggest venues. Accounts are for adults (18 or over) only; we ask you to confirm this when you register. Accounts not confirmed within 7 days",
+   "skip_if_present": "Accounts are for adults (18 or over) only; we ask you to confirm this when you register."
+  },
+  {
+   "op": "insert_before_exact_once",
+   "anchor": "<!-- wp:heading --><h2>How long we keep it</h2><!-- /wp:heading -->",
+   "anchor_note": "live block markup unconfirmed: capture must find this exact anchor once (else STOP and rebuild with captured anchor)",
+   "insert_file": "privacy-897-tips-ADDITION.blocks.html",
+   "insert_sha256": "100d525a54a72bee90688e4d98acdedc7e04727bd7713d36f9e228ef9dc138fc",
+   "skip_if_present": "id=\"tips\""
+  }
+ ],
+ "capture_must": "old content sha recorded; each 'old'/'anchor' occurs exactly once; neither skip_if_present string present; apply re-checks sha before writing; save old content to private job dir"
+}
