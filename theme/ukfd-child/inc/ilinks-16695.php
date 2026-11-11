@@ -66,6 +66,16 @@ function ukfd_il_pub_count( $ids, $total = null ) {
 	return $n ? $n : $total;
 }
 
+/** 1.6.69.6: drop rows (each with an 'id') whose venue is noindexed or password-protected; order kept. */
+function ukfd_il_public_rows( $rows ) {
+	if ( ! ukfd_il_on() || ! is_array( $rows ) ) {
+		return $rows;
+	}
+	$ni = ukfd_il_noindex_ids();
+	return array_values( array_filter( $rows, function ( $r ) use ( $ni ) {
+		return ! isset( $ni[ (int) ( $r['id'] ?? 0 ) ] );
+	} ) );
+}
 /** Plain text instead of a link when an <a> in editor text points at a noindexed or non-public venue. */
 function ukfd_il_unlink_noindex( $html ) {
 	if ( ! ukfd_il_on() || false === strpos( $html, '/places/' ) ) {

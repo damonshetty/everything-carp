@@ -37,7 +37,11 @@ function ukfd_g_src( $s ) {
 	return '';
 }
 
+/** 1.6.69.6: hot-tub / lodge lists never link noindexed venues (the venue itself is not touched). */
 function ukfd_hl_rows() {
+	return function_exists( 'ukfd_il_public_rows' ) ? ukfd_il_public_rows( ukfd_hl_rows_raw() ) : ukfd_hl_rows_raw();
+}
+function ukfd_hl_rows_raw() {
 	$c = get_transient( 'ukfd_hl_v1' );
 	if ( is_array( $c ) ) {
 		return $c;

@@ -25,7 +25,11 @@ function ukfd_specimen_data() {
 }
 
 /** Qualifying venues, biggest first: array of array( id, name, county, lb, label, url, source, checked ). */
+/** 1.6.69.6: the specimen list never links noindexed venues (the venue itself is not touched). */
 function ukfd_specimen_venues() {
+	return function_exists( 'ukfd_il_public_rows' ) ? ukfd_il_public_rows( ukfd_specimen_venues_raw() ) : ukfd_specimen_venues_raw();
+}
+function ukfd_specimen_venues_raw() {
 	static $out = null;
 	if ( null !== $out ) {
 		return $out;

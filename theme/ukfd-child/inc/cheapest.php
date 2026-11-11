@@ -72,7 +72,21 @@ function ukfd_cheap_rodlabel( $r, $p ) {
 	return '';
 }
 
+/** 1.6.69.6: hand-picked price lists never link noindexed venues (the venue itself is not touched). */
 function ukfd_cheap_data() {
+	$all = ukfd_cheap_data_raw();
+	if ( ! function_exists( 'ukfd_il_public_rows' ) ) {
+		return $all;
+	}
+	foreach ( $all as $cty => $vs ) {
+		$all[ $cty ] = ukfd_il_public_rows( $vs );
+		if ( ! $all[ $cty ] ) {
+			unset( $all[ $cty ] );
+		}
+	}
+	return $all;
+}
+function ukfd_cheap_data_raw() {
 	$c = get_transient( 'ukfd_cheap_v3' );
 	if ( is_array( $c ) ) {
 		return $c;
