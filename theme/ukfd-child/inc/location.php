@@ -138,13 +138,14 @@ function ukfd_location_venue_ids( $loc ) {
 			$loc['country']
 		) ) );
 	}
-	return array_map( 'intval', (array) $wpdb->get_col( $wpdb->prepare(
+	$ids = array_map( 'intval', (array) $wpdb->get_col( $wpdb->prepare(
 		"SELECT d.post_id FROM {$t} d JOIN {$wpdb->posts} p ON p.ID = d.post_id
 		 WHERE d.post_status = 'publish' AND p.post_status = 'publish' AND d.country = %s AND d.region = %s
 		 ORDER BY {$ob}",
 		$loc['country'],
 		$loc['region']
 	) ) );
+	return function_exists( 'ukfd_il_region_ids' ) ? ukfd_il_region_ids( $ids ) : $ids; // 1.6.69.5 D: indexable venues only
 }
 
 /**
@@ -229,7 +230,7 @@ function ukfd_location_counties( $loc ) {
 	foreach ( (array) $rows as $r ) {
 		$out[] = array(
 			'name'  => (string) $r['name'],
-			'count' => (int) $r['n'],
+			'count' => function_exists( 'ukfd_il_county_count' ) ? ukfd_il_county_count( (string) $r['name'], $loc['country'], (int) $r['n'] ) : (int) $r['n'], // 1.6.69.5 D
 			'url'   => ukfd_county_url( (string) $r['name'], $loc['country'] ),
 		);
 	}
@@ -290,6 +291,9 @@ function ukfd_location_lm_seo( $loc ) {
 	}
 	$text = $row ? trim( (string) ( $row->location_desc ?? '' ) ) : '';
 	$text = '' !== trim( wp_strip_all_tags( $text ) ) ? wp_kses( $text, array( 'a' => array( 'href' => true ), 'b' => array(), 'strong' => array(), 'i' => array(), 'em' => array(), 'br' => array() ) ) : '';
+	if ( '' !== $text && function_exists( 'ukfd_il_unlink_noindex' ) && ! ukfd_il_county_skip( $loc ) ) {
+		$text = ukfd_il_unlink_noindex( $text ); // 1.6.69.5: Location Manager text keeps its words; links to noindexed venues become plain text
+	}
 	return $memo[ $k ] = array( 'title' => $title, 'desc' => $row ? $clean( $row->meta_desc ?? '' ) : '', 'text' => $text );
 }
 
@@ -346,6 +350,9 @@ add_action( 'wp', function () {
 	}
 	$ids   = ukfd_location_venue_ids( $loc );
 	$total = count( $ids );
+	if ( 'country' === $loc['type'] && function_exists( 'ukfd_il_pub_count' ) ) {
+		$total = ukfd_il_pub_count( $ids ); // 1.6.69.5: public total = indexable venues
+	}
 
 	add_filter( 'body_class', function ( $cl ) {
 		$cl[] = 'uf-listing-body';
@@ -377,7 +384,8 @@ add_action( 'wp', function () {
 	}, 2000 );
 
 	add_action( 'wp_head', function () use ( $loc, $total, $ids ) {
-		printf( '<meta name="description" content="%s">' . "\n", esc_attr( ukfd_location_meta_description( $loc, $total ) ) );
+		$il_d = ukfd_location_meta_description( $loc, $total );
+		printf( '<meta name="description" content="%s">' . "\n", esc_attr( function_exists( 'ukfd_il_pg_desc' ) ? ukfd_il_pg_desc( $il_d, $loc, $total ) : $il_d ) ); // 1.6.69.5 C: page N of M
 		$canon = ukfd_location_canonical( $loc );
 		// 1.6.42 PAGING: page 2+ (?pg=N) is canonical to itself, with one set of prev/next (Yoast's is off here).
 		$s42pg = max( 1, (int) ( $_GET['pg'] ?? 1 ) );
@@ -395,7 +403,7 @@ add_action( 'wp', function () {
 
 		$crumbs = array(
 			array( '@type' => 'ListItem', 'position' => 1, 'name' => 'Home', 'item' => home_url( '/' ) ),
-			array( '@type' => 'ListItem', 'position' => 2, 'name' => 'Venues', 'item' => home_url( '/places/' ) ) /* 1.5.55: all venues (the archive link carries the current location here) */,
+			array( '@type' => 'ListItem', 'position' => 2, 'name' => 'Venues', 'item' => function_exists( 'ukfd_il_venues_crumb_url' ) ? ukfd_il_venues_crumb_url() : home_url( '/places/' ) ) /* 1.6.69.5: /venues/ hub */,
 		);
 		$pos = 3;
 		if ( 'country' === $loc['type'] ) {
@@ -430,7 +438,7 @@ add_action( 'wp', function () {
 		);
 		echo '<script type="application/ld+json">' . wp_json_encode( $place, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG ) . "</script>\n";
 
-		$faq_ld = function_exists( 'ukfd_location_faq_ld' ) ? ukfd_location_faq_ld( $loc, $ids ) : null; // 1.5.67 AI-SEARCH
+		$faq_ld = ( function_exists( 'ukfd_location_faq_ld' ) && ( ! function_exists( 'ukfd_il_pg_suffix' ) || '' === ukfd_il_pg_suffix( $loc, $total ) ) ) ? ukfd_location_faq_ld( $loc, $ids ) : null; // 1.5.67 AI-SEARCH; 1.6.69.5 C: page 1 only
 		if ( $faq_ld ) {
 			echo '<script type="application/ld+json">' . wp_json_encode( $faq_ld, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG ) . "</script>\n";
 		}
@@ -530,7 +538,7 @@ function ukfd_render_location() {
 	// Breadcrumbs.
 	$bc = array(
 		'<a href="' . esc_url( home_url( '/' ) ) . '">Home</a>',
-		'<a href="' . esc_url( home_url( '/places/' ) ) . '">Venues</a>',
+		'<a href="' . esc_url( function_exists( 'ukfd_il_venues_crumb_url' ) ? ukfd_il_venues_crumb_url() : home_url( '/places/' ) ) . '">Venues</a>', // 1.6.69.5
 	);
 	$bc[] = '<a href="' . esc_url( ukfd_country_url( $loc['country'] ) ) . '">' . esc_html( $loc['country'] ) . '</a>'; // 1.5.55
 	if ( 'city' === $loc['type'] ) {
@@ -576,6 +584,11 @@ function ukfd_render_location() {
 	}
 	$intro .= ukfd_location_licence_note( $loc ); // 1.5.55: licence / permit line for Wales, Scotland and Northern Ireland
 	$intro .= ukfd_location_facts_line( $loc, $ids ); // 1.6.15 SEO: data-only facts on the larger county / town pages
+	$il_sfx = function_exists( 'ukfd_il_pg_suffix' ) ? ukfd_il_pg_suffix( $loc, $total ) : '';
+	if ( '' !== $il_sfx ) { // 1.6.69.5 C: page 2+ carries one line, not page 1's intro and FAQ
+		$intro = esc_html( sprintf( 'Page %d of %d of venues in %s.', $pg, $pages, $loc['label'] ) ) . ' <a href="' . esc_url( ukfd_location_canonical( $loc ) ) . '">' . esc_html( 'Back to page 1 and the full A–Z list' ) . '</a>';
+		$h1   .= $il_sfx;
+	}
 
 	$map_caption = ( 'city' === $loc['type'] )
 		? sprintf( 'Map of fishing venues in %s and nearby', $loc['city'] )
@@ -683,8 +696,9 @@ function ukfd_render_location() {
 		</div>
 		<?php echo function_exists( 'ukfd_nb_html' ) ? ukfd_nb_html( $loc, $ids ) : ''; // 1.6.25 NEARBY: "Near {Town}" (page 1) // phpcs:ignore ?>
 
+		<?php echo function_exists( 'ukfd_il_county_blocks' ) ? ukfd_il_county_blocks( $loc, $ids ) : ''; // 1.6.69.5 B/E/2: A-Z list, guides, towns, nearby counties (page 1) // phpcs:ignore ?>
 		<?php echo $cat_html; // phpcs:ignore ?>
-		<?php echo function_exists( 'ukfd_location_faq_html' ) ? ukfd_location_faq_html( $loc, $ids ) : ''; // 1.5.67 AI-SEARCH: factual FAQ (same array as the FAQPage JSON-LD) // phpcs:ignore ?>
+		<?php echo ( function_exists( 'ukfd_location_faq_html' ) && '' === $il_sfx ) ? ukfd_location_faq_html( $loc, $ids ) : ''; // 1.5.67 AI-SEARCH: factual FAQ (same array as the FAQPage JSON-LD); 1.6.69.5 C: page 1 only // phpcs:ignore ?>
 	</div>
 	<script type="application/json" id="uf-mapdata"><?php echo wp_json_encode( $mapdata ); ?></script>
 </div>
@@ -697,13 +711,13 @@ function ukfd_render_location() {
  */
 function ukfd_render_location_country( $loc ) {
 	$ids      = ukfd_location_venue_ids( $loc );
-	$total    = count( $ids );
+	$total    = function_exists( 'ukfd_il_pub_count' ) ? ukfd_il_pub_count( $ids ) : count( $ids ); // 1.6.69.5
 	$counties = ukfd_location_counties( $loc );
 	$cats     = ukfd_location_category_counts( $loc, $ids );
 
 	$bc = array(
 		'<a href="' . esc_url( home_url( '/' ) ) . '">Home</a>',
-		'<a href="' . esc_url( home_url( '/places/' ) ) . '">Venues</a>',
+		'<a href="' . esc_url( function_exists( 'ukfd_il_venues_crumb_url' ) ? ukfd_il_venues_crumb_url() : home_url( '/places/' ) ) . '">Venues</a>', // 1.6.69.5
 		'<span aria-current="page">' . esc_html( $loc['country'] ) . '</span>',
 	);
 	$aw = ukfd_area_word( $loc['country'], true, count( $counties ) );

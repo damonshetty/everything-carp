@@ -173,7 +173,7 @@ function ukfd_club_others( $r ) {
 	$lng = (float) $r['longitude'];
 	$o   = array();
 	foreach ( $c['g'][ $c['by'][ $id ] ]['m'] as $oid => $m ) {
-		if ( $oid === $id ) {
+		if ( $oid === $id || ( function_exists( 'ukfd_il_noindex_ids' ) && ukfd_il_on() && isset( ukfd_il_noindex_ids()[ (int) $oid ] ) ) ) { // 1.6.69.5: no noindexed waters
 			continue;
 		}
 		$dl  = deg2rad( $m[1] - $lat );
@@ -336,7 +336,7 @@ add_action( 'wp', function () {
 		}
 		$c     = ukfd_club_groups();
 		$gi    = $idx[ $slug ];
-		$n     = count( $c['g'][ $gi ]['m'] );
+		$n     = count( function_exists( 'ukfd_il_region_ids' ) ? ukfd_il_region_ids( array_map( 'intval', array_keys( $c['g'][ $gi ]['m'] ) ) ) : $c['g'][ $gi ]['m'] ); // 1.6.69.5
 		$name  = ukfd_club_hub_display_name( $gi );
 		$desc  = ukfd_club_membership_confirmed( $slug )
 			? sprintf( '%s fishing %s listed for %s. One club membership covers %s.', number_format_i18n( $n ), 1 === $n ? 'water' : 'waters', $name, 1 === $n ? 'it' : 'all of them' )
@@ -346,6 +346,7 @@ add_action( 'wp', function () {
 		$items = array();
 		$pos   = 0;
 		$ids   = array_map( 'intval', array_keys( $c['g'][ $gi ]['m'] ) );
+		$ids   = function_exists( 'ukfd_il_region_ids' ) ? ukfd_il_region_ids( $ids ) : $ids; // 1.6.69.5: no noindexed waters
 		$named = array();
 		foreach ( $ids as $vid ) {
 			$named[ $vid ] = html_entity_decode( get_the_title( $vid ), ENT_QUOTES );
@@ -356,11 +357,16 @@ add_action( 'wp', function () {
 		}
 		$hub = home_url( user_trailingslashit( 'club/' . $slug ) );
 		echo '<script type="application/ld+json">' . wp_json_encode( array( '@context' => 'https://schema.org', '@type' => 'ItemList', 'name' => 'Waters run by ' . $name, 'url' => $hub, 'numberOfItems' => $n, 'itemListElement' => $items ), JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG ) . "</script>\n";
-		echo '<script type="application/ld+json">' . wp_json_encode( array( '@context' => 'https://schema.org', '@type' => 'BreadcrumbList', 'itemListElement' => array(
+		$il_bl = array(
 			array( '@type' => 'ListItem', 'position' => 1, 'name' => 'Home', 'item' => home_url( '/' ) ),
-			array( '@type' => 'ListItem', 'position' => 2, 'name' => 'Venues', 'item' => ukfd_places_url() ),
-			array( '@type' => 'ListItem', 'position' => 3, 'name' => $name ),
-		) ), JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG ) . "</script>\n";
+			array( '@type' => 'ListItem', 'position' => 2, 'name' => 'Venues', 'item' => function_exists( 'ukfd_il_venues_crumb_url' ) ? ukfd_il_venues_crumb_url() : ukfd_places_url() ), // 1.6.69.5
+		);
+		$il_cc = function_exists( 'ukfd_il_club_county' ) ? ukfd_il_club_county( $ids ) : null; // 1.6.69.5: county when all waters are in one county
+		if ( $il_cc ) {
+			$il_bl[] = array( '@type' => 'ListItem', 'position' => 3, 'name' => $il_cc[0], 'item' => $il_cc[1] );
+		}
+		$il_bl[] = array( '@type' => 'ListItem', 'position' => count( $il_bl ) + 1, 'name' => $name );
+		echo '<script type="application/ld+json">' . wp_json_encode( array( '@context' => 'https://schema.org', '@type' => 'BreadcrumbList', 'itemListElement' => $il_bl ), JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG ) . "</script>\n";
 	}, 3 );
 	add_action( 'wp_enqueue_scripts', function () {
 		ukfd_enqueue_js( 'ukfd-listings', 'assets/js/listings.js', array( 'ukfd' ) );
@@ -408,6 +414,7 @@ function ukfd_render_club_hub( $gi, $slug ) {
 	$c     = ukfd_club_groups();
 	$g     = $c['g'][ $gi ];
 	$ids   = array_map( 'intval', array_keys( $g['m'] ) );
+	$ids   = function_exists( 'ukfd_il_region_ids' ) ? ukfd_il_region_ids( $ids ) : $ids; // 1.6.69.5: no noindexed waters
 	$name  = ukfd_club_hub_display_name( $gi );
 	$total = count( $ids );
 	$t     = ukfd_table();
@@ -476,9 +483,13 @@ function ukfd_render_club_hub( $gi, $slug ) {
 	}
 	$bc = array(
 		'<a href="' . esc_url( home_url( '/' ) ) . '">Home</a>',
-		'<a href="' . esc_url( ukfd_places_url() ) . '">Venues</a>',
-		'<span aria-current="page">' . esc_html( $name ) . '</span>',
+		'<a href="' . esc_url( function_exists( 'ukfd_il_venues_crumb_url' ) ? ukfd_il_venues_crumb_url() : ukfd_places_url() ) . '">Venues</a>', // 1.6.69.5
 	);
+	$il_cc = function_exists( 'ukfd_il_club_county' ) ? ukfd_il_club_county( $ids ) : null; // 1.6.69.5: county when all waters are in one county
+	if ( $il_cc ) {
+		$bc[] = '<a href="' . esc_url( $il_cc[1] ) . '">' . esc_html( $il_cc[0] ) . '</a>';
+	}
+	$bc[] = '<span aria-current="page">' . esc_html( $name ) . '</span>';
 	$mapdata = array(
 		'ids'    => $ordered,
 		'page'   => (object) $pnum,
@@ -528,7 +539,9 @@ add_filter( 'ukfd_club_also_after', function ( $html, $r ) {
 	if ( ! $url || count( ukfd_club_others( $r ) ) < 1 ) {
 		return $html;
 	}
-	return $html . ' <a class="uf-club-hub-link" href="' . esc_url( $url ) . '">All waters for this club</a>';
+	$il_gi = ukfd_club_hub_index()[ ukfd_club_slug_from_name( $r['club_or_owner'] ?? '' ) ] ?? null; // 1.6.69.5: anchor is the club's name
+	$il_nm = null !== $il_gi ? ukfd_club_hub_display_name( $il_gi ) : '';
+	return $html . ( '' !== $il_nm ? ' <span class="uf-club-hub-link">All waters for <a href="' . esc_url( $url ) . '">' . esc_html( $il_nm ) . '</a></span>' : ' <a class="uf-club-hub-link" href="' . esc_url( $url ) . '">All waters for this club</a>' );
 }, 10, 2 );
 
 

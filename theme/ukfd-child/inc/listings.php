@@ -82,6 +82,7 @@ function ukfd_listing_ctx() {
 	$c['paged']    = max( 1, (int) get_query_var( 'paged' ) );
 	$c['per_page'] = max( 1, (int) $q->get( 'posts_per_page' ) );
 	$c['pages']    = max( 1, (int) ceil( $total / $c['per_page'] ) );
+	$c['ptotal']   = function_exists( 'ukfd_il_pub_count' ) ? ukfd_il_pub_count( $ids, $total ) : $total; // 1.6.69.5: titles count indexable venues only
 	$c['labels']   = ukfd_listing_labels( $c );
 	return $c;
 }
@@ -231,14 +232,14 @@ function ukfd_listing_labels( $c ) {
 	$h1     = ukfd_ucfirst( $phrase );
 	if ( $c['loc'] && '' === $c['kw'] ) {
 		// "Fishing near DN9 3NT: 14 venues within 25 miles"
-		$h1 .= ': ' . ukfd_venues( $c['total'] ) . ' within ' . ukfd_num( $c['dist'] ) . ' miles';
+		$h1 .= ': ' . ukfd_venues( $c['ptotal'] ?? $c['total'] ) . ' within ' . ukfd_num( $c['dist'] ) . ' miles';
 	}
 	if ( ! empty( $GLOBALS['ukfd_intent'] ) && ! $c['loc'] && '' === $c['kw'] && ( isset( $f['county'] ) || isset( $f['nation'] ) || $c['total'] ) ) {
 		if ( 'fishing venues' === $phrase ) {
 			$h1 = 'All fishing venues'; // "fishing", "fishing near me"
 		}
 		// "Tench fishing in Essex: 23 venues", "Carp fishing venues with camping: 49"
-		$h1 .= ': ' . ( preg_match( '/venues$/', $h1 ) ? number_format_i18n( $c['total'] ) : ukfd_venues( $c['total'] ) );
+		$h1 .= ': ' . ( preg_match( '/venues$/', $h1 ) ? number_format_i18n( $c['ptotal'] ?? $c['total'] ) : ukfd_venues( $c['ptotal'] ?? $c['total'] ) );
 	}
 	if ( '' !== $c['kw'] ) {
 		$h1 = sprintf( 'Results for “%s”', $c['kw'] ) . ( $phrase !== 'fishing venues' ? ' – ' . $phrase : '' );
@@ -417,7 +418,7 @@ function ukfd_listing_title() {
 		$t = $h; // already "…: 14 venues within 25 miles"
 	} else {
 		// 1.5.90 (REVIEW-1589 SHOULD-8): the heading may already end with the count ("…: 56 venues"); don't repeat it.
-		$t = false !== strpos( $h, ukfd_venues( $c['total'] ) ) ? $h : $h . ( false !== strpos( $h, ':' ) ? ' – ' : ': ' ) . ukfd_venues( $c['total'] ) . ( $c['loc'] ? ' within ' . ukfd_num( $c['dist'] ) . ' miles' : '' );
+		$t = false !== strpos( $h, ukfd_venues( $c['ptotal'] ) ) ? $h : $h . ( false !== strpos( $h, ':' ) ? ' – ' : ': ' ) . ukfd_venues( $c['ptotal'] ) . ( $c['loc'] ? ' within ' . ukfd_num( $c['dist'] ) . ' miles' : '' );
 	}
 	if ( $c['paged'] > 1 ) {
 		$t .= ' (page ' . $c['paged'] . ')';
@@ -438,7 +439,7 @@ function ukfd_listing_meta_description() {
 	$c  = ukfd_listing_ctx();
 	$st = $c['st'];
 	$d0 = $c['loc'] && '' === $c['kw'] ? preg_replace( '/:.*$/', '', $c['labels']['h1'] ) : $c['labels']['h1'];
-	$d  = false !== strpos( $d0, ukfd_venues( $c['total'] ) ) ? $d0 . ' listed' : $d0 . ( false !== strpos( $d0, ':' ) ? ' – ' : ': ' ) . ukfd_venues( $c['total'] ) . ' listed';
+	$d  = false !== strpos( $d0, ukfd_venues( $c['ptotal'] ) ) ? $d0 . ' listed' : $d0 . ( false !== strpos( $d0, ':' ) ? ' – ' : ': ' ) . ukfd_venues( $c['ptotal'] ) . ' listed';
 	if ( $c['loc'] ) {
 		$d .= ' ' . $c['labels']['radius_phrase'];
 	}
@@ -503,7 +504,7 @@ function ukfd_listing_url( $changes = array(), $page = 1 ) {
 	return $args ? $base . '?' . http_build_query( $args, '', '&', PHP_QUERY_RFC3986 ) : $base;
 }
 function ukfd_listing_breadcrumbs( $c ) {
-	$items = array( array( 'Home', home_url( '/' ) ), array( 'Venues', home_url( '/places/' ) ) /* 1.6.31 LINKS: plain /places/ (GD adds the current area to the archive link) */ );
+	$items = array( array( 'Home', home_url( '/' ) ), array( 'Venues', function_exists( 'ukfd_il_venues_crumb_url' ) ? ukfd_il_venues_crumb_url() : home_url( '/places/' ) ) /* 1.6.69.5 /venues/; 1.6.31 LINKS: plain /places/ (GD adds the current area to the archive link) */ );
 	$lm = function_exists( 'ukfd_lm_place_from_global' ) ? ukfd_lm_place_from_global() : null;
 	if ( $lm ) {
 		if ( ! empty( $lm['country'] ) && function_exists( 'ukfd_country_url' ) ) { // 1.5.55: Venues > country > county > town

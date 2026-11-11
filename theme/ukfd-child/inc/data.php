@@ -72,7 +72,7 @@ function ukfd_night_where( $a ) {
 
 function ukfd_home_data() {
 	$cached = get_transient( 'ukfd_home_data_v5' );
-	if ( is_array( $cached ) ) {
+	if ( is_array( $cached ) && ( ! function_exists( 'ukfd_il_on' ) || ( $cached['il_ver'] ?? '' ) === UKFD_VER ) ) {
 		return $cached;
 	}
 	global $wpdb;
@@ -82,7 +82,7 @@ function ukfd_home_data() {
 		return $id ? (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM $J WHERE FIND_IN_SET(%d, d.post_category)", $id ) ) : 0;
 	};
 	$d = array(
-		'total'  => (int) $wpdb->get_var( "SELECT COUNT(*) FROM $J" ),
+		'total'  => (int) $wpdb->get_var( "SELECT COUNT(*) FROM $J WHERE 1=1" . ( function_exists( 'ukfd_il_pub_sql' ) ? ukfd_il_pub_sql() : '' ) ), // 1.6.69.5: public total = indexable venues
 		'carp'   => (int) $wpdb->get_var( "SELECT COUNT(*) FROM $J WHERE " . ukfd_carp_where( 'd' ) ),
 		'day'    => (int) $wpdb->get_var( "SELECT COUNT(*) FROM $J WHERE d.booking_type IN ('walk_up','prebook') AND IFNULL(d.club_or_owner, '') NOT LIKE 'DAERA Public Angling Estate%'" ), // 1.5.55: same rule as ?ticket=day
 		'night'  => (int) $wpdb->get_var( "SELECT COUNT(*) FROM $J WHERE " . ukfd_night_where( 'd' ) ),
@@ -95,6 +95,7 @@ function ukfd_home_data() {
 		'commercial' => $cat( 'coarse-fishery' ), // 1.5.88: same rule as ?type=commercial
 		'dogs'   => (int) $wpdb->get_var( "SELECT COUNT(*) FROM $J WHERE LOWER(d.dogs) = 'yes'" ), // 1.5.88: same rule as ?fac[]=dogs
 	);
+	$d['il_ver']      = UKFD_VER; // 1.6.69.5: refresh the cached totals on a new theme version
 	$d['carp_venues'] = $d['carp']; // homepage stat pill; same rule as the ?species=carp listing
 	$d['counties'] = $wpdb->get_results( "SELECT d.county AS name, COUNT(*) AS n FROM $J WHERE d.county <> '' GROUP BY d.county ORDER BY n DESC, d.county ASC LIMIT 12", ARRAY_A );
 	$d['towns']    = $wpdb->get_results( "SELECT d.city AS name, d.county AS county, COUNT(*) AS n FROM $J WHERE d.city <> '' GROUP BY d.city, d.county ORDER BY n DESC, d.city ASC LIMIT 12", ARRAY_A ); // 1.5.55: same-name towns in different counties / nations stay apart
@@ -264,6 +265,11 @@ function ukfd_country_counts() {
 	$raw = array();
 	foreach ( (array) $wpdb->get_results( 'SELECT d.country, COUNT(*) AS n FROM ' . ukfd_join() . " WHERE d.country <> '' GROUP BY d.country", ARRAY_A ) as $r ) {
 		$raw[ $r['country'] ] = (int) $r['n'];
+	}
+	foreach ( function_exists( 'ukfd_il_pub_sql' ) && '' !== ukfd_il_pub_sql() ? (array) $wpdb->get_results( 'SELECT d.country, COUNT(*) AS n FROM ' . ukfd_join() . " WHERE d.country <> ''" . ukfd_il_pub_sql() . ' GROUP BY d.country', ARRAY_A ) : array() as $r ) {
+		if ( (int) $r['n'] > 0 ) {
+			$raw[ $r['country'] ] = (int) $r['n']; // 1.6.69.5: indexable venues only
+		}
 	}
 	$out = array();
 	foreach ( ukfd_countries() as $name ) {

@@ -46,6 +46,12 @@ function ukfd_sm53_urls() {
 			$o[] = array( home_url( user_trailingslashit( 'club/' . $cs ) ), $lm );
 		}
 	}
+	// 1.6.69.5 (Damon t2814): /places/ and the 6 top-level category archives (indexable, self-canonical; robots untouched).
+	if ( function_exists( 'ukfd_il_on' ) && ukfd_il_on() && function_exists( 'ukfd_il_places_urls' ) ) {
+		foreach ( ukfd_il_places_urls() as $u ) {
+			if ( $u[1] ) { $o[] = $u; }
+		}
+	}
 	return $o;
 }
 

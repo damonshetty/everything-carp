@@ -629,7 +629,7 @@ function ukfd_venue_meta_description( $r = null ) {
 }
 
 function ukfd_venue_crumbs( $r ) {
-	$c = array( array( 'Home', home_url( '/' ) ), array( 'Venues', home_url( '/places/' ) ) ); // 1.5.67: all venues (the archive link carried this venue's town, so "Venues" opened a one-town list)
+	$c = array( array( 'Home', home_url( '/' ) ), array( 'Venues', function_exists( 'ukfd_il_venues_crumb_url' ) ? ukfd_il_venues_crumb_url() : home_url( '/places/' ) ) ); // 1.6.69.5 /venues/; 1.5.67: all venues (the archive link carried this venue's town, so "Venues" opened a one-town list)
 	$nat = ukfd_has( $r['country'] ?? '' ) ? $r['country'] : 'England';
 	$c[] = array( $nat, ukfd_country_url( $nat ) ); // 1.5.55 nation outside England; 1.6.21 every nation (as on county and town pages)
 	if ( ukfd_has( $r['county'] ) ) {
@@ -1813,6 +1813,9 @@ function ukfd_render_venue() {
 
 	/* nearby + map data */
 	$near  = ukfd_venue_nearby( $r, 6 );
+	if ( function_exists( 'ukfd_il_drop_noindex' ) ) { // 1.6.69.5: no noindexed venues in Nearby (only pages that had one change)
+		$near = ukfd_il_drop_noindex( $near, function () use ( $r ) { return ukfd_venue_nearby( $r, 12 ); }, 6 );
+	}
 	$nbh   = '';
 	$mnear = array();
 	foreach ( $near as $i => $n ) {

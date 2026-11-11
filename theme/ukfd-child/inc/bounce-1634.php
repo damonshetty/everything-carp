@@ -68,6 +68,9 @@ function ukfd_b34_similar( $r, $near ) {
 	$vt  = ukfd_vtype( $r );
 	$out = array();
 	foreach ( (array) $wpdb->get_results( $sql, ARRAY_A ) as $x ) {
+		if ( function_exists( 'ukfd_il_noindex_ids' ) && ukfd_il_on() && isset( ukfd_il_noindex_ids()[ (int) $x['post_id'] ] ) ) { // 1.6.69.5: no noindexed venues
+			continue;
+		}
 		if ( ukfd_vtype( $x ) === $vt && ! ( function_exists( 'ukfd_membership_status' ) && ukfd_membership_status( $x ) ) ) {
 			$out[] = $x;
 		}

@@ -128,5 +128,10 @@ function ukfd_nt_line( $r ) {
 	if ( ! $t ) {
 		return '';
 	}
-	return '<p class="uf-neart">Near: ' . esc_html( implode( ', ', $t ) ) . '</p>';
+	$o = array();
+	foreach ( $t as $x ) { // 1.6.69.5: link a town only when its page is indexable
+		$u   = function_exists( 'ukfd_il_near_town_url' ) ? ukfd_il_near_town_url( $r, $x ) : '';
+		$o[] = $u ? '<a href="' . esc_url( $u ) . '">' . esc_html( $x ) . '</a>' : esc_html( $x );
+	}
+	return '<p class="uf-neart">Near: ' . implode( ', ', $o ) . '</p>';
 }
