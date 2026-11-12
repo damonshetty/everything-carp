@@ -1821,21 +1821,45 @@ function ukfd_render_venue() {
 	foreach ( $near as $i => $n ) {
 		$num = $i + 1;
 		list( $nic, $ncls ) = ukfd_type_icon( $n );
-		$facts = '';
-		foreach ( ukfd_price_rows( $n ) as $row ) {
-			$facts .= 'Prices' === $row[0] ? '<div class="np"><dt>Prices:</dt> <dd>see venue website</dd></div>' : '<div><dt>' . esc_html( $row[0] ) . '</dt><dd>' . wp_kses( $row[1], array( 'small' => array() ) ) . '</dd></div>';
-		}
-		if ( ! ukfd_is_running_water( $n ) && is_numeric( $n['lake_count'] ) && (int) $n['lake_count'] > 0 ) {
-			$facts .= '<div><dt>Lakes</dt><dd>' . (int) $n['lake_count'] . '</dd></div>';
+		$nurl = get_permalink( $n['post_id'] );
+		$nt   = html_entity_decode( $n['post_title'], ENT_QUOTES );
+		$loc  = implode( ', ', array_filter( array( $n['city'], $n['county'] ) ) );
+		$meta = array( number_format( (float) $n['mi'], 1 ) . ' miles' );
+		if ( function_exists( 'ukfd_b39_price' ) ) {
+			$pr = ukfd_b39_price( $n );
+			if ( '' !== $pr ) {
+				$meta[] = $pr;
+			}
+		} else {
+			foreach ( ukfd_price_rows( $n ) as $row ) {
+				if ( 'Prices' !== $row[0] ) {
+					$meta[] = wp_strip_all_tags( $row[1] );
+					break;
+				}
+			}
 		}
 		$nnf = strtolower( trim( (string) $n['night_fishing'] ) );
 		$nci = ukfd_closure_info( $n );
 		$ncf = $nci && 'full' === $nci['scope'];
-		$nch = '<span class="uf-chip">' . esc_html( number_format( (float) $n['mi'], 1 ) ) . ' miles</span>' . ukfd_closure_chip( $n ) . ukfd_membership_chip( $n ) . ( ukfd_vtype( $n ) ? '<span class="uf-chip g">' . esc_html( ukfd_vtype( $n ) ) . '</span>' : '' ) .
-			( ( $ncf || ukfd_membership_status( $n ) ) ? '' : ( 'yes' === $nnf ? '<span class="uf-chip n">' . ukfd_icon( 'night' ) . 'Night fishing allowed</span>' : ( 'no' === $nnf ? '<span class="uf-chip">No night fishing</span>' : '' ) ) );
-		$nurl = get_permalink( $n['post_id'] );
-		$nt   = html_entity_decode( $n['post_title'], ENT_QUOTES );
-		$nbh .= '<li class="uf-nbc"><span class="uf-nnum" aria-hidden="true">' . $num . '</span><div class="uf-rh"><span class="uf-ticon ' . $ncls . '" aria-hidden="true">' . ukfd_icon( $nic ) . '</span><div><h3><a class="uf-rlink" href="' . esc_url( $nurl ) . '"><span class="uf-sr">' . $num . '. </span>' . esc_html( $nt ) . '</a></h3><p class="uf-rloc">' . esc_html( implode( ', ', array_filter( array( $n['city'], $n['county'] ) ) ) ) . '</p></div></div><div class="uf-tags">' . $nch . '</div>' . ( $facts ? '<dl class="uf-facts">' . $facts . '</dl>' : '' ) . '<div class="uf-rf">' . ukfd_card_tools( $n['post_id'], $nt ) . '<span class="uf-vlink" aria-hidden="true">View venue ›</span></div></li>';
+		$clab = trim( wp_strip_all_tags( ukfd_closure_chip( $n ) ) );
+		if ( $clab ) {
+			$meta[] = $clab;
+		}
+		$mlab = trim( wp_strip_all_tags( ukfd_membership_chip( $n ) ) );
+		if ( $mlab ) {
+			$meta[] = $mlab;
+		}
+		if ( ! $ncf && ! ukfd_membership_status( $n ) ) {
+			if ( 'yes' === $nnf ) {
+				$meta[] = 'Night fishing allowed';
+			} elseif ( 'no' === $nnf ) {
+				$meta[] = 'No night fishing';
+			}
+		}
+		if ( ukfd_vtype( $n ) ) {
+			$meta[] = ukfd_vtype( $n );
+		}
+		$nbh .= '<li class="uf-nbc uf-nbc-slim"><span class="uf-nnum" aria-hidden="true">' . $num . '</span><div class="uf-rh"><span class="uf-ticon ' . $ncls . '" aria-hidden="true">' . ukfd_icon( $nic ) . '</span><div><h3><a class="uf-rlink" href="' . esc_url( $nurl ) . '"><span class="uf-sr">' . $num . '. </span>' . esc_html( $nt ) . '</a></h3><p class="uf-rloc">' . esc_html( $loc ) . '</p>' . ( $meta ? '<p class="uf-nbc-meta">' . esc_html( implode( ' · ', $meta ) ) . '</p>' : '' ) . '</div></div></li>';
 		$mnear[] = array( (float) $n['latitude'], (float) $n['longitude'], $nt, $nurl, $num );
 	}
 
@@ -1915,33 +1939,39 @@ function ukfd_render_venue() {
 		<div class="uf-wrap">
 			<nav class="uf-crumb" aria-label="Breadcrumb"><?php echo implode( ' <span aria-hidden="true">›</span> ', $cr ); // phpcs:ignore ?></nav>
 			<div class="uf-vg">
+				<header class="uf-vh">
+					<div class="uf-ttl"><span class="uf-ticon <?php echo esc_attr( $icls ); ?>" aria-hidden="true"><?php echo ukfd_icon( $ic ); // phpcs:ignore ?></span><h1><?php echo esc_html( $name ); ?></h1></div>
+					<?php echo $notice; // phpcs:ignore ?>
+					<?php if ( '' !== $addrline ) : ?><p class="uf-addr"><?php echo ukfd_icon( 'pin' ); // phpcs:ignore ?><span><?php echo esc_html( $addrline ); ?></span></p><?php endif; ?>
+					<?php echo function_exists( 'ukfd_nt_line' ) ? ukfd_nt_line( $r ) : ''; // phpcs:ignore -- 1.6.0 NEARBY-TOWNS ?>
+					<?php echo function_exists( 'ukfd_verified_tick' ) ? ukfd_verified_tick( $r['post_id'] ) : ''; // phpcs:ignore -- ideas-1101, off by default ?>
+					<?php if ( $trust ) : ?><p class="uf-trust"><?php echo esc_html( $trust ); ?></p><?php endif; // 1.5.51: "Report a change" is now a button in the row below ?>
+					<?php if ( $strip ) : ?><p class="uf-strip"><?php echo implode( '', array_map( function ( $x ) { return '<span>' . esc_html( $x ) . '</span>'; }, $strip ) ); // phpcs:ignore ?></p><?php endif; ?>
+					<?php if ( $chips ) : ?><div class="uf-tags uf-vchips"><?php echo $chips; // phpcs:ignore ?></div><?php endif; ?>
+					<?php if ( $acts ) : ?><div class="uf-vacts"><?php echo $acts; // phpcs:ignore ?></div><?php endif; ?>
+					<?php if ( $bookm ) : ?><div class="uf-vbookm"><?php echo str_replace( array( 'uf-joinn-', 'uf-clubn-' ), array( 'uf-joinm-', 'uf-clubm-' ), $bookm ); // second copy: its own helper-text id // phpcs:ignore -- phones: header buttons are replaced by the bottom bar, so the booking button shows here ?></div><?php endif; ?>
+					<?php echo ukfd_venue_tools( $r ); // 1.5.51 Save / Compare / Share / Report a change // phpcs:ignore ?>
+					<?php echo function_exists( 'ukfd_tips_jump' ) ? ukfd_tips_jump( $r ) : ''; // phpcs:ignore -- 1.6.69.4 tip jump near title ?>
+				</header>
+				<div class="uf-banner" role="img" aria-label="Illustration of a fishing lake"><span class="uf-illus">Illustration – no photos of this venue yet</span></div>
 				<div class="uf-vmain">
-					<header class="uf-vh">
-						<div class="uf-ttl"><span class="uf-ticon <?php echo esc_attr( $icls ); ?>" aria-hidden="true"><?php echo ukfd_icon( $ic ); // phpcs:ignore ?></span><h1><?php echo esc_html( $name ); ?></h1></div>
-						<?php echo $notice; // phpcs:ignore ?>
-						<?php if ( '' !== $addrline ) : ?><p class="uf-addr"><?php echo ukfd_icon( 'pin' ); // phpcs:ignore ?><span><?php echo esc_html( $addrline ); ?></span></p><?php endif; ?>
-						<?php echo function_exists( 'ukfd_nt_line' ) ? ukfd_nt_line( $r ) : ''; // phpcs:ignore -- 1.6.0 NEARBY-TOWNS ?>
-						<?php echo function_exists( 'ukfd_verified_tick' ) ? ukfd_verified_tick( $r['post_id'] ) : ''; // phpcs:ignore -- ideas-1101, off by default ?>
-						<?php if ( $trust ) : ?><p class="uf-trust"><?php echo esc_html( $trust ); ?></p><?php endif; // 1.5.51: "Report a change" is now a button in the row below ?>
-						<?php if ( $strip ) : ?><p class="uf-strip"><?php echo implode( '', array_map( function ( $x ) { return '<span>' . esc_html( $x ) . '</span>'; }, $strip ) ); // phpcs:ignore ?></p><?php endif; ?>
-						<?php if ( $chips ) : ?><div class="uf-tags uf-vchips"><?php echo $chips; // phpcs:ignore ?></div><?php endif; ?>
-						<?php if ( $acts ) : ?><div class="uf-vacts"><?php echo $acts; // phpcs:ignore ?></div><?php endif; ?>
-						<?php if ( $bookm ) : ?><div class="uf-vbookm"><?php echo str_replace( array( 'uf-joinn-', 'uf-clubn-' ), array( 'uf-joinm-', 'uf-clubm-' ), $bookm ); // second copy: its own helper-text id // phpcs:ignore -- phones: header buttons are replaced by the bottom bar, so the booking button shows here ?></div><?php endif; ?>
-						<?php echo ukfd_venue_tools( $r ); // 1.5.51 Save / Compare / Share / Report a change // phpcs:ignore ?>
-						<?php echo function_exists( 'ukfd_tips_jump' ) ? ukfd_tips_jump( $r ) : ''; // phpcs:ignore -- 1.6.69.4 tip jump near title ?>
-					</header>
-					<div class="uf-banner" role="img" aria-label="Illustration of a fishing lake"><span class="uf-illus">Illustration – no photos of this venue yet</span></div>
-					<?php echo $abouth . ( function_exists( 'ukfd_b34_next' ) && ! function_exists( 'ukfd_b39_strip' ) ? ukfd_b34_next( $r, $near ) : '' ) . $fach . $winh . $nfh . $rulesh . $tickh . $gaph . $loch . ( function_exists( 'ukfd_tips_section' ) ? ukfd_tips_section( $r ) : '' ) . ( function_exists( 'ukfd_b34_next' ) ? '' : $rev ); // phpcs:ignore -- 1.6.34 BOUNCE: next-step box; reviews move below Nearby; 1.6.69.3 angler tips after the official sections ?>
+					<?php echo $abouth . $fach . $winh . $nfh . $rulesh . $tickh . $gaph . $loch; // phpcs:ignore -- 1.6.69.7 unique official sections first; tips / nearby / weather sit below the grid ?>
 				</div>
-				<aside class="uf-vside" aria-label="Key facts and contact"><?php echo $kfh . ( function_exists( 'ukfd_tips_teaser' ) ? ukfd_tips_teaser( $r ) : '' ) . ( function_exists( 'ukfd_b39_strip' ) ? ukfd_b39_strip( $r, $near ) : '' ) . $cth . ( function_exists( 'ukfd_weather_box' ) ? ukfd_weather_box( $r ) : '' ); // phpcs:ignore -- 1.6.69.4 tip teaser under Key facts ?></aside>
+				<aside class="uf-vside" aria-label="Key facts and contact"><?php echo $kfh . ( function_exists( 'ukfd_tips_teaser' ) ? ukfd_tips_teaser( $r ) : '' ) . $cth; // phpcs:ignore -- 1.6.69.7 weather and nearby strip moved below ?></aside>
 			</div>
+			<?php echo function_exists( 'ukfd_weather_box' ) ? ukfd_weather_box( $r, true ) : ''; // phpcs:ignore -- 1.6.69.7 compact weather below unique facts ?>
+			<?php echo function_exists( 'ukfd_tips_section' ) ? ukfd_tips_section( $r ) : ''; // phpcs:ignore ?>
+			<?php
+			$arl = ukfd_venue_area_links( $r );
+			$nx  = function_exists( 'ukfd_b39_nextsteps' ) ? ukfd_b39_nextsteps( $r ) : ( function_exists( 'ukfd_b34_next' ) && ! function_exists( 'ukfd_b39_strip' ) ? ukfd_b34_next( $r, $near ) : '' );
+			?>
 			<?php if ( $nbh ) : ?>
-			<section class="uf-sec uf-nearby" aria-labelledby="uf-nb-h"><h2 id="uf-nb-h">Nearby venues (by distance)</h2><p class="uf-sub">Closest venues by straight-line distance, commercial fisheries first.<?php if ( $alsoh ) { echo ' Other waters run by this club are listed under “' . ( ukfd_club_membership_confirmed( $r['club_or_owner'] ?? '' ) ? 'Also on this membership' : 'Also run by this club' ) . '”.'; } ?></p><ol class="uf-nbs"><?php echo $nbh; // phpcs:ignore ?></ol><?php echo ukfd_venue_area_links( $r ); // phpcs:ignore ?></section>
-			<?php elseif ( '' !== ( $arl = ukfd_venue_area_links( $r ) ) ) : // 1.6.31 INDEX: town + county links on every venue page, also with no nearby list ?>
-			<section class="uf-sec uf-nearby uf-arealinks-only" aria-label="More fishing in this area"><?php echo $arl; // phpcs:ignore ?></section>
+			<section class="uf-sec uf-nearby" aria-labelledby="uf-nb-h"><h2 id="uf-nb-h">Nearby venues (by distance)</h2><p class="uf-sub">Closest venues by straight-line distance, commercial fisheries first.<?php if ( $alsoh ) { echo ' Other waters run by this club are listed under “' . ( ukfd_club_membership_confirmed( $r['club_or_owner'] ?? '' ) ? 'Also on this membership' : 'Also run by this club' ) . '”.'; } ?></p><ol class="uf-nbs uf-nbs-slim"><?php echo $nbh; // phpcs:ignore ?></ol><?php echo $nx; // phpcs:ignore ?><?php echo $arl; // phpcs:ignore ?></section>
+			<?php elseif ( '' !== $arl || '' !== $nx ) : // 1.6.31 INDEX: town + county links on every venue page, also with no nearby list ?>
+			<section class="uf-sec uf-nearby uf-arealinks-only" aria-label="More fishing in this area"><?php echo $nx . $arl; // phpcs:ignore ?></section>
 			<?php endif; ?>
 			<?php echo function_exists( 'ukfd_sv_nl_box' ) ? ukfd_sv_nl_box( 'venue' ) : ''; // phpcs:ignore -- 1.6.37 newsletter under Nearby ?>
-			<?php if ( function_exists( 'ukfd_b34_similar' ) ) { echo ukfd_b34_similar( $r, $near ) . ( $rev ? '<div class="uf-b34rev">' . $rev . '</div>' : '' ); } // phpcs:ignore -- 1.6.34 BOUNCE ?>
+			<?php if ( function_exists( 'ukfd_b34_similar' ) ) { echo ukfd_b34_similar( $r, $near ) . ( $rev ? '<div class="uf-b34rev">' . $rev . '</div>' : '' ); } elseif ( $rev ) { echo $rev; } // phpcs:ignore -- 1.6.34 BOUNCE ?>
 		</div>
 		<?php echo $mbar; // phpcs:ignore ?>
 	</div>

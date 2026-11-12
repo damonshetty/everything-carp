@@ -607,9 +607,9 @@ function ukfd_tips_section( $r ) {
 	}
 
 	if ( ! $tips ) {
-		// Empty state: invite the first tip (plus the form for signed-in anglers).
+		// 1.6.69.7: compact empty state so this repeated box takes less of the page; links and the form stay.
 		$first = '<p class="uf-tips-first"><b>Be the first to share a tip about this venue.</b> <a class="uf-tips-how" href="' . esc_url( home_url( '/tips-policy/' ) ) . '">How tips work</a></p>';
-		return '<section class="uf-tips uf-tips-empty" id="uf-tips" tabindex="-1" aria-labelledby="uf-tips-h">' . $prev
+		return '<section class="uf-tips uf-tips-empty uf-tips-compact" id="uf-tips" tabindex="-1" aria-labelledby="uf-tips-h">' . $prev
 			. '<h2 id="uf-tips-h">Tips from the bank</h2>'
 			. $msg . $first . $share . '</section>';
 	}

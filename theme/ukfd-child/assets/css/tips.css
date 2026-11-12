@@ -3,6 +3,10 @@
 .uf-tips h2{font-family:"Baloo 2","Nunito",sans-serif;font-size:24px;font-weight:800;line-height:1.1;margin:0 0 6px!important;color:#5a4019}
 .uf-tips-sub{font-size:15px;line-height:1.5;color:#5f5442;margin:0 0 10px!important}
 .uf-tips-empty{padding:12px 16px}
+.uf-tips-compact{padding:10px 14px;margin-top:18px}
+.uf-tips-compact h2{font-size:22px;margin-bottom:6px!important}
+.uf-tips-compact .uf-tips-first{margin:0 0 6px!important}
+.uf-tips-compact .uf-tips-cta{margin:0!important}
 .uf-tips-preview{background:#fff3c4;border:2px solid var(--uf-line);border-radius:10px;padding:4px 10px;font-weight:700;font-size:14px;margin:0 0 10px!important}
 .uf-tips-cta{display:flex;align-items:center;gap:10px;margin:0!important;font-size:16px;line-height:1.45}
 .uf-tips-cta .fi{width:26px;height:26px;flex:none;color:#8a6a3a}

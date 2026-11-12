@@ -32,9 +32,7 @@ function ukfd_b39_price( $n ) {
 	return ( null !== $d && $d > 0 ) ? 'Day ticket £' . ( floor( $d ) == $d ? (int) $d : number_format( $d, 2 ) ) . $rn : '';
 }
 function ukfd_b39_strip( $r, $near ) {
-	$county = function_exists( 'ukfd_b34_county' ) ? ukfd_b34_county( $r ) : (string) $r['region'];
-	$town   = function_exists( 'ukfd_b34_town' ) ? ukfd_b34_town( $r ) : '';
-	$h      = '';
+	$h = '';
 	if ( $near ) {
 		$h .= '<section class="uf-box uf-b39" aria-labelledby="uf-b39-h"><h2 id="uf-b39-h">Nearby carp lakes</h2><ul class="uf-b39l">';
 		foreach ( array_slice( $near, 0, 4 ) as $n ) {
@@ -43,8 +41,15 @@ function ukfd_b39_strip( $r, $near ) {
 		}
 		$h .= '</ul><a class="uf-b39more" href="#uf-nb-h">More nearby, with map ›</a></section>';
 	}
-	$row = array();
-	$tu  = '' !== trim( (string) $r['city'] ) ? ( function_exists( 'ukfd_s42_town_url' ) ? ukfd_s42_town_url( $r['country'] ?? '', $r['region'], $r['city'] ) : ukfd_town_url( $r['city'], $r['region'] ) ) : '';
+	return $h . ukfd_b39_nextsteps( $r );
+}
+
+/** Town / county / quiz next-step links (used under Nearby on venue pages from 1.6.69.7). */
+function ukfd_b39_nextsteps( $r ) {
+	$county = function_exists( 'ukfd_b34_county' ) ? ukfd_b34_county( $r ) : (string) ( $r['region'] ?? '' );
+	$town   = function_exists( 'ukfd_b34_town' ) ? ukfd_b34_town( $r ) : '';
+	$row    = array();
+	$tu  = '' !== trim( (string) ( $r['city'] ?? '' ) ) ? ( function_exists( 'ukfd_s42_town_url' ) ? ukfd_s42_town_url( $r['country'] ?? '', $r['region'], $r['city'] ) : ukfd_town_url( $r['city'], $r['region'] ) ) : '';
 	if ( $tu && false !== strpos( $tu, '/location/' ) && $town ) {
 		$row[] = '<a href="' . esc_url( $tu ) . '">' . ukfd_icon( 'pin' ) . esc_html( 'See all lakes near ' . $town ) . '</a>';
 	} elseif ( '' !== $county && ( $cu0 = ukfd_county_url( $county, $r['country'] ?? '' ) ) && false !== strpos( $cu0, '/location/' ) ) {
@@ -57,7 +62,7 @@ function ukfd_b39_strip( $r, $near ) {
 	if ( function_exists( 'ukfd_quiz_url' ) ) {
 		$row[] = '<a href="' . esc_url( ukfd_quiz_url() ) . '">' . ukfd_icon( 'carp' ) . 'Take the carp quiz</a>';
 	}
-	return $h . ( $row ? '<nav class="uf-b39next" aria-label="Next steps">' . implode( '', $row ) . '</nav>' : '' );
+	return $row ? '<nav class="uf-b39next" aria-label="Next steps">' . implode( '', $row ) . '</nav>' : '';
 }
 
 /* ---------- 2. category intro: county chips + top venues ---------- */

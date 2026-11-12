@@ -406,6 +406,7 @@ body.uf-venue-body{background:var(--uf-cream)}
 .uf-venue .uf-crumb{padding-top:26px}
 .uf-venue .uf-crumb [aria-current]{color:#4a5446}
 .uf-vg{display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:26px;margin-top:10px;align-items:stretch}
+.uf-vg>.uf-vh,.uf-vg>.uf-banner{grid-column:1/-1}
 .uf-vmain{min-width:0}
 .uf-vside{min-width:0;display:flex;flex-direction:column}
 .uf-vh .uf-ttl{margin-top:0}
@@ -497,6 +498,20 @@ body.uf-venue-body{background:var(--uf-cream)}
 /* nearby */
 .uf-nearby h2{font-size:30px}
 .uf-nbs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:16px!important;list-style:none;padding:0}
+/* 1.6.69.7: slimmer nearby cards (name, place, distance, price, night) */
+.uf-nbs-slim{gap:12px}
+.uf-nbc-slim{padding:12px 14px;gap:6px}
+.uf-nbc-slim .uf-ticon{width:36px;height:36px;border-radius:12px}.uf-nbc-slim .uf-ticon .fi{width:24px;height:24px}
+.uf-nbc-slim h3{font-size:16px}
+.uf-nbc-slim .uf-rloc{margin:0!important}
+.uf-nbc-meta{margin:4px 0 0!important;font-size:13.5px;font-weight:700;color:#3d463a;line-height:1.35}
+.uf-nearby .uf-b39next{margin:14px 0 8px}
+.uf-wx-compact .uf-wx-days{grid-template-columns:repeat(3,minmax(0,1fr));display:grid;gap:8px}
+.uf-wx-compact .uf-wx-days li{display:flex;flex-direction:column;gap:2px;padding:8px 10px;grid-template-columns:none;grid-template-rows:none}
+.uf-wx-compact .uf-wx-day{grid-row:auto;font-size:14px}
+.uf-wx-compact{padding:16px 18px}
+.uf-wx-compact h2{font-size:22px;margin-bottom:8px!important}
+.uf-tips-compact{padding:14px 18px}
 .uf-nbc{position:relative;display:flex;flex-direction:column;gap:10px;background:#fff;border:3px solid var(--uf-line);border-radius:20px;box-shadow:0 4px 0 var(--uf-line);padding:16px;transition:transform .12s}
 .uf-nbc:hover,.uf-nbc:focus-within{transform:translateY(-2px)}
 .uf-nbc .uf-rh{padding-right:26px;gap:10px}
@@ -514,8 +529,9 @@ body.uf-venue-body{background:var(--uf-cream)}
  .uf-venue .uf-crumb{padding-top:20px}
  .uf-vg{display:flex;flex-direction:column;gap:0}
  .uf-vmain,.uf-vside{display:contents}
- .uf-vh{order:0}.uf-notice{order:1}.uf-about{order:2}.uf-kf{order:3;margin-top:18px}.uf-contact{order:4;position:static}.uf-wx{order:5}
- .uf-vmain>*:not(.uf-vh):not(.uf-notice):not(.uf-about){order:6}
+ .uf-vh{order:0}.uf-banner{order:1}.uf-notice{order:2}.uf-about{order:3}.uf-kf{order:4;margin-top:18px}.uf-tips-teaser{order:5}
+ .uf-vmain>*:not(.uf-about){order:6}
+ .uf-contact{order:7;position:static}
  /* 1.6.24 MOBILE-ABOUT: About first, clamped to ~3 lines until "Read more" (venue.js sets .uf-aclamp; no JS = full text) */
  .uf-about.uf-aclamp .uf-abody{max-height:4.6em;overflow:hidden;-webkit-mask-image:linear-gradient(#000 55%,transparent);mask-image:linear-gradient(#000 55%,transparent)}
  .uf-about.uf-aclamp .uf-abody>:first-child{margin-top:0}
@@ -540,6 +556,7 @@ body.uf-venue-body{background:var(--uf-cream)}
  .uf-vmap{height:260px}
  .uf-nearby h2{font-size:26px}
  .uf-nbs{grid-template-columns:1fr;gap:12px}
+ .uf-wx-compact .uf-wx-days{grid-template-columns:1fr}
 
  body.uf-venue-body:has(.uf-mbar) .uf-foot{padding-bottom:calc(86px + env(safe-area-inset-bottom))} /* = sticky bar height, so the footer text stays visible above the bar */
  .uf-mbar{display:flex;position:fixed;z-index:60;left:0;right:0;bottom:0;background:var(--uf-dark);border-top:3px solid var(--uf-line);padding:8px 12px calc(8px + env(safe-area-inset-bottom));gap:8px}

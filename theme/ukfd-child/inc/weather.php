@@ -128,7 +128,7 @@ function ukfd_weather_pressure( $j ) {
 }
 
 /** HTML weather box for a venue row, or '' if no coords / fetch failed. */
-function ukfd_weather_box( $r ) {
+function ukfd_weather_box( $r, $compact = false ) {
 	if ( ! is_numeric( $r['latitude'] ?? '' ) || ! is_numeric( $r['longitude'] ?? '' ) ) {
 		return '';
 	}
@@ -152,16 +152,20 @@ function ukfd_weather_box( $r ) {
 		$meta = implode( ' · ', array_filter( array( $tmp, $rain, $wind ) ) );
 		$lis .= '<li><span class="uf-wx-day">' . esc_html( $lab ) . '</span><span class="uf-wx-lab">' . esc_html( $d['label'] ) . '</span><span class="uf-wx-meta">' . $meta . '</span></li>';
 	}
-	return '<section class="uf-box uf-wx" aria-labelledby="uf-wx-h">'
+	$cls = 'uf-box uf-wx' . ( $compact ? ' uf-wx-compact' : '' );
+	$foot = $compact
+		? '<p class="uf-meta">3-day forecast from <a href="https://open-meteo.com/" rel="noopener" target="_blank">Open-Meteo<span class="uf-sr"> (opens in a new tab)</span></a>, cached on our server.</p>'
+		: '<p class="uf-meta">3-day forecast and pressure from <a href="https://open-meteo.com/" rel="noopener" target="_blank">Open-Meteo<span class="uf-sr"> (opens in a new tab)</span></a>, cached on our server. Check conditions before you travel.</p>';
+	return '<section class="' . $cls . '" aria-labelledby="uf-wx-h">'
 		. '<h2 id="uf-wx-h">' . ( function_exists( 'ukfd_icon' ) ? ukfd_icon( 'clock' ) : '' ) . 'Weather near the water</h2>'
-		. ukfd_weather_pressure_html( $fx['pressure'] ?? null )
+		. ukfd_weather_pressure_html( $fx['pressure'] ?? null, $compact )
 		. '<ul class="uf-wx-days">' . $lis . '</ul>'
-		. '<p class="uf-meta">3-day forecast and pressure from <a href="https://open-meteo.com/" rel="noopener" target="_blank">Open-Meteo<span class="uf-sr"> (opens in a new tab)</span></a>, cached on our server. Check conditions before you travel.</p>'
+		. $foot
 		. '</section>';
 }
 
 /** Pressure line HTML, or '' when no data. */
-function ukfd_weather_pressure_html( $p ) {
+function ukfd_weather_pressure_html( $p, $compact = false ) {
 	if ( ! is_array( $p ) || ! isset( $p['hpa'] ) ) {
 		return '';
 	}
@@ -169,10 +173,16 @@ function ukfd_weather_pressure_html( $p ) {
 	$tr = '';
 	if ( ! empty( $p['trend'] ) ) {
 		$sign = $p['change'] > 0 ? '+' : ( $p['change'] < 0 ? '−' : '±' );
-		$tr = ' <span class="uf-wx-trend uf-wx-' . esc_attr( strtolower( $p['trend'] ) ) . '"><span aria-hidden="true">' . $arrow[ $p['trend'] ] . '</span> ' . esc_html( $p['trend'] ) . ' <span class="uf-wx-chg">(' . esc_html( $sign . number_format( abs( $p['change'] ), 1 ) ) . ' hPa in 3 hours)</span></span>';
+		$chg  = $compact
+			? ' <span class="uf-wx-chg">(' . esc_html( $sign . number_format( abs( $p['change'] ), 1 ) ) . ' hPa)</span>'
+			: ' <span class="uf-wx-chg">(' . esc_html( $sign . number_format( abs( $p['change'] ), 1 ) ) . ' hPa in 3 hours)</span>';
+		$tr = ' <span class="uf-wx-trend uf-wx-' . esc_attr( strtolower( $p['trend'] ) ) . '"><span aria-hidden="true">' . $arrow[ $p['trend'] ] . '</span> ' . esc_html( $p['trend'] ) . $chg . '</span>';
 	}
-	return '<p class="uf-wx-press"><span class="uf-wx-plab">Air pressure now:</span> <strong>' . esc_html( $p['hpa'] ) . ' hPa</strong> <abbr title="millibars" class="uf-wx-mb">(mb)</abbr>' . $tr . '</p>'
-		. '<p class="uf-meta uf-wx-note">Many anglers note pressure changes alongside their catches. It\'s a guide only, not a prediction.</p>';
+	$html = '<p class="uf-wx-press"><span class="uf-wx-plab">Air pressure now:</span> <strong>' . esc_html( $p['hpa'] ) . ' hPa</strong> <abbr title="millibars" class="uf-wx-mb">(mb)</abbr>' . $tr . '</p>';
+	if ( ! $compact ) {
+		$html .= '<p class="uf-meta uf-wx-note">Many anglers note pressure changes alongside their catches. It\'s a guide only, not a prediction.</p>';
+	}
+	return $html;
 }
 
 /**

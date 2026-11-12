@@ -10,7 +10,7 @@
  */
 defined( 'ABSPATH' ) || exit;
 
-define( 'UKFD_VER', '1.6.69.6' );
+define( 'UKFD_VER', '1.6.69.7' ); // 1.6.69.7: venue unique content first; slim nearby / weather / empty tips
 define( 'UKFD_DIR', get_stylesheet_directory() );
 define( 'UKFD_URI', get_stylesheet_directory_uri() );
 
