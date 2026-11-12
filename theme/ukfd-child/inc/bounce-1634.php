@@ -90,7 +90,8 @@ function ukfd_b34_similar( $r, $near ) {
 	if ( ! $out ) {
 		return '';
 	}
-	$why = array_filter( array( $vt ? preg_replace( array( '/y$/', '/([^s])$/' ), array( 'ies', '$1s' ), strtolower( $vt ), 1 ) : 'venues', 'Yes' === $nf ? 'with night fishing' : '' ) );
+	$lab = function_exists( 'ukfd_vtype_plural' ) ? ukfd_vtype_plural( $r ) : ( $vt ? $vt : 'Venues' );
+	$why = array_filter( array( $lab, 'Yes' === $nf ? 'with night fishing' : '' ) );
 	$h   = '<section class="uf-sec uf-b34sim" aria-labelledby="uf-b34s-h"><h2 id="uf-b34s-h">Similar venues</h2><p class="uf-sub">' . esc_html( ukfd_ucfirst( implode( ' ', $why ) ) . ' within 30 miles.' ) . '</p><ul class="uf-b34l uf-b34g">';
 	foreach ( $out as $n ) {
 		$h .= '<li><a href="' . esc_url( get_permalink( $n['post_id'] ) ) . '"><b>' . esc_html( html_entity_decode( get_the_title( $n['post_id'] ), ENT_QUOTES ) ) . '</b><span>' . esc_html( trim( (string) $n['city'] ) . ' · ' . number_format( (float) $n['mi'], 1 ) . ' miles' ) . '</span><span>' . esc_html( ukfd_b34_price( $n ) ) . '</span></a></li>';

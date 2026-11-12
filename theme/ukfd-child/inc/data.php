@@ -373,6 +373,24 @@ function ukfd_vtype( $r ) {
 	$vt = array( 'commercial_fishery' => 'Commercial fishery', 'club_water' => 'Club water', 'council_water' => 'Council water', 'canal_crt' => 'Canal & River Trust', 'river_stretch' => 'River stretch', 'trout_fishery' => 'Trout fishery', 'public_water' => 'Public angling water' ); // 1.5.55: public_water = DAERA Public Angling Estate (NI)
 	return $vt[ $r['venue_type'] ] ?? '';
 }
+/** Plural of ukfd_vtype() for similar-venue sublines. */
+function ukfd_vtype_plural( $r ) {
+	$p = array(
+		'commercial_fishery' => 'Commercial fisheries',
+		'club_water'         => 'Club waters',
+		'council_water'      => 'Council waters',
+		'canal_crt'          => 'Canal & River Trust waters',
+		'river_stretch'      => 'River stretches',
+		'trout_fishery'      => 'Trout fisheries',
+		'public_water'       => 'Public angling waters',
+	);
+	$t = (string) ( $r['venue_type'] ?? '' );
+	if ( isset( $p[ $t ] ) ) {
+		return $p[ $t ];
+	}
+	$vt = ukfd_vtype( $r );
+	return $vt ? $vt : 'Venues';
+}
 /**
  * Per-venue access wording where one booking type is not accurate for every lake (1.5.22). Keys: post ID.
  * 'chip' replaces the booking chip (venue page, cards); 'desc' replaces it in the meta description. Filters still use booking_type.

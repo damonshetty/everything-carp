@@ -338,8 +338,9 @@ function ukfd_venue_land( $r ) {
 	return '';
 }
 
-function ukfd_venue_nearby( $r, $n = 6 ) {
+function ukfd_venue_nearby( $r, $n = 6, &$dropped_cross_sea = null ) {
 	global $wpdb;
+	$dropped_cross_sea = false;
 	if ( ! is_numeric( $r['latitude'] ) ) {
 		return array();
 	}
@@ -363,7 +364,8 @@ function ukfd_venue_nearby( $r, $n = 6 ) {
 			}
 		}
 		// Leave waters across the Irish Sea out when at least 3 venues sit on the same side.
-		if ( count( $same ) >= 3 ) {
+		if ( count( $same ) >= 3 && count( $same ) < count( $rows ) ) {
+			$dropped_cross_sea = true;
 			$rows = $same;
 		}
 	}
@@ -1891,9 +1893,15 @@ function ukfd_render_venue() {
 		( $cacts ? '<div class="uf-cacts">' . $cacts . '</div>' : '' ) . ( $web ? '<p class="uf-url">' . esc_html( ukfd_domain( $web ) ) . '</p>' : '' ) . '</section>';
 
 	/* nearby + map data */
-	$near  = ukfd_venue_nearby( $r, 6 );
+	$cross_sea_dropped = false;
+	$near  = ukfd_venue_nearby( $r, 6, $cross_sea_dropped );
 	if ( function_exists( 'ukfd_il_drop_noindex' ) ) { // 1.6.69.5: no noindexed venues in Nearby (only pages that had one change)
-		$near = ukfd_il_drop_noindex( $near, function () use ( $r ) { return ukfd_venue_nearby( $r, 12 ); }, 6 );
+		$near = ukfd_il_drop_noindex( $near, function () use ( $r, &$cross_sea_dropped ) {
+			$more_drop = false;
+			$more = ukfd_venue_nearby( $r, 12, $more_drop );
+			$cross_sea_dropped = $cross_sea_dropped || $more_drop;
+			return $more;
+		}, 6 );
 	}
 	$nbh   = '';
 	$mnear = array();
@@ -2039,7 +2047,7 @@ function ukfd_render_venue() {
 			$nx  = function_exists( 'ukfd_b39_nextsteps' ) ? ukfd_b39_nextsteps( $r ) : ( function_exists( 'ukfd_b34_next' ) && ! function_exists( 'ukfd_b39_strip' ) ? ukfd_b34_next( $r, $near ) : '' );
 			?>
 			<?php if ( $nbh ) : ?>
-			<section class="uf-sec uf-nearby" aria-labelledby="uf-nb-h"><h2 id="uf-nb-h">Nearby venues (by distance)</h2><p class="uf-sub">Commercially-run waters first, then by distance. Waters across the Irish Sea are left out when there are at least three venues on the same side.<?php if ( $alsoh ) { echo ' Other waters run by this club are listed under “' . ( ukfd_club_membership_confirmed( $r['club_or_owner'] ?? '' ) ? 'Also on this membership' : 'Also run by this club' ) . '”.'; } ?></p><ol class="uf-nbs uf-nbs-slim"><?php echo $nbh; // phpcs:ignore ?></ol><?php echo $nx; // phpcs:ignore ?><?php echo $arl; // phpcs:ignore ?></section>
+			<section class="uf-sec uf-nearby" aria-labelledby="uf-nb-h"><h2 id="uf-nb-h">Nearby venues</h2><p class="uf-sub">Commercially-run waters first, then by distance.<?php if ( ! empty( $cross_sea_dropped ) ) { echo ' Waters across the Irish Sea are left out when there are at least three venues on the same side.'; } ?><?php if ( $alsoh ) { echo ' Other waters run by this club are listed under “' . ( ukfd_club_membership_confirmed( $r['club_or_owner'] ?? '' ) ? 'Also on this membership' : 'Also run by this club' ) . '”.'; } ?></p><ol class="uf-nbs uf-nbs-slim"><?php echo $nbh; // phpcs:ignore ?></ol><?php echo $nx; // phpcs:ignore ?><?php echo $arl; // phpcs:ignore ?></section>
 			<?php elseif ( '' !== $arl || '' !== $nx ) : // 1.6.31 INDEX: town + county links on every venue page, also with no nearby list ?>
 			<section class="uf-sec uf-nearby uf-arealinks-only" aria-label="More fishing in this area"><?php echo $nx . $arl; // phpcs:ignore ?></section>
 			<?php endif; ?>
