@@ -556,6 +556,15 @@ function ukfd_price_rows( $r ) {
 			break;
 		}
 	}
+	// 1.6.69.8: Grooby's Pit — show the guest/park fishing price, not a "Day ticket" row.
+	if ( ! $out && function_exists( 'ukfd_is_guest_fishing' ) && ukfd_is_guest_fishing( $r ) ) {
+		foreach ( array( 'day_per_angler' => 'per angler', 'day_1rod' => '1 rod', 'day_2rod' => '2 rods', 'day_3rod' => '3 rods' ) as $k => $lab ) {
+			if ( ukfd_gbp( $r[ $k ] ?? '' ) ) {
+				$out[] = array( 'Guest fishing', ( 'day_per_angler' === $k ? '' : 'from ' ) . ukfd_gbp( $r[ $k ] ) . ' <small>(' . $lab . ')</small>' );
+				break;
+			}
+		}
+	}
 	$ms = ukfd_membership_status( $r );
 	if ( ! $out && $ms ) {
 		$extra = ukfd_gbp( $r['membership_adult'] ?? '' ) ? ' <small>(latest listed adult membership ' . ukfd_gbp( $r['membership_adult'] ) . ')</small>' : '';

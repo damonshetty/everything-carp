@@ -165,7 +165,7 @@ add_action( 'template_redirect', function () {
 	echo '</head><body class="' . esc_attr( implode( ' ', get_body_class( 'uf-listing-body uf-trip-body' ) ) ) . '">';
 	wp_body_open(); echo $out; wp_footer(); // phpcs:ignore
 	echo '</body></html>'; exit;
-}, 5 );
+}, 11 ); // 1.6.69.8: after Site Kit register_tag (priority 10)
 
 function ukfd_trip_sel( $name, $opts, $cur, $label ) {
 	$h = '<label class="uf-tp-f"><span>' . esc_html( $label ) . '</span><select name="' . esc_attr( $name ) . '">';

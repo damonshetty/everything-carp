@@ -303,7 +303,7 @@ add_action( 'template_redirect', function () {
 	wp_footer();
 	echo '</body></html>';
 	exit;
-}, 5 );
+}, 11 ); // 1.6.69.8: after Site Kit register_tag (priority 10)
 
 add_action( 'wp', function () {
 	if ( ! get_query_var( 'ukfd_club' ) ) {

@@ -80,3 +80,20 @@ add_action( 'wp_footer', function () {
 		. 'load();})();';
 	wp_print_inline_script_tag( $js, array( 'id' => 'ukfd-consent-gtag' ) );
 }, 30 );
+
+
+/**
+ * 1.6.69.8: Site Kit registers gtag on template_redirect (priority 10). Virtual pages that
+ * printed the document and exited at priority 5 never got the tag. Guides, club hubs and the
+ * trip planner now render at priority 11, after that registration. Canonical redirects are
+ * cancelled because these URLs have no post (the same reason they used to exit early).
+ * Quiz, learn and game pages stay on priority 5 and keep ukfd_gtag_consent_gate off.
+ */
+function ukfd_virtual_page_gets_gtag() {
+	return ( '' !== (string) get_query_var( 'ukfd_guide' ) )
+		|| ( '' !== (string) get_query_var( 'ukfd_club' ) )
+		|| ( '' !== (string) get_query_var( 'ukfd_trip' ) );
+}
+add_filter( 'redirect_canonical', function ( $url ) {
+	return ukfd_virtual_page_gets_gtag() ? false : $url;
+}, 0 );

@@ -195,23 +195,36 @@ function ukfd_clean_research( $text ) {
 }
 
 /** Formatted note, or '' when it is unsafe (ambiguous money) – callers then point to the venue website. */
-function ukfd_note_safe( $text ) {
-	return ukfd_note_safe_parts( $text )[0];
+function ukfd_note_safe( $text, $post_id = 0 ) {
+	return ukfd_note_safe_parts( $text, $post_id )[0];
 }
 /**
  * 1.5.6: price notes keep their safe sentences; only sentences with an unexplained number are left out (strict, as for the
  * other price-type notes). Returns array( text, dropped ) where dropped is true when any sentence was left out.
+ * 1.6.69.8: $post_id 591 (Grooby's Pit) keeps pitch-price and metered-electricity sentences (a year or "up to 2 adults"
+ * was previously treated as an unexplained number).
  */
-function ukfd_note_safe_parts( $text ) {
+function ukfd_note_safe_parts( $text, $post_id = 0 ) {
 	$text = ukfd_clean_research( $text );
 	if ( '' === $text ) {
 		return array( '', false );
 	}
 	list( $out, $w ) = ukfd_format_notes( $text, 'sentences', true );
-	if ( ! $w ) {
+	list( $clauses, $warns ) = ukfd_format_notes( $text, 'bullets', true );
+	if ( 591 === (int) $post_id && $warns ) {
+		foreach ( $warns as $c ) {
+			if ( preg_match( '/\bpitch\b/i', $c ) || preg_match( '/metered/i', $c ) ) {
+				$warns = array_values( array_diff( $warns, array( $c ) ) );
+			}
+		}
+		$w = ! empty( $warns );
+		if ( ! $w ) {
+			$keep = array_map( function ( $c ) { return preg_match( '/[.!?]$/u', $c ) ? $c : $c . '.'; }, $clauses );
+			return array( trim( implode( ' ', $keep ) ), false );
+		}
+	} elseif ( ! $w ) {
 		return array( $out, false );
 	}
-	list( $clauses, $warns ) = ukfd_format_notes( $text, 'bullets', true );
 	$keep = array_values( array_diff( $clauses, $warns ) );
 	$keep = array_map( function ( $c ) { return preg_match( '/[.!?]$/u', $c ) ? $c : $c . '.'; }, $keep );
 	return array( trim( implode( ' ', $keep ) ), true );

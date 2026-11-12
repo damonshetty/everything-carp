@@ -74,7 +74,27 @@ function ukfd_venue_species( $r ) {
  * Facilities & Prices page (re-read 8 Oct 2026) sells no day tickets (Main Lake and Horsetail are annual tickets only).
  */
 function ukfd_not_day_ticket_fields() {
-	return array( 1399 => array( 'day_per_angler' ) );
+	return array(
+		1399 => array( 'day_per_angler' ),
+		591  => array( 'day_per_angler', 'day_1rod', 'day_2rod', 'day_3rod' ), // 1.6.69.8: Grooby's Pit — park-guest fishing, not a public day ticket
+	);
+}
+/** 1.6.69.8: Grooby's Pit (591) — fishing is for park guests, not a public day ticket. */
+function ukfd_is_guest_fishing( $r ) {
+	return 591 === (int) ( $r['post_id'] ?? 0 );
+}
+/** Lowest stored guest-fishing price for 591, even though those fields are not public day tickets. */
+function ukfd_guest_fishing_min( $r ) {
+	if ( ! ukfd_is_guest_fishing( $r ) ) {
+		return null;
+	}
+	$v = array();
+	foreach ( array( 'day_per_angler', 'day_1rod', 'day_2rod', 'day_3rod' ) as $k ) {
+		if ( is_numeric( $r[ $k ] ?? '' ) && (float) $r[ $k ] > 0 ) {
+			$v[] = (float) $r[ $k ];
+		}
+	}
+	return $v ? min( $v ) : null;
 }
 function ukfd_is_day_ticket_field( $r, $k ) {
 	return ! in_array( $k, ukfd_not_day_ticket_fields()[ (int) ( $r['post_id'] ?? 0 ) ] ?? array(), true );
@@ -96,7 +116,7 @@ function ukfd_min_day( $r ) {
 	}
 	$v = array();
 	foreach ( array( 'day_per_angler', 'day_1rod', 'day_2rod', 'day_3rod' ) as $k ) {
-		if ( is_numeric( $r[ $k ] ) && (float) $r[ $k ] > 0 && ukfd_is_day_ticket_field( $r, $k ) ) {
+		if ( is_numeric( $r[ $k ] ?? '' ) && (float) $r[ $k ] > 0 && ukfd_is_day_ticket_field( $r, $k ) ) {
 			$v[] = (float) $r[ $k ];
 		}
 	}
@@ -141,8 +161,8 @@ function ukfd_card_day_price( $r ) {
 		return '';
 	}
 	foreach ( ukfd_price_rows( $r ) as $row ) {
-		if ( 'Day ticket' === $row[0] ) {
-			return 'Day ticket ' . trim( wp_strip_all_tags( $row[1] ) );
+		if ( 'Day ticket' === $row[0] || 'Guest fishing' === $row[0] ) { // 1.6.69.8
+			return $row[0] . ' ' . trim( wp_strip_all_tags( $row[1] ) );
 		}
 	}
 	return '';
@@ -184,6 +204,13 @@ function ukfd_venue_prices( $r ) {
 			'membership_adult' => 'Horsetail Retreat annual',
 			'day_per_angler'   => 'Discovery Lake family session (90 min)',
 		),
+		// 1.6.69.8: Grooby's Pit official touring-prices page — guest/park fishing, not a public day ticket.
+		591  => array(
+			'day_per_angler' => 'Guest fishing',
+			'day_1rod'       => 'Guest fishing, 1 rod',
+			'day_2rod'       => 'Guest fishing, 2 rods',
+			'day_3rod'       => 'Guest fishing, 3 rods',
+		),
 	);
 	$pid  = (int) ( $r['post_id'] ?? 0 );
 	if ( ukfd_is_daera_pae( $r ) ) {
@@ -222,6 +249,14 @@ function ukfd_venue_prices( $r ) {
 		foreach ( $rows as $i => $x ) {
 			if ( 'guest_ticket' === $x[3] ) {
 				$rows[ $i ][2] = 'Guest';
+			}
+		}
+	}
+	// 1.6.69.8: Grooby's Pit guest/park fishing sits under "Guest fishing", not "Day tickets".
+	if ( ukfd_is_guest_fishing( $r ) ) {
+		foreach ( $rows as $i => $x ) {
+			if ( in_array( $x[3] ?? '', array( 'day_per_angler', 'day_1rod', 'day_2rod', 'day_3rod' ), true ) ) {
+				$rows[ $i ][2] = 'GuestFishing';
 			}
 		}
 	}
@@ -622,6 +657,8 @@ function ukfd_venue_description( $r = null ) {
 	$np    = ukfd_night_price( $r );
 	if ( null !== ukfd_daera_permit( $r ) ) {
 		$s .= ' 3-day permit ' . ukfd_gbp( ukfd_daera_permit( $r ) ) . ( ukfd_gbp( $r['membership_adult'] ?? '' ) ? ', season permit ' . ukfd_gbp( $r['membership_adult'] ) : '' ) . ', plus an NI rod licence.'; // 1.5.55
+	} elseif ( null !== ukfd_guest_fishing_min( $r ) ) {
+		$s .= ' Guest fishing from ' . ukfd_gbp( ukfd_guest_fishing_min( $r ) ) . ( $np ? ', night ' . $np[0] . ' (' . $np[1] . ')' : '' ) . '.';
 	} elseif ( null !== $md ) {
 		$s .= ' Day tickets from ' . ukfd_gbp( $md ) . ( $np ? ', night ' . $np[0] . ' (' . $np[1] . ')' : '' ) . '.';
 	} elseif ( ukfd_membership_status( $r ) ) {
@@ -1430,6 +1467,8 @@ function ukfd_render_venue() {
 	$np    = ukfd_night_price( $r );
 	if ( null !== ukfd_daera_permit( $r ) ) {
 		$strip[] = '3-day permit ' . ukfd_gbp( ukfd_daera_permit( $r ) ); // 1.5.55
+	} elseif ( null !== ukfd_guest_fishing_min( $r ) ) {
+		$strip[] = 'Guest fishing from ' . ukfd_gbp( ukfd_guest_fishing_min( $r ) );
 	} elseif ( null !== $md ) {
 		$strip[] = ( ukfd_rod_note( $r ) && is_numeric( $r['day_per_angler'] ?? '' ) && abs( (float) $r['day_per_angler'] - $md ) < 0.001 ) ? 'Day ' . ukfd_gbp( $md ) . ' (' . ukfd_rod_note( $r ) . ')' : 'Day from ' . ukfd_gbp( $md );
 	} elseif ( $mstat ) {
@@ -1781,7 +1820,7 @@ function ukfd_render_venue() {
 		$g  = '';
 		foreach ( $prices as $p ) {
 			if ( $p[2] !== $g ) {
-				$gl = array( 'Day' => 'Day tickets', 'Guest' => 'Guest ticket (with a member)', 'Night' => 'Night fishing', 'Season' => 'Season', 'Club' => $mstat ? ( 'syndicate' === $mstat['kind'] ? 'Syndicate (latest listed)' : 'Club membership (latest listed)' ) : 'Club membership', 'Permit' => 'DAERA permit', 'SeasonPermit' => 'DAERA season permit (all DAERA waters)', 'NILicence' => 'loughs' === ukfd_ni_licence_area( $r ) ? 'Rod licence: Loughs Agency area' : 'Northern Ireland rod licence (DAERA area)' ); // 1.5.55
+				$gl = array( 'Day' => 'Day tickets', 'Guest' => 'Guest ticket (with a member)', 'GuestFishing' => 'Guest fishing', 'Night' => 'Night fishing', 'Season' => 'Season', 'Club' => $mstat ? ( 'syndicate' === $mstat['kind'] ? 'Syndicate (latest listed)' : 'Club membership (latest listed)' ) : 'Club membership', 'Permit' => 'DAERA permit', 'SeasonPermit' => 'DAERA season permit (all DAERA waters)', 'NILicence' => 'loughs' === ukfd_ni_licence_area( $r ) ? 'Rod licence: Loughs Agency area' : 'Northern Ireland rod licence (DAERA area)' ); // 1.5.55
 				$ph .= '<tr class="uf-pg"><th colspan="2" scope="colgroup">' . esc_html( $gl[ $p[2] ] ) . '</th></tr>';
 				$g   = $p[2];
 			}
@@ -1809,7 +1848,7 @@ function ukfd_render_venue() {
 		$ph .= '<dl class="uf-acc"><dt>Access</dt><dd>' . esc_html( $access ) . '</dd></dl>';
 	}
 	if ( ukfd_has( $r['price_notes'] ) ) {
-		list( $pn, $pdrop ) = ukfd_note_safe_parts( $r['price_notes'] ); // 1.5.6: unsafe sentences are left out, the rest is shown
+		list( $pn, $pdrop ) = ukfd_note_safe_parts( $r['price_notes'], (int) $r['post_id'] ); // 1.5.6: unsafe sentences are left out, the rest is shown
 		if ( false !== strpos( $ph, '<table' ) ) { // ideas-1101 S5: official prices are held and shown above, so drop the "see venue website" stand-in
 			$pn = trim( preg_replace( '/(?:^|[;.]\s*)prices: see venue website\.?/i', '', $pn ), " ;\t" );
 			$pn = '' !== $pn && ! preg_match( '/[.!?]$/', $pn ) ? $pn . '.' : $pn;

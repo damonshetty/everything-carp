@@ -80,6 +80,8 @@ function ukfd_venue_summary( $r ) {
 			$facts[] = 'syndicate' === $ms['kind'] ? 'Syndicate water: no day tickets.' : ( 'residents' === $ms['kind'] ? 'Residents only: no day tickets.' : $ms['label'] . ': not open to new members.' );
 		} elseif ( null !== ukfd_daera_permit( $r ) ) {
 			$facts[] = '3-day permit ' . ukfd_gbp( ukfd_daera_permit( $r ) ) . ( ukfd_gbp( $r['membership_adult'] ?? '' ) ? ', season permit ' . ukfd_gbp( $r['membership_adult'] ) : '' ) . ', plus an NI rod licence.';
+		} elseif ( function_exists( 'ukfd_guest_fishing_min' ) && null !== ukfd_guest_fishing_min( $r ) ) {
+			$facts[] = 'Guest fishing from ' . ukfd_gbp( ukfd_guest_fishing_min( $r ) ) . '.';
 		} elseif ( $dp ) {
 			$rn      = ( 1 === $dp[1] && function_exists( 'ukfd_rod_note' ) && ukfd_rod_note( $r ) ) ? ' (' . ukfd_rod_note( $r ) . ')' : ''; // 1.6.62
 			$facts[] = ( 1 === $dp[1] ? 'Day ticket ' : 'Day tickets from ' ) . ukfd_gbp( $dp[0] ) . $rn . '.';
