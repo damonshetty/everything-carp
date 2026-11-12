@@ -405,10 +405,14 @@ body.uf-listing-body{background:var(--uf-cream)}
 body.uf-venue-body{background:var(--uf-cream)}
 .uf-venue .uf-crumb{padding-top:26px}
 .uf-venue .uf-crumb [aria-current]{color:#4a5446}
-.uf-vg{display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:26px;margin-top:10px;align-items:stretch}
-.uf-vg>.uf-vh,.uf-vg>.uf-banner{grid-column:1/-1}
-.uf-vmain{min-width:0}
-.uf-vside{min-width:0;display:flex;flex-direction:column}
+.uf-vg{display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:26px;margin-top:10px;align-items:stretch;grid-template-areas:"hdr hdr" "ban ban" "abt side" "main side"}
+.uf-vg:has(>.uf-csbox){grid-template-areas:"hdr hdr" "ban ban" "cs cs" "abt side" "main side"}
+.uf-vg>.uf-vh{grid-area:hdr}
+.uf-vg>.uf-banner{grid-area:ban}
+.uf-vg>.uf-csbox{grid-area:cs}
+.uf-vg>.uf-about{grid-area:abt;min-width:0}
+.uf-vg>.uf-vside{grid-area:side;min-width:0;display:flex;flex-direction:column}
+.uf-vg>.uf-vmain{grid-area:main;min-width:0}
 .uf-vh .uf-ttl{margin-top:0}
 .uf-vh .uf-ticon{width:56px;height:56px;border-radius:16px}.uf-vh .uf-ticon .fi{width:40px;height:40px}
 .uf-venue h1{font-family:"Baloo 2","Nunito",sans-serif;font-size:44px;font-weight:800;line-height:1.02;color:var(--uf-ink)}
@@ -528,8 +532,8 @@ body.uf-venue-body{background:var(--uf-cream)}
  .uf-venue .uf-wrap{padding-left:16px;padding-right:16px}
  .uf-venue .uf-crumb{padding-top:20px}
  .uf-vg{display:flex;flex-direction:column;gap:0}
- .uf-vmain,.uf-vside{display:contents}
- .uf-vh{order:0}.uf-banner{order:1}.uf-notice{order:2}.uf-about{order:3}.uf-kf{order:4;margin-top:18px}.uf-tips-teaser{order:5}
+ .uf-vg>.uf-vmain,.uf-vg>.uf-vside{display:contents}
+ .uf-vh{order:0}.uf-csbox{order:1}.uf-about{order:2}.uf-banner{order:3}.uf-kf{order:4;margin-top:18px}.uf-tips-teaser{order:5}
  .uf-vmain>*:not(.uf-about){order:6}
  .uf-contact{order:7;position:static}
  /* 1.6.24 MOBILE-ABOUT: About first, clamped to ~3 lines until "Read more" (venue.js sets .uf-aclamp; no JS = full text) */

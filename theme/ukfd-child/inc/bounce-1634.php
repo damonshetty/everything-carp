@@ -19,6 +19,15 @@ function ukfd_b34_town( $r ) {
 	return $p ? end( $p ) : '';
 }
 function ukfd_b34_price( $n ) {
+	if ( function_exists( 'ukfd_is_members_only' ) && ukfd_is_members_only( $n ) ) {
+		return 'Members only';
+	}
+	if ( function_exists( 'ukfd_card_day_price' ) ) {
+		$p = ukfd_card_day_price( $n );
+		if ( '' !== $p ) {
+			return $p;
+		}
+	}
 	$d = ukfd_min_day( $n );
 	return ( null !== $d && $d > 0 ) ? 'Day ticket from £' . ( floor( $d ) == $d ? (int) $d : number_format( $d, 2 ) ) : 'Prices on venue website';
 }

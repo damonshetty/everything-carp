@@ -124,6 +124,30 @@ function ukfd_rod_note( $r ) {
 	return $m[ (int) ( $r['post_id'] ?? 0 ) ] ?? '';
 }
 
+/** Members-only: booking_type, or a syndicate / residents / membership-closed status. */
+function ukfd_is_members_only( $r ) {
+	if ( function_exists( 'ukfd_membership_status' ) && ukfd_membership_status( $r ) ) {
+		return true;
+	}
+	return 'members_only' === ( $r['booking_type'] ?? '' );
+}
+
+/**
+ * Day-ticket label for venue cards. Keeps "from" and "(per angler)" / "(1 rod)" notes
+ * from ukfd_price_rows(). Empty when there is no day price, or the water is members-only.
+ */
+function ukfd_card_day_price( $r ) {
+	if ( ukfd_is_members_only( $r ) || ! function_exists( 'ukfd_price_rows' ) ) {
+		return '';
+	}
+	foreach ( ukfd_price_rows( $r ) as $row ) {
+		if ( 'Day ticket' === $row[0] ) {
+			return 'Day ticket ' . trim( wp_strip_all_tags( $row[1] ) );
+		}
+	}
+	return '';
+}
+
 /** Price table rows from the numeric price fields: array( label, £value, group ). */
 function ukfd_venue_prices( $r ) {
 	$f    = array(
@@ -303,6 +327,17 @@ function ukfd_closure_chip( $r ) {
  * commercial fisheries first (Damon's commercial-first rule), then the rest, each group by distance.
  * Candidates are the 15 closest so a far-away commercial never jumps a much closer water.
  */
+function ukfd_venue_land( $r ) {
+	$c = strtolower( trim( (string) ( $r['country'] ?? '' ) ) );
+	if ( 'northern ireland' === $c ) {
+		return 'NI';
+	}
+	if ( in_array( $c, array( 'england', 'scotland', 'wales' ), true ) ) {
+		return 'GB';
+	}
+	return '';
+}
+
 function ukfd_venue_nearby( $r, $n = 6 ) {
 	global $wpdb;
 	if ( ! is_numeric( $r['latitude'] ) ) {
@@ -312,11 +347,28 @@ function ukfd_venue_nearby( $r, $n = 6 ) {
 	$lo   = (float) $r['longitude'];
 	$skip = function_exists( 'ukfd_ix_trout_ids' ) ? array_map( 'intval', ukfd_ix_trout_ids() ) : array();
 	$skip[] = (int) $r['post_id'];
+	// Fetch a wider distance pool so a GB/NI filter can still fill the usual window.
 	$sql  = $wpdb->prepare(
 		'SELECT d.*, p.post_content, ( 3958.8 * 2 * ASIN( SQRT( POWER( SIN( RADIANS( d.latitude - %f ) / 2 ), 2 ) + COS( RADIANS( %f ) ) * COS( RADIANS( d.latitude ) ) * POWER( SIN( RADIANS( d.longitude - %f ) / 2 ), 2 ) ) ) ) AS mi FROM ' . ukfd_join() . " WHERE d.post_id NOT IN (" . implode( ',', $skip ) . ") AND d.latitude <> '' AND NOT " . ukfd_trout_only_sql( 'd' ) . " ORDER BY mi ASC LIMIT %d",
-		$la, $la, $lo, max( 15, $n )
+		$la, $la, $lo, max( 40, (int) $n * 6 )
 	);
 	$rows = (array) $wpdb->get_results( $sql, ARRAY_A );
+	$land = ukfd_venue_land( $r );
+	if ( $land ) {
+		$same = array();
+		foreach ( $rows as $x ) {
+			$xl = ukfd_venue_land( $x );
+			if ( '' === $xl || $xl === $land ) {
+				$same[] = $x;
+			}
+		}
+		// Leave waters across the Irish Sea out when at least 3 venues sit on the same side.
+		if ( count( $same ) >= 3 ) {
+			$rows = $same;
+		}
+	}
+	// Same distance window as before, so commercial-first does not reach much farther.
+	$rows = array_slice( $rows, 0, max( 15, (int) $n ) );
 	if ( function_exists( 'ukfd_is_commercial_first' ) ) {
 		$i = 0;
 		foreach ( $rows as &$x ) {
@@ -1438,13 +1490,18 @@ function ukfd_render_venue() {
 	/* contact / actions */
 	$web   = ukfd_has( $r['website'] ) && ukfd_url_ok( trim( $r['website'] ) ) ? trim( $r['website'] ) : '';
 	$tel   = ukfd_tel( $r['phone'] );
+	$tel_public = $tel;
+	// Signed-out: do not output a Call button for a UK mobile — the privacy mask would leave a bare "Contact the venue through its website" in the hero and mobile bar. The Contact phone row still carries the wording.
+	if ( $tel && ! is_user_logged_in() && defined( 'UKFD_1633_MOB' ) && preg_match( '~' . UKFD_1633_MOB . '~', (string) $r['phone'] ) ) {
+		$tel_public = '';
+	}
 	$dir   = ukfd_directions_url( $r );
 	$acts  = '';
 	if ( $web ) {
 		$acts .= '<a class="uf-btn green" href="' . esc_url( $web ) . '" rel="noopener" target="_blank">' . ukfd_icon( 'globe' ) . 'Official website<span class="uf-sr"> (opens in a new tab)</span></a>';
 	}
-	if ( $tel ) {
-		$acts .= '<a class="uf-btn' . ( $cfull ? ' off' : '' ) . '" href="' . esc_attr( $tel ) . '">' . ukfd_icon( 'phone' ) . 'Call ' . esc_html( ukfd_phone_display( $r['phone'] ) ) . '</a>';
+	if ( $tel_public ) {
+		$acts .= '<a class="uf-btn' . ( $cfull ? ' off' : '' ) . '" href="' . esc_attr( $tel_public ) . '">' . ukfd_icon( 'phone' ) . 'Call ' . esc_html( ukfd_phone_display( $r['phone'] ) ) . '</a>';
 	}
 	if ( $dir ) {
 		$acts .= '<a class="uf-btn" href="' . esc_url( $dir ) . '" rel="noopener" target="_blank">' . ukfd_icon( 'pin' ) . 'Directions<span class="uf-sr"> (Google Maps, opens in a new tab)</span></a>';
@@ -1532,19 +1589,41 @@ function ukfd_render_venue() {
 		$about = '';
 	}
 	if ( $about || $lakes || $vsum ) {
-		// 1.6.24 MOBILE-ABOUT: body wrapped in .uf-abody so phones can clamp it to ~3 lines behind a "Read more" button
-		// (venue.js adds the button only when the text overflows; the full text is always in the HTML; desktop unchanged).
-		$abouth = '<section class="uf-box uf-about" aria-labelledby="uf-about-h"><h2 id="uf-about-h">' . ukfd_icon( $running ? 'river' : 'lake' ) . ukfd_h( $r, 'about' ) . '</h2><div class="uf-abody" id="uf-abody">' .
-			$vsum . ( $about ? wpautop( esc_html( $about ) ) : '' ) .
-			( $lakes ? '<h3 class="uf-sub3">' . ( $running ? 'Stretches' : 'Lakes' ) . '</h3><ul class="uf-lakes">' . implode( '', array_map( function ( $l ) { return '<li>' . esc_html( $l ) . '</li>'; }, $lakes ) ) . '</ul>' : '' );
-		if ( $running && ( ukfd_has( $r['river_name'] ) || ukfd_has( $r['stretch_description'] ) ) ) {
-			$abouth .= '<dl class="uf-rules">' . ( ukfd_has( $r['river_name'] ) ? '<dt>River</dt><dd>' . esc_html( $r['river_name'] ) . '</dd>' : '' ) . ( ukfd_has( $r['stretch_description'] ) ? '<dt>Stretch details</dt><dd>' . esc_html( ukfd_note_text( $r['stretch_description'] ) ) . '</dd>' : '' ) . '</dl>';
+		// Always show the summary and the first unique paragraph in full. Phones clamp only the rest
+		// (further paragraphs, lakes, stretch details) behind "Read more", and only when the write-up
+		// is about 80 words or more and there is something left to reveal. venue.js still hides the
+		// button if the rest does not overflow. Full text stays in the HTML; desktop is unchanged.
+		$lead = $vsum;
+		$rest = '';
+		if ( $about ) {
+			$html = wpautop( esc_html( $about ) );
+			if ( preg_match( '/^(\s*<p\b[^>]*>.*?<\/p>)\s*(.*)$/is', $html, $am ) ) {
+				$lead .= $am[1];
+				$rest .= $am[2];
+			} else {
+				$lead .= $html;
+			}
 		}
-		$abouth .= '</div><button type="button" class="uf-amore" aria-expanded="false" aria-controls="uf-abody" hidden>Read more<span class="uf-sr"> about ' . esc_html( $name ) . '</span></button></section>';
+		if ( $lakes ) {
+			$rest .= '<h3 class="uf-sub3">' . ( $running ? 'Stretches' : 'Lakes' ) . '</h3><ul class="uf-lakes">' . implode( '', array_map( function ( $l ) { return '<li>' . esc_html( $l ) . '</li>'; }, $lakes ) ) . '</ul>';
+		}
+		if ( $running && ( ukfd_has( $r['river_name'] ) || ukfd_has( $r['stretch_description'] ) ) ) {
+			$rest .= '<dl class="uf-rules">' . ( ukfd_has( $r['river_name'] ) ? '<dt>River</dt><dd>' . esc_html( $r['river_name'] ) . '</dd>' : '' ) . ( ukfd_has( $r['stretch_description'] ) ? '<dt>Stretch details</dt><dd>' . esc_html( ukfd_note_text( $r['stretch_description'] ) ) . '</dd>' : '' ) . '</dl>';
+		}
+		$words = preg_match_all( '/[\p{L}\p{N}\']+/u', wp_strip_all_tags( $vsum . ' ' . $about ) );
+		$short = $words < 80;
+		$clamp = ( ! $short && '' !== trim( $rest ) );
+		$abouth = '<section class="uf-box uf-about' . ( $short ? ' uf-about-short' : '' ) . '" aria-labelledby="uf-about-h"><h2 id="uf-about-h">' . ukfd_icon( $running ? 'river' : 'lake' ) . ukfd_h( $r, 'about' ) . '</h2><div class="uf-about-lead">' . $lead . '</div>';
+		if ( '' !== trim( $rest ) ) {
+			$abouth .= '<div class="uf-abody" id="uf-abody">' . $rest . '</div>';
+		}
+		if ( $clamp ) {
+			$abouth .= '<button type="button" class="uf-amore" aria-expanded="false" aria-controls="uf-abody" hidden>Read more<span class="uf-sr"> about ' . esc_html( $name ) . '</span></button>';
+		}
+		$abouth .= '</section>';
 	}
 
-	$csbox  = ukfd_river_cs_box( $r, $running ); // 1.6.44: also drops 'close season' from Not yet listed
-	$abouth = $csbox . $abouth; // 1.6.40 RIVERS: close-season notice above About
+	$csbox = ukfd_river_cs_box( $r, $running ); // 1.6.44: also drops 'close season' from Not yet listed. Output as a grid sibling, above About.
 
 	/* facilities */
 	$gaps = array();
@@ -1825,18 +1904,9 @@ function ukfd_render_venue() {
 		$nt   = html_entity_decode( $n['post_title'], ENT_QUOTES );
 		$loc  = implode( ', ', array_filter( array( $n['city'], $n['county'] ) ) );
 		$meta = array( number_format( (float) $n['mi'], 1 ) . ' miles' );
-		if ( function_exists( 'ukfd_b39_price' ) ) {
-			$pr = ukfd_b39_price( $n );
-			if ( '' !== $pr ) {
-				$meta[] = $pr;
-			}
-		} else {
-			foreach ( ukfd_price_rows( $n ) as $row ) {
-				if ( 'Prices' !== $row[0] ) {
-					$meta[] = wp_strip_all_tags( $row[1] );
-					break;
-				}
-			}
+		$pr   = function_exists( 'ukfd_card_day_price' ) ? ukfd_card_day_price( $n ) : '';
+		if ( '' !== $pr ) {
+			$meta[] = $pr;
 		}
 		$nnf = strtolower( trim( (string) $n['night_fishing'] ) );
 		$nci = ukfd_closure_info( $n );
@@ -1845,11 +1915,7 @@ function ukfd_render_venue() {
 		if ( $clab ) {
 			$meta[] = $clab;
 		}
-		$mlab = trim( wp_strip_all_tags( ukfd_membership_chip( $n ) ) );
-		if ( $mlab ) {
-			$meta[] = $mlab;
-		}
-		if ( ! $ncf && ! ukfd_membership_status( $n ) ) {
+		if ( ! $ncf ) {
 			if ( 'yes' === $nnf ) {
 				$meta[] = 'Night fishing allowed';
 			} elseif ( 'no' === $nnf ) {
@@ -1858,6 +1924,11 @@ function ukfd_render_venue() {
 		}
 		if ( ukfd_vtype( $n ) ) {
 			$meta[] = ukfd_vtype( $n );
+		}
+		// Members-only waters: meta ends "· Club water · Members only" (or the syndicate / residents label).
+		if ( function_exists( 'ukfd_is_members_only' ) && ukfd_is_members_only( $n ) ) {
+			$ms = function_exists( 'ukfd_membership_status' ) ? ukfd_membership_status( $n ) : null;
+			$meta[] = $ms ? $ms['label'] : 'Members only';
 		}
 		$nbh .= '<li class="uf-nbc uf-nbc-slim"><span class="uf-nnum" aria-hidden="true">' . $num . '</span><div class="uf-rh"><span class="uf-ticon ' . $ncls . '" aria-hidden="true">' . ukfd_icon( $nic ) . '</span><div><h3><a class="uf-rlink" href="' . esc_url( $nurl ) . '"><span class="uf-sr">' . $num . '. </span>' . esc_html( $nt ) . '</a></h3><p class="uf-rloc">' . esc_html( $loc ) . '</p>' . ( $meta ? '<p class="uf-nbc-meta">' . esc_html( implode( ' · ', $meta ) ) . '</p>' : '' ) . '</div></div></li>';
 		$mnear[] = array( (float) $n['latitude'], (float) $n['longitude'], $nt, $nurl, $num );
@@ -1916,10 +1987,10 @@ function ukfd_render_venue() {
 
 	/* mobile bar */
 	$mbar = '';
-	if ( $tel || $dir || $web || $dayu || $lodgeu ) {
+	if ( $tel_public || $dir || $web || $dayu || $lodgeu ) {
 		// 1.5.45 (REVIEW-1544 SHOULD-2): "Day tickets" leads the bar (gold) when the club sells them through its ticket page.
 		$dayb  = $dayu ? '<a class="' . ( $ci ? '' : 'g' ) . '" href="' . esc_url( $dayu ) . '" rel="nofollow noopener" target="_blank">' . ukfd_icon( 'ticket' ) . 'Day tickets<span class="uf-sr"> (club site, opens in a new tab)</span></a>' : '';
-		$callb = $tel ? '<a class="' . ( $ci ? ( $cfull ? 'off' : '' ) : ( $dayu ? '' : 'g' ) ) . '" href="' . esc_attr( $tel ) . '">' . ukfd_icon( 'phone' ) . 'Call</a>' : '';
+		$callb = $tel_public ? '<a class="' . ( $ci ? ( $cfull ? 'off' : '' ) : ( $dayu ? '' : 'g' ) ) . '" href="' . esc_attr( $tel_public ) . '">' . ukfd_icon( 'phone' ) . 'Call</a>' : '';
 		$dirb  = $dir ? '<a href="' . esc_url( $dir ) . '" rel="noopener" target="_blank">' . ukfd_icon( 'pin' ) . 'Directions<span class="uf-sr"> (opens in a new tab)</span></a>' : '';
 		$webb  = $web ? '<a' . ( $ci ? ' class="g"' : '' ) . ' href="' . esc_url( $web ) . '" rel="noopener" target="_blank">' . ukfd_icon( 'globe' ) . 'Website<span class="uf-sr"> (opens in a new tab)</span></a>' : '';
 		// With a closure notice the website (where the notice is) is the main action.
@@ -1954,10 +2025,12 @@ function ukfd_render_venue() {
 					<?php echo function_exists( 'ukfd_tips_jump' ) ? ukfd_tips_jump( $r ) : ''; // phpcs:ignore -- 1.6.69.4 tip jump near title ?>
 				</header>
 				<div class="uf-banner" role="img" aria-label="Illustration of a fishing lake"><span class="uf-illus">Illustration – no photos of this venue yet</span></div>
+				<?php echo $csbox; // phpcs:ignore -- close-season notice, full width above About ?>
+				<?php echo $abouth; // phpcs:ignore -- About sits in the DOM before Key facts and official sections ?>
+				<aside class="uf-vside" aria-label="Key facts and contact"><?php echo $kfh . ( function_exists( 'ukfd_tips_teaser' ) ? ukfd_tips_teaser( $r ) : '' ) . $cth; // phpcs:ignore -- Key facts before official sections in the source; desktop grid stacks this beside About ?></aside>
 				<div class="uf-vmain">
-					<?php echo $abouth . $fach . $winh . $nfh . $rulesh . $tickh . $gaph . $loch; // phpcs:ignore -- 1.6.69.7 unique official sections first; tips / nearby / weather sit below the grid ?>
+					<?php echo $fach . $winh . $nfh . $rulesh . $tickh . $gaph . $loch; // phpcs:ignore -- 1.6.69.7 unique official sections first; tips / nearby / weather sit below the grid ?>
 				</div>
-				<aside class="uf-vside" aria-label="Key facts and contact"><?php echo $kfh . ( function_exists( 'ukfd_tips_teaser' ) ? ukfd_tips_teaser( $r ) : '' ) . $cth; // phpcs:ignore -- 1.6.69.7 weather and nearby strip moved below ?></aside>
 			</div>
 			<?php echo function_exists( 'ukfd_weather_box' ) ? ukfd_weather_box( $r, true ) : ''; // phpcs:ignore -- 1.6.69.7 compact weather below unique facts ?>
 			<?php echo function_exists( 'ukfd_tips_section' ) ? ukfd_tips_section( $r ) : ''; // phpcs:ignore ?>
@@ -1966,7 +2039,7 @@ function ukfd_render_venue() {
 			$nx  = function_exists( 'ukfd_b39_nextsteps' ) ? ukfd_b39_nextsteps( $r ) : ( function_exists( 'ukfd_b34_next' ) && ! function_exists( 'ukfd_b39_strip' ) ? ukfd_b34_next( $r, $near ) : '' );
 			?>
 			<?php if ( $nbh ) : ?>
-			<section class="uf-sec uf-nearby" aria-labelledby="uf-nb-h"><h2 id="uf-nb-h">Nearby venues (by distance)</h2><p class="uf-sub">Closest venues by straight-line distance, commercial fisheries first.<?php if ( $alsoh ) { echo ' Other waters run by this club are listed under “' . ( ukfd_club_membership_confirmed( $r['club_or_owner'] ?? '' ) ? 'Also on this membership' : 'Also run by this club' ) . '”.'; } ?></p><ol class="uf-nbs uf-nbs-slim"><?php echo $nbh; // phpcs:ignore ?></ol><?php echo $nx; // phpcs:ignore ?><?php echo $arl; // phpcs:ignore ?></section>
+			<section class="uf-sec uf-nearby" aria-labelledby="uf-nb-h"><h2 id="uf-nb-h">Nearby venues (by distance)</h2><p class="uf-sub">Commercially-run waters first, then by distance. Waters across the Irish Sea are left out when there are at least three venues on the same side.<?php if ( $alsoh ) { echo ' Other waters run by this club are listed under “' . ( ukfd_club_membership_confirmed( $r['club_or_owner'] ?? '' ) ? 'Also on this membership' : 'Also run by this club' ) . '”.'; } ?></p><ol class="uf-nbs uf-nbs-slim"><?php echo $nbh; // phpcs:ignore ?></ol><?php echo $nx; // phpcs:ignore ?><?php echo $arl; // phpcs:ignore ?></section>
 			<?php elseif ( '' !== $arl || '' !== $nx ) : // 1.6.31 INDEX: town + county links on every venue page, also with no nearby list ?>
 			<section class="uf-sec uf-nearby uf-arealinks-only" aria-label="More fishing in this area"><?php echo $nx . $arl; // phpcs:ignore ?></section>
 			<?php endif; ?>

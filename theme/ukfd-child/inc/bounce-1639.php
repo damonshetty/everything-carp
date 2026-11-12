@@ -24,8 +24,11 @@ function ukfd_b39_county_night( $county ) {
 	return (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM ' . ukfd_join() . " WHERE (d.county = %s OR (d.county = '' AND d.region = %s)) AND d.night_fishing_filter = 'Yes' AND NOT " . ukfd_trout_only_sql( 'd' ), $county, $county ) );
 }
 function ukfd_b39_price( $n ) {
-	if ( function_exists( 'ukfd_membership_status' ) && ukfd_membership_status( $n ) ) {
+	if ( function_exists( 'ukfd_is_members_only' ) && ukfd_is_members_only( $n ) ) {
 		return 'Members only';
+	}
+	if ( function_exists( 'ukfd_card_day_price' ) ) {
+		return ukfd_card_day_price( $n );
 	}
 	$d = ukfd_min_day( $n ); // only prices > 0 (the £0 guard)
 	$rn = ( function_exists( 'ukfd_rod_note' ) && ukfd_rod_note( $n ) && null !== $d && is_numeric( $n['day_per_angler'] ?? '' ) && abs( (float) $n['day_per_angler'] - $d ) < 0.001 ) ? ' (' . ukfd_rod_note( $n ) . ')' : ''; // 1.6.62
@@ -55,10 +58,7 @@ function ukfd_b39_nextsteps( $r ) {
 	} elseif ( '' !== $county && ( $cu0 = ukfd_county_url( $county, $r['country'] ?? '' ) ) && false !== strpos( $cu0, '/location/' ) ) {
 		$row[] = '<a href="' . esc_url( $cu0 ) . '">' . ukfd_icon( 'pin' ) . esc_html( 'See all lakes in ' . $county ) . '</a>'; // 1.6.42: thin / noindex town -> county
 	}
-	$cu = '' !== $county ? ukfd_county_url( $county, $r['country'] ?? '' ) : '';
-	if ( $cu && false !== strpos( $cu, '/location/' ) && ukfd_b39_county_night( $county ) > 0 ) {
-		$row[] = '<a href="' . esc_url( add_query_arg( 'night', 'yes', $cu ) ) . '">' . ukfd_icon( 'night' ) . esc_html( 'Night fishing lakes in ' . $county ) . '</a>';
-	}
+	// 1.6.69.7 FSR: do not link "Night fishing lakes in {county}" with ?night=yes (thin / filtered URL). The plain county page is already linked above or under More fishing.
 	if ( function_exists( 'ukfd_quiz_url' ) ) {
 		$row[] = '<a href="' . esc_url( ukfd_quiz_url() ) . '">' . ukfd_icon( 'carp' ) . 'Take the carp quiz</a>';
 	}

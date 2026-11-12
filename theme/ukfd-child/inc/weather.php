@@ -154,7 +154,7 @@ function ukfd_weather_box( $r, $compact = false ) {
 	}
 	$cls = 'uf-box uf-wx' . ( $compact ? ' uf-wx-compact' : '' );
 	$foot = $compact
-		? '<p class="uf-meta">3-day forecast from <a href="https://open-meteo.com/" rel="noopener" target="_blank">Open-Meteo<span class="uf-sr"> (opens in a new tab)</span></a>, cached on our server.</p>'
+		? '<p class="uf-meta">3-day forecast from <a href="https://open-meteo.com/" rel="noopener" target="_blank">Open-Meteo<span class="uf-sr"> (opens in a new tab)</span></a>, cached on our server. Check conditions before you travel.</p>'
 		: '<p class="uf-meta">3-day forecast and pressure from <a href="https://open-meteo.com/" rel="noopener" target="_blank">Open-Meteo<span class="uf-sr"> (opens in a new tab)</span></a>, cached on our server. Check conditions before you travel.</p>';
 	return '<section class="' . $cls . '" aria-labelledby="uf-wx-h">'
 		. '<h2 id="uf-wx-h">' . ( function_exists( 'ukfd_icon' ) ? ukfd_icon( 'clock' ) : '' ) . 'Weather near the water</h2>'

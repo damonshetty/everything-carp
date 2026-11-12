@@ -92,8 +92,9 @@
 	} );
 } )();
 
-/* 1.6.24 MOBILE-ABOUT: on phones (<= 760px) About is clamped to ~3 lines with a "Read more" button, only when the text is longer
-   than that. Full text stays in the HTML (and shows in full without JS and on wider screens). */
+/* Mobile About: phones (<= 760px) clamp only the remainder in .uf-abody (summary + first paragraph stay
+   visible in .uf-about-lead). PHP omits the button when the write-up is under ~80 words or there is no
+   remainder. JS still hides the button if the remainder does not overflow. Full text is in the HTML. */
 ( function () {
 	var sec = document.querySelector( '.uf-about' ), body = sec && sec.querySelector( '.uf-abody' ), btn = sec && sec.querySelector( '.uf-amore' );
 	if ( ! body || ! btn ) { return; }
