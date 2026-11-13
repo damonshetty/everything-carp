@@ -795,43 +795,106 @@ function ukfd_render_location_country( $loc ) {
 /* ---------- Location hygiene: only published venues make Location Manager towns ---------- */
 
 /**
- * Remove LM towns that have no published venue (e.g. created by a draft or a revision).
- * Deletes only the location row and its SEO row; never the posts (LM's own delete_location() would delete them).
- *
- * @return int Number of locations removed.
+ * 1.6.69.9 LOC-SAFE: towns are never deleted automatically any more.
+ * On 13 Nov 2026 four Welsh town rows (3472, 3517, 3518, 3519) vanished from live although published venues still used
+ * them. The old automatic prune (here, on every draft / delete / merge) was the only automatic delete path, so it is now
+ * report-only. ukfd_location_prune_candidates() lists towns with no published venue; matching is case- and space-
+ * insensitive on country + region + city name, and also by the town slug (sanitize_title of the venue's city, with or
+ * without a numeric suffix such as -1 / -2) within the same country and region. The detail table has no location_id
+ * column, so names and slugs are the only references. Deleting needs an explicit call
+ * ukfd_prune_empty_locations( true ) (WP-CLI: wp ukfd location-prune --apply), removes at most ONE town per run,
+ * re-checks it first, and logs every scan and delete to option ukfd_loc_prune_log (last 50 entries).
  */
-function ukfd_prune_empty_locations() {
+function ukfd_loc_norm( $s ) {
+	return strtolower( trim( preg_replace( '/\s+/u', ' ', (string) $s ) ) );
+}
+function ukfd_loc_slug_base( $slug ) {
+	return preg_replace( '/-\d+$/', '', (string) $slug );
+}
+function ukfd_location_prune_candidates() {
 	global $wpdb;
 	if ( ! defined( 'GEODIR_LOCATIONS_TABLE' ) ) {
+		return array();
+	}
+	$t = ukfd_table();
+	// ROOT CAUSE of the 13 Nov loss: the trout / river 'query' filters (trout-1629.php, river-toggle.php) add
+	// "AND p.ID NOT IN (hidden venues)" to any "JOIN wp_posts p ON p.ID = d.post_id" outside wp-admin, so towns whose only
+	// venues are hidden (e.g. Llwyn On, Pant-yr-Eos, Newport Reservoirs, Llyn Crud y Gwynt, Llyn Clywedog) looked empty when
+	// the old prune ran from wp-cron (auto-draft clean-up deleted gd_place auto-draft 1729 at ~12:34). Run with no 'query' filters.
+	global $wp_filter;
+	$saved = $wp_filter['query'] ?? null;
+	unset( $wp_filter['query'] );
+	$pub = $wpdb->get_results( "SELECT DISTINCT d.country, d.region, d.city FROM {$t} d WHERE d.post_id IN ( SELECT ID FROM {$wpdb->posts} WHERE post_type = 'gd_place' AND post_status = 'publish' )" );
+	$locs = $wpdb->get_results( 'SELECT * FROM ' . GEODIR_LOCATIONS_TABLE . ' WHERE is_default <> 1' );
+	if ( null !== $saved ) {
+		$wp_filter['query'] = $saved;
+	}
+	if ( ! is_array( $pub ) || ! $pub || ! is_array( $locs ) ) {
+		return array(); // query failed or no venues at all: never treat that as "every town is empty"
+	}
+	$used = array();
+	foreach ( $pub as $v ) {
+		$cr = ukfd_loc_norm( $v->country ) . '|' . ukfd_loc_norm( $v->region );
+		$used[ $cr . '|n|' . ukfd_loc_norm( $v->city ) ] = true;
+		$used[ $cr . '|s|' . sanitize_title( $v->city ) ]  = true;
+	}
+	$out = array();
+	foreach ( $locs as $l ) {
+		$cr = ukfd_loc_norm( $l->country ) . '|' . ukfd_loc_norm( $l->region );
+		if ( isset( $used[ $cr . '|n|' . ukfd_loc_norm( $l->city ) ] ) || isset( $used[ $cr . '|s|' . sanitize_title( $l->city ) ] )
+			|| isset( $used[ $cr . '|s|' . (string) $l->city_slug ] ) || isset( $used[ $cr . '|s|' . ukfd_loc_slug_base( $l->city_slug ) ] ) ) {
+			continue;
+		}
+		$out[] = $l;
+	}
+	return $out;
+}
+function ukfd_loc_prune_log( $entry ) {
+	$log   = (array) get_option( 'ukfd_loc_prune_log', array() );
+	$log[] = array_merge( array( 'gmt' => gmdate( 'c' ) ), $entry );
+	update_option( 'ukfd_loc_prune_log', array_slice( $log, -50 ), false );
+}
+/**
+ * @param bool $apply false (default, automatic callers): scan and log only. true: delete at most one town.
+ * @return int Number of locations removed (0 or 1).
+ */
+function ukfd_prune_empty_locations( $apply = false ) {
+	global $wpdb;
+	$c = ukfd_location_prune_candidates();
+	if ( ! $apply || ! $c ) {
+		if ( $c ) {
+			ukfd_loc_prune_log( array( 'mode' => 'scan', 'candidates' => array_map( function ( $l ) { return (int) $l->location_id; }, array_slice( $c, 0, 20 ) ), 'count' => count( $c ) ) );
+		}
 		return 0;
 	}
-	$t    = ukfd_table();
-	$rows = $wpdb->get_results(
-		'SELECT l.* FROM ' . GEODIR_LOCATIONS_TABLE . " l
-		 LEFT JOIN ( SELECT DISTINCT d.country, d.region, d.city FROM {$t} d
-		             JOIN {$wpdb->posts} p ON p.ID = d.post_id AND p.post_type = 'gd_place' AND p.post_status = 'publish' ) v
-		   ON v.country = l.country AND v.region = l.region AND v.city = l.city
-		 WHERE v.city IS NULL AND l.is_default <> '1'"
-	);
-	$n = 0;
-	foreach ( (array) $rows as $loc ) {
-		if ( $wpdb->delete( GEODIR_LOCATIONS_TABLE, array( 'location_id' => (int) $loc->location_id ), array( '%d' ) ) ) {
-			if ( defined( 'GEODIR_LOCATION_SEO_TABLE' ) && ! empty( $loc->city_slug ) ) {
-				$wpdb->delete( GEODIR_LOCATION_SEO_TABLE, array(
-					'country_slug' => $loc->country_slug,
-					'region_slug'  => $loc->region_slug,
-					'city_slug'    => $loc->city_slug,
-				) );
-			}
-			++$n;
-		}
+	$loc = $c[0];
+	$ids = array_map( function ( $l ) { return (int) $l->location_id; }, ukfd_location_prune_candidates() ); // re-check just before deleting
+	if ( ! in_array( (int) $loc->location_id, $ids, true ) ) {
+		return 0;
 	}
-	if ( $n ) {
-		if ( function_exists( 'wp_cache_flush_group' ) ) {
-			wp_cache_flush_group( 'gd_post_save_location' );
-		}
+	if ( ! $wpdb->delete( GEODIR_LOCATIONS_TABLE, array( 'location_id' => (int) $loc->location_id ), array( '%d' ) ) ) {
+		return 0;
 	}
-	return $n;
+	if ( defined( 'GEODIR_LOCATION_SEO_TABLE' ) && ! empty( $loc->city_slug ) ) {
+		$wpdb->delete( GEODIR_LOCATION_SEO_TABLE, array( 'country_slug' => $loc->country_slug, 'region_slug' => $loc->region_slug, 'city_slug' => $loc->city_slug ) );
+	}
+	ukfd_loc_prune_log( array( 'mode' => 'delete', 'row' => (array) $loc ) );
+	if ( function_exists( 'wp_cache_flush_group' ) ) {
+		wp_cache_flush_group( 'gd_post_save_location' );
+	}
+	return 1;
+}
+if ( defined( 'WP_CLI' ) && WP_CLI ) {
+	WP_CLI::add_command( 'ukfd location-prune', function ( $args, $assoc ) {
+		$c = ukfd_location_prune_candidates();
+		foreach ( $c as $l ) {
+			WP_CLI::log( sprintf( '%d %s / %s / %s (%s)', $l->location_id, $l->country, $l->region, $l->city, $l->city_slug ) );
+		}
+		WP_CLI::log( count( $c ) . ' candidate(s)' );
+		if ( ! empty( $assoc['apply'] ) ) {
+			WP_CLI::success( ukfd_prune_empty_locations( true ) . ' removed (max 1 per run)' );
+		}
+	} );
 }
 
 /** LM "merge post locations": only published venues may add towns. */
@@ -855,7 +918,7 @@ add_filter( 'geodir_location_skip_merge_post_locations', function ( $skip, $post
 	return true;
 }, 10, 2 );
 
-/* Saving a draft, a revision, or unpublishing/deleting a venue can leave an empty town: prune at the end of the request. */
+/* Saving a draft, a revision, or unpublishing/deleting a venue can leave an empty town: scan (log only, 1.6.69.9) at the end of the request. */
 function ukfd_flag_location_prune() {
 	$GLOBALS['ukfd_prune_locations'] = true;
 }
