@@ -558,8 +558,16 @@ add_action( 'wp', function () {
 			// 1.5.55: /places/england/ is its own list again (Wales, Scotland and Northern Ireland have venues too).
 			$cu = apply_filters( 'ukfd_listing_canonical', ukfd_listing_url( array( 'sort_by' => null ), $c['paged'] ), $c ); // 1.6.31: /places/ area twins -> /location/
 			printf( '<link rel="canonical" href="%s">' . "\n", esc_url( $cu ) );
-		} elseif ( ! defined( 'WPSEO_VERSION' ) ) { // 1.6.18 M2: with Yoast the wp_robots filter below prints the one robots tag
-			echo '<meta name="robots" content="noindex, follow">' . "\n";
+		} else {
+			// 1.6.69.10: filtered /places/ area lists (?night=yes etc.) were missing a theme canonical on the test copy.
+			// Existing pattern (seo-1642, and live via Yoast) is the /location/ twin, not a self-canonical with the filter.
+			$twin = function_exists( 'ukfd_ix31_places_twin_loc' ) ? ukfd_ix31_places_twin_loc() : '';
+			if ( '' !== $twin ) {
+				printf( '<link rel="canonical" href="%s">' . "\n", esc_url( apply_filters( 'ukfd_listing_canonical', $twin, $c ) ) );
+			}
+			if ( ! defined( 'WPSEO_VERSION' ) ) { // 1.6.18 M2: with Yoast the wp_robots filter below prints the one robots tag
+				echo '<meta name="robots" content="noindex, follow">' . "\n";
+			}
 		}
 		if ( $c['paged'] > 1 ) {
 			printf( '<link rel="prev" href="%s">' . "\n", esc_url( ukfd_listing_url( array(), $c['paged'] - 1 ) ) );

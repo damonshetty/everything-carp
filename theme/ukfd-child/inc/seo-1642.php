@@ -101,7 +101,7 @@ add_filter( 'wpseo_canonical', function ( $url ) {
 		return false; // noindex page 2+ of a /places/ twin: no canonical (no mixed signal)
 	}
 	if ( false !== $url && function_exists( 'ukfd_is_listing' ) && ukfd_is_listing() && function_exists( 'ukfd_ix31_places_twin_loc' ) && '' !== ukfd_ix31_places_twin_loc() && ! ukfd_listing_indexable( ukfd_listing_ctx() ) ) {
-		return ukfd_ix31_places_twin_loc(); // 4. sort / filter variants of a /places/ area list -> the /location/ page
+		return false; // 1.6.69.10: theme prints the one /location/ canonical for filtered area lists
 	}
 	if ( function_exists( 'geodir_is_page' ) && geodir_is_page( 'add-listing' ) ) {
 		return strtok( home_url( add_query_arg( array() ) ), '?' ); // 5. self (GeoDirectory said /add-listing/, which 302s here)
