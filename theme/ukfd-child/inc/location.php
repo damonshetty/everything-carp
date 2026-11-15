@@ -238,6 +238,24 @@ function ukfd_location_counties( $loc ) {
 }
 
 /** Canonical URL of a location hub. */
+/** Query args that filter a venue list. /location/ hubs ignore these; the /places/ twin applies them. */
+function ukfd_location_filter_query_args() {
+	$keys = array( 'night', 'ticket', 'camp', 'species', 'water', 'acc', 'glamp', 'type', 'book', 'le10', 'spec', 'county', 'sort_by' );
+	$keep = array();
+	foreach ( (array) $_GET as $k => $v ) { // phpcs:ignore WordPress.Security.NonceVerification
+		$kl = strtolower( (string) $k );
+		if ( in_array( $kl, $keys, true ) || 'fac' === $kl || 0 === strpos( $kl, 'fac[' ) ) {
+			$keep[ $k ] = $v;
+		}
+	}
+	return $keep;
+}
+
+/** True when a location hub should list every venue on one page (?all=1). */
+function ukfd_location_show_all() {
+	return isset( $_GET['all'] ) && '1' === (string) $_GET['all']; // phpcs:ignore WordPress.Security.NonceVerification
+}
+
 /** 1.6.31 LINKS: filtered /places/ shortcuts for a /location/ page (filters only work on /places/). */
 function ukfd_location_filter_links( $loc, $btn = false ) {
 	$f = array(
@@ -369,6 +387,19 @@ add_action( 'wp', function () {
 			return $r;
 		}, 20 );
 	}
+	// 1.6.69.10: ?all=1 is a full-list view of the same hub, not a second indexable URL.
+	if ( ukfd_location_show_all() ) {
+		add_filter( 'wp_robots', function ( $r ) {
+			$r['noindex'] = true;
+			if ( empty( $r['nofollow'] ) ) {
+				$r['follow'] = true;
+			}
+			return $r;
+		}, 20 );
+		add_filter( 'wpseo_robots', function () {
+			return 'noindex, follow';
+		}, 99 );
+	}
 	remove_action( 'wp_head', 'blockstrap_default_meta_description' );
 	if ( class_exists( 'GeoDir_SEO' ) ) {
 		remove_action( 'wp_head', array( 'GeoDir_SEO', 'output_description' ) );
@@ -388,8 +419,10 @@ add_action( 'wp', function () {
 		printf( '<meta name="description" content="%s">' . "\n", esc_attr( function_exists( 'ukfd_il_pg_desc' ) ? ukfd_il_pg_desc( $il_d, $loc, $total ) : $il_d ) ); // 1.6.69.5 C: page N of M
 		$canon = ukfd_location_canonical( $loc );
 		// 1.6.42 PAGING: page 2+ (?pg=N) is canonical to itself, with one set of prev/next (Yoast's is off here).
-		$s42pg = max( 1, (int) ( $_GET['pg'] ?? 1 ) );
-		$s42n  = 'country' === $loc['type'] ? 1 : (int) ceil( $total / 10 );
+		// 1.6.69.10: ?all=1 keeps the clean hub canonical and has no prev/next.
+		$s42all = ukfd_location_show_all();
+		$s42pg = $s42all ? 1 : max( 1, (int) ( $_GET['pg'] ?? 1 ) );
+		$s42n  = ( 'country' === $loc['type'] || $s42all ) ? 1 : (int) ceil( $total / 10 );
 		if ( $s42pg > $s42n ) {
 			$s42pg = 1;
 		}
@@ -458,8 +491,8 @@ add_action( 'wp', function () {
 			}
 			return;
 		}
-		$per  = 10;
-		$pg   = max( 1, (int) ( $_GET['pg'] ?? 1 ) );
+		$per  = ( ukfd_location_show_all() && $total > 10 ) ? max( 10, $total ) : 10;
+		$pg   = ukfd_location_show_all() ? 1 : max( 1, (int) ( $_GET['pg'] ?? 1 ) );
 		$off  = ( $pg - 1 ) * $per;
 		$page = array_slice( $ids, $off, $per );
 		$items = array();
@@ -504,8 +537,9 @@ function ukfd_render_location() {
 	global $wpdb;
 	$ids   = ukfd_location_venue_ids( $loc );
 	$total = count( $ids );
-	$per   = 10;
-	$pg    = max( 1, (int) ( $_GET['pg'] ?? 1 ) );
+	$all   = ukfd_location_show_all();
+	$per   = ( $all && $total > 10 ) ? max( 10, $total ) : 10;
+	$pg    = $all ? 1 : max( 1, (int) ( $_GET['pg'] ?? 1 ) );
 	$pages = max( 1, (int) ceil( max( 1, $total ) / $per ) );
 	if ( $pg > $pages ) {
 		$pg = $pages;
@@ -618,12 +652,22 @@ function ukfd_render_location() {
 		$pag = '<nav class="uf-pag" aria-label="Pages"><p>Showing ' . $from . '–' . $to . ' of ' . number_format_i18n( $total ) . '</p></nav>';
 	}
 
-	// 1.6.31 LINKS: "View all" stays on this /location/ page (start of the list); filter shortcuts go to the /places/ twin
-	// with a filter set (filters only work there). No unfiltered /places/ area link from /location/ pages.
+	// 1.6.69.10: "View all N" goes to ?all=1 on this /location/ page (every venue, not only the first 10).
+	// Filter shortcuts still go to the /places/ twin. No unfiltered /places/ area link from /location/ pages.
+	if ( $total > 10 && ! $all ) {
+		$view_href = add_query_arg( 'all', '1', $base_url ) . '#uf-loc-list';
+		$view_lab  = 'View all ' . ukfd_venues( $total );
+	} elseif ( $total > 10 && $all ) {
+		$view_href = $base_url . '#uf-loc-list';
+		$view_lab  = 'View 10 per page';
+	} else {
+		$view_href = $base_url . '#uf-loc-list';
+		$view_lab  = 1 === (int) $total ? 'View the 1 venue' : 'View all ' . ukfd_venues( $total );
+	}
 	$view_all = sprintf(
 		'<p class="uf-loc-all"><a class="uf-btn green" href="%s">%s</a> %s</p>',
-		esc_url( $base_url . '#uf-loc-list' ),
-		esc_html( 1 === (int) $total ? 'View the 1 venue' : 'View all ' . ukfd_venues( $total ) ), // 1.6.30
+		esc_url( $view_href ),
+		esc_html( $view_lab ),
 		ukfd_location_filter_links( $loc )
 	);
 
@@ -1075,6 +1119,24 @@ add_action( 'template_redirect', function () {
 		}
 	}
 }, 0 );
+
+/* 1.6.69.10: /location/{area}/?night=yes (and other list filters) ignored the query and showed the unfiltered
+ * county or town list. Send those requests to the /places/ twin, where the same filters already work.
+ * Paging (?pg=) and ?all=1 stay on /location/.
+ */
+add_action( 'template_redirect', function () {
+	if ( is_admin() || ! function_exists( 'ukfd_is_location_hub' ) || ! ukfd_is_location_hub() ) {
+		return;
+	}
+	$loc  = ukfd_location_ctx();
+	$keep = $loc ? ukfd_location_filter_query_args() : array();
+	$base = is_array( $loc ) ? (string) ( $loc['filter_url'] ?? '' ) : '';
+	if ( ! $keep || '' === $base ) {
+		return;
+	}
+	wp_safe_redirect( add_query_arg( $keep, $base ), 301, 'UKFD' );
+	exit;
+}, 11 );
 
 /**
  * 1.6.15 (overnight SEO draft): a short facts line for the larger county pages (16+ venues, about the top 30)

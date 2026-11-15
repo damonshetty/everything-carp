@@ -52,6 +52,27 @@ function ukfd_domain( $url ) {
 	$h = wp_parse_url( $url, PHP_URL_HOST );
 	return $h ? preg_replace( '/^www\./', '', $h ) : '';
 }
+/**
+ * 1.6.69.10: true when a "Not yet listed" field is already covered by other text shown on the venue page
+ * (for example bait, tackle or close-season wording inside Key rules).
+ */
+function ukfd_gap_already_shown( $gap, $text ) {
+	$t = strtolower( trim( wp_strip_all_tags( html_entity_decode( (string) $text, ENT_QUOTES, 'UTF-8' ) ) ) );
+	if ( '' === $t ) {
+		return false;
+	}
+	$gap = strtolower( trim( (string) $gap ) );
+	switch ( $gap ) {
+		case 'bait rules':
+			return (bool) preg_match( '/\b(bait|boilies?|pellets?|particles?|pop-?ups?|tiger nuts?|sweetcorn|maggots?)\b/i', $t );
+		case 'tackle rules':
+			return (bool) preg_match( '/\b(hooks?|leadcore|leaders?|braid(?:ed)?|rig tubing|barbed|barbless|hooklinks?|hooklengths?|mainline)\b/i', $t );
+		case 'close season':
+			return (bool) preg_match( '/\b(close[d]? season|pike season|close-season|open season|season from)\b/i', $t );
+	}
+	return false !== strpos( $t, $gap );
+}
+
 /** Basic listing whose official source names no species (data_gaps "species not stated"): shown as "Species not yet listed". */
 function ukfd_species_not_listed( $r ) {
 	return '' === trim( (string) ( $r['species'] ?? '' ) ) && '' === trim( (string) ( $r['species_tags'] ?? '' ) ) && false !== stripos( (string) ( $r['data_gaps'] ?? '' ), 'species not stated' );
@@ -1734,7 +1755,11 @@ function ukfd_render_venue() {
 				$rules .= '<dt>' . esc_html( $lab ) . '</dt><dd>' . $bl( $items ) . '</dd>';
 			}
 		} elseif ( in_array( $k, array( 'bait_rules', 'tackle_rules', 'close_season' ), true ) && ! ( 'close_season' === $k && '' !== $csbox ) ) { // 1.6.44 (REVIEW-1643): the statutory box already covers it
-			$gaps[] = strtolower( 'Bait' === $lab ? 'bait rules' : ( 'Tackle' === $lab ? 'tackle rules' : $lab ) );
+			$gap   = strtolower( 'Bait' === $lab ? 'bait rules' : ( 'Tackle' === $lab ? 'tackle rules' : $lab ) );
+			$shown = (string) ( $r['key_rules'] ?? '' ) . ' ' . $rules . ' ' . (string) $csbox . ' ' . (string) ( $r['fish_care_rules'] ?? '' ) . ' ' . (string) ( $r['night_fishing_notes'] ?? '' );
+			if ( ! ukfd_gap_already_shown( $gap, $shown ) ) { // 1.6.69.10: don't list a gap already shown in Rules
+				$gaps[] = $gap;
+			}
 		}
 	}
 	if ( ukfd_has( $r['fish_care_rules'] ?? '' ) ) {

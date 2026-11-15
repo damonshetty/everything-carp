@@ -10,7 +10,7 @@
  */
 defined( 'ABSPATH' ) || exit;
 
-define( 'UKFD_VER', '1.6.69.9' ); // 1.6.69.9: mobile speed pass (lean static pages and venue pages, home critical CSS); 1.6.69.8: gtag on guides/club/trip virtual pages; Grooby's Pit guest-fishing labels and pitch note
+define( 'UKFD_VER', '1.6.69.10' ); // 1.6.69.10: county night-fishing filter links, View all shows the full list, hide Not yet listed when the rules already cover it; 1.6.69.9: mobile speed pass (lean static pages and venue pages, home critical CSS)
 define( 'UKFD_DIR', get_stylesheet_directory() );
 define( 'UKFD_URI', get_stylesheet_directory_uri() );
 
