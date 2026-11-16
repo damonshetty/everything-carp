@@ -178,6 +178,14 @@ add_action( 'template_redirect', function () {
 	if ( isset( $s['vis'][ $key ] ) || ! isset( $s['all'][ $key ] ) ) {
 		return; // has carp venues, or not one of ours (normal routing / 404)
 	}
+	// 1.6.69.11: one hop to the final /location/ parent (skip an empty county, never leave a /places/ twin).
+	if ( function_exists( 'ukfd_hub_redirect_url' ) ) {
+		$hub = ukfd_hub_redirect_url();
+		if ( '' !== $hub ) {
+			wp_safe_redirect( $hub, 301, 'UKFD' );
+			exit;
+		}
+	}
 	$to = isset( $s['vis'][ $reg ] ) ? $p[0] . '/' . $reg : $p[0] . '/' . $p[1];
 	$qs = (string) wp_parse_url( $_SERVER['REQUEST_URI'] ?? '', PHP_URL_QUERY );
 	wp_safe_redirect( home_url( user_trailingslashit( $to ) ) . ( '' !== $qs ? '?' . $qs : '' ), 301, 'UKFD' );

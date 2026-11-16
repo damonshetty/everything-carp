@@ -50,7 +50,7 @@ function ukfd_location_ctx() {
 			'city_slug'    => '',
 			'label'        => $country,
 			'places_url'   => home_url( user_trailingslashit( 'location/' . ( $l->country_slug ?? sanitize_title( $country ) ) ) ), // 1.6.67: plain area links use the real /location/ page
-			'filter_url'   => home_url( user_trailingslashit( 'places/' . ( $l->country_slug ?? sanitize_title( $country ) ) ) ), // filtered lists stay on /places/
+			'filter_url'   => home_url( user_trailingslashit( 'location/' . ( $l->country_slug ?? sanitize_title( $country ) ) ) ), // 1.6.69.11: filters stay on /location/
 			'type'         => 'country',
 		);
 		return $ctx;
@@ -63,7 +63,7 @@ function ukfd_location_ctx() {
 	$places = '' !== $city
 		? home_url( user_trailingslashit( 'location/' . $cslug . '/' . $l->region_slug . '/' . $l->city_slug ) )
 		: home_url( user_trailingslashit( 'location/' . $cslug . '/' . $l->region_slug ) ); // 1.6.67: was places/ (duplicate town/county twin)
-	$filter = str_replace( '/location/', '/places/', $places ); // 1.6.67: filter links (?night= etc.) keep the /places/ list
+	$filter = $places; // 1.6.69.11: filter links (?night= etc.) stay on this /location/ page
 	$cname  = trim( (string) ( $l->country ?? '' ) );
 	if ( '' === $cname ) {
 		$cname = ukfd_countries()[ $cslug ] ?? 'England';
@@ -115,36 +115,43 @@ function ukfd_lm_place_from_global() {
 }
 
 /** Published venue IDs for the current location hub (1.5.73: commercial fisheries first, then by title). */
-function ukfd_location_venue_ids( $loc ) {
+function ukfd_location_venue_ids( $loc, $apply_filters = false ) {
 	global $wpdb;
 	$t  = ukfd_table();
 	$cr = ukfd_commercial_rank_sql( 'd.post_id' );
 	$ob = ( '' !== $cr ? $cr . ' ASC, ' : '' ) . 'p.post_title ASC';
+	$filt = '';
+	if ( $apply_filters && function_exists( 'ukfd_active_filters' ) && function_exists( 'ukfd_filter_sql' ) ) {
+		$f = ukfd_active_filters();
+		if ( $f ) {
+			$filt = ukfd_filter_sql( $f, 'd' ); // already escaped; append after prepare so LIKE % is safe
+		}
+	}
 	if ( 'city' === $loc['type'] && '' !== $loc['city'] ) {
-		return array_map( 'intval', (array) $wpdb->get_col( $wpdb->prepare(
+		$sql = $wpdb->prepare(
 			"SELECT d.post_id FROM {$t} d JOIN {$wpdb->posts} p ON p.ID = d.post_id
-			 WHERE d.post_status = 'publish' AND p.post_status = 'publish' AND d.country = %s AND d.region = %s AND d.city = %s
-			 ORDER BY {$ob}",
+			 WHERE d.post_status = 'publish' AND p.post_status = 'publish' AND d.country = %s AND d.region = %s AND d.city = %s",
 			$loc['country'],
 			$loc['region'],
 			$loc['city']
-		) ) );
+		);
+		return array_map( 'intval', (array) $wpdb->get_col( $sql . $filt . " ORDER BY {$ob}" ) );
 	}
 	if ( 'country' === $loc['type'] ) {
-		return array_map( 'intval', (array) $wpdb->get_col( $wpdb->prepare(
+		$sql = $wpdb->prepare(
 			"SELECT d.post_id FROM {$t} d JOIN {$wpdb->posts} p ON p.ID = d.post_id
-			 WHERE d.post_status = 'publish' AND p.post_status = 'publish' AND d.country = %s
-			 ORDER BY {$ob}",
+			 WHERE d.post_status = 'publish' AND p.post_status = 'publish' AND d.country = %s",
 			$loc['country']
-		) ) );
+		);
+		return array_map( 'intval', (array) $wpdb->get_col( $sql . $filt . " ORDER BY {$ob}" ) );
 	}
-	$ids = array_map( 'intval', (array) $wpdb->get_col( $wpdb->prepare(
+	$sql = $wpdb->prepare(
 		"SELECT d.post_id FROM {$t} d JOIN {$wpdb->posts} p ON p.ID = d.post_id
-		 WHERE d.post_status = 'publish' AND p.post_status = 'publish' AND d.country = %s AND d.region = %s
-		 ORDER BY {$ob}",
+		 WHERE d.post_status = 'publish' AND p.post_status = 'publish' AND d.country = %s AND d.region = %s",
 		$loc['country'],
 		$loc['region']
-	) ) );
+	);
+	$ids = array_map( 'intval', (array) $wpdb->get_col( $sql . $filt . " ORDER BY {$ob}" ) );
 	return function_exists( 'ukfd_il_region_ids' ) ? ukfd_il_region_ids( $ids ) : $ids; // 1.6.69.5 D: indexable venues only
 }
 
@@ -238,9 +245,9 @@ function ukfd_location_counties( $loc ) {
 }
 
 /** Canonical URL of a location hub. */
-/** Query args that filter a venue list. /location/ hubs ignore these; the /places/ twin applies them. */
+/** Query args that filter a venue list. 1.6.69.11: applied on the /location/ hub itself. */
 function ukfd_location_filter_query_args() {
-	$keys = array( 'night', 'ticket', 'camp', 'species', 'water', 'acc', 'glamp', 'type', 'book', 'le10', 'spec', 'county', 'sort_by' );
+	$keys = array( 'night', 'ticket', 'camp', 'species', 'water', 'acc', 'glamp', 'type', 'book', 'le10', 'u10', 'spec', 'county', 'sort_by', 'match', 'stay', 'roof', 'lx', 'town', 'nation' );
 	$keep = array();
 	foreach ( (array) $_GET as $k => $v ) { // phpcs:ignore WordPress.Security.NonceVerification
 		$kl = strtolower( (string) $k );
@@ -256,7 +263,7 @@ function ukfd_location_show_all() {
 	return isset( $_GET['all'] ) && '1' === (string) $_GET['all']; // phpcs:ignore WordPress.Security.NonceVerification
 }
 
-/** 1.6.31 LINKS: filtered /places/ shortcuts for a /location/ page (filters only work on /places/). */
+/** 1.6.69.11: filtered /location/ shortcuts for this hub (filters are applied on /location/). */
 function ukfd_location_filter_links( $loc, $btn = false ) {
 	$f = array(
 		array( 'Night fishing', array( 'night' => 'yes' ) ),
@@ -366,9 +373,9 @@ add_action( 'wp', function () {
 	if ( ! $loc ) {
 		return;
 	}
-	$ids   = ukfd_location_venue_ids( $loc );
+	$ids   = ukfd_location_venue_ids( $loc, true ); // 1.6.69.11: apply ?night=yes etc. on this hub
 	$total = count( $ids );
-	if ( 'country' === $loc['type'] && function_exists( 'ukfd_il_pub_count' ) ) {
+	if ( 'country' === $loc['type'] && function_exists( 'ukfd_il_pub_count' ) && ! ( function_exists( 'ukfd_active_filters' ) && ukfd_active_filters() ) ) {
 		$total = ukfd_il_pub_count( $ids ); // 1.6.69.5: public total = indexable venues
 	}
 
@@ -420,9 +427,11 @@ add_action( 'wp', function () {
 		$canon = ukfd_location_canonical( $loc );
 		// 1.6.42 PAGING: page 2+ (?pg=N) is canonical to itself, with one set of prev/next (Yoast's is off here).
 		// 1.6.69.10: ?all=1 keeps the clean hub canonical and has no prev/next.
+		// 1.6.69.11: filtered views also keep the clean hub canonical (noindex) and have no prev/next.
 		$s42all = ukfd_location_show_all();
-		$s42pg = $s42all ? 1 : max( 1, (int) ( $_GET['pg'] ?? 1 ) );
-		$s42n  = ( 'country' === $loc['type'] || $s42all ) ? 1 : (int) ceil( $total / 10 );
+		$s42filt = function_exists( 'ukfd_active_filters' ) && ukfd_active_filters();
+		$s42pg = ( $s42all || $s42filt ) ? 1 : max( 1, (int) ( $_GET['pg'] ?? 1 ) );
+		$s42n  = ( 'country' === $loc['type'] || $s42all || $s42filt ) ? 1 : (int) ceil( $total / 10 );
 		if ( $s42pg > $s42n ) {
 			$s42pg = 1;
 		}
@@ -531,11 +540,11 @@ function ukfd_render_location() {
 	if ( ! $loc ) {
 		return '<div class="uf uf-wrap"><p>Location not found.</p></div>';
 	}
-	if ( 'country' === $loc['type'] ) {
+	if ( 'country' === $loc['type'] && ! ( function_exists( 'ukfd_active_filters' ) && ukfd_active_filters() ) ) {
 		return ukfd_render_location_country( $loc );
 	}
 	global $wpdb;
-	$ids   = ukfd_location_venue_ids( $loc );
+	$ids   = ukfd_location_venue_ids( $loc, true ); // 1.6.69.11
 	$total = count( $ids );
 	$all   = ukfd_location_show_all();
 	$per   = ( $all && $total > 10 ) ? max( 10, $total ) : 10;
@@ -574,20 +583,31 @@ function ukfd_render_location() {
 		'<a href="' . esc_url( home_url( '/' ) ) . '">Home</a>',
 		'<a href="' . esc_url( function_exists( 'ukfd_il_venues_crumb_url' ) ? ukfd_il_venues_crumb_url() : home_url( '/places/' ) ) . '">Venues</a>', // 1.6.69.5
 	);
-	$bc[] = '<a href="' . esc_url( ukfd_country_url( $loc['country'] ) ) . '">' . esc_html( $loc['country'] ) . '</a>'; // 1.5.55
-	if ( 'city' === $loc['type'] ) {
-		$bc[] = '<a href="' . esc_url( ukfd_county_url( $loc['region'], $loc['country'] ) ) . '">' . esc_html( $loc['region'] ) . '</a>';
-		$bc[] = '<span aria-current="page">' . esc_html( $loc['city'] ) . '</span>';
+	if ( 'country' === $loc['type'] ) {
+		$bc[] = '<span aria-current="page">' . esc_html( $loc['country'] ) . '</span>';
 	} else {
-		$bc[] = '<span aria-current="page">' . esc_html( $loc['region'] ) . '</span>';
+		$bc[] = '<a href="' . esc_url( ukfd_country_url( $loc['country'] ) ) . '">' . esc_html( $loc['country'] ) . '</a>'; // 1.5.55
+		if ( 'city' === $loc['type'] ) {
+			$bc[] = '<a href="' . esc_url( ukfd_county_url( $loc['region'], $loc['country'] ) ) . '">' . esc_html( $loc['region'] ) . '</a>';
+			$bc[] = '<span aria-current="page">' . esc_html( $loc['city'] ) . '</span>';
+		} else {
+			$bc[] = '<span aria-current="page">' . esc_html( $loc['region'] ) . '</span>';
+		}
 	}
 
 	$h1 = 'Fishing in ' . $loc['label'];
-	if ( 'region' === $loc['type'] && function_exists( 'ukfd_ch_h1' ) ) {
+	$uf = function_exists( 'ukfd_active_filters' ) ? ukfd_active_filters() : array();
+	if ( ! empty( $uf['night'] ) ) {
+		$h1 = 'Night fishing in ' . $loc['label'];
+	} elseif ( ! empty( $uf['ticket'] ) && 'day' === $uf['ticket'] ) {
+		$h1 = 'Day-ticket fishing in ' . $loc['label'];
+	} elseif ( ! empty( $uf['camp'] ) ) {
+		$h1 = 'Camping and fishing in ' . $loc['label'];
+	} elseif ( 'region' === $loc['type'] && function_exists( 'ukfd_ch_h1' ) ) {
 		$h1 = ukfd_ch_h1( $loc, $ids ); // 1.6.61 COUNTY-HUBS (Dan's Location Manager Meta Title still wins)
 	}
 	$nbm = ( 'city' === $loc['type'] && function_exists( 'ukfd_nb_count' ) ) ? ukfd_nb_count( $loc, $ids ) : null; // 1.6.27 TOWN-INTRO
-	$cn_ = 'England' !== $loc['country'] ? ', ' . esc_html( $loc['country'] ) : '';
+	$cn_ = ( 'country' !== $loc['type'] && 'England' !== $loc['country'] ) ? ', ' . esc_html( $loc['country'] ) : '';
 	if ( 'city' === $loc['type'] ) {
 		// "We list 2 fishing venues in Warrington, Cheshire, and 48 more within 10 miles." (the "more" links to the Near section)
 		$more_ = '';
@@ -595,9 +615,10 @@ function ukfd_render_location() {
 			$href_ = ( $pg > 1 ? remove_query_arg( 'pg', ukfd_location_canonical( $loc ) ) : '' ) . '#uf-nb-h';
 			$more_ = sprintf( ', and <a href="%s"><b>%s more within %d miles</b></a>', esc_url( $href_ ), esc_html( number_format_i18n( $nbm ) ), UKFD_NB_MILES );
 		}
+		$kind  = ! empty( $uf['night'] ) ? ( 1 === (int) $total ? ' night-fishing venue' : ' night-fishing venues' ) : ( 1 === (int) $total ? ' fishing venue' : ' fishing venues' );
 		$intro = sprintf(
 			'We list <b>%s</b> in %s, %s%s%s.%s',
-			esc_html( number_format_i18n( $total ) . ( 1 === (int) $total ? ' fishing venue' : ' fishing venues' ) ),
+			esc_html( number_format_i18n( $total ) . $kind ),
 			esc_html( $loc['city'] ),
 			esc_html( $loc['region'] ),
 			$cn_,
@@ -605,9 +626,10 @@ function ukfd_render_location() {
 			$total > 5 ? ' Day ticket prices, night fishing and contact details where each venue publishes them.' : ''
 		);
 	} else {
+		$kind  = ! empty( $uf['night'] ) ? ( 1 === (int) $total ? '1 night-fishing venue' : number_format_i18n( $total ) . ' night-fishing venues' ) : ukfd_venues( $total );
 		$intro = sprintf(
 			'We list <b>%s</b> in %s%s. Day ticket prices, night fishing and contact details where each venue publishes them.',
-			esc_html( ukfd_venues( $total ) ),
+			esc_html( $kind ),
 			esc_html( $loc['label'] ),
 			$cn_
 		);
@@ -617,7 +639,9 @@ function ukfd_render_location() {
 		$intro .= '<br>' . nl2br( $lm_['text'], false );
 	}
 	$intro .= ukfd_location_licence_note( $loc ); // 1.5.55: licence / permit line for Wales, Scotland and Northern Ireland
-	$intro .= ukfd_location_facts_line( $loc, $ids ); // 1.6.15 SEO: data-only facts on the larger county / town pages
+	if ( ! $uf ) {
+		$intro .= ukfd_location_facts_line( $loc, $ids ); // 1.6.15 SEO: data-only facts on the larger county / town pages
+	}
 	$il_sfx = function_exists( 'ukfd_il_pg_suffix' ) ? ukfd_il_pg_suffix( $loc, $total ) : '';
 	if ( '' !== $il_sfx ) { // 1.6.69.5 C: page 2+ carries one line, not page 1's intro and FAQ
 		$intro = esc_html( sprintf( 'Page %d of %d of venues in %s.', $pg, $pages, $loc['label'] ) ) . ' <a href="' . esc_url( ukfd_location_canonical( $loc ) ) . '">' . esc_html( 'Back to page 1 and the full A–Z list' ) . '</a>';
@@ -626,7 +650,7 @@ function ukfd_render_location() {
 
 	$map_caption = ( 'city' === $loc['type'] )
 		? sprintf( 'Map of fishing venues in %s and nearby', $loc['city'] )
-		: sprintf( 'Map of fishing venues in %s', $loc['region'] );
+		: sprintf( 'Map of fishing venues in %s', $loc['label'] );
 
 	$from = $total ? $off + 1 : 0;
 	$to   = min( $total, $off + $per );
@@ -640,7 +664,7 @@ function ukfd_render_location() {
 	if ( $pages > 1 ) {
 		$links = array();
 		for ( $p = 1; $p <= $pages; $p++ ) {
-			$url = $p > 1 ? add_query_arg( 'pg', $p, $base_url ) : $base_url;
+			$url = $p > 1 ? add_query_arg( array_merge( function_exists( 'ukfd_location_filter_query_args' ) ? ukfd_location_filter_query_args() : array(), array( 'pg' => $p ) ), $base_url ) : ( function_exists( 'ukfd_location_filter_query_args' ) && ukfd_location_filter_query_args() ? add_query_arg( ukfd_location_filter_query_args(), $base_url ) : $base_url );
 			if ( $p === $pg ) {
 				$links[] = '<span aria-current="page">' . $p . '</span>';
 			} else {
@@ -653,15 +677,17 @@ function ukfd_render_location() {
 	}
 
 	// 1.6.69.10: "View all N" goes to ?all=1 on this /location/ page (every venue, not only the first 10).
-	// Filter shortcuts still go to the /places/ twin. No unfiltered /places/ area link from /location/ pages.
+	// 1.6.69.11: filter shortcuts stay on /location/; View all keeps the active filters.
+	$qkeep = function_exists( 'ukfd_location_filter_query_args' ) ? ukfd_location_filter_query_args() : array();
+	$base_q = $qkeep ? add_query_arg( $qkeep, $base_url ) : $base_url;
 	if ( $total > 10 && ! $all ) {
-		$view_href = add_query_arg( 'all', '1', $base_url ) . '#uf-loc-list';
-		$view_lab  = 'View all ' . ukfd_venues( $total );
+		$view_href = add_query_arg( array_merge( $qkeep, array( 'all' => '1' ) ), $base_url ) . '#uf-loc-list';
+		$view_lab  = 'View all ' . ( ! empty( $uf['night'] ) ? ( 1 === (int) $total ? '1 night-fishing venue' : number_format_i18n( $total ) . ' night-fishing venues' ) : ukfd_venues( $total ) );
 	} elseif ( $total > 10 && $all ) {
-		$view_href = $base_url . '#uf-loc-list';
+		$view_href = $base_q . '#uf-loc-list';
 		$view_lab  = 'View 10 per page';
 	} else {
-		$view_href = $base_url . '#uf-loc-list';
+		$view_href = $base_q . '#uf-loc-list';
 		$view_lab  = 1 === (int) $total ? 'View the 1 venue' : 'View all ' . ukfd_venues( $total );
 	}
 	$view_all = sprintf(
@@ -717,7 +743,7 @@ function ukfd_render_location() {
 		<p class="uf-intro"><?php echo $intro; // phpcs:ignore ?></p>
 		<p class="uf-count" id="uf-loc-count"><b><?php echo esc_html( ukfd_venues( $total ) ); ?></b> in <?php echo esc_html( $loc['label'] ); ?><?php echo $nbm ? esc_html( ', plus ' . number_format_i18n( $nbm ) . ' more within ' . UKFD_NB_MILES . ' miles' ) : ''; // 1.6.27 ?></p>
 
-		<?php echo ( 1 === $pg && function_exists( 'ukfd_ch_cheapest_html' ) ) ? ukfd_ch_cheapest_html( $loc, $ids ) : ''; // 1.6.61 COUNTY-HUBS // phpcs:ignore ?>
+		<?php echo ( 1 === $pg && ! $uf && function_exists( 'ukfd_ch_cheapest_html' ) ) ? ukfd_ch_cheapest_html( $loc, $ids ) : ''; // 1.6.61 COUNTY-HUBS; hidden on filtered views // phpcs:ignore ?>
 		<p class="uf-skipmap"><a href="#uf-loc-list">Skip map · venues list</a></p>
 		<aside class="uf-loc-mapwrap" aria-label="<?php echo esc_attr( $map_caption ); ?>">
 			<p class="uf-loc-mapcap"><?php echo esc_html( $map_caption ); ?></p>
@@ -733,16 +759,16 @@ function ukfd_render_location() {
 			<?php if ( $cards ) : ?>
 			<ol class="uf-list" aria-labelledby="uf-loc-h2"><?php echo $cards; // phpcs:ignore ?></ol>
 			<?php else : ?>
-			<p>No venues listed in this location yet.</p>
+			<p><?php echo ! empty( $uf['night'] ) ? 'No night-fishing venues listed in this location.' : 'No venues listed in this location yet.'; ?></p>
 			<?php endif; ?>
 			<?php echo $pag; // phpcs:ignore ?>
 			<?php echo $view_all; // phpcs:ignore ?>
 		</div>
-		<?php echo function_exists( 'ukfd_nb_html' ) ? ukfd_nb_html( $loc, $ids ) : ''; // 1.6.25 NEARBY: "Near {Town}" (page 1) // phpcs:ignore ?>
+		<?php echo ( ! $uf && function_exists( 'ukfd_nb_html' ) ) ? ukfd_nb_html( $loc, $ids ) : ''; // 1.6.25 NEARBY: "Near {Town}" (page 1); hidden on filtered views // phpcs:ignore ?>
 
-		<?php echo function_exists( 'ukfd_il_county_blocks' ) ? ukfd_il_county_blocks( $loc, $ids ) : ''; // 1.6.69.5 B/E/2: A-Z list, guides, towns, nearby counties (page 1) // phpcs:ignore ?>
-		<?php echo $cat_html; // phpcs:ignore ?>
-		<?php echo ( function_exists( 'ukfd_location_faq_html' ) && '' === $il_sfx ) ? ukfd_location_faq_html( $loc, $ids ) : ''; // 1.5.67 AI-SEARCH: factual FAQ (same array as the FAQPage JSON-LD); 1.6.69.5 C: page 1 only // phpcs:ignore ?>
+		<?php echo ( ! $uf && function_exists( 'ukfd_il_county_blocks' ) ) ? ukfd_il_county_blocks( $loc, $ids ) : ''; // 1.6.69.5 B/E/2: A-Z list, guides, towns, nearby counties (page 1) // phpcs:ignore ?>
+		<?php echo $uf ? '' : $cat_html; // phpcs:ignore ?>
+		<?php echo ( ! $uf && function_exists( 'ukfd_location_faq_html' ) && '' === $il_sfx ) ? ukfd_location_faq_html( $loc, $ids ) : ''; // 1.5.67 AI-SEARCH: factual FAQ (same array as the FAQPage JSON-LD); 1.6.69.5 C: page 1 only // phpcs:ignore ?>
 	</div>
 	<script type="application/json" id="uf-mapdata"><?php echo wp_json_encode( $mapdata ); ?></script>
 </div>
@@ -754,7 +780,7 @@ function ukfd_render_location() {
  * Country hub (/location/england/): county list with counts, all-venue map, category tiles.
  */
 function ukfd_render_location_country( $loc ) {
-	$ids      = ukfd_location_venue_ids( $loc );
+	$ids      = ukfd_location_venue_ids( $loc, false );
 	$total    = function_exists( 'ukfd_il_pub_count' ) ? ukfd_il_pub_count( $ids ) : count( $ids ); // 1.6.69.5
 	$counties = ukfd_location_counties( $loc );
 	$cats     = ukfd_location_category_counts( $loc, $ids );
@@ -825,7 +851,7 @@ function ukfd_render_location_country( $loc ) {
 			<h2 id="uf-loc-h2"><?php echo esc_html( sprintf( '%s in %s (%s)', ucfirst( $aw ), $loc['country'], number_format_i18n( count( $counties ) ) ) ); ?></h2>
 			<ul class="uf-cty-list" aria-labelledby="uf-loc-h2"><?php echo $list; // phpcs:ignore ?></ul>
 			<?php // 1.5.55: /places/{country}/ (England is no longer every venue). ?>
-			<p class="uf-loc-all"><?php echo ukfd_location_filter_links( $loc, true ); // 1.6.31 LINKS: filtered /places/ links only (the county list above is the full list) // phpcs:ignore ?></p>
+			<p class="uf-loc-all"><?php echo ukfd_location_filter_links( $loc, true ); // 1.6.69.11: filter links stay on this /location/ page // phpcs:ignore ?></p>
 		</div>
 
 		<?php echo $cat_html; // phpcs:ignore ?>
@@ -1119,24 +1145,6 @@ add_action( 'template_redirect', function () {
 		}
 	}
 }, 0 );
-
-/* 1.6.69.10: /location/{area}/?night=yes (and other list filters) ignored the query and showed the unfiltered
- * county or town list. Send those requests to the /places/ twin, where the same filters already work.
- * Paging (?pg=) and ?all=1 stay on /location/.
- */
-add_action( 'template_redirect', function () {
-	if ( is_admin() || ! function_exists( 'ukfd_is_location_hub' ) || ! ukfd_is_location_hub() ) {
-		return;
-	}
-	$loc  = ukfd_location_ctx();
-	$keep = $loc ? ukfd_location_filter_query_args() : array();
-	$base = is_array( $loc ) ? (string) ( $loc['filter_url'] ?? '' ) : '';
-	if ( ! $keep || '' === $base ) {
-		return;
-	}
-	wp_safe_redirect( add_query_arg( $keep, $base ), 301, 'UKFD' );
-	exit;
-}, 11 );
 
 /**
  * 1.6.15 (overnight SEO draft): a short facts line for the larger county pages (16+ venues, about the top 30)

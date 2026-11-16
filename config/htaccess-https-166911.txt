@@ -1,0 +1,48 @@
+# =============================================================================
+# Everything Carp 1.6.69.11 — HTTPS / www / trailing-slash 301 + HSTS
+# PREPARE ONLY. Do not paste this live until Damon agrees.
+# Place this block at the TOP of /public/.htaccess, ABOVE "# BEGIN WordPress"
+# and ABOVE any "# BEGIN WPSuperCache" rules.
+# This cannot live in the theme: Apache decides the first hop before PHP runs,
+# and WordPress currently slashes HTTP URLs while keeping them on http://.
+# =============================================================================
+# Rollback: replace /public/.htaccess with the dated copy you took before
+# pasting. See docs/https-htaccess-166911.md. HSTS needs a special first
+# step (max-age=0) if browsers have already seen the header.
+# =============================================================================
+
+# --- A. One-hop HTTP and www (and slashless permalinks) to https://everythingcarp.co.uk ---
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+
+  # Leave certificate / ACME challenges alone.
+  RewriteRule ^\.well-known/ - [L]
+
+  # Add a trailing slash for permalink-style paths that don't already have one
+  # or a file extension, while also forcing HTTPS and the apex host — one hop.
+  # Skips wp-admin, wp-login, wp-cron, static files, and the REST API.
+  RewriteCond %{HTTPS} !=on [OR]
+  RewriteCond %{HTTP_HOST} ^www\.everythingcarp\.co\.uk$ [NC,OR]
+  RewriteCond %{REQUEST_URI} !/$
+  RewriteCond %{REQUEST_FILENAME} !-f
+  RewriteCond %{REQUEST_URI} !\.[A-Za-z0-9]{1,8}$
+  RewriteCond %{REQUEST_URI} !^/wp-(admin|content|includes|json|login|cron)(/|$)
+  RewriteRule ^/?(.*)$ https://everythingcarp.co.uk/$1/ [R=301,L,QSA]
+
+  # Remaining HTTP or www requests (already slashed, or files / admin / API).
+  RewriteCond %{HTTPS} !=on [OR]
+  RewriteCond %{HTTP_HOST} ^www\.everythingcarp\.co\.uk$ [NC]
+  RewriteRule ^/?(.*)$ https://everythingcarp.co.uk/$1 [R=301,L,QSA]
+</IfModule>
+
+# --- B. HSTS (only on HTTPS responses). No preload. No includeSubDomains. ---
+# Safer to add this after block A has been proven for a few days. See the doc.
+# max-age=31536000 (1 year). Rolling this back is not instant: browsers keep
+# the policy until it expires, unless you first publish max-age=0.
+<IfModule mod_headers.c>
+  <IfModule mod_rewrite.c>
+    RewriteCond %{HTTPS} on
+    RewriteRule ^ - [E=UKFD_HTTPS:1]
+  </IfModule>
+  Header always set Strict-Transport-Security "max-age=31536000" env=UKFD_HTTPS
+</IfModule>

@@ -10,7 +10,7 @@
  */
 defined( 'ABSPATH' ) || exit;
 
-define( 'UKFD_VER', '1.6.69.10' ); // 1.6.69.10: county night-fishing filter links, View all shows the full list, hide Not yet listed when the rules already cover it; 1.6.69.9: mobile speed pass (lean static pages and venue pages, home critical CSS)
+define( 'UKFD_VER', '1.6.69.11' ); // 1.6.69.11: 301 /places/ area hubs to /location/ in one hop, night filters stay on /location/, empty town/county chains collapse; 1.6.69.10: county night-fishing filter, View all, hide covered Not yet listed; 1.6.69.9: mobile speed pass
 define( 'UKFD_DIR', get_stylesheet_directory() );
 define( 'UKFD_URI', get_stylesheet_directory_uri() );
 
@@ -26,6 +26,7 @@ require_once UKFD_DIR . '/inc/sitemap.php';
 require_once UKFD_DIR . '/inc/indexing.php';
 require_once UKFD_DIR . '/inc/listings.php';
 require_once UKFD_DIR . '/inc/location.php';
+require_once UKFD_DIR . '/inc/hub-redirects-166911.php'; // 1.6.69.11: /places/ area 301s, /location/ filters, one-hop empty hubs
 require_once UKFD_DIR . '/inc/notes.php';
 require_once UKFD_DIR . '/inc/venue.php';
 require_once UKFD_DIR . '/inc/clubs.php';

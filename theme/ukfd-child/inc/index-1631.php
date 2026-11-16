@@ -87,7 +87,7 @@ function ukfd_ix31_location_empty() {
 	if ( null === $r ) {
 		$r = false;
 		if ( function_exists( 'ukfd_is_location_hub' ) && ukfd_is_location_hub() && function_exists( 'ukfd_location_ctx' ) && ( $loc = ukfd_location_ctx() ) ) {
-			$r = 0 === count( ukfd_location_venue_ids( $loc ) );
+			$r = 0 === count( ukfd_location_venue_ids( $loc, false ) );
 		}
 	}
 	return $r;
