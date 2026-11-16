@@ -1,0 +1,35 @@
+# Everything Carp offline demo (local only, never deploy). Start: docker compose up -d --build
+# Site: http://localhost:8080   Admin: http://localhost:8080/wp-admin/ (demo login in private/demo-admin.txt)
+name: ec-demo
+services:
+  db:
+    image: mariadb:11.4
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      MARIADB_DATABASE: ecdemo
+      MARIADB_USER: ecdemo
+    volumes:
+      - db-data:/var/lib/mysql
+      - ./db-init:/docker-entrypoint-initdb.d:ro   # demo-ready dump, imported only on first start
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 5s
+      timeout: 5s
+      retries: 60
+  wordpress:
+    build:
+      context: .
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    env_file: .env
+    environment:
+      WORDPRESS_DB_HOST: db
+      WORDPRESS_DB_NAME: ecdemo
+      WORDPRESS_DB_USER: ecdemo
+    ports:
+      - "127.0.0.1:8080:80"
+volumes:
+  db-data:
