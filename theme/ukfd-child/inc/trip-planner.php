@@ -226,7 +226,7 @@ function ukfd_trip_day_card( $c, $label, $in, $wx ) {
 	$bu = ukfd_agg_url( $r['booking_url'] ) ?: ( ukfd_agg_url( $r['permit_online_url'] ) ?: '' );
 	if ( $bu ) { $h .= ' <a class="uf-btn green" href="' . esc_url( $bu ) . '" rel="noopener nofollow" target="_blank">Book or buy online<span class="uf-sr"> (opens in a new tab)</span></a>'; }
 	$h .= '</p>';
-	if ( $wx && ( $wb = ukfd_weather_box( $r ) ) ) { $h .= '<p class="uf-tp-wxnote"><b>Forecast for the next 3 days</b> near this venue. Your trip dates may differ, so check again before you go.</p>' . $wb; } // review SHOULD-11: once per plan
+	if ( $wx && ( $wb = ukfd_weather_box( $r, true ) ) ) { $h .= '<p class="uf-tp-wxnote"><b>Forecast for the next 3 days</b> near this venue. Your trip dates may differ, so check again before you go.</p>' . $wb; } // review SHOULD-11: once per plan; compact stack matches the venue box
 	$h .= '<details class="uf-tp-near"' . ( $osm ? ' open' : '' ) . '><summary>Nearby: tackle, food, pubs and stays</summary>';
 	$h .= '<div class="uf-tp-ngrid">';
 	foreach ( array( 't' => 'Tackle and bait shops', 'f' => 'Takeaways and cafés', 'p' => 'Pubs', 's' => 'Places to stay' ) as $k => $t ) { $h .= '<div><h4>' . esc_html( $t ) . '</h4><ul>' . ukfd_trip_osm_list( $osm[ $k ] ?? array() ) . '</ul></div>'; }

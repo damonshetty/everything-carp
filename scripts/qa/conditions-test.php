@@ -23,11 +23,14 @@ if ( '' === $mode ) {
 	$plan = (string) @file_get_contents( $base . '/trip-planner/?q=Leeds&r=30&d=2&m=long&n=night', false, $ctx );
 	$cred = (bool) preg_match( '/3-day forecast from <a href="https:\/\/open-meteo.com\/"[^>]*>Open-Meteo/', $ven );
 	$okv  = $cred && false !== strpos( $ven, 'class="uf-box uf-wx' );
-	$okp  = false !== strpos( $plan, 'uf-tp-wxnote' ) && (bool) preg_match( '/3-day forecast from <a href="https:\/\/open-meteo.com\/"[^>]*>Open-Meteo/', $plan );
+	$okp  = false !== strpos( $plan, 'uf-tp-wxnote' ) && false !== strpos( $plan, 'uf-wx-compact' ) && (bool) preg_match( '/3-day forecast from <a href="https:\/\/open-meteo.com\/"[^>]*>Open-Meteo/', $plan );
+	$okn  = false === strpos( $ven, 'Many anglers' ) && false === strpos( $plan, 'Many anglers' );
 	echo str_pad( 'venue_credit', 14 ) . ( $okv ? 'PASS' : 'FAIL' ) . "\n";
 	echo str_pad( 'trip_credit', 14 ) . ( $okp ? 'PASS' : 'FAIL' ) . "\n";
+	echo str_pad( 'trip_layout', 14 ) . ( $okn && $okp ? 'PASS' : 'FAIL' ) . "\n";
 	$fail += $okv ? 0 : 1;
 	$fail += $okp ? 0 : 1;
+	$fail += $okn ? 0 : 1;
 	echo "\n# failed: $fail\n";
 	exit( $fail ? 1 : 0 );
 }
@@ -129,13 +132,14 @@ switch ( $mode ) {
 			t( false === strpos( $h, '(mb)' ) && false === strpos( $h, '<abbr' ) && false === strpos( $h, 'Next 24 hours' ), 'no mb abbreviation, no 24h line' );
 			t( preg_match( '/\d+\x{2013}\d+\x{00B0}C/u', $h ), 'temperature range' );
 			t( preg_match( '/\d+% chance of rain, [\d.]+\x{00A0}mm/u', $h ) || preg_match( '/\d+% chance of rain, [\d.]+ mm/', $h ), 'rain chance and amount' );
-			t( preg_match( '/\b(N|NE|E|SE|S|SW|W|NW) wind \d+\x{00A0}mph, gusts \d+\x{00A0}mph/u', $h ) || preg_match( '/\b(N|NE|E|SE|S|SW|W|NW) wind \d+ mph, gusts \d+ mph/', $h ), 'compass wind in mph with gusts' );
+			t( preg_match( '/\b(N|NE|E|SE|S|SW|W|NW) wind \d+\x{00A0}mph, gusts\x{00A0}\d+\x{00A0}mph/u', $h ), 'compass wind in mph with gusts (gusts N mph does not split)' );
 			t( preg_match( '/Pressure (rising|falling|steady)/i', $h ), 'pressure trend per day' );
 			t( false === strpos( $h, 'km/h' ), 'no km/h left' );
 		}
 		// The recorded Leeds fixture has gusts of 41 and 52 mph, so the warning must show.
-		t( (bool) preg_match( '/Strong gusts forecast on .+ \(up to \d+ mph\): take care with brollies and bivvies\./', $comp ), 'gust warning names the day and speed' );
+		t( false !== strpos( $comp, 'Strong gusts forecast tomorrow (up to 41 mph) and on Mon 30 Nov (up to 52 mph): take care with brollies and bivvies.' ), 'gust warning: today/tomorrow have no on, dated days do' );
 		t( false !== strpos( $comp, 'uf-wx-compact' ), 'compact class' );
+		t( false === strpos( $full, 'Many anglers' ) && false === strpos( $comp, 'Many anglers' ), 'no anglers pressure-guide note' );
 		break;
 }
 exit( 0 );

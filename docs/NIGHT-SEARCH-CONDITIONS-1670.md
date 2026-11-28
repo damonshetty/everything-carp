@@ -75,9 +75,9 @@ Extends the existing intent parser in `inc/search-plus.php`; new code in `inc/pl
 Known limits: 4-letter misspellings ("Leds") are not fuzzy matched (city matching needs 5+ letters); "Yorkshire" is not a listed county here so it is shown as not understood; a radius needs a town or postcode, so "30 miles from Cardiff" (a county here) says so.
 
 ## 3. Conditions (existing weather block)
-`inc/weather.php`, used by the venue page (compact) and the trip planner (full). Per day: temperature range, rain chance and mm, compass wind and gusts in mph, pressure change. Both the venue-page box and the trip-planner weather box end with the visible credit “3-day forecast from Open-Meteo”, linking to https://open-meteo.com/.
+`inc/weather.php`, used by the venue page and the trip planner (both compact: day on top, then condition, then fact lines; no left day column). Per day: temperature range, rain chance and mm, compass wind and gusts in mph, pressure change. Both boxes end with the visible credit “3-day forecast from Open-Meteo”, linking to https://open-meteo.com/. There is no “Many anglers note pressure changes…” line.
 The box shows "Air pressure now: 1012 hPa, rising" plus the per-day lines (no separate Next 24 hours line, and "hPa" only — no dotted "mb" abbreviation).
-When any day's gusts are 40 mph or more: "Strong gusts forecast: take care with brollies and bivvies."
+When any day's gusts are 40 mph or more, the warning names the day and speed, with “on” only for dated days: “Strong gusts forecast tomorrow (up to 41 mph) and on Mon 30 Nov (up to 52 mph): take care with brollies and bivvies.”
 Footer: "3-day forecast from Open-Meteo. Check conditions before you travel."
 Still one Open-Meteo call per ~11 km cell; transient `ukfd_wx2_*` for 3 hours, stale copy 2 days, failure back-off 15 min, global pause 5 min.
 The cache key changed (v2) so old km/h entries are never mixed in. Kill switch for the new lines: `UKFD_WX_EXTENDED_OFF`.

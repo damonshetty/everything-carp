@@ -227,7 +227,7 @@ function ukfd_weather_box( $r, $compact = false ) {
 		$ext  = ! ( defined( 'UKFD_WX_EXTENDED_OFF' ) && UKFD_WX_EXTENDED_OFF ) && 2 === (int) ( $fx['v'] ?? 0 );
 		if ( $ext ) { // 1.6.70 CONDITIONS: rain chance and amount, wind direction in mph with gusts, pressure change over the day
 			$rain = null !== $d['rain'] ? esc_html( $d['rain'] . '% chance of rain' . ( ! empty( $d['mm'] ) ? ', ' . rtrim( rtrim( number_format( $d['mm'], 1 ), '0' ), '.' ) . "\u{00A0}mm" : '' ) ) : '';
-			$wind = null !== $d['wind'] ? esc_html( ( $d['wdir'] ? $d['wdir'] . ' wind ' : 'Wind ' ) . $d['wind'] . "\u{00A0}mph" . ( ! empty( $d['gust'] ) && $d['gust'] > $d['wind'] ? ', gusts ' . $d['gust'] . "\u{00A0}mph" : '' ) ) : '';
+			$wind = null !== $d['wind'] ? esc_html( ( $d['wdir'] ? $d['wdir'] . ' wind ' : 'Wind ' ) . $d['wind'] . "\u{00A0}mph" . ( ! empty( $d['gust'] ) && $d['gust'] > $d['wind'] ? ', gusts' . "\u{00A0}" . $d['gust'] . "\u{00A0}mph" : '' ) ) : '';
 			$pch  = '';
 			if ( ! empty( $d['pchg'] ) ) {
 				$sg  = $d['pchg']['change'] > 0 ? '+' : ( $d['pchg']['change'] < 0 ? '−' : '±' );
@@ -255,20 +255,23 @@ function ukfd_weather_box( $r, $compact = false ) {
 	$gust_warn = '';
 	if ( ! ( defined( 'UKFD_WX_EXTENDED_OFF' ) && UKFD_WX_EXTENDED_OFF ) ) {
 		$gust_bits = array();
-		$max_g     = 0;
 		foreach ( $fx['days'] as $i => $d ) {
-			if ( ! empty( $d['gust'] ) && (float) $d['gust'] >= 40 ) { // 1.6.70 review SHOULD-9 / polish: name the day and the gust speed
-				$ts          = strtotime( $d['date'] . ' 12:00:00' );
-				$lab         = 0 === $i ? 'Today' : ( 1 === $i ? 'Tomorrow' : gmdate( 'D j M', $ts ) );
-				$gust_bits[] = $lab . ' (up to ' . (int) $d['gust'] . ' mph)';
-				$max_g       = max( $max_g, (int) $d['gust'] );
+			if ( ! empty( $d['gust'] ) && (float) $d['gust'] >= 40 ) { // 1.6.70 review: Today/Tomorrow have no "on"; dated days do
+				$ts    = strtotime( $d['date'] . ' 12:00:00' );
+				$speed = ' (up to ' . (int) $d['gust'] . ' mph)';
+				if ( 0 === $i ) {
+					$gust_bits[] = 'today' . $speed;
+				} elseif ( 1 === $i ) {
+					$gust_bits[] = 'tomorrow' . $speed;
+				} else {
+					$gust_bits[] = 'on ' . gmdate( 'D j M', $ts ) . $speed;
+				}
 			}
 		}
 		if ( $gust_bits ) {
 			$when      = count( $gust_bits ) === 1 ? $gust_bits[0] : implode( ' and ', array_filter( array( implode( ', ', array_slice( $gust_bits, 0, -1 ) ), end( $gust_bits ) ) ) );
-			$gust_warn = '<p class="uf-wx-gust" role="status">Strong gusts forecast on ' . esc_html( $when ) . ': take care with brollies and bivvies.</p>';
+			$gust_warn = '<p class="uf-wx-gust" role="status">Strong gusts forecast ' . esc_html( $when ) . ': take care with brollies and bivvies.</p>';
 		}
-		unset( $max_g );
 	}
 	$foot = '<p class="uf-meta">3-day forecast from <a href="https://open-meteo.com/" rel="noopener" target="_blank">Open-Meteo<span class="uf-sr"> (opens in a new tab)</span></a>. Check conditions before you travel.</p>';
 	return $st . '<section class="' . $cls . '" aria-labelledby="uf-wx-h">'
@@ -300,11 +303,8 @@ function ukfd_weather_pressure_html( $p, $compact = false ) {
 		// 1.6.70 review MUST-3: "Air pressure now: 1012 hPa, rising" — hPa only, no dotted (mb) abbreviation, no separate 24h line.
 		$tr = ', <span class="uf-wx-trend uf-wx-' . esc_attr( strtolower( $p['trend'] ) ) . '">' . esc_html( strtolower( $p['trend'] ) ) . '</span>';
 	}
-	$html = '<p class="uf-wx-press"><span class="uf-wx-plab">Air pressure now:</span> <strong>' . esc_html( $p['hpa'] ) . ' hPa</strong>' . $tr . '</p>';
-	if ( ! $compact ) {
-		$html .= '<p class="uf-meta uf-wx-note">Many anglers note pressure changes alongside their catches. It\'s a guide only, not a prediction.</p>';
-	}
-	return $html;
+	// 1.6.70 review: no "Many anglers note…" line — venue compact and trip planner match.
+	return '<p class="uf-wx-press"><span class="uf-wx-plab">Air pressure now:</span> <strong>' . esc_html( $p['hpa'] ) . ' hPa</strong>' . $tr . '</p>';
 }
 
 /**
