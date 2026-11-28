@@ -250,16 +250,25 @@ function ukfd_weather_box( $r, $compact = false ) {
 	if ( ! $css ) { // 1.6.70: printed once per page, with the first box
 		$css = true;
 		// Colours chosen to meet WCAG AA (4.5:1) on the box (#fff / #fffaf0) and the day cards (#fafbfc).
-		$st  = '<style id="ukfd-wx-ext-css">.uf-wx-i{display:inline}.uf-wx-i+.uf-wx-i:before{content:" · "}.uf-wx-compact .uf-wx-i{display:block}.uf-wx-compact .uf-wx-i+.uf-wx-i:before{content:none}.uf-wx.uf-wx-compact .uf-wx-days li{display:flex;flex-direction:column;gap:2px}.uf-wx-compact .uf-wx-lab{font-weight:700}.uf-wx-press{display:block}.uf-wx,.uf-wx-press,.uf-wx-day,.uf-wx-lab{color:#23301f}.uf-wx-meta,.uf-wx-chg,.uf-wx .uf-meta{color:#5f6658}.uf-wx-compact .uf-wx-meta,.uf-wx .uf-meta{font-size:14px;line-height:1.5}.uf-wx-gust{margin:10px 0 0;font:700 15px/1.45 "Nunito",Arial,sans-serif;color:#23301f}.uf-wx-rising{color:#14632f}.uf-wx-falling{color:#8a2e0f}.uf-wx-steady{color:#334155}</style>';
+		$st  = '<style id="ukfd-wx-ext-css">.uf-wx-i{display:inline}.uf-wx-i+.uf-wx-i:before{content:" · "}.uf-wx-compact .uf-wx-i{display:block}.uf-wx-compact .uf-wx-i+.uf-wx-i:before{content:none}.uf-wx.uf-wx-compact .uf-wx-days li{display:flex;flex-direction:column;gap:2px}.uf-wx-compact .uf-wx-lab{font-weight:700}.uf-wx-press{display:block}.uf-wx,.uf-wx-press,.uf-wx-day,.uf-wx-lab{color:#23301f}.uf-wx-meta,.uf-wx-chg,.uf-wx .uf-meta{color:#5f6658}.uf-wx-compact .uf-wx-meta,.uf-wx .uf-meta,.uf-wx.uf-wx-compact .uf-meta{font-size:14px;line-height:1.5!important}.uf-wx-gust{margin:10px 0 0;font:700 15px/1.45 "Nunito",Arial,sans-serif;color:#23301f}.uf-wx-rising{color:#14632f}.uf-wx-falling{color:#8a2e0f}.uf-wx-steady{color:#334155}</style>';
 	}
 	$gust_warn = '';
 	if ( ! ( defined( 'UKFD_WX_EXTENDED_OFF' ) && UKFD_WX_EXTENDED_OFF ) ) {
-		foreach ( $fx['days'] as $d ) {
-			if ( ! empty( $d['gust'] ) && (float) $d['gust'] >= 40 ) { // 1.6.70 review SHOULD-9
-				$gust_warn = '<p class="uf-wx-gust" role="status">Strong gusts forecast: take care with brollies and bivvies.</p>';
-				break;
+		$gust_bits = array();
+		$max_g     = 0;
+		foreach ( $fx['days'] as $i => $d ) {
+			if ( ! empty( $d['gust'] ) && (float) $d['gust'] >= 40 ) { // 1.6.70 review SHOULD-9 / polish: name the day and the gust speed
+				$ts          = strtotime( $d['date'] . ' 12:00:00' );
+				$lab         = 0 === $i ? 'Today' : ( 1 === $i ? 'Tomorrow' : gmdate( 'D j M', $ts ) );
+				$gust_bits[] = $lab . ' (up to ' . (int) $d['gust'] . ' mph)';
+				$max_g       = max( $max_g, (int) $d['gust'] );
 			}
 		}
+		if ( $gust_bits ) {
+			$when      = count( $gust_bits ) === 1 ? $gust_bits[0] : implode( ' and ', array_filter( array( implode( ', ', array_slice( $gust_bits, 0, -1 ) ), end( $gust_bits ) ) ) );
+			$gust_warn = '<p class="uf-wx-gust" role="status">Strong gusts forecast on ' . esc_html( $when ) . ': take care with brollies and bivvies.</p>';
+		}
+		unset( $max_g );
 	}
 	$foot = '<p class="uf-meta">3-day forecast from <a href="https://open-meteo.com/" rel="noopener" target="_blank">Open-Meteo<span class="uf-sr"> (opens in a new tab)</span></a>. Check conditions before you travel.</p>';
 	return $st . '<section class="' . $cls . '" aria-labelledby="uf-wx-h">'

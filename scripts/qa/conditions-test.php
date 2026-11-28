@@ -16,6 +16,18 @@ if ( '' === $mode ) {
 		echo str_pad( $m, 14 ) . ( $rc ? 'FAIL' : 'PASS' ) . "\t" . implode( ' | ', $out ) . "\n";
 		$fail += $rc ? 1 : 0;
 	}
+	// Visible Open-Meteo credit (with link) on the venue page and the trip planner weather box.
+	$base = 'http://' . ( getenv( 'HTTP_HOST' ) ?: '127.0.0.1:8095' );
+	$ctx  = stream_context_create( array( 'http' => array( 'timeout' => 40, 'ignore_errors' => true ) ) );
+	$ven  = (string) @file_get_contents( $base . '/places/raker-lakes/', false, $ctx );
+	$plan = (string) @file_get_contents( $base . '/trip-planner/?q=Leeds&r=30&d=2&m=long&n=night', false, $ctx );
+	$cred = (bool) preg_match( '/3-day forecast from <a href="https:\/\/open-meteo.com\/"[^>]*>Open-Meteo/', $ven );
+	$okv  = $cred && false !== strpos( $ven, 'class="uf-box uf-wx' );
+	$okp  = false !== strpos( $plan, 'uf-tp-wxnote' ) && (bool) preg_match( '/3-day forecast from <a href="https:\/\/open-meteo.com\/"[^>]*>Open-Meteo/', $plan );
+	echo str_pad( 'venue_credit', 14 ) . ( $okv ? 'PASS' : 'FAIL' ) . "\n";
+	echo str_pad( 'trip_credit', 14 ) . ( $okp ? 'PASS' : 'FAIL' ) . "\n";
+	$fail += $okv ? 0 : 1;
+	$fail += $okp ? 0 : 1;
 	echo "\n# failed: $fail\n";
 	exit( $fail ? 1 : 0 );
 }
@@ -122,7 +134,7 @@ switch ( $mode ) {
 			t( false === strpos( $h, 'km/h' ), 'no km/h left' );
 		}
 		// The recorded Leeds fixture has gusts of 41 and 52 mph, so the warning must show.
-		t( false !== strpos( $comp, 'Strong gusts forecast: take care with brollies and bivvies.' ), 'gust warning at 40 mph+' );
+		t( (bool) preg_match( '/Strong gusts forecast on .+ \(up to \d+ mph\): take care with brollies and bivvies\./', $comp ), 'gust warning names the day and speed' );
 		t( false !== strpos( $comp, 'uf-wx-compact' ), 'compact class' );
 		break;
 }

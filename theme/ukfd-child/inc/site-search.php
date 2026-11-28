@@ -391,7 +391,7 @@ function ukfd_render_site_search() {
 	ob_start();
 	?>
 <div class="uf uf-ws"><div class="uf-wrap">
-	<h1 class="uf-ws-h"><?php echo '' !== $q ? 'Search results for “' . esc_html( $q ) . '”' : 'Search Everything Carp'; ?></h1>
+	<h1 class="uf-ws-h"><?php echo '' !== $q ? 'Search results' : 'Search Everything Carp'; /* 1.6.70 review: the query stays in the box and the chips */ ?></h1>
 	<?php echo ukfd_ws_form( $q ); // phpcs:ignore ?>
 	<?php if ( '' !== $q && 1 === $paged ) : ?>
 		<?php if ( ! empty( $v['city'] ) ) { echo ukfd_city_block( $v ); } // phpcs:ignore -- CITY-SEARCH ?>

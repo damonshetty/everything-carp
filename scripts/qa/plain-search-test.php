@@ -164,6 +164,14 @@ if ( false !== $ping ) {
 		if ( ! $ok ) { ++$fail; }
 		echo "render $name\t" . ( $ok ? 'PASS' : 'FAIL' ) . "\n";
 	}
+
+
+	$sh = (string) @file_get_contents( $base . '/?s=' . $q, false, stream_context_create( array( 'http' => array( 'timeout' => 40, 'ignore_errors' => true ) ) ) );
+	$okh = false !== strpos( $sh, '<h1 class="uf-ws-h">Search results</h1>' )
+		&& false === strpos( $sh, 'Search results for “night fishing' )
+		&& false !== strpos( $sh, 'name="s"' ) && false !== strpos( $sh, 'unicorns' );
+	if ( ! $okh ) { ++$fail; }
+	echo "render /?s= H1 is Search results\t" . ( $okh ? 'PASS' : 'FAIL' ) . "\n";
 }
 
 echo "\n# cases: " . count( $cases ) . '; failed: ' . $fail . "\n";
