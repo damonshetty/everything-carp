@@ -1,0 +1,65 @@
+# Venue freshness monitor: FLAGS ONLY. Reads official venue pages politely and uploads a review report.
+# It never writes to the live site, the database or the repo. No secrets are used.
+#
+# SCHEDULE IS DISABLED until Damon approves it. To enable weekly runs later, uncomment the two
+# schedule lines below (Mondays 06:00 UTC). Never more often than weekly.
+name: engine-freshness
+on:
+  workflow_dispatch:
+    inputs:
+      max_venues:
+        description: "Maximum venues to check this run (keep small)"
+        required: false
+        default: "10"
+      only:
+        description: "Optional comma-separated venue ids"
+        required: false
+        default: ""
+  # schedule:
+  #   - cron: "0 6 * * 1"
+permissions:
+  contents: read
+concurrency:
+  group: engine-freshness
+  cancel-in-progress: false
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    defaults:
+      run:
+        working-directory: engine
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "8.0.x"
+      - name: Restore weekly run marker
+        uses: actions/cache/restore@v4
+        with:
+          path: engine/freshness-out/last-run.txt
+          key: engine-freshness-marker-${{ github.run_id }}
+          restore-keys: engine-freshness-marker-
+      - name: Run monitor (robots.txt, honest UA, 1 request / host / 10 s)
+        env:
+          MAX_VENUES: ${{ github.event.inputs.max_venues || '10' }}
+          ONLY: ${{ github.event.inputs.only }}
+        run: |
+          set -euo pipefail
+          ARGS="--venues data/carp/venues-sample.json --fieldmap config/fieldmaps/carp.json --out freshness-out --max-venues ${MAX_VENUES}"
+          if [ -n "${ONLY}" ]; then ARGS="$ARGS --only ${ONLY}"; fi
+          dotnet run --project src/Directory.Engine.Freshness.Cli -c Release -- $ARGS
+      - name: Save weekly run marker
+        if: success()
+        uses: actions/cache/save@v4
+        with:
+          path: engine/freshness-out/last-run.txt
+          key: engine-freshness-marker-${{ github.run_id }}
+      - name: Upload review report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: freshness-report
+          path: |
+            engine/freshness-out/*.json
+            engine/freshness-out/*.md

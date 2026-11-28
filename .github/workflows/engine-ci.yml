@@ -1,0 +1,36 @@
+# Directory engine: build + unit tests + RELEASE-BLOCKING "Ask about this venue" eval gate.
+# Any failing eval case (accuracy, refusal, injection, leak, made-up facts, jailbreak) fails the check.
+name: engine-ci
+on:
+  pull_request:
+    paths: [ "engine/**", ".github/workflows/engine-*.yml" ]
+  push:
+    branches: [ "feature/dotnet-venue-engine" ]
+    paths: [ "engine/**", ".github/workflows/engine-*.yml" ]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: engine
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "8.0.x"
+      - run: dotnet restore Directory.Engine.sln
+      - run: dotnet build Directory.Engine.sln --no-restore -c Release
+      - name: Tests + eval gate (no network, no model calls, no secrets)
+        run: dotnet test Directory.Engine.sln --no-build -c Release --logger "trx;LogFileName=results.trx"
+      - name: Upload eval report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ask-eval-report
+          path: |
+            engine/tests/Directory.Engine.Tests/bin/Release/net8.0/eval-report/
+            engine/tests/Directory.Engine.Tests/TestResults/

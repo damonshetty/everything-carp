@@ -1,0 +1,315 @@
+{
+ "idField": "venue_id",
+ "nameField": "post_title",
+ "typeField": "venue_type",
+ "websiteField": "website",
+ "sourceUrlsField": "source_urls",
+ "lastCheckedField": "last_checked",
+ "officialFlagField": "source_official",
+ "fields": [
+  {
+   "key": "lake_count",
+   "label": "Number of lakes",
+   "category": "general"
+  },
+  {
+   "key": "lake_names",
+   "label": "Lakes",
+   "category": "general"
+  },
+  {
+   "key": "water_type",
+   "label": "Water type",
+   "category": "general"
+  },
+  {
+   "key": "venue_type",
+   "label": "Venue type",
+   "category": "general"
+  },
+  {
+   "key": "species",
+   "label": "Species",
+   "category": "general"
+  },
+  {
+   "key": "fishing_type",
+   "label": "Fishing type",
+   "category": "general"
+  },
+  {
+   "key": "street",
+   "label": "Address",
+   "category": "location"
+  },
+  {
+   "key": "nearest_town",
+   "label": "Nearest town",
+   "category": "location"
+  },
+  {
+   "key": "county",
+   "label": "County",
+   "category": "location"
+  },
+  {
+   "key": "zip",
+   "label": "Postcode",
+   "category": "location"
+  },
+  {
+   "key": "day_per_angler",
+   "label": "Day ticket (per angler)",
+   "category": "price",
+   "unit": "GBP"
+  },
+  {
+   "key": "day_1rod",
+   "label": "Day ticket (1 rod)",
+   "category": "price",
+   "unit": "GBP"
+  },
+  {
+   "key": "day_2rod",
+   "label": "Day ticket (2 rods)",
+   "category": "price",
+   "unit": "GBP"
+  },
+  {
+   "key": "day_3rod",
+   "label": "Day ticket (3 rods)",
+   "category": "price",
+   "unit": "GBP"
+  },
+  {
+   "key": "half_day",
+   "label": "Half-day ticket",
+   "category": "price",
+   "unit": "GBP"
+  },
+  {
+   "key": "night_session",
+   "label": "Night session ticket",
+   "category": "price",
+   "unit": "GBP"
+  },
+  {
+   "key": "night_24h",
+   "label": "24-hour ticket",
+   "category": "price",
+   "unit": "GBP"
+  },
+  {
+   "key": "night_48h",
+   "label": "48-hour ticket",
+   "category": "price",
+   "unit": "GBP"
+  },
+  {
+   "key": "price_notes",
+   "label": "Ticket prices",
+   "category": "price"
+  },
+  {
+   "key": "concession_price",
+   "label": "Concession day ticket",
+   "category": "price",
+   "unit": "GBP"
+  },
+  {
+   "key": "concessions_notes",
+   "label": "Concessions",
+   "category": "price"
+  },
+  {
+   "key": "guest_ticket",
+   "label": "Guest ticket",
+   "category": "price",
+   "unit": "GBP"
+  },
+  {
+   "key": "guest_notes",
+   "label": "Guest tickets",
+   "category": "price"
+  },
+  {
+   "key": "membership_adult",
+   "label": "Adult membership (per year)",
+   "category": "price",
+   "unit": "GBP"
+  },
+  {
+   "key": "membership_junior",
+   "label": "Junior membership (per year)",
+   "category": "price",
+   "unit": "GBP"
+  },
+  {
+   "key": "membership_concession",
+   "label": "Concession membership (per year)",
+   "category": "price",
+   "unit": "GBP"
+  },
+  {
+   "key": "joining_fee",
+   "label": "Joining fee",
+   "category": "price",
+   "unit": "GBP"
+  },
+  {
+   "key": "membership_notes",
+   "label": "Membership",
+   "category": "price"
+  },
+  {
+   "key": "season_ticket",
+   "label": "Season ticket",
+   "category": "price"
+  },
+  {
+   "key": "waiting_list",
+   "label": "Waiting list",
+   "category": "booking"
+  },
+  {
+   "key": "booking_type",
+   "label": "Booking",
+   "category": "booking"
+  },
+  {
+   "key": "payment_methods",
+   "label": "Payment methods",
+   "category": "booking"
+  },
+  {
+   "key": "open_hours",
+   "label": "Opening times",
+   "category": "openingTimes"
+  },
+  {
+   "key": "night_fishing",
+   "label": "Night fishing allowed",
+   "category": "rule"
+  },
+  {
+   "key": "night_fishing_notes",
+   "label": "Night fishing",
+   "category": "rule"
+  },
+  {
+   "key": "max_stay",
+   "label": "Maximum stay",
+   "category": "rule"
+  },
+  {
+   "key": "max_rods",
+   "label": "Maximum rods",
+   "category": "rule"
+  },
+  {
+   "key": "max_rods_notes",
+   "label": "Rod rules",
+   "category": "rule"
+  },
+  {
+   "key": "dogs",
+   "label": "Dogs allowed",
+   "category": "rule"
+  },
+  {
+   "key": "dogs_notes",
+   "label": "Dogs",
+   "category": "rule"
+  },
+  {
+   "key": "bait_rules",
+   "label": "Bait rules",
+   "category": "rule"
+  },
+  {
+   "key": "tackle_rules",
+   "label": "Tackle rules",
+   "category": "rule"
+  },
+  {
+   "key": "key_rules",
+   "label": "Key rules",
+   "category": "rule"
+  },
+  {
+   "key": "match_fishing",
+   "label": "Match fishing",
+   "category": "general"
+  },
+  {
+   "key": "parking",
+   "label": "Parking",
+   "category": "facility"
+  },
+  {
+   "key": "toilets",
+   "label": "Toilets",
+   "category": "facility"
+  },
+  {
+   "key": "showers",
+   "label": "Showers",
+   "category": "facility"
+  },
+  {
+   "key": "cafe",
+   "label": "Cafe or food",
+   "category": "facility"
+  },
+  {
+   "key": "tackle_shop",
+   "label": "Tackle shop on site",
+   "category": "facility"
+  },
+  {
+   "key": "tackle_hire",
+   "label": "Tackle hire",
+   "category": "facility"
+  },
+  {
+   "key": "bait_on_site",
+   "label": "Bait sold on site",
+   "category": "facility"
+  },
+  {
+   "key": "disabled_access",
+   "label": "Disabled access",
+   "category": "facility"
+  },
+  {
+   "key": "accommodation",
+   "label": "Accommodation",
+   "category": "facility"
+  },
+  {
+   "key": "accommodation_types",
+   "label": "Accommodation types",
+   "category": "facility"
+  },
+  {
+   "key": "facilities_notes",
+   "label": "Facilities",
+   "category": "facility"
+  },
+  {
+   "key": "website",
+   "label": "Official website",
+   "category": "contact"
+  },
+  {
+   "key": "membership_url",
+   "label": "Membership page",
+   "category": "contact"
+  },
+  {
+   "key": "booking_url",
+   "label": "Booking page",
+   "category": "contact"
+  }
+ ]
+}
