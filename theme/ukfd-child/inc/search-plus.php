@@ -1275,6 +1275,10 @@ function ukfd_sp_no_results( $kw, $c = null ) {
 
 /** Toggle links: Night fishing, Day ticket, Walk-up, £10 or less day ticket ($c = listing context; null = plain links to /places/). */
 function ukfd_quick_chips( $c = null ) {
+	// 1.6.70 review SHOULD-6: while a typed search phrase is in play, hide this row (the "We understood" chips and the filter checkboxes stay).
+	if ( $c && ( '' !== ( $c['kw'] ?? '' ) || ! empty( $GLOBALS['ukfd_intent']['orig'] ) ) ) {
+		return '';
+	}
 	$f  = $c ? ( $c['f'] ?? array() ) : array();
 	$nt = $c && ! empty( $c['term'] ) && 'night-fishing' === $c['term']->slug;
 	$tk = $f['ticket'] ?? '';
@@ -1341,7 +1345,8 @@ function ukfd_quick_chips( $c = null ) {
 		$h .= '<a class="uf-qchip' . ( $x[2] ? ' on' : '' ) . '" href="' . esc_url( $x[3] ) . '"' . ( $x[2] ? ' aria-current="true"' : '' ) . '>' . ukfd_icon( $x[0] ) . '<span>' . esc_html( $x[1] ) . '</span>' . ( $x[2] ? '<span class="uf-sr"> (on, select to turn off)</span><span class="x" aria-hidden="true">✓</span>' : '' ) . '</a>';
 	}
 	// 1.6.17 (review S6): bivvy anglers belong under Night fishing, not Camping.
-	$hint = $c ? '<p class="uf-stayhint">Fishing overnight in your bivvy? Use <a href="' . esc_url( ukfd_listing_url( array( 'night' => 'yes' ) ) ) . '">Night fishing</a>.</p>' : '';
+	// 1.6.70 review SHOULD-5: hide the hint when Night fishing is already on, and no space before the full stop.
+	$hint = ( $c && ! $nt && ! isset( $f['night'] ) ) ? '<p class="uf-stayhint">Fishing overnight in your bivvy? Use <a href="' . esc_url( ukfd_listing_url( array( 'night' => 'yes' ) ) ) . '">Night fishing</a>.</p>' : '';
 	return '<nav class="uf-qchips" aria-label="Quick filters">' . $h . '</nav>' . $hint;
 }
 

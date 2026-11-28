@@ -345,7 +345,7 @@ function ukfd_links() {
 		'trout'  => ukfd_term_url( 'trout-fishery', 'gd_placecategory' ),
 		'rivers' => ukfd_term_url( 'river-fishing', 'gd_placecategory' ),
 		'club'   => ukfd_term_url( 'club-water', 'gd_placecategory' ),
-		'night'  => ukfd_term_url( 'night-fishing', 'gd_place_tags' ),
+		'night'  => ukfd_places_url( array( 'night' => 'yes' ) ), // 1.6.70 NIGHT-PARITY: same list as ?night=yes (the tag URL 301s here)
 		'nightf' => ukfd_places_url( array( 'night' => 'yes' ) ), // every night link (header nav, hero chip, tile, night section; 1.5.20): same rule as the homepage count
 		'canals' => ukfd_places_url( array( 'water' => 'canal' ) ),
 		'stay'   => ukfd_places_url( array( 'stay' => 'yes' ) ),

@@ -233,11 +233,61 @@ function ukfd_listing_labels( $c ) {
 		$phrase = $base . ': ' . $list;
 	}
 	$h1     = ukfd_ucfirst( $phrase );
-	if ( $c['loc'] && '' === $c['kw'] ) {
+	$h1_sub = '';
+	// 1.6.70 review MUST-1: on a typed /search/ (or an understood phrase) the H1 is the main filter plus the place;
+	// the count, radius and the other filters go on a subline, e.g. "Night fishing near Leeds" / "1 venue within 25 miles with day tickets of £20 or less and toilets."
+	$short = ( ! empty( $GLOBALS['ukfd_intent'] ) || ! empty( $c['search'] ) ) && '' === $c['kw'] && ( $c['loc'] || $place );
+	if ( $short ) {
+		$main = 'Fishing';
+		$skip = array();
+		if ( isset( $f['night'] ) || ( $c['term'] && 'night-fishing' === $c['term']->slug ) ) {
+			$main  = isset( $f['species'] ) ? strtolower( ukfd_species_options()[ $f['species'] ] ?? $f['species'] ) . ' night fishing' : 'Night fishing';
+			$skip  = array( 'with night fishing', 'and night fishing' );
+			if ( isset( $f['species'] ) ) {
+				$skip[] = 'with ' . strtolower( ukfd_species_options()[ $f['species'] ] ?? $f['species'] );
+			}
+		} elseif ( isset( $f['species'] ) ) {
+			$main = strtolower( ukfd_species_options()[ $f['species'] ] ?? $f['species'] ) . ' fishing';
+		} elseif ( isset( $f['ticket'] ) ) {
+			$main = array( 'day' => 'Day ticket venues', 'walk_up' => 'Walk-up day ticket venues', 'prebook' => 'Pre-book ticket venues', 'members' => 'Members-only waters' )[ $f['ticket'] ] ?? 'Fishing venues';
+			$skip = array( 'with day tickets', 'with walk-up day tickets', 'with pre-book tickets', 'for club members only' );
+		} elseif ( isset( $f['water'] ) ) {
+			$main = ucfirst( $f['water'] ) . ' fishing';
+			$skip = array( 'on lakes', 'on reservoirs', 'on ponds', 'on canals', 'on rivers' );
+		} elseif ( ! empty( $f['type'] ) && 1 === count( $f['type'] ) ) {
+			$main = array( 'commercial' => 'Commercial fisheries', 'club' => 'Club waters', 'council' => 'Council waters', 'crt' => 'Canal & River Trust waters', 'river' => 'River fishing', 'trout' => 'Trout fisheries', 'group' => 'Group booking venues' )[ $f['type'][0] ] ?? 'Fishing venues';
+		} elseif ( isset( $f['le10'] ) || isset( $f['maxp'] ) ) {
+			$n    = isset( $f['maxp'] ) ? (int) $f['maxp'] : 10;
+			$main = 'Day tickets of £' . $n . ' or less';
+			$skip = array( 'with day tickets of £' . $n . ' or less', 'at £' . $n . ' or less' );
+		} elseif ( isset( $f['camp'] ) ) {
+			$main = 'Camping and tourer venues';
+		} elseif ( isset( $f['roof'] ) ) {
+			$main = 'Lodges and cabins';
+		} elseif ( isset( $f['stay'] ) ) {
+			$main = 'Places to stay';
+		}
+		$where      = trim( $place . ( $near ? ' ' . $near : '' ) );
+		$h1         = ukfd_ucfirst( trim( $main . ' ' . $where ) );
+		$rest       = array();
+		foreach ( $quals as $q ) {
+			if ( ! in_array( $q, $skip, true ) ) {
+				$rest[] = $q;
+			}
+		}
+		$tail = trim( implode( ' ', $rest ) . ( $fac_colon ? ' with ' . implode( ', ', $fac_colon ) : '' ) );
+		$bits = array( ukfd_venues( $c['ptotal'] ?? $c['total'] ) );
+		if ( $c['loc'] ) {
+			$bits[] = 'within ' . ukfd_num( $c['dist'] ) . ' miles';
+		}
+		if ( '' !== $tail ) {
+			$bits[] = $tail;
+		}
+		$h1_sub = implode( ' ', $bits ) . '.';
+	} elseif ( $c['loc'] && '' === $c['kw'] ) {
 		// "Fishing near DN9 3NT: 14 venues within 25 miles"
 		$h1 .= ': ' . ukfd_venues( $c['ptotal'] ?? $c['total'] ) . ' within ' . ukfd_num( $c['dist'] ) . ' miles';
-	}
-	if ( ! empty( $GLOBALS['ukfd_intent'] ) && ! $c['loc'] && '' === $c['kw'] && ( isset( $f['county'] ) || isset( $f['nation'] ) || $c['total'] ) ) {
+	} elseif ( ! empty( $GLOBALS['ukfd_intent'] ) && ! $c['loc'] && '' === $c['kw'] && ( isset( $f['county'] ) || isset( $f['nation'] ) || $c['total'] ) ) {
 		if ( 'fishing venues' === $phrase ) {
 			$h1 = 'All fishing venues'; // "fishing", "fishing near me"
 		}
@@ -250,7 +300,7 @@ function ukfd_listing_labels( $c ) {
 	// Intro phrase: "42 carp fishing venues within 25 miles of Coventry"
 	$intro_phrase = trim( preg_replace( '/\s+/', ' ', $noun . ' ' . implode( ' ', $quals ) . ( $fac_colon ? ' with ' . implode( ', ', $fac_colon ) : '' ) . ' ' . $place . ( $c['loc'] ? ' ' . $radius_phrase : '' ) ) );
 	$crumb_last   = $h1;
-	return array( 'h1' => $h1, 'phrase' => $phrase, 'intro_phrase' => $intro_phrase, 'crumb' => $crumb, 'radius_phrase' => $radius_phrase ?? '' );
+	return array( 'h1' => $h1, 'h1_sub' => $h1_sub, 'phrase' => $phrase, 'intro_phrase' => $intro_phrase, 'crumb' => $crumb, 'radius_phrase' => $radius_phrase ?? '' );
 }
 /** Short words for the active facility filters, in a fixed order (headings, chips). */
 function ukfd_facility_words( $f ) {
@@ -366,7 +416,9 @@ function ukfd_listing_intro( $c ) {
 	if ( ! $n ) {
 		return '' !== $c['kw'] ? sprintf( 'No venues match “%s”. Try a town, postcode or venue name, or remove a filter.', esc_html( $c['kw'] ) ) : 'No venues match these filters. Remove a filter to see more.';
 	}
-	if ( '' !== $c['kw'] ) {
+	if ( ! empty( $L['h1_sub'] ) ) {
+		$first = ''; // 1.6.70 review MUST-1: the count and leftover filters are already on the H1 subline
+	} elseif ( '' !== $c['kw'] ) {
 		$first = sprintf( 'We found %s matching “%s”%s.', ukfd_venues( $n ), esc_html( $c['kw'] ), 'fishing venues' !== $L['intro_phrase'] ? ' (' . esc_html( $L['intro_phrase'] ) . ')' : '' );
 	} else {
 		$ph = $L['intro_phrase'];
@@ -384,7 +436,7 @@ function ukfd_listing_intro( $c ) {
 	if ( function_exists( 'ukfd_nb_search_line' ) && '' !== ( $nbl = ukfd_nb_search_line( $c ) ) ) { // 1.6.27: town / postcode searches
 		$first .= ' ' . $nbl;
 	}
-	$out = array( $first );
+	$out = array_values( array_filter( array( $first ) ) );
 	if ( function_exists( 'ukfd_lx_intro' ) && '' !== ( $lxi = ukfd_lx_intro( $c ) ) ) { // 1.6.11 LAKE-EXCLUSIVE
 		$out[] = esc_html( $lxi );
 	}
@@ -1000,7 +1052,8 @@ function ukfd_render_listings() {
 		<div class="uf-wrap">
 			<nav class="uf-crumb" aria-label="Breadcrumb"><?php echo implode( ' <span aria-hidden="true">›</span> ', $bc ); // phpcs:ignore ?></nav>
 			<h1 id="uf-lh1"><?php echo esc_html( $L['h1'] ); ?></h1>
-			<?php if ( ! $c['loc'] ) : ?><p class="uf-nban-n"><?php echo ukfd_icon( 'night' ); ?><span><b><?php echo esc_html( ukfd_venues( $c['total'] ) ); ?></b> listed</span></p><?php endif; ?>
+			<?php if ( ! empty( $L['h1_sub'] ) ) : ?><p class="uf-h1sub uf-nban-sub"><?php echo esc_html( $L['h1_sub'] ); ?></p><?php endif; ?>
+			<?php if ( ! $c['loc'] && empty( $L['h1_sub'] ) ) : ?><p class="uf-nban-n"><?php echo ukfd_icon( 'night' ); ?><span><b><?php echo esc_html( ukfd_venues( $c['total'] ) ); ?></b> listed</span></p><?php endif; ?>
 		</div>
 	</section>
 	<?php endif; ?>
@@ -1009,6 +1062,7 @@ function ukfd_render_listings() {
 		<nav class="uf-crumb" aria-label="Breadcrumb"><?php echo implode( ' <span aria-hidden="true">›</span> ', $bc ); // phpcs:ignore ?></nav>
 		<div class="uf-ttl"><span class="uf-ttl-ic" aria-hidden="true"><?php echo ukfd_icon( isset( $f['species'] ) && 'carp' === $f['species'] ? 'carp' : ( ( $c['term'] && 'trout-fishery' === $c['term']->slug ) ? 'trout' : ( ( isset( $f['night'] ) || ( $c['term'] && 'night-fishing' === $c['term']->slug ) ) ? 'night' : 'pin' ) ) ); ?></span><h1><?php echo esc_html( $L['h1'] ); ?></h1></div>
 		<?php endif; ?>
+		<?php if ( ! empty( $L['h1_sub'] ) ) : ?><p class="uf-h1sub"><?php echo esc_html( $L['h1_sub'] ); ?></p><?php endif; ?>
 		<p class="uf-intro"><?php echo ukfd_listing_intro( $c ); // escaped inside ?></p>
 		<?php echo function_exists( 'ukfd_b39_cat_top' ) ? ukfd_b39_cat_top( $c ) : ''; // phpcs:ignore -- 1.6.39 BOUNCE mockup ?>
 		<div class="uf-lbar">

@@ -53,3 +53,40 @@ add_action(
 	},
 	2
 );
+
+/** Rewrite the night-fishing tag archive URL to the filter list, so menus, chips and get_term_link() do not keep pointing at the old page. */
+function ukfd_night_parity_filter_url() {
+	return function_exists( 'ukfd_places_url' ) ? ukfd_places_url( array( 'night' => 'yes' ) ) : home_url( '/places/?night=yes' );
+}
+function ukfd_night_parity_rewrite_href( $url ) {
+	if ( ! $url || ! ukfd_night_parity_on() ) {
+		return $url;
+	}
+	$path = wp_parse_url( $url, PHP_URL_PATH );
+	if ( is_string( $path ) && preg_match( '#/places/tags/night-fishing(?:/page/(\d+))?/?$#', $path, $m ) ) {
+		$to = ukfd_night_parity_filter_url();
+		if ( ! empty( $m[1] ) && (int) $m[1] > 1 ) {
+			$to = trailingslashit( function_exists( 'ukfd_places_url' ) ? ukfd_places_url() : home_url( '/places/' ) ) . 'page/' . (int) $m[1] . '/?night=yes';
+		}
+		$q = wp_parse_url( $url, PHP_URL_QUERY );
+		if ( $q ) {
+			$to .= ( false === strpos( $to, '?' ) ? '?' : '&' ) . $q;
+		}
+		return $to;
+	}
+	return $url;
+}
+add_filter( 'term_link', function ( $url, $term ) {
+	if ( $term && 'night-fishing' === ( $term->slug ?? '' ) && 'gd_place_tags' === ( $term->taxonomy ?? '' ) ) {
+		return ukfd_night_parity_filter_url();
+	}
+	return $url;
+}, 10, 2 );
+add_filter( 'wp_nav_menu_objects', function ( $items ) {
+	foreach ( (array) $items as $it ) {
+		if ( ! empty( $it->url ) ) {
+			$it->url = ukfd_night_parity_rewrite_href( $it->url );
+		}
+	}
+	return $items;
+} );

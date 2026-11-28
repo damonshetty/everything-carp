@@ -107,18 +107,22 @@ switch ( $mode ) {
 		$comp = ukfd_weather_box( $r, true );
 		t( 1 === $calls, 'rendering both boxes makes one HTTP call' );
 		if ( 'extended_off' === $mode ) {
-			t( false === strpos( $comp, 'gusts' ) && false === strpos( $comp, 'Next 24 hours' ) && false !== strpos( $comp, 'Open-Meteo' ), 'kill switch removes the new lines, keeps attribution' );
+			t( false === strpos( $comp, 'gusts' ) && false === strpos( $comp, 'Strong gusts' ) && false !== strpos( $comp, 'Open-Meteo' ), 'kill switch removes the new lines, keeps attribution' );
 			break;
 		}
 		foreach ( array( $full, $comp ) as $h ) {
 			t( false !== strpos( $h, 'Open-Meteo' ), 'attribution present' );
+			t( preg_match( '/3-day forecast from <a[^>]*>Open-Meteo/', $h ) && false !== strpos( $h, 'Check conditions before you travel.' ) && false === strpos( $h, 'cached on our server' ), 'footer wording' );
+			t( preg_match( '/Air pressure now:<\/span> <strong>\d+ hPa<\/strong>, <span class="uf-wx-trend uf-wx-(rising|falling|steady)">\1<\/span>/', $h ), 'pressure now: N hPa, trend' );
+			t( false === strpos( $h, '(mb)' ) && false === strpos( $h, '<abbr' ) && false === strpos( $h, 'Next 24 hours' ), 'no mb abbreviation, no 24h line' );
 			t( preg_match( '/\d+\x{2013}\d+\x{00B0}C/u', $h ), 'temperature range' );
-			t( preg_match( '/\d+% chance of rain, [\d.]+ mm/', $h ), 'rain chance and amount' );
-			t( preg_match( '/\b(N|NE|E|SE|S|SW|W|NW) wind \d+ mph, gusts \d+ mph/', $h ), 'compass wind in mph with gusts' );
+			t( preg_match( '/\d+% chance of rain, [\d.]+\x{00A0}mm/u', $h ) || preg_match( '/\d+% chance of rain, [\d.]+ mm/', $h ), 'rain chance and amount' );
+			t( preg_match( '/\b(N|NE|E|SE|S|SW|W|NW) wind \d+\x{00A0}mph, gusts \d+\x{00A0}mph/u', $h ) || preg_match( '/\b(N|NE|E|SE|S|SW|W|NW) wind \d+ mph, gusts \d+ mph/', $h ), 'compass wind in mph with gusts' );
 			t( preg_match( '/Pressure (rising|falling|steady)/i', $h ), 'pressure trend per day' );
-			t( false !== strpos( $h, 'Next 24 hours' ), 'next 24 hours outlook' );
 			t( false === strpos( $h, 'km/h' ), 'no km/h left' );
 		}
+		// The recorded Leeds fixture has gusts of 41 and 52 mph, so the warning must show.
+		t( false !== strpos( $comp, 'Strong gusts forecast: take care with brollies and bivvies.' ), 'gust warning at 40 mph+' );
 		t( false !== strpos( $comp, 'uf-wx-compact' ), 'compact class' );
 		break;
 }

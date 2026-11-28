@@ -258,6 +258,8 @@ body.uf-listing-body{background:var(--uf-cream)}
 .uf-ttl-ic .fi{width:100%;height:100%}
 .uf-list-page h1{font-family:"Baloo 2","Nunito",sans-serif;font-size:40px;font-weight:800;line-height:1.05;color:var(--uf-ink)}
 .uf-intro{max-width:780px;font-size:16px;line-height:1.55;color:#3d463a;margin-top:10px!important}
+.uf-h1sub{max-width:780px;margin:8px 0 0;font-size:18px;line-height:1.45;color:#3d463a;font-weight:600}
+@media (max-width:760px){.uf-h1sub{font-size:16px;line-height:1.5}}
 .uf-lbar{display:flex;gap:12px;align-items:center;margin-top:16px;max-width:760px}
 .uf-search-sm{flex:1;margin-top:0;border-radius:16px;padding:6px 6px 6px 16px;box-shadow:0 4px 0 var(--uf-line)}
 .uf-search-sm input[type=search]{font-size:16.5px;padding:7px 0}

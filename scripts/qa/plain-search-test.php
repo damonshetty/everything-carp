@@ -145,5 +145,26 @@ if ( false === $ping ) {
 		}
 	}
 }
+// 1.6.70 review MUST-1, MUST-2, SHOULD-5, SHOULD-6: rendered /search/ list for the brief's example query.
+if ( false !== $ping ) {
+	$q    = rawurlencode( 'night fishing near Leeds under £20 with toilets and unicorns' );
+	$url  = $base . '/search/?geodir_search=1&stype=gd_place&s=' . $q;
+	$html = (string) @file_get_contents( $url, false, stream_context_create( array( 'http' => array( 'timeout' => 40, 'ignore_errors' => true ) ) ) );
+	$checks = array(
+		'short H1'              => false !== strpos( $html, '<h1>Night fishing near Leeds</h1>' ),
+		'subline'               => (bool) preg_match( '/class="uf-h1sub"[^>]*>1 venue within 25 miles with day tickets of £20 or less and toilets\.</', $html ),
+		'no long H1'            => false === strpos( $html, 'Fishing venues with day tickets of £20 or less and night fishing' ),
+		'dnu link present'      => false !== strpos( $html, 'Search for “unicorns” as a keyword' ) || false !== strpos( $html, 'Search for &ldquo;unicorns&rdquo; as a keyword' ) || false !== strpos( $html, "Search for \u{201C}unicorns\u{201D} as a keyword" ),
+		'no bivvy hint'         => false === strpos( $html, 'Fishing overnight in your bivvy' ),
+		'no quick-chip row'     => false === strpos( $html, 'class="uf-qchips"' ),
+		'active chips stay'     => false !== strpos( $html, 'class="uf-achips"' ) && false !== strpos( $html, 'Day ticket £20 or less' ),
+		'filter checkboxes stay'=> false !== strpos( $html, 'name="night"' ) || false !== strpos( $html, "name='night'" ),
+	);
+	foreach ( $checks as $name => $ok ) {
+		if ( ! $ok ) { ++$fail; }
+		echo "render $name\t" . ( $ok ? 'PASS' : 'FAIL' ) . "\n";
+	}
+}
+
 echo "\n# cases: " . count( $cases ) . '; failed: ' . $fail . "\n";
 exit( $fail ? 1 : 0 );

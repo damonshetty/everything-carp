@@ -32,13 +32,18 @@ Known limits: 4-letter misspellings ("Leds") are not fuzzy matched (city matchin
 
 ## 3. Conditions (existing weather block)
 `inc/weather.php`, used by the venue page (compact) and the trip planner (full). Per day: temperature range, rain chance and mm, compass wind and gusts in mph, pressure change.
-Plus "Next 24 hours" pressure outlook. Still one Open-Meteo call per ~11 km cell; transient `ukfd_wx2_*` for 3 hours, stale copy 2 days, failure back-off 15 min, global pause 5 min.
+The box shows "Air pressure now: 1012 hPa, rising" plus the per-day lines (no separate Next 24 hours line, and "hPa" only — no dotted "mb" abbreviation).
+When any day's gusts are 40 mph or more: "Strong gusts forecast: take care with brollies and bivvies."
+Footer: "3-day forecast from Open-Meteo. Check conditions before you travel."
+Still one Open-Meteo call per ~11 km cell; transient `ukfd_wx2_*` for 3 hours, stale copy 2 days, failure back-off 15 min, global pause 5 min.
 The cache key changed (v2) so old km/h entries are never mixed in. Kill switch for the new lines: `UKFD_WX_EXTENDED_OFF`.
 Tests: `scripts/qa/conditions-test.php` (uses a recorded real response, `scripts/qa/fixtures/open-meteo-leeds-20261128.json`; never calls the API).
 
 **Open-Meteo terms (checked 28 Nov 2026).** The free API needs no key or sign-up and is allowed for non-commercial use with attribution
 (CC BY 4.0, "Weather data by Open-Meteo.com"; the box keeps the "Open-Meteo" credit link). Limits: under 10,000 calls a day, 5,000 an hour, 600 a minute for free use.
-We call at most once per cell per 3 hours. **Caveat:** if the site is ever monetised (ads, paid listings) this is arguably commercial use and needs a paid Open-Meteo plan. Damon to decide.
+We call at most once per cell per 3 hours.
+
+**Item 11 (Damon's call, not a code change).** Open-Meteo's free tier is for non-commercial use. Everything Carp already has venue booking links and account sign-ups, and may later have ads or paid listings. Whether that already counts as commercial use (and so needs a paid Open-Meteo plan or a different provider) is Damon's decision. The theme is unchanged on this point until he decides.
 
 ## Tests (local test copy, php 8)
 ```

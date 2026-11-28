@@ -266,5 +266,5 @@ add_action( 'wp_head', function () {
 	if ( ! ukfd_ps_on() ) {
 		return;
 	}
-	echo '<style id="ukfd-ps-css">.uf-ps{margin:10px 0 12px}.uf-ps-h{margin:0 0 4px;font-weight:700}.uf-ps-dnu{background:#fff6dc;color:#2a2010;border-radius:12px;padding:8px 12px;margin:8px 0}.uf-ps-dnu a{color:inherit;font-weight:600}</style>' . "\n";
+	echo '<style id="ukfd-ps-css">.uf-ps{margin:10px 0 12px}.uf-ps-h{margin:0 0 4px;font-weight:700}.uf-ps-dnu{background:#fff6dc;color:#2a2010;border-radius:12px;padding:8px 12px;margin:8px 0;line-height:1.45}.uf-ps-dnu a{color:var(--uf-green,#2f7a4a);font-weight:700;text-decoration:underline;text-underline-offset:2px;text-decoration-thickness:1px;display:inline-flex;align-items:center;min-height:44px}</style>' . "\n";
 }, 40 );
