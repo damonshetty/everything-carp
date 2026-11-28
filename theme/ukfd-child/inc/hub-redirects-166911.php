@@ -64,7 +64,7 @@ function ukfd_hub_parse_area_path( $path ) {
 
 /** Meaningful list-filter / paging query args to keep on a 301 (tracking keys are dropped). */
 function ukfd_hub_keep_query( $extra_pg = 0 ) {
-	$keys = array( 'night', 'ticket', 'camp', 'species', 'water', 'acc', 'glamp', 'type', 'book', 'le10', 'u10', 'spec', 'county', 'sort_by', 'fac', 'match', 'stay', 'roof', 'lx', 'town', 'nation', 'all', 'pg' );
+	$keys = array( 'night', 'ticket', 'camp', 'species', 'water', 'acc', 'glamp', 'type', 'book', 'le10', 'u10', 'maxp', 'spec', 'county', 'sort_by', 'fac', 'match', 'stay', 'roof', 'lx', 'town', 'nation', 'all', 'pg' );
 	$keep = array();
 	foreach ( (array) $_GET as $k => $v ) { // phpcs:ignore WordPress.Security.NonceVerification
 		$kl = strtolower( (string) $k );

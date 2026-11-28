@@ -247,7 +247,7 @@ function ukfd_location_counties( $loc ) {
 /** Canonical URL of a location hub. */
 /** Query args that filter a venue list. 1.6.69.11: applied on the /location/ hub itself. */
 function ukfd_location_filter_query_args() {
-	$keys = array( 'night', 'ticket', 'camp', 'species', 'water', 'acc', 'glamp', 'type', 'book', 'le10', 'u10', 'spec', 'county', 'sort_by', 'match', 'stay', 'roof', 'lx', 'town', 'nation' );
+	$keys = array( 'night', 'ticket', 'camp', 'species', 'water', 'acc', 'glamp', 'type', 'book', 'le10', 'u10', 'maxp', 'spec', 'county', 'sort_by', 'match', 'stay', 'roof', 'lx', 'town', 'nation' );
 	$keep = array();
 	foreach ( (array) $_GET as $k => $v ) { // phpcs:ignore WordPress.Security.NonceVerification
 		$kl = strtolower( (string) $k );

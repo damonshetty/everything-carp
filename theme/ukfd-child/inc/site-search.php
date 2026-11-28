@@ -105,7 +105,7 @@ function ukfd_ws_form( $val = '', $cls = '' ) {
 
 /** /search/ venue-finder URL for $args (same shape as every other link to it). */
 function ukfd_ws_finder_url( $args ) {
-	return add_query_arg( array_map( 'rawurlencode', array_merge( array( 'geodir_search' => '1', 'stype' => 'gd_place' ), $args ) ), ukfd_search_url() );
+	return add_query_arg( array_map( function ( $v ) { return is_array( $v ) ? array_map( 'rawurlencode', $v ) : rawurlencode( $v ); }, array_merge( array( 'geodir_search' => '1', 'stype' => 'gd_place' ), $args ) ), ukfd_search_url() ); // 1.6.70: facility lists (fac[]) pass through
 }
 
 /**
@@ -229,9 +229,9 @@ function ukfd_ws_venues( $q, $max = 6 ) {
 		$order = 'p.post_title ASC';
 		$fargs = array();
 		foreach ( $x['f'] as $k => $v ) {
-			$fargs[ $k ] = is_array( $v ) ? implode( ',', $v ) : $v;
+			$fargs[ $k ] = ( is_array( $v ) && 'fac' !== $k ) ? implode( ',', $v ) : $v; // 1.6.70: keep fac[] so the map link lists the same venues as the count
 		}
-		unset( $fargs['fac'] );
+		$out['intent'] = $x; // 1.6.70 PLAIN-SEARCH: chips and "Didn't understand" under the search box
 		if ( $p && isset( $p['lat'] ) ) { // town or place: within its radius, the town itself first
 			$dist   = (int) ( $p['dist'] ?? 25 ) ?: 25;
 			$d      = $dist_sql( $p['lat'], $p['lon'] );
@@ -395,6 +395,7 @@ function ukfd_render_site_search() {
 	<?php echo ukfd_ws_form( $q ); // phpcs:ignore ?>
 	<?php if ( '' !== $q && 1 === $paged ) : ?>
 		<?php if ( ! empty( $v['city'] ) ) { echo ukfd_city_block( $v ); } // phpcs:ignore -- CITY-SEARCH ?>
+		<?php echo ( empty( $v['city'] ) && ! empty( $v['intent'] ) && function_exists( 'ukfd_ps_chips_html' ) ) ? ukfd_ps_chips_html( $q, $v['intent'] ) : ''; // phpcs:ignore -- PLAIN-SEARCH: escaped inside ?>
 		<?php if ( empty( $v['city'] ) && ! empty( $v['fix'] ) && ukfd_fz_norm( $v['fix'] ) !== ukfd_fz_norm( $q ) ) : ?>
 			<p class="uf-ws-fix">Showing venues in and around <b><?php echo esc_html( $v['fix'] ); ?></b>.</p>
 		<?php endif; ?>

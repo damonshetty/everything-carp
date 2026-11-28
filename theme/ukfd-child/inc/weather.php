@@ -2,6 +2,17 @@
 /**
  * Venue weather box (1.5.58). Open-Meteo forecast, cached server-side (no cookies, no client API key).
  * Attribution: Open-Meteo.com (CC BY 4.0). Not Met Office branded — free public API for overnight build.
+ *
+ * 1.6.70 CONDITIONS: the same block (venue page compact box, trip planner note) now also shows, per day: rain chance AND amount
+ * (mm), wind with its direction (mph) and gusts, and the pressure change over the day, plus a "next 24 hours" pressure line.
+ * Still ONE Open-Meteo call per ~11 km cell, cached 3 hours in a transient (stale copy kept 2 days; failures back off 15 minutes).
+ *
+ * OPEN-METEO TERMS (read 28 Nov 2026 at https://open-meteo.com/en/terms): the free API needs no sign-up or key, but is for
+ * NON-COMMERCIAL use only (under 10,000 calls a day; private or non-profit sites WITHOUT subscriptions or advertising qualify, tip jars
+ * are fine), and data is CC BY 4.0 so the credit link to Open-Meteo.com must stay. Everything Carp has no ads, subscriptions or
+ * affiliate links today, so this is within the free terms. If adverts, affiliate links or paid listings are ever added (docs/site-plan.md
+ * lists them as future ideas), the site becomes commercial: take an Open-Meteo API plan or switch provider first.
+ * Kill switch for the new lines: define( 'UKFD_WX_EXTENDED_OFF', true ).
  */
 defined( 'ABSPATH' ) || exit;
 
@@ -31,15 +42,15 @@ function ukfd_weather_forecast( $lat, $lon ) {
 		return null;
 	}
 	$cell = round( $lat, 1 ) . '_' . round( $lon, 1 ); // ~11 km cells — enough for fishing
-	$key  = 'ukfd_wx_' . md5( $cell );
+	$key  = 'ukfd_wx2_' . md5( $cell ); // 1.6.70: v2 (wind in mph, rain mm, gusts, pressure outlook); the v1 copies are not mixed in
 	$hit  = get_transient( $key );
-	if ( is_array( $hit ) && ! empty( $hit['days'] ) && array_key_exists( 'pressure', $hit ) ) {
+	if ( is_array( $hit ) && ! empty( $hit['days'] ) && array_key_exists( 'pressure', $hit ) && 2 === (int) ( $hit['v'] ?? 0 ) ) {
 		return $hit;
 	}
 	// 1.6.42 (timeouts audit): never let the forecast hold a venue page up. A stale copy is kept for 2 days, a failed
 	// cell is not retried for 15 minutes, any failure pauses all fetches for 5 minutes, and one page makes at most one call.
 	static $calls = 0;
-	$stale = get_transient( 'ukfd_wxs_' . md5( $cell ) );
+	$stale = get_transient( 'ukfd_wxs2_' . md5( $cell ) );
 	$stale = is_array( $stale ) && ! empty( $stale['days'] ) ? $stale : null;
 	if ( $calls > 0 || get_transient( 'ukfd_wxf_' . md5( $cell ) ) || get_transient( 'ukfd_wx_pause' ) ) {
 		return $stale;
@@ -49,17 +60,17 @@ function ukfd_weather_forecast( $lat, $lon ) {
 		array(
 			'latitude'                   => round( $lat, 3 ),
 			'longitude'                  => round( $lon, 3 ),
-			'daily'                      => 'weathercode,temperature_2m_max,temperature_2m_min,precipitation_probability_max,windspeed_10m_max',
+			'daily'                      => 'weathercode,temperature_2m_max,temperature_2m_min,precipitation_probability_max,precipitation_sum,windspeed_10m_max,windgusts_10m_max,winddirection_10m_dominant',
 			'hourly'                     => 'pressure_msl',
 			'past_hours'                 => 4,
-			'forecast_hours'             => 1,
 			'current'                    => 'pressure_msl',
 			'forecast_days'              => 3,
+			'windspeed_unit'             => 'mph',
 			'timezone'                   => 'Europe/London',
 		),
 		'https://api.open-meteo.com/v1/forecast'
 	);
-	$res = wp_remote_get( $url, array( 'timeout' => 2, 'redirection' => 0, 'user-agent' => 'EverythingCarp/1.5.62 (venue forecast; contact via site)' ) );
+	$res = wp_remote_get( $url, array( 'timeout' => 2, 'redirection' => 0, 'user-agent' => 'EverythingCarp/1.6.70 (venue forecast, non-commercial; contact via site)' ) );
 	if ( is_wp_error( $res ) || 200 !== (int) wp_remote_retrieve_response_code( $res ) ) {
 		set_transient( 'ukfd_wxf_' . md5( $cell ), 1, 15 * MINUTE_IN_SECONDS );
 		set_transient( 'ukfd_wx_pause', 1, 5 * MINUTE_IN_SECONDS );
@@ -72,6 +83,7 @@ function ukfd_weather_forecast( $lat, $lon ) {
 	}
 	$d    = $j['daily'];
 	$days = array();
+	$po   = ukfd_weather_outlook( $j );
 	foreach ( $d['time'] as $i => $day ) {
 		$days[] = array(
 			'date'  => $day,
@@ -81,11 +93,15 @@ function ukfd_weather_forecast( $lat, $lon ) {
 			'tmin'  => isset( $d['temperature_2m_min'][ $i ] ) ? round( (float) $d['temperature_2m_min'][ $i ] ) : null,
 			'rain'  => isset( $d['precipitation_probability_max'][ $i ] ) ? (int) $d['precipitation_probability_max'][ $i ] : null,
 			'wind'  => isset( $d['windspeed_10m_max'][ $i ] ) ? round( (float) $d['windspeed_10m_max'][ $i ] ) : null,
+			'gust'  => isset( $d['windgusts_10m_max'][ $i ] ) ? round( (float) $d['windgusts_10m_max'][ $i ] ) : null,
+			'wdir'  => isset( $d['winddirection_10m_dominant'][ $i ] ) ? ukfd_weather_compass( $d['winddirection_10m_dominant'][ $i ] ) : null,
+			'mm'    => isset( $d['precipitation_sum'][ $i ] ) ? round( (float) $d['precipitation_sum'][ $i ], 1 ) : null,
+			'pchg'  => $po['days'][ $day ] ?? null,
 		);
 	}
-	$out = array( 'days' => $days, 'pressure' => ukfd_weather_pressure( $j ), 'fetched' => gmdate( 'c' ) );
+	$out = array( 'v' => 2, 'days' => $days, 'pressure' => ukfd_weather_pressure( $j ), 'next24' => $po['next24'], 'fetched' => gmdate( 'c' ) );
 	set_transient( $key, $out, 3 * HOUR_IN_SECONDS );
-	set_transient( 'ukfd_wxs_' . md5( $cell ), $out, 2 * DAY_IN_SECONDS );
+	set_transient( 'ukfd_wxs2_' . md5( $cell ), $out, 2 * DAY_IN_SECONDS );
 	return $out;
 }
 
@@ -127,6 +143,67 @@ function ukfd_weather_pressure( $j ) {
 	return array( 'hpa' => (int) round( $now ), 'change' => $change, 'trend' => $trend );
 }
 
+/** 8-point compass word for a wind direction in degrees (the direction the wind comes FROM). */
+function ukfd_weather_compass( $deg ) {
+	if ( ! is_numeric( $deg ) ) {
+		return null;
+	}
+	$p = array( 'N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW' );
+	return $p[ (int) round( ( ( (float) $deg % 360 + 360 ) % 360 ) / 45 ) % 8 ];
+}
+
+/** Rising / Falling / Steady for a pressure change in hPa over $hours (±2 hPa over a day, ±3 over 24 h, scaled for shorter spans). */
+function ukfd_weather_trend_word( $change, $limit = 2.0 ) {
+	return $change >= $limit ? 'Rising' : ( $change <= -$limit ? 'Falling' : 'Steady' );
+}
+
+/**
+ * Pressure outlook from the hourly forecast: the change over each forecast day (last minus first hour that day, at least 6 hours of
+ * data) and the change over the next 24 hours from now. Null parts when the data is missing.
+ * @return array{days:array<string,array{change:float,trend:string}>,next24:array{change:float,trend:string}|null}
+ */
+function ukfd_weather_outlook( $j ) {
+	$out   = array( 'days' => array(), 'next24' => null );
+	$times = $j['hourly']['time'] ?? array();
+	$vals  = array();
+	foreach ( (array) ( $j['hourly']['pressure_msl'] ?? array() ) as $i => $v ) {
+		if ( is_numeric( $v ) && isset( $times[ $i ] ) ) {
+			$vals[ $times[ $i ] ] = (float) $v;
+		}
+	}
+	if ( ! $vals ) {
+		return $out;
+	}
+	$by_day = array();
+	foreach ( $vals as $t => $v ) {
+		$by_day[ substr( $t, 0, 10 ) ][ $t ] = $v;
+	}
+	foreach ( $by_day as $day => $hours ) {
+		if ( count( $hours ) >= 6 ) {
+			$ch                 = round( end( $hours ) - reset( $hours ), 1 );
+			$out['days'][ $day ] = array( 'change' => $ch, 'trend' => ukfd_weather_trend_word( $ch, 2.0 ) );
+		}
+	}
+	$ct = $j['current']['time'] ?? '';
+	if ( $ct && isset( $j['current']['pressure_msl'] ) && is_numeric( $j['current']['pressure_msl'] ) ) {
+		$target = strtotime( $ct ) + DAY_IN_SECONDS;
+		$best   = null;
+		$bd     = PHP_INT_MAX;
+		foreach ( $vals as $t => $v ) {
+			$d = abs( strtotime( $t ) - $target );
+			if ( $d < $bd ) {
+				$bd   = $d;
+				$best = $v;
+			}
+		}
+		if ( null !== $best && $bd <= 90 * MINUTE_IN_SECONDS ) {
+			$ch            = round( $best - (float) $j['current']['pressure_msl'], 1 );
+			$out['next24'] = array( 'change' => $ch, 'trend' => ukfd_weather_trend_word( $ch, 3.0 ) );
+		}
+	}
+	return $out;
+}
+
 /** HTML weather box for a venue row, or '' if no coords / fetch failed. */
 function ukfd_weather_box( $r, $compact = false ) {
 	if ( ! is_numeric( $r['latitude'] ?? '' ) || ! is_numeric( $r['longitude'] ?? '' ) ) {
@@ -147,21 +224,53 @@ function ukfd_weather_box( $r, $compact = false ) {
 		$ts  = strtotime( $d['date'] . ' 12:00:00' );
 		$lab = 0 === $i ? 'Today' : ( 1 === $i ? 'Tomorrow' : gmdate( 'D j M', $ts ) );
 		$tmp = ( null !== $d['tmin'] && null !== $d['tmax'] ) ? esc_html( $d['tmin'] . '–' . $d['tmax'] . '°C' ) : '';
-		$rain = null !== $d['rain'] ? esc_html( $d['rain'] . '% rain' ) : '';
-		$wind = null !== $d['wind'] ? esc_html( $d['wind'] . ' km/h' ) : '';
-		$meta = implode( ' · ', array_filter( array( $tmp, $rain, $wind ) ) );
+		$ext  = ! ( defined( 'UKFD_WX_EXTENDED_OFF' ) && UKFD_WX_EXTENDED_OFF ) && 2 === (int) ( $fx['v'] ?? 0 );
+		if ( $ext ) { // 1.6.70 CONDITIONS: rain chance and amount, wind direction in mph with gusts, pressure change over the day
+			$rain = null !== $d['rain'] ? esc_html( $d['rain'] . '% chance of rain' . ( ! empty( $d['mm'] ) ? ', ' . rtrim( rtrim( number_format( $d['mm'], 1 ), '0' ), '.' ) . ' mm' : '' ) ) : '';
+			$wind = null !== $d['wind'] ? esc_html( ( $d['wdir'] ? $d['wdir'] . ' wind ' : 'Wind ' ) . $d['wind'] . ' mph' . ( ! empty( $d['gust'] ) && $d['gust'] > $d['wind'] ? ', gusts ' . $d['gust'] . ' mph' : '' ) ) : '';
+			$pch  = '';
+			if ( ! empty( $d['pchg'] ) ) {
+				$sg  = $d['pchg']['change'] > 0 ? '+' : ( $d['pchg']['change'] < 0 ? '−' : '±' );
+				$pch = esc_html( 'Pressure ' . strtolower( $d['pchg']['trend'] ) . ' (' . $sg . number_format( abs( $d['pchg']['change'] ), 1 ) . ' hPa)' );
+			}
+			$meta = '';
+			foreach ( array( $tmp, $rain, $wind, $pch ) as $item ) { // each fact is its own line in the narrow venue-page box
+				$meta .= '' !== $item ? '<span class="uf-wx-i">' . $item . '</span>' : '';
+			}
+		} else {
+			$rain = null !== $d['rain'] ? esc_html( $d['rain'] . '% rain' ) : '';
+			$wind = null !== $d['wind'] ? esc_html( $d['wind'] . ( 2 === (int) ( $fx['v'] ?? 0 ) ? ' mph' : ' km/h' ) ) : '';
+			$meta = implode( ' · ', array_filter( array( $tmp, $rain, $wind ) ) );
+		}
 		$lis .= '<li><span class="uf-wx-day">' . esc_html( $lab ) . '</span><span class="uf-wx-lab">' . esc_html( $d['label'] ) . '</span><span class="uf-wx-meta">' . $meta . '</span></li>';
 	}
 	$cls = 'uf-box uf-wx' . ( $compact ? ' uf-wx-compact' : '' );
+	static $css = false;
+	$st  = '';
+	if ( ! $css ) { // 1.6.70: printed once per page, with the first box
+		$css = true;
+		$st  = '<style id="ukfd-wx-ext-css">.uf-wx-i{display:inline}.uf-wx-i+.uf-wx-i:before{content:" · "}.uf-wx-compact .uf-wx-i{display:block}.uf-wx-compact .uf-wx-i+.uf-wx-i:before{content:none}.uf-wx-n24{margin-top:-.25rem}.uf-wx.uf-wx-compact .uf-wx-days li{display:flex;flex-direction:column;gap:2px}.uf-wx-compact .uf-wx-lab{font-weight:700}.uf-wx-compact .uf-wx-meta{font-size:13px;line-height:1.45}</style>';
+	}
 	$foot = $compact
 		? '<p class="uf-meta">3-day forecast from <a href="https://open-meteo.com/" rel="noopener" target="_blank">Open-Meteo<span class="uf-sr"> (opens in a new tab)</span></a>, cached on our server. Check conditions before you travel.</p>'
 		: '<p class="uf-meta">3-day forecast and pressure from <a href="https://open-meteo.com/" rel="noopener" target="_blank">Open-Meteo<span class="uf-sr"> (opens in a new tab)</span></a>, cached on our server. Check conditions before you travel.</p>';
-	return '<section class="' . $cls . '" aria-labelledby="uf-wx-h">'
+	return $st . '<section class="' . $cls . '" aria-labelledby="uf-wx-h">'
 		. '<h2 id="uf-wx-h">' . ( function_exists( 'ukfd_icon' ) ? ukfd_icon( 'clock' ) : '' ) . 'Weather near the water</h2>'
 		. ukfd_weather_pressure_html( $fx['pressure'] ?? null, $compact )
+		. ukfd_weather_next24_html( $fx['next24'] ?? null )
 		. '<ul class="uf-wx-days">' . $lis . '</ul>'
 		. $foot
 		. '</section>';
+}
+
+/** "Next 24 hours: pressure falling 4.2 hPa" line, or '' when missing or the extended lines are off. */
+function ukfd_weather_next24_html( $n ) {
+	if ( ! is_array( $n ) || ! isset( $n['change'] ) || ( defined( 'UKFD_WX_EXTENDED_OFF' ) && UKFD_WX_EXTENDED_OFF ) ) {
+		return '';
+	}
+	$arrow = array( 'Rising' => '↑', 'Falling' => '↓', 'Steady' => '→' );
+	$sign  = $n['change'] > 0 ? '+' : ( $n['change'] < 0 ? '−' : '±' );
+	return '<p class="uf-wx-press uf-wx-n24"><span class="uf-wx-plab">Next 24 hours:</span> <span class="uf-wx-trend uf-wx-' . esc_attr( strtolower( $n['trend'] ) ) . '"><span aria-hidden="true">' . esc_html( $arrow[ $n['trend'] ] ) . '</span> Pressure ' . esc_html( strtolower( $n['trend'] ) ) . ' <span class="uf-wx-chg">(' . esc_html( $sign . number_format( abs( $n['change'] ), 1 ) ) . ' hPa)</span></span></p>';
 }
 
 /** Pressure line HTML, or '' when no data. */

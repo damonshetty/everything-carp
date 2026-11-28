@@ -37,6 +37,8 @@ require_once UKFD_DIR . '/inc/reports.php';
 require_once UKFD_DIR . '/inc/search.php';
 require_once UKFD_DIR . '/inc/club-search.php';
 require_once UKFD_DIR . '/inc/search-plus.php'; // 1.5.48 SEARCH-UPGRADE
+require_once UKFD_DIR . '/inc/plain-search-1670.php'; // 1.6.70 PLAIN-SEARCH (price cap, chips, "Didn't understand")
+require_once UKFD_DIR . '/inc/night-parity-1670.php'; // 1.6.70 NIGHT-PARITY (the night-fishing tag page uses the same rule as ?night=yes)
 require_once UKFD_DIR . '/inc/nearby-towns.php'; // 1.6.0 NEARBY-TOWNS (nearby_towns field in search + venue page)
 require_once UKFD_DIR . '/inc/near.php'; // 1.5.70 NEAR-NI (typed towns in the location box, all nations)
 require_once UKFD_DIR . '/inc/site-search.php'; // 1.5.92 SITE-SEARCH (/?s= venues first, then pages and posts)
