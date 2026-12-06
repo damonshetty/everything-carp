@@ -28,7 +28,7 @@ Source: official https://www.ribvalleyfishinglakes.co.uk/tickets-and-prices, che
    - Stop on CHECK, MISSING or ERR rows.
 2. backup, then download
    - The sha256 must match.
-   - Copy the download to DamonErazer `C:\Users\damon\Downloads\UKFD-backup\` and check it with Get-FileHash.
+   - Copy the download to DamonErazer `%USERPROFILE%\Downloads\UKFD-backup\` and check it with Get-FileHash.
 3. apply
    - Refuses without a backup under 2 hours old.
    - Saves `ec-db-backups/ribbake-before-<stamp>.json` and `ribbake-revert-<stamp>.sql`.

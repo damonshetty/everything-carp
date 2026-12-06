@@ -16,7 +16,7 @@ Prepared 21 Oct 2026 about 00:35 BST. Damon approved it on 21 Oct ("Yes, back up
 
 ## Steps (replace TOKEN), base https://everythingcarp.co.uk/ec-theme-1617.php?t=TOKEN&step=
 1. check: expect 1.6.16 OK, zip sha256 OK, stay PLAN=13, rivers PLAN=9 (any SKIP = already on live, left alone).
-2. backup, then download: sha256 must match; copy to DamonErazer C:\Users\damon\Downloads\UKFD-backup\.
+2. backup, then download: sha256 must match; copy to DamonErazer %USERPROFILE%\Downloads\UKFD-backup\.
 3. apply (dry run), then apply&apply=1: stay-before/stay-revert + rivers-added (new live post IDs)/rivers-revert in ec-db-backups.
 4. deploy: OK live theme now 1.6.17, old kept as ukfd-child-bak-<stamp>, zip deleted.
 5. verify: THEME 1.6.17 OK; ?glamp/?camp/?roof OK, no GBP 0; stay DONE=13; rivers SKIP=9 with each page HTTP 200,

@@ -20,7 +20,7 @@ Prepared 21 Oct 2026 about 00:55 BST, rebuilt 00:52 BST with the venue-title cha
 
 ## Steps (replace TOKEN), base https://everythingcarp.co.uk/ec-theme-1618.php?t=TOKEN&step=
 1. check: expect 1.6.17 OK, zip sha256 OK, topic pages + .htaccess state, sitemap counts (BEFORE numbers).
-2. backup, then download: sha256 must match; copy to DamonErazer C:\Users\damon\Downloads\UKFD-backup\. (.htaccess copied too.)
+2. backup, then download: sha256 must match; copy to DamonErazer %USERPROFILE%\Downloads\UKFD-backup\. (.htaccess copied too.)
 3. pages (dry run), then pages&apply=1: removes the Yoast noindex tick on rigs-methods only if it is set (else DONE).
    pages-before/pages-revert in ec-db-backups.
 4. deploy: OK live theme now 1.6.18, old kept as ukfd-child-bak-<stamp>, zip deleted, caches cleared.

@@ -11,4 +11,4 @@ No DB replace. No venues deleted. Switches stay OFF (check confirms).
 
 Upload to IONOS /public: ec-theme-1668.php + ukfd-child-1.6.68.zip (sha256 in SHA256SUMS.txt). Token in token.txt (never print).
 
-Order: sh src/live.sh "step=check" out-live/check.txt (must say THEME live 1.6.67 OK, mu-plugin 1.5.0 unchanged) -> step=backup -> step=download out-live/<name>.sql.gz (CopyFromBox to PC C:\Users\damon\Downloads\UKFD-backup\<file> + Get-FileHash) -> step=deploy -> step=data (dry) -> step=data&apply=1 -> verify&part=1..4 -> cleanup. Rollback: step=rollback then step=rollback&apply=1.
+Order: sh src/live.sh "step=check" out-live/check.txt (must say THEME live 1.6.67 OK, mu-plugin 1.5.0 unchanged) -> step=backup -> step=download out-live/<name>.sql.gz (CopyFromBox to PC %USERPROFILE%\Downloads\UKFD-backup\<file> + Get-FileHash) -> step=deploy -> step=data (dry) -> step=data&apply=1 -> verify&part=1..4 -> cleanup. Rollback: step=rollback then step=rollback&apply=1.
