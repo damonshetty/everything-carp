@@ -135,14 +135,16 @@
 				d.querySelector( 'summary' ).focus();
 			} );
 		} );
-		/* Phones: the floating Map button must not sit on top of the active-filter chips (e.g. their second row on load):
-		   while any chip is inside the bottom band the button uses, the button steps aside. */
+		/* Phones: the floating Map button must not sit on top of the active-filter chips or the
+		   count / H1 subline when those fall in the bottom band the button uses (it steps aside). */
 		var achips = document.querySelector( '.uf-achips' );
-		if ( achips && 'IntersectionObserver' in window ) {
+		var sublines = Array.prototype.slice.call( document.querySelectorAll( '.uf-count, .uf-h1sub' ) );
+		if ( ( achips || sublines.length ) && 'IntersectionObserver' in window ) {
 			var band = function () { return '-' + Math.max( 0, window.innerHeight - 96 ) + 'px 0px 0px 0px'; };
 			var mk = function () {
 				var io = new IntersectionObserver( function ( en ) { body.classList.toggle( 'uf-fabaside', en.some( function ( x ) { return x.isIntersecting; } ) ); }, { rootMargin: band() } );
-				achips.querySelectorAll( '.uf-achip' ).forEach( function ( c ) { io.observe( c ); } );
+				if ( achips ) { achips.querySelectorAll( '.uf-achip' ).forEach( function ( c ) { io.observe( c ); } ); }
+				sublines.forEach( function ( el ) { io.observe( el ); } );
 				return io;
 			};
 			var obs = mk();

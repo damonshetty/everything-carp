@@ -16,6 +16,8 @@
  *                          Offered in the panel / smart search only from UKFD_HOT_TUB_MIN venues (ukfd_acc_auto_hidden()).
  *   ?lx=yes               (1.6.11) Lake exclusive: venue carries the GD tag "Lake exclusive" (official site offers the whole lake to book; inc/lake-exclusive.php)
  *   ?le10=yes             (1.5.49) £10 or less day ticket: lowest adult day-ticket price (day_per_angler / day_1rod..3rod) of £10 or less, walk-up or pre-book, not Residents only (?u10=yes from 1.5.48 still works)
+ *   ?maxp=20              (1.6.70) lowest adult day-ticket price of £N or less (N 5 to 200, whole pounds), same rule and same prices as ?le10=yes
+ *                          (plain-English search: "under £20"). dist / snear / sgeo_* are the existing location box fields.
  *   ?water=canal           water_type field equals the value (lake | reservoir | pond | canal | river; see ukfd_water_options) (1.5.18, all five 1.5.19)
  *   ?fac[]=parking ...     facility stored as available (parking, toilets, cafe, tackle_shop, disabled_access, showers, dogs)
  *   ?town=Burghfield       city field equals the value
@@ -178,6 +180,9 @@ function ukfd_active_filters() {
 	if ( ( isset( $_GET['le10'] ) && 'yes' === $_GET['le10'] ) || ( isset( $_GET['u10'] ) && 'yes' === $_GET['u10'] ) ) { // 1.5.49: £10 or less day ticket (u10 = the 1.5.48 name)
 		$f['le10'] = 'yes';
 	}
+	if ( isset( $_GET['maxp'] ) && is_scalar( $_GET['maxp'] ) && preg_match( '/^\d{1,3}$/', (string) $_GET['maxp'] ) && (int) $_GET['maxp'] >= 5 && (int) $_GET['maxp'] <= 200 ) { // 1.6.70 PLAIN-SEARCH: "under £20"
+		$f['maxp'] = (int) $_GET['maxp'];
+	}
 	if ( isset( $_GET['lx'] ) && 'yes' === $_GET['lx'] && function_exists( 'ukfd_lx_sql' ) ) { // 1.6.11 LAKE-EXCLUSIVE
 		$f['lx'] = 'yes';
 	}
@@ -270,6 +275,13 @@ function ukfd_filter_sql( $f, $t ) {
 			$m[] = 'IF(' . ukfd_day_col_sql( $t, $k ) . ' > 0, ' . ukfd_day_col_sql( $t, $k ) . ', 999999)'; // 1.5.68: not Straid's family session
 		}
 		$where .= " AND {$t}.booking_type IN ('walk_up','prebook') AND NOT FIND_IN_SET('Residents only', {$t}.post_tags) AND IFNULL({$t}.club_or_owner, '') NOT LIKE 'DAERA Public Angling Estate%' AND LEAST(" . implode( ', ', $m ) . ') <= 10'; // 1.5.55: not DAERA 3-day permits
+	}
+	if ( isset( $f['maxp'] ) ) { // 1.6.70 PLAIN-SEARCH: same rule as le10, with the visitor's own cap (whole pounds, 5 to 200)
+		$m = array();
+		foreach ( array( 'day_per_angler', 'day_1rod', 'day_2rod', 'day_3rod' ) as $k ) {
+			$m[] = 'IF(' . ukfd_day_col_sql( $t, $k ) . ' > 0, ' . ukfd_day_col_sql( $t, $k ) . ', 999999)';
+		}
+		$where .= " AND {$t}.booking_type IN ('walk_up','prebook') AND NOT FIND_IN_SET('Residents only', {$t}.post_tags) AND IFNULL({$t}.club_or_owner, '') NOT LIKE 'DAERA Public Angling Estate%' AND LEAST(" . implode( ', ', $m ) . ') <= ' . (int) $f['maxp'];
 	}
 	if ( isset( $f['lx'] ) ) { // 1.6.11 LAKE-EXCLUSIVE: tagged Lake exclusive
 		$where .= ' AND ' . ukfd_lx_sql( $t );

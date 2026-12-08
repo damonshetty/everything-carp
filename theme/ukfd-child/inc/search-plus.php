@@ -1249,8 +1249,8 @@ function ukfd_sp_no_results( $kw, $c = null ) {
 		$secs .= '<div class="uf-dym"><h2>' . esc_html( $h ) . '</h2><ul>' . $l . '</ul></div>';
 	}
 	$links = array();
-	if ( $c && ! empty( $c['f'] ) && array_intersect( array_keys( $c['f'] ), array( 'species', 'ticket', 'water', 'night', 'match', 'stay', 'fac', 'acc', 'type', 'le10', 'spec', 'lx', 'book' ) ) ) {
-		$links[] = '<a class="uf-btn green" href="' . esc_url( ukfd_listing_url( array( 'species' => null, 'ticket' => null, 'water' => null, 'night' => null, 'match' => null, 'stay' => null, 'fac' => null, 'acc' => null, 'type' => null, 'le10' => null, 'spec' => null, 'lx' => null, 'book' => null ) ) ) . '">Clear filters</a>';
+	if ( $c && ! empty( $c['f'] ) && array_intersect( array_keys( $c['f'] ), array( 'species', 'ticket', 'water', 'night', 'match', 'stay', 'fac', 'acc', 'type', 'le10', 'maxp', 'spec', 'lx', 'book' ) ) ) {
+		$links[] = '<a class="uf-btn green" href="' . esc_url( ukfd_listing_url( array( 'species' => null, 'ticket' => null, 'water' => null, 'night' => null, 'match' => null, 'stay' => null, 'fac' => null, 'acc' => null, 'type' => null, 'le10' => null, 'maxp' => null, 'spec' => null, 'lx' => null, 'book' => null ) ) ) . '">Clear filters</a>';
 	}
 	if ( $loc && isset( $c['dist'] ) && $c['dist'] < 50 ) {
 		$links[] = '<a class="uf-btn" href="' . esc_url( ukfd_listing_url( array( 'dist' => 50 ) ) ) . '">Search within 50 miles</a>';
@@ -1275,6 +1275,10 @@ function ukfd_sp_no_results( $kw, $c = null ) {
 
 /** Toggle links: Night fishing, Day ticket, Walk-up, £10 or less day ticket ($c = listing context; null = plain links to /places/). */
 function ukfd_quick_chips( $c = null ) {
+	// 1.6.70 review SHOULD-6: while a typed search phrase is in play, hide this row (the "We understood" chips and the filter checkboxes stay).
+	if ( $c && ( '' !== ( $c['kw'] ?? '' ) || ! empty( $GLOBALS['ukfd_intent']['orig'] ) ) ) {
+		return '';
+	}
 	$f  = $c ? ( $c['f'] ?? array() ) : array();
 	$nt = $c && ! empty( $c['term'] ) && 'night-fishing' === $c['term']->slug;
 	$tk = $f['ticket'] ?? '';
@@ -1341,7 +1345,8 @@ function ukfd_quick_chips( $c = null ) {
 		$h .= '<a class="uf-qchip' . ( $x[2] ? ' on' : '' ) . '" href="' . esc_url( $x[3] ) . '"' . ( $x[2] ? ' aria-current="true"' : '' ) . '>' . ukfd_icon( $x[0] ) . '<span>' . esc_html( $x[1] ) . '</span>' . ( $x[2] ? '<span class="uf-sr"> (on, select to turn off)</span><span class="x" aria-hidden="true">✓</span>' : '' ) . '</a>';
 	}
 	// 1.6.17 (review S6): bivvy anglers belong under Night fishing, not Camping.
-	$hint = $c ? '<p class="uf-stayhint">Fishing overnight in your bivvy? Use <a href="' . esc_url( ukfd_listing_url( array( 'night' => 'yes' ) ) ) . '">Night fishing</a>.</p>' : '';
+	// 1.6.70 review SHOULD-5: hide the hint when Night fishing is already on, and no space before the full stop.
+	$hint = ( $c && ! $nt && ! isset( $f['night'] ) ) ? '<p class="uf-stayhint">Fishing overnight in your bivvy? Use <a href="' . esc_url( ukfd_listing_url( array( 'night' => 'yes' ) ) ) . '">Night fishing</a>.</p>' : '';
 	return '<nav class="uf-qchips" aria-label="Quick filters">' . $h . '</nav>' . $hint;
 }
 
@@ -1704,16 +1709,37 @@ function ukfd_sp_intent( $q ) {
 	$memo[ $q ] = null;
 	unset( $GLOBALS['ukfd_area_fuzzy'], $GLOBALS['ukfd_area_fuzzy_ambig'] );
 	$n = ukfd_fz_norm( $q );
-	if ( '' === $n || mb_strlen( $q ) > 80 || ukfd_pc_parse( $q ) || isset( ukfd_sp_synonyms()[ $n ] ) ) {
+	$ps = function_exists( 'ukfd_ps_on' ) && ukfd_ps_on(); // 1.6.70 PLAIN-SEARCH (inc/plain-search-1670.php)
+	if ( '' === $n || mb_strlen( $q ) > ( $ps ? 140 : 80 ) || ukfd_pc_parse( $q ) || isset( ukfd_sp_synonyms()[ $n ] ) ) {
 		return null;
 	}
 	$tk = explode( ' ', $n );
-	if ( count( $tk ) > 10 ) {
+	if ( count( $tk ) > ( $ps ? 18 : 10 ) ) {
 		return null;
 	}
+	$px = $ps ? ukfd_ps_extract( $tk ) : array( 'tk' => $tk, 'maxp' => null, 'le10' => false, 'dist' => null, 'chips' => array() );
+	$tk = $px['tk'];
+	if ( ! $tk && ! $px['maxp'] && ! $px['le10'] ) {
+		return null;
+	}
+	$chips = $px['chips'];
+	$pdrop = array();
+	$dnu   = array();
 	$W     = ukfd_sp_intent_words();
 	$A     = ukfd_sp_area_names();
 	$AMB   = ukfd_sp_area_ambig(); // 1.5.55: "Bangor" (Gwynedd, Wales and County Down, NI) stays a word; both are offered as cards
+	if ( $ps ) { // 1.6.70: "St Albans" => the stored "saint albans" when that is a place we list
+		foreach ( $tk as $ti => $tw ) {
+			if ( 'st' === $tw && isset( $tk[ $ti + 1 ] ) ) {
+				for ( $l = 1; $l <= 2 && isset( $tk[ $ti + $l ] ); $l++ ) {
+					if ( isset( $A[ 'saint ' . implode( ' ', array_slice( $tk, $ti + 1, $l ) ) ] ) ) {
+						$tk[ $ti ] = 'saint';
+						break;
+					}
+				}
+			}
+		}
+	}
 	$f     = array();
 	$kw    = array();
 	$place = null;
@@ -1732,6 +1758,7 @@ function ukfd_sp_intent( $q ) {
 			if ( '' !== $use ) {
 				$g     = ukfd_pc_locate( $use );
 				$place = array( 'type' => 'pc', 'label' => $g[2], 'lat' => $g[0], 'lon' => $g[1] );
+				$pdrop = array( $use );
 				$i    += substr_count( $use, ' ' ) + 1;
 				continue;
 			}
@@ -1795,11 +1822,12 @@ function ukfd_sp_intent( $q ) {
 				continue;
 			}
 			$label = $a[8] ?? $a[0];
-			if ( implode( ' ', ukfd_fz_tokens( $label, true ) ) !== $p ) {
+			if ( implode( ' ', ukfd_fz_tokens( $label, true ) ) !== $p && ! ( $ps && in_array( $p, array( 'londonderry', 'derry londonderry', 'derry city', 'stroke city' ), true ) ) ) { // 1.6.70: Londonderry is the city's other name, not a misspelling
 				$GLOBALS['ukfd_area_fuzzy'] = array( $p, $label );
 			}
 			// 1.5.55/1.5.57: county / town / country / place
 			$place = array( 'type' => array( 'county', 'town', 'country', 'place' )[ (int) $a[4] ], 'label' => $label, 'area' => $a );
+			$pdrop = array( $p );
 			if ( 'place' === $place['type'] ) {
 				$place['lat']  = (float) $a[6];
 				$place['lon']  = (float) $a[7];
@@ -1814,6 +1842,9 @@ function ukfd_sp_intent( $q ) {
 			continue;
 		}
 		++$nint;
+		if ( $ps ) {
+			ukfd_ps_chip_add( $chips, ukfd_ps_chip( $k, $v, $p ) );
+		}
 		switch ( $k ) {
 			case 'nm':
 				$nm = true;
@@ -1849,6 +1880,38 @@ function ukfd_sp_intent( $q ) {
 	}
 	if ( $nm && $place ) {
 		$nm = false; // "carp near me witney": the town wins
+	}
+	if ( $ps ) {
+		// 1.6.70 PLAIN-SEARCH: a price cap is a filter of its own.
+		if ( $px['maxp'] ) {
+			$f['maxp'] = (int) $px['maxp'];
+			++$nint;
+		}
+		if ( $px['le10'] ) {
+			$f['le10'] = 'yes';
+			++$nint;
+		}
+		// Two or more things understood (a place, a filter, a price ...) make it a sentence: the other words are reported as
+		// "not understood". One thing alone ("mirror carp", "pre book carp") keeps the old keyword search.
+		$signals = count( $chips ) + ( $place ? 1 : 0 ) + ( $nm ? 1 : 0 ) + ( $px['maxp'] || $px['le10'] ? 1 : 0 );
+		if ( ! $amb_p && ( $place || $f || $nm ) && $kw && $signals >= 2 ) {
+			// A close spelling of a city on its own ("manchestor") when no place was found.
+			if ( ! $place && function_exists( 'ukfd_city_match' ) ) {
+				foreach ( $kw as $ki => $kwd ) {
+					$cm = strlen( $kwd ) >= 5 && ! ukfd_ps_in_names( $kwd ) ? ukfd_city_match( $kwd ) : null;
+					if ( $cm ) {
+						$place = array( 'type' => 'place', 'label' => $cm[0], 'lat' => (float) $cm[1], 'lon' => (float) $cm[2], 'dist' => 25 );
+						$pdrop = array( $kwd );
+						if ( $cm[3] ) {
+							$GLOBALS['ukfd_area_fuzzy'] = array( $kwd, $cm[0] );
+						}
+						unset( $kw[ $ki ] );
+						break;
+					}
+				}
+			}
+			list( $kw, $dnu ) = ukfd_ps_leftover( array_values( $kw ) );
+		}
 	}
 	if ( '' !== $spc && ! isset( $f['species'] ) ) {
 		$f['species'] = $spc;
@@ -1909,6 +1972,15 @@ function ukfd_sp_intent( $q ) {
 			$place['lon'] = (float) $ll[1];
 		}
 	}
+	if ( $ps && $px['dist'] ) { // 1.6.70: "within 10 miles of Leeds"
+		if ( $place && isset( $place['lat'] ) ) {
+			$place['dist'] = (int) $px['dist'];
+		} elseif ( $place ) {
+			$dnu[] = $px['dist'] . ' miles (a distance only works with a town or postcode)';
+		} else {
+			$dnu[] = $px['dist'] . ' miles (add a town or postcode to use a distance)';
+		}
+	}
 	foreach ( array( 'type', 'fac', 'acc' ) as $k ) {
 		if ( isset( $f[ $k ] ) ) {
 			$f[ $k ] = array_values( $f[ $k ] );
@@ -1917,7 +1989,11 @@ function ukfd_sp_intent( $q ) {
 	$fuzzy = $GLOBALS['ukfd_area_fuzzy'] ?? null;
 	// 1.5.59: whole query is an ambiguous place name (two Bangors) — show area cards only, no fuzzy free-text venues.
 	$ambig_only = $amb_p && ! $place && ! $nm && ! $f && '' !== $kws && ! $nint;
+	$kws        = implode( ' ', $kw ); // 1.6.70: the keyword is what is left after the not-understood words are taken out
 	return $memo[ $q ] = array(
+		'chips'      => $chips,
+		'dnu'        => $dnu,
+		'place_drop' => $pdrop,
 		'orig'       => $q,
 		'kw'         => $kws,
 		'f'          => $f,
