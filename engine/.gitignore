@@ -1,0 +1,17 @@
+bin/
+obj/
+TestResults/
+freshness-out/
+freshness-cache/
+*.user
+*.suo
+.vs/
+.idea/
+# Secrets never live in the repo: use env vars or `dotnet user-secrets`.
+.env
+*.env
+secrets.json
+appsettings.*.local.json
+appsettings.Production.json
+*.pfx
+*.key
